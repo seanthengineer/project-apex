@@ -218,3 +218,20 @@ __marimo__/
 
 # Streamlit
 .streamlit/secrets.toml
+
+# Project APEX: local FastF1 and telemetry artifacts
+.fastf1-cache/
+fastf1-cache/
+cache/
+data/raw/
+data/processed/
+data/cache/
+outputs/generated/
+outputs/tmp/
+*.parquet
+*.feather
+*.arrow
+*.h5
+*.hdf5
+.env.*
+!.env.example
