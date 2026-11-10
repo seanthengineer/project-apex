@@ -12,6 +12,21 @@ Unlike a conventional driver-vs-driver speed overlay, the proposed investigation
 
 **Primary research question:** How do observable corner-entry, mid-corner and exit kinematics relate to distance-aligned time differences over the subsequent track segment, and how robust are these relationships across laps, track layouts and processing choices?
 
+## First real telemetry: Suzuka 2025 qualifying, VER vs NOR
+
+![Car telemetry overview: speed, throttle, brake status, gear and RPM for Verstappen and Norris, 2025 Japanese GP qualifying](assets/figures/05_overview_dashboard.png)
+
+*Fastest qualifying laps from the 2025 Japanese Grand Prix: Verstappen 1:26.983, Norris 1:26.995 (official gap 0.012 s). This shows raw FastF1 car telemetry, unsmoothed. **Exploratory:** each driver is plotted on an independently estimated distance axis, and the two laps are not yet spatially aligned.*
+
+| | |
+| --- | --- |
+| [![Speed vs estimated distance](assets/figures/01_speed_vs_distance.png)](assets/figures/01_speed_vs_distance.png) | [![Track path coloured by speed](assets/figures/03_track_map_speed.png)](assets/figures/03_track_map_speed.png) |
+| **Speed through the lap.** Straights are peaks and corners are valleys. | **Track path coloured by speed.** Lighter is slower. Read each map against its own colour bar. |
+| [![Throttle and brake status](assets/figures/02_throttle_brake.png)](assets/figures/02_throttle_brake.png) | [![Gear selection](assets/figures/04_gear.png)](assets/figures/04_gear.png) |
+| **Throttle and brake.** Brake is an on/off flag, not pressure. | **Gear selection** through the lap. |
+
+Plain-English explanations, provenance and limitations for every figure: **[figure gallery](assets/figures/README.md)**. These figures are descriptive. They make no claim about where or why time was gained.
+
 ## System architecture
 
 ```mermaid
@@ -38,7 +53,8 @@ flowchart TD
 | GitHub repository and initial Python package | Initialized |
 | Theoretical literature synthesis | Author-approved working reference; page-level source checks remain |
 | Python environment | Local import smoke test reported successful (Python 3.13.17, FastF1 3.9.2) |
-| FastF1 session retrieval | **Not yet verified** |
+| FastF1 session retrieval | Verified locally: 2025 Japanese GP qualifying, car and position feeds |
+| Exploratory telemetry figures | Published: [Suzuka 2025 VER vs NOR gallery](assets/figures/README.md) (not spatially aligned) |
 | Physics-informed kinematic utilities | Prototype implementation in progress |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
@@ -88,7 +104,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 ## Roadmap
 
 1. [x] Research direction, initial structure and approved theoretical framework
-2. [ ] Verify access to a real FastF1 session and record data provenance
+2. [x] Verify access to a real FastF1 session and record data provenance
 3. [ ] Develop and validate operational corner boundaries
 4. [ ] Compare elapsed time across matched track sections
 5. [ ] Evaluate sensitivity, uncertainty and simple baselines
