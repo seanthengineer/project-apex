@@ -1,0 +1,25 @@
+# Theoretical framework
+
+Project APEX's approved theoretical framework belongs in this directory.
+
+## Authoritative research document
+
+- **Title:** Project APEX: Consolidated Theoretical Framework
+- **Format:** Editable Microsoft Word document (`.docx`)
+- **Status:** Approved by the project author on 10 November 2026.
+- **Scope:** Formula One cornering dynamics, tire-force constraints, aerodynamics, vehicle control, track geometry, spatial time analysis, and limits of public telemetry.
+
+The research framework is a literature synthesis and engineering design reference. It is **not** an independently peer-reviewed paper, a claim of experimentally validated vehicle parameters, or evidence of a functioning Corner Influence Model.
+
+## Document control
+
+Keep **one** approved master, named `APEX_Theoretical_Framework.docx`, in this folder. Research revisions should replace that master through Git history, not accumulate `final_v2` and duplicate PDFs. Record material decisions and verification notes in the Notion engineering diary.
+
+## Review limitations
+
+Theoretical equations and bibliographic identities have been audited in part, but not every equation has been matched to a specific page of the original full-text sources. Any future submission or publication must complete those checks.
+
+## Related resources
+
+- [Project README](../../README.md)
+- [Research overview](../README.md)
