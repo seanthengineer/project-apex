@@ -8,6 +8,7 @@
 - [**Full research report**](report.md): mathematics, methods, results and the closeout review.
 - [Validation protocol (draft, not frozen)](../../m02-validation-protocol.md)
 - [Earlier M02 investigations (M02a, M02a.1, M02b.0)](../m02-history/README.md)
+- [Engineering decision log](../../decision-log.md): where M02b sits in the project's history, and the subsequent D-009 focus on Decisive Qualifying Margins.
 - Code: [`src/apex/alignment/`](../../../src/apex/alignment/)
 - Tests: [`tests/alignment/`](../../../tests/alignment/)
 - Scripts: [`scripts/m02b_*.py`](../../../scripts/)

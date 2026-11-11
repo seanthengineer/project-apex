@@ -1,0 +1,171 @@
+# Engineering decision log
+
+This log is the permanent, chronological record of how Project APEX's research direction and engineering approach evolved. Each entry records:
+- the problem;
+- the reasoning and the evidence available at the time;
+- alternatives and trade-offs;
+- the decision and its implications;
+- where later results challenged earlier assumptions.
+
+**Sources.** Decision identifiers (D-007, D-008, D-009) follow the project's Notion engineering diary, which is not mirrored in this repository. The two diaries complement each other. Entries before D-009 were reconstructed at the M02b closeout (11 November 2026) from the Git history, the repository documents and the milestone reports. They describe what the repository evidences, not diary text verbatim.
+
+| ID | Date | Decision |
+|---|---|---|
+| [Initial concept](#initial-concept) | 9–10 Nov 2026 | Physics-informed study of F1 cornering and downstream lap time |
+| [D-007](#d-007-two-complementary-research-aims) | 11 Nov 2026 | Two complementary aims: observable cornering behaviour and validated elapsed-time performance |
+| [D-008](#d-008-m02-dataset-selection-alignment-research-and-validation-strategy) | 11 Nov 2026 | M02: FastF1 only, Method E as a conditional prototype, development/validation split |
+| [M02b](#m02b-method-e-implementation-and-evaluation-milestone-record) | 11 Nov 2026 | Method E implemented and evaluated; D beats E-path on real held-out timing lines |
+| [D-009](#d-009-decisive-qualifying-margins-11-november-2026) | 11 Nov 2026 | Strategic focus on Decisive Qualifying Margins |
+| [D-009 clarification](#d-009-clarification-focus-is-narrower-ambition-is-unchanged) | 11 Nov 2026 | Narrower focus; mathematical and scientific standards unchanged |
+
+---
+
+## Initial concept
+
+**Problem.** Public F1 telemetry is widely visualised but rarely analysed rigorously. The project wanted an original engineering question.
+
+**Reasoning.** Corner performance affects not only the corner but the following straight. A "Corner Influence Model" could separate corner-local time from downstream consequences.
+
+**Evidence available.** A literature synthesis, later approved as the theoretical framework on 10 Nov 2026 (`research/theoretical-framework/`), and FastF1's public car and position feeds.
+
+**Alternatives.** A generic telemetry dashboard, rejected as unoriginal. Race-pace modelling, out of scope.
+
+**Decision.** Build a physics-informed Python research project around corner and downstream lap-time analysis, starting from one real session (2025 Japanese GP qualifying).
+
+**Implications.** M01 (exploratory VER vs NOR comparison and gallery) and initial numerical utilities (`apex.time_delta`, `apex.data_quality`).
+
+**Later challenge.** M01 used independently integrated distance per lap. M02a later showed this is not a common track position, so M01 figures remain explicitly exploratory.
+
+## D-007: two complementary research aims
+
+**Problem.** "Driver cornering style" claims are not identifiable from public telemetry: there is no steering, brake pressure or tyre force, and car and driver effects are confounded.
+
+**Reasoning.** Separate what can be *observed* from what is *performance*.
+
+**Decision** (repository commit `b24b326`, "refocus APEX on cornering behaviour and lap-time performance"):
+- **Primary outcome:** validated elapsed time through corner and connected sections.
+- **Secondary analysis:** observable behaviour (brake status, speeds, throttle, gear).
+- Associations only; no intrinsic-style or unique car-versus-driver attribution.
+- Suzuka VER/NOR is an example, not a fixed baseline.
+
+**Trade-offs.** It gives up attractive "who brakes better" headlines in exchange for defensible claims.
+
+**Implications.** Claims policy (`docs/limitations.md`), comparison design across within-driver, teammate and cross-team pairs, and a requirement for validated alignment before any corner-time result.
+
+## D-008: M02 dataset selection, alignment research and validation strategy
+
+**Problem.** Corner-time differences need laps aligned to *the same physical point*. M02a found:
+- speed-integrated distance differs by car (12.5 m per lap between two coincident traces);
+- X/Y appears snapped to a common path (0.08 m median lateral spread across 20 drivers);
+- telemetry and official timing disagree by tens of milliseconds;
+- single-lap pairwise uncertainty between timing lines was estimated at about 48 ms.
+
+**Evidence.**
+- [M02a report](research/m02-history/m02a_spatial_geometry_report.md)
+- [M02a.1 OpenF1 audit](research/m02-history/m02a1_openf1_audit.md): OpenF1 serves identical samples, so it is not an independent source, and its lap boundaries are noisier.
+- [M02b.0 dataset selection](research/m02-history/m02b0_dataset_selection.md)
+
+**Alternatives.**
+- Speed-integrated distance (A) or normalised progress (B): shown biased.
+- Projection only (C) or projection plus clock correction (D).
+- Fused Method E.
+- Adding OpenF1 as a second source: rejected.
+
+**Decision.**
+- FastF1 is the single source.
+- Method E is a **conditional prototype**.
+- Development on Suzuka 2025 Q; validation candidates Monza, Hungaroring and Spa; sealed test Monaco and Interlagos; none to be downloaded before the protocol is frozen.
+- Official timing anchors are calibration inputs, not evidence.
+- Local differences need a resolving-power check.
+
+**Implications.** The [M02 validation protocol](m02-validation-protocol.md) (draft) and the M02b assignment.
+
+## M02b: Method E implementation and evaluation (milestone record)
+
+**Problem.** Build Method E as tested software and find out whether it actually aligns laps better than simpler methods.
+
+**What was done.** Details in [`research/m02b/`](research/m02b/README.md).
+- Pure-numpy library `src/apex/alignment/`, with 57 new tests (77 total).
+- Synthetic figure-eight known-answer study.
+- Suzuka leave-one-team-out study: 100 laps, 20 drivers, 7 methods.
+- Uncertainty follow-up.
+
+**Evidence and results.**
+- **Synthetic:** E-path, with a new curvature-based path term, is best. Per-lap RMS 7.7 ms, calibrated uncertainty, step artefacts halved.
+- **Suzuka:** **Method D beats E-path** at withheld official timing lines. SD 33.5 vs 39.7 ms; paired difference +6.1 ms, 95% CI [+1.2, +10.1].
+- **E-path problems on real data:**
+  - an unexplained −23 ms S2 bias;
+  - model uncertainty under-stated about 4×, fixed only by an empirical ~40 ms term;
+  - 100–200 ms slow-corner steps persist.
+
+**Where results challenged earlier assumptions.**
+1. M02a expected the fused Method E to outperform simpler methods. On real data it did not, at the only real-data ground truth available (timing lines).
+2. The first explanation of the under-stated uncertainty ("official timing events are noisy") was contradicted at closeout. D's and E's errors correlate at only 0.18, so most of the error is method-specific. The leading hypothesis is now a slowly varying telemetry-to-official clock offset.
+3. M02a's "±48 ms" was a single-case estimate. M02b's driver-clustered pairwise SD is about 54 ms.
+
+**Decision.**
+- Preserve M02b as a completed development milestone, including its negative results.
+- The validation gate is **not met**; no validation data has been downloaded.
+- Method E and D both remain under research.
+
+**Implications.** Corner-level time differences are **unresolved** with current methods. Open questions are listed in the [M02b report §12](research/m02b/report.md#12-open-questions-carried-forward).
+
+## D-009: Decisive Qualifying Margins (11 November 2026)
+
+**Problem.** The research question ("observable cornering behaviour and lap time across laps, drivers, cars and circuits") was broad. M02b showed that local timing resolution is the binding constraint, so effort needs a sharper, consequential focus.
+
+**Reasoning.** Qualifying battles decided by narrow margins at competitive boundaries are well defined:
+- one lap per driver;
+- low fuel;
+- a known official outcome.
+
+They are naturally consequential, so they make a focused, recognisable subject without lowering technical demands.
+
+**Decision.** The project owner approved this focus. APEX investigates consequential F1 qualifying battles, emphasising narrow margins at elimination and advancement boundaries.
+
+**Primary research question:** How do observable differences in braking, corner speed, throttle application and acceleration relate to performance differences between Formula 1 qualifying laps at critical competitive boundaries?
+
+**Comparison categories:**
+
+| Category | Comparison | Laps used |
+|---|---|---|
+| **A. Pole position battle** | P1 vs P2 after Q3 | The laps that set those positions |
+| **B. Q3 advancement battle** | Last driver through from Q2 vs first eliminated (normally P10 vs P11) | Q2 laps |
+| **C. Q2 advancement battle** | Last driver through from Q1 vs first eliminated (normally P15 vs P16 with 20 entrants) | Q1 laps, adapted to each season's format |
+
+**Selection rules:**
+- Use the official qualifying classification and session results, not post-penalty starting grids.
+- Handle sprint formats, deleted laps, interruptions and incomplete data explicitly.
+
+**Alternatives considered:**
+- **Keep the broad multi-lap scope:** retained as *supporting* data for validation and uncertainty, not as the headline question.
+- **Race-pace analysis:** rejected because of fuel, tyre and traffic confounding.
+
+**Trade-offs.**
+- A narrower headline question, and one lap per driver per battle, mean single-lap noise and uncertainty dominate.
+- Battle selection must not be driven by the attractiveness of results.
+
+**Implications.**
+- Larger historical qualifying datasets identify, rank and contextualise battles.
+- Detailed analysis focuses on selected battles.
+- Method E, D and the proposed Corner Influence Model remain research subjects whose conclusions need validation.
+- **This decision does not authorise the next implementation milestone.**
+
+## D-009 clarification: focus is narrower, ambition is unchanged
+
+The revised focus does **not** reduce:
+- mathematical complexity;
+- algorithmic ambition;
+- spatial and temporal alignment;
+- uncertainty quantification;
+- statistical analysis;
+- independent validation;
+- computational performance work.
+
+Nor does it assume that the most complicated algorithm is the most accurate: rigorous baseline comparisons remain mandatory (M02b is the precedent).
+
+**Scientific boundaries carried forward:**
+- A small official gap does not show that a particular corner decided the result.
+- Observable telemetry differences, modelled local time differences and causal explanations are distinct.
+- Measurement uncertainty must be respected.
+- Cross-team differences are not attributed entirely to driver skill.

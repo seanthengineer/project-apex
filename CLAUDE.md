@@ -4,13 +4,35 @@
 
 Project APEX is an ambitious Python-based Formula 1 engineering research project.
 
+**Current research direction: Decisive Qualifying Margins** (D-009, approved 11 November 2026; see `docs/decision-log.md`).
+
 Its central question is:
 
-How do observable differences in braking, corner speed and acceleration relate to lap-time performance through corners and subsequent track sections, across multiple laps, drivers, cars and circuits?
+How do observable differences in braking, corner speed, throttle application and acceleration relate to performance differences between Formula 1 qualifying laps at critical competitive boundaries?
 
-**Primary outcome:** validated lap-time performance over corner and connected-track sections. **Secondary analysis:** observable cornering behaviour (brake status, speed, throttle, gear and careful derivatives). Investigate associations without inferring intrinsic driver style or attributing changes uniquely to car or driver.
+**Primary comparison categories:**
+- **A. Pole position battle:** P1 vs P2 after Q3, using the laps that determined those positions.
+- **B. Q3 advancement battle:** the last driver advancing from Q2 vs the first eliminated (normally P10 vs P11), using the Q2 laps.
+- **C. Q2 advancement battle:** the last driver advancing from Q1 vs the first eliminated (normally P15 vs P16 with 20 entrants), using the Q1 laps. Adapt to each season's format and elimination rules.
 
-The long-term objective is to develop and independently benchmark a defensible Corner Influence Model if the evidence supports one.
+**Battle rules:**
+- Define battles from the official qualifying classification and session results, never post-penalty starting grids.
+- Handle exceptional formats, deleted laps, interruptions and incomplete data by documented rule.
+
+**Primary outcome:** elapsed-time differences between the deciding laps through defined corner and connected sections, interpreted only where alignment resolves them.
+
+**Secondary analysis:** observable behaviour (brake status, speeds, throttle, gear and careful derivatives). Investigate associations without inferring intrinsic driver style or attributing differences uniquely to car or driver.
+
+**Use of broader data:** larger historical qualifying datasets identify, rank and contextualise battles, and provide the many laps needed for method validation, uncertainty estimation and statistical reliability.
+
+**The focus is narrower; the engineering ambition is unchanged.**
+- Keep sophisticated numerical methods, spatial and temporal alignment, uncertainty quantification, statistical analysis, independent validation and computational performance.
+- Do not reduce technical complexity because the owner is learning Python.
+- Do not assume the most complicated algorithm is the most accurate: always benchmark against appropriate baselines.
+
+Method E and the proposed Corner Influence Model remain legitimate ongoing research subjects, with conclusions subject to validation. The long-term objective is still to develop and independently benchmark a defensible Corner Influence Model if the evidence supports one.
+
+*History:* the earlier question (D-007) was "How do observable differences in braking, corner speed and acceleration relate to lap-time performance through corners and subsequent track sections, across multiple laps, drivers, cars and circuits?" It is preserved in `docs/research-questions.md`.
 
 **Our ambition is to produce distinctive, technically sophisticated and visually compelling engineering work that attracts the attention of recruiters, motorsport engineers and researchers.**
 
@@ -96,6 +118,10 @@ FastF1 telemetry has limitations.
 - Interpolation does not create new measured samples.
 - Correlation does not establish causality.
 - Small lap-time differences do not prove similar driving behavior.
+- A small official qualifying gap does not prove that a particular corner determined the result.
+- Distinguish observable telemetry differences from modeled local time differences and from causal explanations.
+- Do not attribute cross-team performance differences entirely to driver skill.
+- A single qualifying battle is one lap pair. Its resolving power must come from validation across many laps.
 
 Distinguish observations, estimates, hypotheses and validated findings.
 
@@ -115,18 +141,36 @@ Completed:
 - M01: Initial driver comparison
 - M01.1: Five-figure telemetry gallery
 - Initial automated testing and CI
+- M02a / M02a.1 / M02b.0: geometry diagnostics, OpenF1 audit (FastF1 only), dataset selection. Archived in `docs/research/m02-history/`.
+- **M02b:** Method E alignment library (`src/apex/alignment/`, 57 tests) and synthetic and Suzuka development studies. Preserved in `docs/research/m02b/`.
+  - **Key findings:** on Suzuka, simpler Method D beat E-path at withheld official timing lines (SD 33.5 vs 39.7 ms; paired +6.1 ms, 95% CI [+1.2, +10.1]).
+  - **Open problems:** an unexplained E-path S2 bias (−23 ms); E-path uncertainty under-stated about 4× (an empirical ~40 ms term is required); slow-corner steps of 100–200 ms persist.
+  - **Status:** the validation gate in `docs/m02-validation-protocol.md` is **not met**, and no validation session has been downloaded.
+- D-009: research focus changed to Decisive Qualifying Margins.
 
 Current phase:
-- M02: Spatial telemetry alignment and timing validation. M02a/M02a.1 preliminary local investigations support FastF1 as the single primary source and Method E only as a **conditional prototype**. Reported ~48 ms (1 sigma) pairwise error and 100–200 ms slow-corner steps are unresolved case-specific concerns.
-- Choose future sessions/lap pairings by quality and purpose. Include repeated within-driver, teammate and cross-team analyses, and generalize beyond Suzuka.
+- Awaiting owner and ChatGPT review of the M02b closeout and D-009 documentation.
+- **The next milestone is not yet authorised.** Do not begin battle identification, new alignment development or data acquisition without an explicit assignment.
 
-Future phases:
-- Corner segmentation and observable driving behaviour analysis
-- Validated cumulative time differences and downstream performance associations
-- Multi-lap and cross-circuit replication
+Planned future phases (not implemented):
+- Independent validation of alignment and resolving power
+- Battle identification and ranking from official classifications
+- Corner segmentation and observable behaviour descriptors
+- Section-level battle analysis with resolved uncertainty, against baselines
+- Multi-battle, cross-circuit and cross-season replication
 - Corner Influence Model development and validation
 
 Consult the existing research documentation and repository before changing analytical methods.
+
+### Research preservation
+
+- **Preserve completed research on GitHub** as a permanent, discoverable chapter. This includes code, tests, reports, figures, numerical results, negative findings and limitations.
+  - Location: `docs/research/<milestone>/`.
+  - Contents: an overview/gallery `README.md`, a full `report.md`, `figures/` and small `results/` tables.
+- **`outputs/generated/` is a git-ignored scratch area.** Copy reviewed final reports, figures and summary tables into tracked research folders. Never rely on ignored files as the record.
+- **Never commit** raw provider telemetry, FastF1 caches, credentials, virtual environments or regenerable intermediates (`.pkl`, `.npz`, logs).
+- **Record significant direction or method decisions** in `docs/decision-log.md`: problem, evidence, alternatives, trade-offs, decision, implications. Note where later results challenged earlier assumptions.
+- **Commit identity:** commit with the owner's GitHub noreply email (`238682460+seanthengineer@users.noreply.github.com`). The repository rejects pushes that expose a private email.
 
 ## 7. Visualization Standards
 

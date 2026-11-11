@@ -23,6 +23,21 @@
 | Downforce, center of pressure, ride height | N / m | Unavailable directly | Do not estimate uniquely from speed alone |
 | Hybrid deployment / active aero state | varying | Not reliably available publicly | Session/year-specific restrictions, particularly for 2026 |
 
+## Qualifying classification fields (planned use under D-009)
+
+The battle definitions in [D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026) depend on these fields. Their use is planned; nothing below is implemented yet. Verify names and availability per season.
+
+| Name | Unit | Tier | Interpretation and caution |
+| --- | --- | --- | --- |
+| Position (session results) | integer | Official classification | Qualifying classification. Not the starting grid after penalties |
+| Q1, Q2, Q3 (session results) | timedelta | Official timing | Best time per segment. Missing if the driver did not set a time or did not take part |
+| LapTime, Sector1–3Time (laps) | timedelta | Official timing | Exact on the official clock. The deciding lap is the one that set the classified segment time |
+| Deleted, DeletedReason (laps) | bool / text | Race-control derived | Deleted laps cannot decide a battle; check their effect on the classification |
+| TrackStatus (laps) | code string | Timing | Non-green running invalidates comparisons |
+| Compound, TyreLife, FreshTyre (laps) | text / laps / bool | Timing | Covariates, not controls |
+
+M02b-derived quantities (station σ, reconstructed passing time, section ΔT and their uncertainties) are **estimates**. Their definitions are in the [M02b report §2](research/m02b/report.md#2-mathematical-formulation).
+
 ## Provenance checklist
 
 For each dataset log: data source and version, UTC retrieval date, year/event/session, lap IDs, selected channels, interpolation/resampling, quality exclusions, units and uncertainties.

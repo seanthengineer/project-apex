@@ -4,6 +4,8 @@
 
 ```mermaid
 flowchart LR
+    Q[Official qualifying classification] --> S[Battle identification: pole, Q3 cut, Q2 cut]
+    S --> A
     A[FastF1 ingest] --> B[Data checks]
     B --> C[Track alignment]
     C --> D[Corner segmentation]
@@ -36,3 +38,21 @@ No web UI, database, deployment infrastructure or external service is required a
 The initial 2025 Suzuka VER/NOR visualization is an exploratory input, **not a hard-coded analysis case**. Select clean repeated laps and meaningful comparison groups, then extend to other circuits after method validation. Report correlations rather than claims of inherent driver style or uniquely attributable technique effects.
 
 Spatial and timing alignment (M02) is an unvalidated development gate. Method E is approved for prototype testing only; calibrated sector matches, provider-snapped-looking X/Y and local timestamp errors must be considered before using time deltas in corner-performance analysis.
+
+## Implemented components (as of the M02b closeout)
+
+| Component | Location | Status |
+|---|---|---|
+| Feed inspection | `src/apex/data_quality.py`, `scripts/inspect_session.py` | Implemented, tested |
+| Timing baselines on a common grid | `src/apex/time_delta.py` | Implemented, tested (synthetic) |
+| Alignment library: Method E, baselines A–D, reference construction, quality rules, synthetic generator | `src/apex/alignment/` | **Implemented and tested as software; not validated as a measurement method** ([M02b](research/m02b/README.md)) |
+| FastF1 isolation | `src/apex/alignment/fastf1_adapter.py` | The only alignment module that imports FastF1 |
+
+**Not implemented** (planned under [D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)):
+- battle identification from the official classification;
+- corner segmentation;
+- behaviour descriptors;
+- multi-battle association analysis;
+- the Corner Influence Model.
+
+The diagram above shows the planned flow, with battle identification added in front of ingestion.

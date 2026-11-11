@@ -48,3 +48,9 @@ Until these gates pass, this remains a specification, not a finished model.
 The model is subordinate to APEX's **primary lap-time performance outcome**. Observable braking, speed, throttle and gear differences are a secondary explanatory analysis. The proposed metric must show value over standard elapsed-time segment decomposition across **multiple comparable laps and circuits**, not just the exploratory Suzuka VER/NOR example.
 
 Do not claim that downstream divergence was *caused* by exit-speed technique, that a single lap reveals inherent driving style, or that variation between different cars isolates a driver effect. Require independent held-out timing tests and uncertainty smaller than the effects the model purports to explain. Method E is currently a provisional alignment prototype, not independent validation of this model.
+
+## Status after M02b and D-009 (November 2026)
+
+- **Remains a legitimate ongoing research subject.** It is still a proposal: not implemented, not validated.
+- **Its key input is not yet reliable.** That input is aligned ΔT(s) with uncertainty. M02b found 100–200 ms slow-corner steps and a simpler method (D) outperforming Method E at timing lines ([M02b](research/m02b/README.md)). Gate 3 (alignment and threshold sensitivity) is therefore currently **unmet** for real data.
+- **Under [D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)** the model's natural application is the deciding laps of qualifying battles: whether margins concentrate in particular corner-plus-downstream sections. Its acceptance gates are unchanged, and a single battle cannot satisfy gate 5 (replication).

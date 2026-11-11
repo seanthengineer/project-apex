@@ -24,3 +24,20 @@ Every report must state which limitations materially affect its conclusions.
 - **Data source:** The OpenF1 audit reported no additional usable observations for the initial sample. Matching FastF1/OpenF1 outputs should not be treated as independent corroboration.
 
 The research outcome remains **lap-time performance**; observable cornering behaviour provides descriptive context and testable associations, not causal attribution.
+
+## M02b findings that limit current claims
+
+- **Development data only:** Suzuka 2025 Q, leave-one-team-out. Not independent validation.
+- **No real ground truth between timing lines:** at corner scale, accuracy is supported only by synthetic tests.
+- **Simpler Method D outperformed Method E-path** at withheld timing lines.
+- **Uncertainty calibration is provisional and empirical:** an extra ~40 ms term was required, and its source is unexplained.
+- **Slow-corner ΔT steps of 100–200 ms are unresolved artefacts or effects.**
+
+## Decisive Qualifying Margins: specific limitations (D-009)
+
+- **One lap pair per battle:** a battle is a single comparison. Battle-level statements carry single-lap uncertainty (development estimate: pairwise SD of about 54 ms at timing lines), and differences below it are unresolved.
+- **A small official gap is not a localised cause:** a 0.01 s margin does not show which corner decided the result. Offsetting section differences are expected.
+- **Cross-team battles:** most pole and cut-line battles involve different cars, so car, setup and driver effects are confounded. Results are not attributed to driver skill.
+- **Run conditions:** the two deciding laps may differ in track evolution (time within the segment), tyre age and freshness, tow, traffic, wind and track temperature.
+- **Segment rules:** eliminations, deleted laps, red flags and format changes vary by season and must be handled by rule. A battle may be undefined or excluded.
+- **Classification:** official classification, not post-penalty starting grids.

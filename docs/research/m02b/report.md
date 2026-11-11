@@ -14,6 +14,7 @@
 - [Gallery and overview](README.md)
 - [Validation protocol (draft)](../../m02-validation-protocol.md)
 - [Earlier M02 history](../m02-history/README.md)
+- [Decision log](../../decision-log.md)
 - Code: [`src/apex/alignment/`](../../../src/apex/alignment/)
 - Tests: [`tests/alignment/`](../../../tests/alignment/)
 
