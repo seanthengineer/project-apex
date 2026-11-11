@@ -42,3 +42,9 @@ Potentially summarize where downstream divergence grows, levels off or reverses 
 6. State unresolved confounding and external validity limitations.
 
 Until these gates pass, this remains a specification, not a finished model.
+
+## Research scope and interpretation, November 2026
+
+The model is subordinate to APEX's **primary lap-time performance outcome**. Observable braking, speed, throttle and gear differences are a secondary explanatory analysis. The proposed metric must show value over standard elapsed-time segment decomposition across **multiple comparable laps and circuits**, not just the exploratory Suzuka VER/NOR example.
+
+Do not claim that downstream divergence was *caused* by exit-speed technique, that a single lap reveals inherent driving style, or that variation between different cars isolates a driver effect. Require independent held-out timing tests and uncertainty smaller than the effects the model purports to explain. Method E is currently a provisional alignment prototype, not independent validation of this model.

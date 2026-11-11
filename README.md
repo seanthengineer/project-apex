@@ -1,22 +1,32 @@
 # PROJECT APEX
 
-**Physics-informed Formula 1 corner analysis | Python · FastF1 · numerical methods**
+**Physics-informed Formula 1 cornering behaviour and lap-time performance | Python · FastF1 · numerical methods**
 
-> **Research-stage engineering project.** The theoretical framework is approved; the telemetry analysis and custom Corner Influence Model are **not yet validated**. Reproducible live-session results are pending.
+> **Research-stage engineering project.** Real FastF1 acquisition and exploratory visualization are established. Spatially aligned corner-time estimates and the proposed Corner Influence Model are **not yet validated**.
 
 ## The idea
 
-A corner does not necessarily stop influencing lap performance at its exit. Project APEX investigates **where time differences accumulate within a corner and how those differences evolve through the following straight or connected corner sequence**.
+Project APEX has **two connected research aims**. The **primary aim** is to investigate how observable cornering behaviours relate to lap-time performance through corners and downstream sections. The **secondary aim** is to describe those behaviours, including braking status, entry/minimum/exit speed, throttle progression and gear selection.
 
-Unlike a conventional driver-vs-driver speed overlay, the proposed investigation will examine **segment-boundary sensitivity, data-processing uncertainty, and downstream time accumulation**. Originality remains a goal to evaluate against prior research, not a claim of a novel discovery.
+**Primary research question:** How do observable differences in braking, corner speed and acceleration relate to lap-time performance through corners and subsequent track sections, and how robust are these relationships across laps, drivers, cars and circuits?
 
-**Primary research question:** How do observable corner-entry, mid-corner and exit kinematics relate to distance-aligned time differences over the subsequent track segment, and how robust are these relationships across laps, track layouts and processing choices?
+We will distinguish *observed behaviour* from an intrinsic driver's *style*, and association from causation. Differences between teams combine vehicle and driver influences that public telemetry cannot uniquely separate. APEX will use multiple clean laps, defensible alignment and uncertainty-aware reporting before claiming performance relationships. Originality is a research goal, not an established discovery.
 
-## First real telemetry: Suzuka 2025 qualifying, VER vs NOR
+## Research design
+
+- **Primary outcomes:** validated elapsed-time differences through defined corners and connected track sections, including downstream checkpoints.
+- **Behavioural context:** speed, braking status, throttle, gear and appropriately qualified kinematic proxies.
+- **Comparison groups:** repeated laps from one driver, comparable same-team laps, and cross-team laps with explicit vehicle/setup confounding.
+- **Generality:** apply the method across different circuits and corner types; select cases for data quality rather than choosing drivers first.
+- **Acceptance:** held-out timing validation, segment-boundary sensitivity, meaningful effect sizes and comparisons against simpler baselines.
+
+See [research questions](docs/research-questions.md), [methodology](docs/methodology.md), and [validation](docs/validation.md).
+
+## Initial exploratory example: Suzuka 2025 qualifying, VER vs NOR
 
 ![Car telemetry overview: speed, throttle, brake status, gear and RPM for Verstappen and Norris, 2025 Japanese GP qualifying](assets/figures/05_overview_dashboard.png)
 
-*Fastest qualifying laps from the 2025 Japanese Grand Prix: Verstappen 1:26.983, Norris 1:26.995 (official gap 0.012 s). This shows raw FastF1 car telemetry, unsmoothed. **Exploratory:** each driver is plotted on an independently estimated distance axis, and the two laps are not yet spatially aligned.*
+*Fastest qualifying laps from the 2025 Japanese Grand Prix: Verstappen 1:26.983, Norris 1:26.995 (official gap 0.012 s). This shows unsmoothed FastF1 car telemetry. **Exploratory:** each driver uses an independently estimated distance axis, not a validated common station. This is an initial example, **not** a fixed dataset or required driver pairing for APEX.*
 
 | | |
 | --- | --- |
@@ -33,14 +43,15 @@ Plain-English explanations, provenance and limitations for every figure: **[figu
 flowchart TD
     A[FastF1 session data] --> B[Inspect provenance and channel availability]
     B --> C[Align laps to a common track reference]
-    C --> D[Segment corner and downstream section]
-    D --> E[Compute speed and elapsed-time differences]
-    E --> F[Boundary and resampling sensitivity tests]
-    F --> G[Evidence-labelled comparison report]
-    H[Verified theory and assumptions] --> D
-    H --> F
-    I[Unmeasured states: tire forces, downforce, steering] -.-> J[Hypotheses only]
-    G --> K[Proposed Corner Influence Model]
+    C --> D[Define comparable corner sections]
+    D --> E[Extract observable driving behaviours]
+    D --> F[Estimate elapsed-time performance]
+    E --> G[Multi-lap association analysis]
+    F --> G
+    G --> H[Held-out tests and uncertainty]
+    H --> I[Evidence-labelled comparison report]
+    J[Verified theory and confounders] --> H
+    I --> K[Proposed Corner Influence Model]
     J -.-> K
 ```
 
@@ -55,7 +66,9 @@ flowchart TD
 | Python environment | Local import smoke test reported successful (Python 3.13.17, FastF1 3.9.2) |
 | FastF1 session retrieval | Verified locally: 2025 Japanese GP qualifying, car and position feeds |
 | Exploratory telemetry figures | Published: [Suzuka 2025 VER vs NOR gallery](assets/figures/README.md) (not spatially aligned) |
-| Physics-informed kinematic utilities | Prototype implementation in progress |
+| Physics-informed kinematic utilities | Synthetic numerical prototypes; no validated real corner-time estimates |
+| M02 alignment | Claude-reported local diagnostics; Method E conditionally approved for prototyping only; not validated |
+| Study scope | Multi-lap behaviour-performance relationships, eventually across circuits |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -77,7 +90,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | Section | Contents |
 | --- | --- |
 | [Theoretical framework](research/theoretical-framework/README.md) | Approved Word master and source-verification limitations |
-| [Research question and hypotheses](docs/research-questions.md) | What the investigation attempts to test |
+| [Research question and hypotheses](docs/research-questions.md) | Dual research aims and testable comparisons |
 | [Methodology](docs/methodology.md) | Processing design, units and comparisons |
 | [Data dictionary](docs/data-dictionary.md) | Available, derived and unavailable signals |
 | [Architecture](docs/architecture.md) | Component boundaries and planned flow |
@@ -96,7 +109,8 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 
 - Every figure and result must identify its session, laps, units, alignment method and limitations.
 - **Time gap sign:** `T_A − T_B > 0` means A is **slower** over the segment.
-- Comparing two cars or laps does not establish that corner-exit speed **caused** downstream gains.
+- Comparing two cars or laps does not establish that corner-exit speed **caused** downstream gains or that a single difference defines a driver's style.
+- Repeated laps and cross-team comparisons require confounder and dependence checks; findings must exceed defensible timing resolving power.
 - Derived curvature and acceleration are estimates affected by sampling and filtering.
 - Public FastF1 does **not** provide direct tire force, steering angle, brake pressure, or aerodynamic balance telemetry.
 - No invented metrics, unsupported improvement figures or premature "AI-powered" claims.
@@ -105,10 +119,11 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 
 1. [x] Research direction, initial structure and approved theoretical framework
 2. [x] Verify access to a real FastF1 session and record data provenance
-3. [ ] Develop and validate operational corner boundaries
-4. [ ] Compare elapsed time across matched track sections
-5. [ ] Evaluate sensitivity, uncertainty and simple baselines
-6. [ ] Define, implement and test a distinct Corner Influence Model
-7. [ ] Publish repeatable analyses, visualizations and an evidence-backed technical report
+3. [ ] Validate reusable spatial and timing alignment (M02) on appropriate clean laps
+4. [ ] Develop operational corner boundaries and observable behaviour descriptors
+5. [ ] Relate observed behaviours to validated segment-time outcomes across repeated laps
+6. [ ] Assess sensitivity, uncertainty and generalizability across circuit types
+7. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
+8. [ ] Publish repeatable analyses, visualizations and an evidence-backed technical report
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**

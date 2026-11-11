@@ -6,9 +6,11 @@ Project APEX is an ambitious Python-based Formula 1 engineering research project
 
 Its central question is:
 
-How do corner-entry, mid-corner and corner-exit performance differences affect lap time, including their influence on subsequent track sections?
+How do observable differences in braking, corner speed and acceleration relate to lap-time performance through corners and subsequent track sections, across multiple laps, drivers, cars and circuits?
 
-The long-term objective is to develop a defensible Corner Influence Model.
+**Primary outcome:** validated lap-time performance over corner and connected-track sections. **Secondary analysis:** observable cornering behaviour (brake status, speed, throttle, gear and careful derivatives). Investigate associations without inferring intrinsic driver style or attributing changes uniquely to car or driver.
+
+The long-term objective is to develop and independently benchmark a defensible Corner Influence Model if the evidence supports one.
 
 **Our ambition is to produce distinctive, technically sophisticated and visually compelling engineering work that attracts the attention of recruiters, motorsport engineers and researchers.**
 
@@ -88,7 +90,9 @@ FastF1 telemetry has limitations.
 - Brake status is not measured brake pressure.
 - Throttle percentage is not wheel torque.
 - Speed-integrated distance does not guarantee common physical track position.
-- Raw positional coordinate units require verification.
+- Coordinate units and accuracy must be distinguished. Initial M02a diagnostics suggest position coordinates may follow a common model path; do not claim real lateral racing-line differences.
+- Official sector timing anchors used for calibration do not independently validate between-anchor time estimates.
+- Local time differences require a corresponding resolving-power check.
 - Interpolation does not create new measured samples.
 - Correlation does not establish causality.
 - Small lap-time differences do not prove similar driving behavior.
@@ -99,7 +103,7 @@ The project must withstand serious technical scrutiny.
 
 ## 6. Current Research Context
 
-Initial study: 2025 Japanese Grand Prix Qualifying, Suzuka.
+Initial exploratory case, **not a mandatory or hard-coded dataset**: 2025 Japanese Grand Prix Qualifying, Suzuka.
 
 - Max Verstappen: 1:26.983, lap 16.
 - Lando Norris: 1:26.995, lap 14.
@@ -113,12 +117,13 @@ Completed:
 - Initial automated testing and CI
 
 Current phase:
-- M02: Spatial telemetry alignment
+- M02: Spatial telemetry alignment and timing validation. M02a/M02a.1 preliminary local investigations support FastF1 as the single primary source and Method E only as a **conditional prototype**. Reported ~48 ms (1 sigma) pairwise error and 100–200 ms slow-corner steps are unresolved case-specific concerns.
+- Choose future sessions/lap pairings by quality and purpose. Include repeated within-driver, teammate and cross-team analyses, and generalize beyond Suzuka.
 
 Future phases:
-- Corner segmentation
-- Validated cumulative time differences
-- Downstream performance analysis
+- Corner segmentation and observable driving behaviour analysis
+- Validated cumulative time differences and downstream performance associations
+- Multi-lap and cross-circuit replication
 - Corner Influence Model development and validation
 
 Consult the existing research documentation and repository before changing analytical methods.
@@ -127,9 +132,11 @@ Consult the existing research documentation and repository before changing analy
 
 APEX should produce technically accurate, visually distinctive and publication-quality figures.
 
-Use consistent team-inspired driver identities:
+Use accessible, consistent driver colors. In the existing Suzuka gallery:
 - VER: dark blue
 - NOR: orange
+
+Never hard-code these two drivers or this circuit into reusable algorithms.
 
 Each important figure should include:
 - Clear title and relevant context

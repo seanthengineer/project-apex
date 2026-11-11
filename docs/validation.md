@@ -31,3 +31,15 @@ Compare reasonable alternatives for corner entry, exit and downstream boundaries
 5. No causal attribution based only on observational telemetry.
 
 Automated CI validates code-level checks, not real-world scientific validity by itself.
+
+## M02 alignment and multi-lap research gates
+
+- **FastF1 source:** OpenF1 and FastF1 appear to expose the same tested observations; provider agreement is not independent evidence.
+- **Anchor leakage:** Official S1/S2/finish times used to fit Method E are constraints, not hold-out outcomes. Test at excluded timing lines and on independently selected laps/sessions.
+- **Local uncertainty:** Claude's M02a report estimated roughly 48 ms (1 sigma) pairwise internal alignment uncertainty in the initial case. Investigate local accuracy, correction stiffness, reference selection, incomplete feeds and reported 100–200 ms slow-corner steps separately. Do not label those steps "within" a 48 ms band without actual calculations.
+- **Geometry:** Test noisy samples, incomplete coverage, alternative trajectories and figure-eight crossover branch selection with synthetic known-answer tracks. Do not infer lateral racing lines from provider coordinates that appear track-snapped.
+- **Behaviour feature validity:** Check that apparent braking onset, minimum-speed location and throttle changes survive reasonable sampling and interpolation changes. Boolean Brake is not pressure; throttle is not drive torque.
+- **Analysis design:** Compare repeated within-driver, teammate, and cross-team laps, account for car/setup and condition confounding, and report clustering by driver/session/circuit. A pair of fast laps separated by 12 ms at the finish can have larger local differences, but only defensibly resolved differences can support empirical claims.
+- **Replication:** At least one other session/track type should challenge the method before generalization. Benchmark any Corner Influence Model against ordinary segment deltas.
+
+CI tests code, **not** the validity of inferred behaviour-performance relationships.
