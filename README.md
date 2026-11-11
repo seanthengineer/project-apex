@@ -37,6 +37,20 @@ See [research questions](docs/research-questions.md), [methodology](docs/methodo
 
 Plain-English explanations, provenance and limitations for every figure: **[figure gallery](assets/figures/README.md)**. These figures are descriptive. They make no claim about where or why time was gained.
 
+## Research chapter M02b: aligning laps in space and time
+
+Comparing two laps corner by corner needs **the time each lap passed the same physical point**. M02 found that FastF1's speed-integrated distance differs between cars, that its X/Y positions appear snapped to a common path, and that telemetry timestamps jitter by tens of milliseconds. M02b built and tested **Method E**, which fuses speed-integrated progression, a shared reference line and official sector timing, against six simpler methods.
+
+[![M02b synthetic study: delta error along a synthetic figure-eight lap, step-artefact comparison across seven methods, and section-time error against the length of a sampling gap.](docs/research/m02b/figures/m02b_synthetic_study.png)](docs/research/m02b/figures/m02b_synthetic_study.png)
+
+*Synthetic known-answer data. On a simulated figure-eight with realistic sampling, jitter and driven-line offsets, E-path (with the curvature-based path term) has the lowest error, the smallest slow-corner step artefacts and well-calibrated uncertainty (98% of held-out errors within 2σ).*
+
+[![M02b Suzuka evidence: held-out timing-line error by method, a paired bootstrap showing D more accurate than E-path, an error-correlation matrix, uncertainty coverage, sensitivity and smoothing grid.](docs/research/m02b/figures/m02b_suzuka_evidence.png)](docs/research/m02b/figures/m02b_suzuka_evidence.png)
+
+*Real telemetry, 2025 Suzuka qualifying: 100 laps from 20 drivers, leave-one-team-out (internal development validation only). Here the result reverses. The simpler Method D predicts withheld official timing lines better than E-path (SD 33.5 vs 39.7 ms; paired difference +6.1 ms, 95% CI [+1.2, +10.1]). E-path also shows a −23 ms S2 bias, an uncertainty model under-stated about 4×, and 100–200 ms slow-corner steps. **Corner-level time differences are not yet resolved, and the validation gate is not met.***
+
+**[M02b gallery and overview](docs/research/m02b/README.md)** · **[Full research report](docs/research/m02b/report.md)** · [Validation protocol (draft)](docs/m02-validation-protocol.md) · [Earlier M02 investigations](docs/research/m02-history/README.md)
+
 ## System architecture
 
 ```mermaid
@@ -67,7 +81,7 @@ flowchart TD
 | FastF1 session retrieval | Verified locally: 2025 Japanese GP qualifying, car and position feeds |
 | Exploratory telemetry figures | Published: [Suzuka 2025 VER vs NOR gallery](assets/figures/README.md) (not spatially aligned) |
 | Physics-informed kinematic utilities | Synthetic numerical prototypes; no validated real corner-time estimates |
-| M02 alignment | Claude-reported local diagnostics; Method E conditionally approved for prototyping only; not validated |
+| M02 alignment | **M02b complete as a development milestone:** Method E and baselines implemented in [`src/apex/alignment/`](src/apex/alignment/) with 57 tests; synthetic and Suzuka studies [documented](docs/research/m02b/README.md). **Not validated:** D outperformed E-path on real held-out timing lines; validation gate not met |
 | Study scope | Multi-lap behaviour-performance relationships, eventually across circuits |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
@@ -96,6 +110,9 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | [Architecture](docs/architecture.md) | Component boundaries and planned flow |
 | [Corner Influence Model specification](docs/corner-influence-model.md) | Proposed model and acceptance criteria |
 | [Validation protocol](docs/validation.md) | Verification and uncertainty requirements |
+| [**M02b research chapter**](docs/research/m02b/README.md) | Method E alignment: mathematics, code, tests, synthetic and Suzuka evidence, negative results |
+| [M02 validation protocol (draft)](docs/m02-validation-protocol.md) | Development/validation split, quality rules, timing tests |
+| [M02 history](docs/research/m02-history/README.md) | M02a geometry study, M02a.1 OpenF1 audit, M02b.0 dataset selection |
 | [Research limitations](docs/limitations.md) | Identifiability, sampling and causal caveats |
 | [Comparison reports](docs/comparative-reports.md) | Report design and maturity |
 | [Track-section sensitivity](docs/track-section-sensitivity.md) | Boundary sensitivity experiments |
@@ -119,7 +136,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 
 1. [x] Research direction, initial structure and approved theoretical framework
 2. [x] Verify access to a real FastF1 session and record data provenance
-3. [ ] Validate reusable spatial and timing alignment (M02) on appropriate clean laps
+3. [ ] Validate reusable spatial and timing alignment (M02). M02b prototype, tests and development studies are complete; independent validation is outstanding.
 4. [ ] Develop operational corner boundaries and observable behaviour descriptors
 5. [ ] Relate observed behaviours to validated segment-time outcomes across repeated laps
 6. [ ] Assess sensitivity, uncertainty and generalizability across circuit types

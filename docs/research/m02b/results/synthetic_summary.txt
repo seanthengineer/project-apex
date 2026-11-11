@@ -1,0 +1,59 @@
+Synthetic circuit: L=5504 m, v 88-313 km/h, slow zones (<126 km/h) 1253-4636 m region(s)
+
+[1] Per-lap results, 24 synthetic laps (truth known). ms.
+          rms     max  s1_sd  s1_mean  s2_sd  s2_mean
+method                                               
+A       205.3  1032.1   66.8    -93.6  125.7   -206.6
+B        37.8   441.1   41.8     -6.1   32.2    -12.4
+C        16.2    75.0   17.6      2.4   12.3     -5.3
+D        22.0   143.8   16.2      5.4   19.1     -4.9
+E-dist   10.2   134.6    9.4      2.2    7.9     -0.2
+E-path    7.7    91.4    9.5      2.3    7.9     -0.2
+E-time   15.0   144.4   13.6     -0.3   12.1      2.9
+E-dist uncertainty calibration: held-out |z|<1 0.71, |z|<2 0.98 (nominal 0.68/0.95); along-lap coverage 1sd 0.74, 2sd 0.95
+E-path uncertainty calibration: held-out |z|<1 0.71, |z|<2 0.98 (nominal 0.68/0.95); along-lap coverage 1sd 0.81, 2sd 0.99
+
+[2] Pairwise DeltaT error vs truth (12 independent pairs), ms:
+        rms_ms  max_ms  jump60_ms  slow_max_ms  fast_max_ms
+method                                                     
+A        135.4   380.6      262.2        380.6        277.7
+B         38.5   148.9      167.1        148.9         90.8
+C         26.2    69.2       78.6         65.1         67.7
+D         28.0    80.2       86.5         77.7         76.5
+E-dist    13.2    79.6      119.2         79.6         32.7
+E-path    10.3    44.0       50.1         44.0         27.3
+E-time    18.5    90.8      133.3         90.8         62.4
+
+[3] 200 m section-time error vs outage (both feeds), RMS over 5 seeds:
+                   gap_m  rms_err_ms  model_sd_ms
+location outage_s                                
+fast     0.0         0.0        13.0         13.7
+         0.5        43.5        33.0         13.6
+         1.0        87.0        62.9         13.4
+         1.5       130.6       131.4         13.2
+         2.0       174.1       240.3         12.7
+         3.0       261.1       321.9         13.0
+slow     0.0         0.0        16.1         12.1
+         0.5        12.2        19.9         12.3
+         1.0        24.5        44.6         12.5
+         1.5        36.7        84.1         12.9
+         2.0        48.9       122.7         13.2
+         3.0        73.4       112.4         13.7
+
+[4] E-dist lambda sensitivity (8 laps, S2 withheld):
+             rms_ms  s2_sd
+lam_c                     
+10000.0        12.5    9.4
+100000.0       10.6    8.8
+1000000.0      10.6    7.4
+10000000.0     12.0    4.8
+100000000.0    15.1    6.1
+
+[5] Lag misspecification (true 0.09 s), E-path RMS error ms:
+      slow  fast
+lag             
+0.00  24.8  11.0
+0.05  14.6   7.6
+0.09  11.7   6.6
+0.13  16.3   7.6
+0.18  27.2  10.8

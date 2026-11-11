@@ -1,0 +1,293 @@
+drv,team,lap,part,lap_time,eligible,reasons
+VER,Red Bull Racing,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+VER,Red Bull Racing,2,Q1,88.36,True,
+VER,Red Bull Racing,3,Q1,124.304,False,not IsAccurate; pit in/out lap
+VER,Red Bull Racing,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+VER,Red Bull Racing,5,Q1,87.943,True,
+VER,Red Bull Racing,6,Q1,110.649,False,not IsAccurate; pit in/out lap
+VER,Red Bull Racing,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+VER,Red Bull Racing,8,Q2,87.502,True,
+VER,Red Bull Racing,9,Q2,124.397,False,not IsAccurate; pit in/out lap
+VER,Red Bull Racing,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+VER,Red Bull Racing,11,Q2,97.873,False,not IsAccurate; pit in/out lap
+VER,Red Bull Racing,12,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+VER,Red Bull Racing,13,Q3,87.278,True,
+VER,Red Bull Racing,14,Q3,102.881,False,not IsAccurate; pit in/out lap
+VER,Red Bull Racing,15,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+VER,Red Bull Racing,16,Q3,86.983,True,
+VER,Red Bull Racing,17,Q3,122.472,False,not IsAccurate; pit in/out lap
+NOR,McLaren,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+NOR,McLaren,2,Q1,88.233,True,
+NOR,McLaren,3,Q1,119.499,True,
+NOR,McLaren,4,Q1,126.988,True,
+NOR,McLaren,5,Q1,87.845,True,
+NOR,McLaren,6,Q1,121.584,False,not IsAccurate; pit in/out lap
+NOR,McLaren,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+NOR,McLaren,8,Q2,87.146,True,
+NOR,McLaren,9,Q2,121.019,False,not IsAccurate; pit in/out lap
+NOR,McLaren,10,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event
+NOR,McLaren,11,Q3,87.519,True,
+NOR,McLaren,12,Q3,105.346,False,not IsAccurate; pit in/out lap
+NOR,McLaren,13,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+NOR,McLaren,14,Q3,86.995,True,
+NOR,McLaren,15,Q3,119.921,False,not IsAccurate; pit in/out lap
+PIA,McLaren,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+PIA,McLaren,2,Q1,88.143,True,
+PIA,McLaren,3,Q1,129.119,False,not IsAccurate; pit in/out lap
+PIA,McLaren,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+PIA,McLaren,5,Q1,87.687,True,
+PIA,McLaren,6,Q1,126.893,False,not IsAccurate; pit in/out lap
+PIA,McLaren,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+PIA,McLaren,8,Q2,87.613,True,
+PIA,McLaren,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+PIA,McLaren,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+PIA,McLaren,11,Q2,87.507,True,
+PIA,McLaren,12,Q2,121.585,False,not IsAccurate; pit in/out lap
+PIA,McLaren,13,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+PIA,McLaren,14,Q3,87.052,True,
+PIA,McLaren,15,Q3,114.379,False,not IsAccurate; pit in/out lap
+PIA,McLaren,16,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+PIA,McLaren,17,Q3,87.027,True,
+PIA,McLaren,18,Q3,122.552,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+LEC,Ferrari,2,Q1,88.571,True,
+LEC,Ferrari,3,Q1,127.688,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,4,Q1,,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,5,Q1,87.92,True,
+LEC,Ferrari,6,Q1,115.402,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+LEC,Ferrari,8,Q2,87.866,True,
+LEC,Ferrari,9,Q2,117.074,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+LEC,Ferrari,11,Q2,87.6,True,
+LEC,Ferrari,12,Q2,116.367,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,13,Q2,,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,14,Q2,87.555,True,
+LEC,Ferrari,15,Q2,109.178,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,16,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+LEC,Ferrari,17,Q3,87.299,True,
+LEC,Ferrari,18,Q3,105.787,False,not IsAccurate; pit in/out lap
+LEC,Ferrari,19,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+LEC,Ferrari,20,Q3,87.472,True,
+LEC,Ferrari,21,Q3,,False,not IsAccurate; pit in/out lap
+RUS,Mercedes,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+RUS,Mercedes,2,Q1,88.201,True,
+RUS,Mercedes,3,Q1,125.046,False,not IsAccurate; pit in/out lap
+RUS,Mercedes,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+RUS,Mercedes,5,Q1,87.843,True,
+RUS,Mercedes,6,Q1,113.876,False,not IsAccurate; pit in/out lap
+RUS,Mercedes,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+RUS,Mercedes,8,Q2,87.4,True,
+RUS,Mercedes,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+RUS,Mercedes,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+RUS,Mercedes,11,Q2,111.6,False,not IsAccurate; pit in/out lap
+RUS,Mercedes,12,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+RUS,Mercedes,13,Q3,87.318,True,
+RUS,Mercedes,14,Q3,112.856,False,not IsAccurate; pit in/out lap
+RUS,Mercedes,15,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+RUS,Mercedes,16,Q3,87.504,True,
+RUS,Mercedes,17,Q3,,False,not IsAccurate; pit in/out lap
+ANT,Mercedes,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+ANT,Mercedes,2,Q1,89.117,True,
+ANT,Mercedes,3,Q1,121.369,False,not IsAccurate; pit in/out lap
+ANT,Mercedes,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ANT,Mercedes,5,Q1,87.968,True,
+ANT,Mercedes,6,Q1,122.858,False,not IsAccurate; pit in/out lap
+ANT,Mercedes,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ANT,Mercedes,8,Q2,87.902,True,
+ANT,Mercedes,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ANT,Mercedes,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+ANT,Mercedes,11,Q2,87.639,True,
+ANT,Mercedes,12,Q2,128.824,False,not IsAccurate; pit in/out lap
+ANT,Mercedes,13,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ANT,Mercedes,14,Q3,88.222,True,
+ANT,Mercedes,15,Q3,115.23,False,not IsAccurate; pit in/out lap
+ANT,Mercedes,16,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ANT,Mercedes,17,Q3,87.555,True,
+ANT,Mercedes,18,Q3,,False,not IsAccurate; pit in/out lap
+HAD,Racing Bulls,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+HAD,Racing Bulls,2,Q1,89.203,True,
+HAD,Racing Bulls,3,Q1,112.937,False,not IsAccurate; pit in/out lap
+HAD,Racing Bulls,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAD,Racing Bulls,5,Q1,88.278,True,
+HAD,Racing Bulls,6,Q1,110.266,False,not IsAccurate; pit in/out lap
+HAD,Racing Bulls,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAD,Racing Bulls,8,Q2,87.978,True,
+HAD,Racing Bulls,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAD,Racing Bulls,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+HAD,Racing Bulls,11,Q2,87.775,True,
+HAD,Racing Bulls,12,Q2,123.912,False,not IsAccurate; pit in/out lap
+HAD,Racing Bulls,13,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAD,Racing Bulls,14,Q3,87.871,True,
+HAD,Racing Bulls,15,Q3,107.803,False,not IsAccurate; pit in/out lap
+HAD,Racing Bulls,16,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAD,Racing Bulls,17,Q3,87.569,True,
+HAD,Racing Bulls,18,Q3,,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+HAM,Ferrari,2,Q1,89.167,True,
+HAM,Ferrari,3,Q1,102.604,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAM,Ferrari,5,Q1,88.34,True,
+HAM,Ferrari,6,Q1,129.492,True,
+HAM,Ferrari,7,Q1,123.77,True,
+HAM,Ferrari,8,Q1,87.942,True,
+HAM,Ferrari,9,Q1,121.902,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAM,Ferrari,11,Q2,87.808,True,
+HAM,Ferrari,12,Q2,114.882,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,13,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+HAM,Ferrari,14,Q2,87.61,True,
+HAM,Ferrari,15,Q2,130.422,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,16,Q2,,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,17,Q2,104.61,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,18,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAM,Ferrari,19,Q3,87.668,True,
+HAM,Ferrari,20,Q3,104.765,False,not IsAccurate; pit in/out lap
+HAM,Ferrari,21,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HAM,Ferrari,22,Q3,87.61,True,
+HAM,Ferrari,23,Q3,,False,not IsAccurate; pit in/out lap
+ALB,Williams,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+ALB,Williams,2,Q1,88.744,True,
+ALB,Williams,3,Q1,109.214,False,not IsAccurate; pit in/out lap
+ALB,Williams,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALB,Williams,5,Q1,88.218,True,
+ALB,Williams,6,Q1,125.582,False,not IsAccurate; pit in/out lap
+ALB,Williams,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALB,Williams,8,Q2,87.783,True,
+ALB,Williams,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALB,Williams,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+ALB,Williams,11,Q2,94.988,False,not IsAccurate; pit in/out lap
+ALB,Williams,12,Q2,130.02,False,not IsAccurate; pit in/out lap
+ALB,Williams,13,Q2,87.832,True,
+ALB,Williams,14,Q2,119.818,False,not IsAccurate; pit in/out lap
+ALB,Williams,15,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALB,Williams,16,Q3,88.106,True,
+ALB,Williams,17,Q3,106.269,False,not IsAccurate; pit in/out lap
+ALB,Williams,18,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALB,Williams,19,Q3,87.615,True,
+ALB,Williams,20,Q3,,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+BEA,Haas F1 Team,2,Q1,89.434,True,
+BEA,Haas F1 Team,3,Q1,101.925,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BEA,Haas F1 Team,5,Q1,88.327,True,
+BEA,Haas F1 Team,6,Q1,102.319,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BEA,Haas F1 Team,8,Q1,88.228,True,
+BEA,Haas F1 Team,9,Q1,116.665,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BEA,Haas F1 Team,11,Q2,88.146,True,
+BEA,Haas F1 Team,12,Q2,114.732,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,13,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+BEA,Haas F1 Team,14,Q2,87.711,True,
+BEA,Haas F1 Team,15,Q2,123.25,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,16,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BEA,Haas F1 Team,17,Q3,88.09,True,
+BEA,Haas F1 Team,18,Q3,104.176,False,not IsAccurate; pit in/out lap
+BEA,Haas F1 Team,19,Q3,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BEA,Haas F1 Team,20,Q3,87.867,True,
+BEA,Haas F1 Team,21,Q3,,False,not IsAccurate; pit in/out lap
+GAS,Alpine,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+GAS,Alpine,2,Q1,88.771,True,
+GAS,Alpine,3,Q1,121.004,False,not IsAccurate; pit in/out lap
+GAS,Alpine,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+GAS,Alpine,5,Q1,88.186,True,
+GAS,Alpine,6,Q1,123.491,False,not IsAccurate; pit in/out lap
+GAS,Alpine,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+GAS,Alpine,8,Q2,87.98,True,
+GAS,Alpine,9,Q2,123.911,False,not IsAccurate; pit in/out lap
+GAS,Alpine,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+GAS,Alpine,11,Q2,87.822,True,
+GAS,Alpine,12,Q2,121.972,False,not IsAccurate; pit in/out lap
+SAI,Williams,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+SAI,Williams,2,Q1,89.523,True,
+SAI,Williams,3,Q1,125.72,True,
+SAI,Williams,4,Q1,126.745,True,
+SAI,Williams,5,Q1,88.563,True,
+SAI,Williams,6,Q1,103.097,False,not IsAccurate; pit in/out lap
+SAI,Williams,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+SAI,Williams,8,Q1,88.209,True,
+SAI,Williams,9,Q1,112.086,False,not IsAccurate; pit in/out lap
+SAI,Williams,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+SAI,Williams,11,Q2,88.054,True,
+SAI,Williams,12,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; missing official timing event; zero-filled samples inside lap
+SAI,Williams,13,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+SAI,Williams,14,Q2,87.836,True,
+SAI,Williams,15,Q2,125.174,False,not IsAccurate; pit in/out lap
+ALO,Aston Martin,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+ALO,Aston Martin,2,Q1,89.089,True,
+ALO,Aston Martin,3,Q1,119.034,False,not IsAccurate; pit in/out lap
+ALO,Aston Martin,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALO,Aston Martin,5,Q1,88.337,True,
+ALO,Aston Martin,6,Q1,126.177,False,not IsAccurate; pit in/out lap
+ALO,Aston Martin,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+ALO,Aston Martin,8,Q2,88.118,True,
+ALO,Aston Martin,9,Q2,,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap
+ALO,Aston Martin,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+ALO,Aston Martin,11,Q2,87.897,True,
+ALO,Aston Martin,12,Q2,126.564,False,not IsAccurate; pit in/out lap
+LAW,Racing Bulls,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+LAW,Racing Bulls,2,Q1,89.007,True,
+LAW,Racing Bulls,3,Q1,111.323,False,not IsAccurate; pit in/out lap
+LAW,Racing Bulls,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+LAW,Racing Bulls,5,Q1,88.554,True,
+LAW,Racing Bulls,6,Q1,115.848,False,not IsAccurate; pit in/out lap
+LAW,Racing Bulls,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+LAW,Racing Bulls,8,Q2,88.283,True,
+LAW,Racing Bulls,9,Q2,107.042,False,not IsAccurate; pit in/out lap
+LAW,Racing Bulls,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+LAW,Racing Bulls,11,Q2,87.906,True,
+LAW,Racing Bulls,12,Q2,120.765,False,not IsAccurate; pit in/out lap
+TSU,Red Bull Racing,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+TSU,Red Bull Racing,2,Q1,88.654,True,
+TSU,Red Bull Racing,3,Q1,126.515,False,not IsAccurate; pit in/out lap
+TSU,Red Bull Racing,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+TSU,Red Bull Racing,5,Q1,87.967,True,
+TSU,Red Bull Racing,6,Q1,126.166,False,not IsAccurate; pit in/out lap
+TSU,Red Bull Racing,7,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+TSU,Red Bull Racing,8,Q2,88.154,True,
+TSU,Red Bull Racing,9,Q2,116.727,False,not IsAccurate; pit in/out lap
+TSU,Red Bull Racing,10,Q2,,False,not IsAccurate; pit in/out lap; missing official timing event
+TSU,Red Bull Racing,11,Q2,88.0,True,
+TSU,Red Bull Racing,12,Q2,122.537,False,not IsAccurate; pit in/out lap
+HUL,Kick Sauber,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+HUL,Kick Sauber,2,Q1,89.512,True,
+HUL,Kick Sauber,3,Q1,113.868,False,not IsAccurate; pit in/out lap
+HUL,Kick Sauber,4,Q1,140.001,False,not IsAccurate; pit in/out lap
+HUL,Kick Sauber,5,Q1,88.857,True,
+HUL,Kick Sauber,6,Q1,108.315,False,not IsAccurate; pit in/out lap
+HUL,Kick Sauber,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+HUL,Kick Sauber,8,Q1,88.57,True,
+HUL,Kick Sauber,9,Q1,117.236,False,not IsAccurate; pit in/out lap
+BOR,Kick Sauber,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+BOR,Kick Sauber,2,Q1,89.361,True,
+BOR,Kick Sauber,3,Q1,115.307,False,not IsAccurate; pit in/out lap
+BOR,Kick Sauber,4,Q1,139.461,False,not IsAccurate; pit in/out lap
+BOR,Kick Sauber,5,Q1,88.768,True,
+BOR,Kick Sauber,6,Q1,113.399,False,not IsAccurate; pit in/out lap
+BOR,Kick Sauber,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+BOR,Kick Sauber,8,Q1,88.622,True,
+BOR,Kick Sauber,9,Q1,128.065,False,not IsAccurate; pit in/out lap
+OCO,Haas F1 Team,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+OCO,Haas F1 Team,2,Q1,89.724,True,
+OCO,Haas F1 Team,3,Q1,107.971,False,not IsAccurate; pit in/out lap
+OCO,Haas F1 Team,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+OCO,Haas F1 Team,5,Q1,88.901,True,
+OCO,Haas F1 Team,6,Q1,108.93,False,not IsAccurate; pit in/out lap
+OCO,Haas F1 Team,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+OCO,Haas F1 Team,8,Q1,88.696,True,
+OCO,Haas F1 Team,9,Q1,116.392,False,not IsAccurate; pit in/out lap
+DOO,Alpine,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+DOO,Alpine,2,Q1,89.803,True,
+DOO,Alpine,3,Q1,115.301,False,not IsAccurate; pit in/out lap
+DOO,Alpine,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+DOO,Alpine,5,Q1,88.877,True,
+DOO,Alpine,6,Q1,104.679,False,not IsAccurate; pit in/out lap
+DOO,Alpine,7,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+DOO,Alpine,8,Q1,89.024,True,
+DOO,Alpine,9,Q1,118.392,False,not IsAccurate; pit in/out lap
+STR,Aston Martin,1,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event
+STR,Aston Martin,2,Q1,89.271,True,
+STR,Aston Martin,3,Q1,121.584,False,not IsAccurate; pit in/out lap
+STR,Aston Martin,4,Q1,,False,not IsAccurate; pit in/out lap; missing official timing event; zero-filled samples inside lap
+STR,Aston Martin,5,Q1,136.839,False,not IsAccurate; pit in/out lap
