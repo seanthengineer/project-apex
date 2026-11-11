@@ -45,7 +45,7 @@ python scripts/m02b_anchor_noise.py
 python scripts/m02b_figures.py
 ```
 
-Outputs go to the git-ignored `outputs/generated/m02b/`. Reviewed copies are preserved in `docs/research/m02b/`.
+Outputs go to the git-ignored `outputs/generated/m02b/`. The reviewed result tables, complete report and research figures are preserved in the [M02b archive](research/m02b/README.md); figures can be viewed there without rerunning the experiment.
 
 ## Data practices
 

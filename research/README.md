@@ -1,8 +1,8 @@
 # Research foundation
 
-This directory holds the theoretical framework, verified bibliography, research questions, and methodology notes.
+This directory holds the physical theory behind APEX, especially cornering dynamics, tyres, aerodynamics and vehicle control. The [approved theoretical framework](theoretical-framework/README.md) is a reference for the engineering work. The current [research question](../docs/research-questions.md) is narrower: the performance differences between laps at decisive qualifying boundaries.
 
-## Guiding theoretical question
+## Original guiding theory question
 
 How do the coupled principles of vehicle dynamics, tire mechanics, aerodynamic loading, and driver control govern corner-entry, mid-corner, and corner-exit performance in Formula 1, and how do these interactions influence optimal racing trajectories, longitudinal and lateral acceleration, vehicle stability, and time differences into subsequent track sections?
 
@@ -17,4 +17,4 @@ How do the coupled principles of vehicle dynamics, tire mechanics, aerodynamic l
 
 **Source policy:** Verify citations from primary sources. Label simplifications and assumptions. Avoid treating inferred causal explanations as measured facts.
 
-The theory is being developed separately and has **not yet** been incorporated or validated here.
+The theoretical framework is an approved literature synthesis, not a validated model of a particular F1 car. It informs the proposed numerical methods, but does not establish the accuracy of the [M02b alignment results](../docs/research/m02b/README.md).

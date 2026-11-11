@@ -50,7 +50,7 @@ Use "associated with" or "consistent with" unless a credible causal design suppo
 
 ### Current implementation
 
-Small generic numerical utilities may support the workflow before FastF1 session ingestion. These are **not yet empirical F1 findings**.
+The repository contains tested numerical utilities and the M02b alignment library, with synthetic tests and a Suzuka development study. These are **not validated corner-performance findings**. See the [M02b report](research/m02b/report.md) for what the implementation currently supports.
 
 ## M02 method and source decision, November 2026
 

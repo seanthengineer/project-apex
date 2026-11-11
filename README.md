@@ -19,7 +19,7 @@ Qualifying battles are often decided by hundredths of a second: pole position, t
 | **B. Q3 advancement** | Last through vs first eliminated (normally P10 vs P11) | Q2 laps |
 | **C. Q2 advancement** | Last through vs first eliminated (normally P15 vs P16) | Q1 laps |
 
-Battles are defined from the **official qualifying classification**, not post-penalty grids. Format changes, deleted laps and interruptions are handled by rule.
+The planned battle-selection logic will use official qualifying results, not post-penalty starting grids. It will need to account for changing formats, deleted laps and interrupted sessions. **Battle discovery has not been implemented yet.**
 
 **The research focus is narrower; the engineering ambition is unchanged.** APEX still treats each of these as a research problem in its own right:
 - spatial and temporal alignment of laps;
