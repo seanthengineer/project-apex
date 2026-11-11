@@ -1,26 +1,48 @@
 # PROJECT APEX
 
-**Physics-informed Formula 1 cornering behaviour and lap-time performance | Python · FastF1 · numerical methods**
+**Decisive Qualifying Margins: physics-informed analysis of the Formula 1 qualifying battles that decide pole and elimination | Python · FastF1 · numerical methods**
 
-> **Research-stage engineering project.** Real FastF1 acquisition and exploratory visualization are established. Spatially aligned corner-time estimates and the proposed Corner Influence Model are **not yet validated**.
+> **Research-stage engineering project.**
+> - **Established:** real FastF1 acquisition, exploratory visualisation, and a completed, tested alignment research milestone ([M02b](docs/research/m02b/README.md)).
+> - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
+> - **Claimed:** no performance findings.
 
-## The idea
+## The question
 
-Project APEX has **two connected research aims**. The **primary aim** is to investigate how observable cornering behaviours relate to lap-time performance through corners and downstream sections. The **secondary aim** is to describe those behaviours, including braking status, entry/minimum/exit speed, throttle progression and gear selection.
+Qualifying battles are often decided by hundredths of a second: pole position, the last place into Q3, the last place into Q2. **Project APEX investigates those decisive margins** ([D-009](docs/decision-log.md#d-009-decisive-qualifying-margins-11-november-2026), November 2026).
 
-**Primary research question:** How do observable differences in braking, corner speed and acceleration relate to lap-time performance through corners and subsequent track sections, and how robust are these relationships across laps, drivers, cars and circuits?
+**Primary research question:** How do observable differences in braking, corner speed, throttle application and acceleration relate to performance differences between Formula 1 qualifying laps at critical competitive boundaries?
 
-We will distinguish *observed behaviour* from an intrinsic driver's *style*, and association from causation. Differences between teams combine vehicle and driver influences that public telemetry cannot uniquely separate. APEX will use multiple clean laps, defensible alignment and uncertainty-aware reporting before claiming performance relationships. Originality is a research goal, not an established discovery.
+| Battle | Comparison | Laps |
+|---|---|---|
+| **A. Pole position** | P1 vs P2 | Deciding Q3 laps |
+| **B. Q3 advancement** | Last through vs first eliminated (normally P10 vs P11) | Q2 laps |
+| **C. Q2 advancement** | Last through vs first eliminated (normally P15 vs P16) | Q1 laps |
+
+Battles are defined from the **official qualifying classification**, not post-penalty grids. Format changes, deleted laps and interruptions are handled by rule.
+
+**The research focus is narrower; the engineering ambition is unchanged.** APEX still treats each of these as a research problem in its own right:
+- spatial and temporal alignment of laps;
+- uncertainty quantification;
+- statistical analysis across many laps;
+- independent validation and computational performance.
+
+It also benchmarks every sophisticated method against simpler baselines. M02b is the precedent: a simpler method won on real data.
 
 ## Research design
 
-- **Primary outcomes:** validated elapsed-time differences through defined corners and connected track sections, including downstream checkpoints.
-- **Behavioural context:** speed, braking status, throttle, gear and appropriately qualified kinematic proxies.
-- **Comparison groups:** repeated laps from one driver, comparable same-team laps, and cross-team laps with explicit vehicle/setup confounding.
-- **Generality:** apply the method across different circuits and corner types; select cases for data quality rather than choosing drivers first.
-- **Acceptance:** held-out timing validation, segment-boundary sensitivity, meaningful effect sizes and comparisons against simpler baselines.
+- **Primary outcome:** elapsed-time differences between the deciding laps, through defined corner and connected sections. Only differences the alignment **resolves** are interpreted.
+- **Behavioural context:** speed, braking status (on/off, not pressure), throttle, gear and qualified kinematic proxies, around resolved sections.
+- **Two tiers of data:**
+  - broad historical qualifying data to identify, rank and contextualise battles, and to validate methods and uncertainty;
+  - detailed analysis of selected battles.
+- **Scientific boundaries:**
+  - a small official gap does not prove that a particular corner decided the result;
+  - observable differences, modelled local time differences and causal explanations are kept distinct;
+  - cross-team differences are not attributed to driver skill alone;
+  - originality is a research goal, not an established discovery.
 
-See [research questions](docs/research-questions.md), [methodology](docs/methodology.md), and [validation](docs/validation.md).
+See [research questions](docs/research-questions.md), [methodology](docs/methodology.md), [validation](docs/validation.md) and the [engineering decision log](docs/decision-log.md). The decision log records how APEX evolved from a broad cornering study (D-007) through the M02 alignment research to this focus.
 
 ## Initial exploratory example: Suzuka 2025 qualifying, VER vs NOR
 
@@ -55,6 +77,8 @@ Comparing two laps corner by corner needs **the time each lap passed the same ph
 
 ```mermaid
 flowchart TD
+    Q[Official qualifying classification] --> S[Identify decisive battles: pole, Q3 cut, Q2 cut]
+    S --> A
     A[FastF1 session data] --> B[Inspect provenance and channel availability]
     B --> C[Align laps to a common track reference]
     C --> D[Define comparable corner sections]
@@ -82,7 +106,7 @@ flowchart TD
 | Exploratory telemetry figures | Published: [Suzuka 2025 VER vs NOR gallery](assets/figures/README.md) (not spatially aligned) |
 | Physics-informed kinematic utilities | Synthetic numerical prototypes; no validated real corner-time estimates |
 | M02 alignment | **M02b complete as a development milestone:** Method E and baselines implemented in [`src/apex/alignment/`](src/apex/alignment/) with 57 tests; synthetic and Suzuka studies [documented](docs/research/m02b/README.md). **Not validated:** D outperformed E-path on real held-out timing lines; validation gate not met |
-| Study scope | Multi-lap behaviour-performance relationships, eventually across circuits |
+| Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context. **Battle analysis not yet implemented** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -104,7 +128,8 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | Section | Contents |
 | --- | --- |
 | [Theoretical framework](research/theoretical-framework/README.md) | Approved Word master and source-verification limitations |
-| [Research question and hypotheses](docs/research-questions.md) | Dual research aims and testable comparisons |
+| [**Engineering decision log**](docs/decision-log.md) | How and why APEX evolved: initial concept, D-007, D-008, M02b, D-009 |
+| [Research question and hypotheses](docs/research-questions.md) | Decisive Qualifying Margins question, battle categories, retained earlier hypotheses |
 | [Methodology](docs/methodology.md) | Processing design, units and comparisons |
 | [Data dictionary](docs/data-dictionary.md) | Available, derived and unavailable signals |
 | [Architecture](docs/architecture.md) | Component boundaries and planned flow |
@@ -136,11 +161,15 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 
 1. [x] Research direction, initial structure and approved theoretical framework
 2. [x] Verify access to a real FastF1 session and record data provenance
-3. [ ] Validate reusable spatial and timing alignment (M02). M02b prototype, tests and development studies are complete; independent validation is outstanding.
-4. [ ] Develop operational corner boundaries and observable behaviour descriptors
-5. [ ] Relate observed behaviours to validated segment-time outcomes across repeated laps
-6. [ ] Assess sensitivity, uncertainty and generalizability across circuit types
-7. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
-8. [ ] Publish repeatable analyses, visualizations and an evidence-backed technical report
+3. [x] M02b: alignment prototype (Method E), baselines, tests and development studies, preserved with negative results
+4. [x] Approve the research focus on Decisive Qualifying Margins (D-009)
+5. [ ] Validate reusable spatial and timing alignment, including resolving power, on independent sessions
+6. [ ] Identify and rank decisive qualifying battles from official classifications
+7. [ ] Develop operational corner boundaries and observable behaviour descriptors
+8. [ ] Analyse selected battles section by section with resolved uncertainty, against simpler baselines
+9. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
+10. [ ] Publish repeatable analyses, visualisations and an evidence-backed technical report
+
+*Items 5–10 are planned. Each requires a separately authorised milestone.*
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**

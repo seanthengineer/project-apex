@@ -1,6 +1,9 @@
 # Methodology | Working research plan
 
-**Status:** Design specification. Real Suzuka acquisition and exploratory figures are established; M02a/M02a.1 diagnostics were reported locally by the coding assistant. Validated alignment, corner extraction and empirical performance analysis remain pending.
+**Status:** Design specification.
+- **Established:** real Suzuka acquisition and exploratory figures; the M02a and M02a.1 diagnostics ([archived](research/m02-history/README.md)); the M02b alignment prototype and its development studies ([M02b](research/m02b/README.md)).
+- **Pending:** validated alignment, corner extraction and empirical performance analysis.
+- **Current research direction:** Decisive Qualifying Margins ([D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)); see §9. Sections 1–8 describe the general analysis method, which still applies.
 
 ## 1. Select observations to answer two linked questions
 
@@ -58,3 +61,44 @@ Use **FastF1** as the primary provider. The reported M02a.1 comparison found mat
 **Analysis design:** Relate valid behaviour features to validated segment-time outcomes across repeated laps. Account for correlated observations within driver/session/circuit when estimating confidence. Comparisons may show association; they cannot uniquely identify car versus driver causes.
 
 **Precision boundary:** Preliminary diagnostics reported approximately 48 ms (1 sigma) pairwise timing-alignment uncertainty between sector anchors for one Suzuka case. This is not an independently audited or universal error bar. Report local effects only where their uncertainty permits defensible interpretation.
+
+**M02b update (development data only).** Method E was implemented and tested ([report](research/m02b/report.md)):
+- On Suzuka, simpler Method D predicted withheld official timing lines more accurately: SD 33.5 vs 39.7 ms; paired difference +6.1 ms, 95% CI [+1.2, +10.1].
+- E-path showed an unexplained −23 ms S2 bias.
+- Its model uncertainty was under-stated about 4× until an empirical ~40 ms term was added.
+- The driver-clustered pairwise held-out SD was about 54 ms.
+- Slow-corner steps of 100–200 ms remain unresolved.
+
+Neither method is validated, and the validation gate is not met.
+
+## 9. Decisive Qualifying Margins (D-009, November 2026)
+
+The approved research focus applies the method above to **consequential qualifying battles**. This section records design intent only; nothing here is implemented yet.
+
+**Battle definition.**
+- **Categories:**
+  - A: pole, P1 vs P2 (Q3).
+  - B: Q3 advancement, last through vs first out of Q2 (normally P10 vs P11).
+  - C: Q2 advancement, last through vs first out of Q1 (normally P15 vs P16 with 20 entrants).
+- **Positions** come from the official qualifying classification and session results, not post-penalty grids.
+- **Laps** are the ones that set the deciding times in the relevant segment.
+- **Season formats** (number of entrants and eliminations, sprint weekends) are handled by rule, not by hand.
+- **Exclude and record** a battle when deciding laps are deleted, interrupted (red flag), affected by non-green status or missing telemetry.
+
+**Two tiers of data.**
+1. *Context and validation data:* many qualifying laps across sessions and circuits. Used to rank battles by margin, estimate alignment error and uncertainty from held-out timing lines, and describe variability.
+2. *Detailed investigations:* selected battles, analysed section by section with resolved uncertainty.
+
+**Selection integrity.** Battles are chosen by documented rules: margin, category, data quality. They are never chosen because a result looks interesting. Report every analysed battle.
+
+**Analysis per battle.**
+- Official lap and sector differences (exact).
+- Aligned section ΔT with uncertainty (estimated), interpreted only where resolved.
+- Observable behaviour around resolved sections (descriptive).
+- Confounders: different cars, tyre age and freshness, track evolution between runs, tow and traffic, and the Q segment.
+
+**Interpretation.**
+- A small official gap does not show where the result was decided.
+- Section differences are associations.
+- Cross-team differences mix car and driver effects.
+- Within-team battles reduce, but do not remove, machinery differences.

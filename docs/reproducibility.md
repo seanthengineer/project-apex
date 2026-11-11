@@ -1,6 +1,9 @@
 # Reproducibility guide
 
-**Maturity:** Environment and code-level checks can be reproduced. Real F1 session analyses have not yet been demonstrated.
+**Maturity:**
+- Environment and code-level checks can be reproduced.
+- The M01 exploratory figures and the M02b development studies can be reproduced from documented commands (below).
+- No validated empirical F1 finding exists yet.
 
 ## Requirements
 
@@ -26,7 +29,23 @@ py -3.13 -m venv .venv
 
 A future report must provide exact year/event/session, lap IDs, FastF1 and dependency versions, channel availability, preprocessing steps, spatial reference, segment boundaries, code version, and the command that generated the report.
 
-**Current limitation:** The first live FastF1 data retrieval and end-to-end empirical report are still pending.
+**Current status:**
+- Live FastF1 retrieval works for 2025 Japanese GP qualifying.
+- No validated end-to-end empirical report exists yet.
+
+### Reproduce M02b (alignment research)
+
+From the repository root with the environment above. The details, expected outputs and run times are in [M02b report §11](research/m02b/report.md#11-reproducibility).
+
+```powershell
+python -m pytest -q                          # 77 tests
+python scripts/m02b_synthetic_study.py       # no F1 data needed; deterministic
+python scripts/m02b_suzuka_development.py    # needs the cached 2025 Japanese GP Q; ~47 min
+python scripts/m02b_anchor_noise.py
+python scripts/m02b_figures.py
+```
+
+Outputs go to the git-ignored `outputs/generated/m02b/`. Reviewed copies are preserved in `docs/research/m02b/`.
 
 ## Data practices
 

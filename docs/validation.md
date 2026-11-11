@@ -37,9 +37,26 @@ Automated CI validates code-level checks, not real-world scientific validity by 
 - **FastF1 source:** OpenF1 and FastF1 appear to expose the same tested observations; provider agreement is not independent evidence.
 - **Anchor leakage:** Official S1/S2/finish times used to fit Method E are constraints, not hold-out outcomes. Test at excluded timing lines and on independently selected laps/sessions.
 - **Local uncertainty:** The M02a report estimated roughly 48 ms (1 sigma) pairwise internal alignment uncertainty in the initial case. Investigate local accuracy, correction stiffness, reference selection, incomplete feeds and reported 100–200 ms slow-corner steps separately. Do not label those steps "within" a 48 ms band without actual calculations.
+- **M02b outcome (development data, leave-one-team-out):** details in [M02b report](research/m02b/report.md).
+  - Method D beat E-path at withheld official timing lines.
+  - The E-path model uncertainty was under-stated about 4× on real data, despite good synthetic calibration.
+  - Slow-corner steps persisted.
+  - Validation sessions remain **undownloaded**, and the [protocol](m02-validation-protocol.md) gate is **not met**.
 - **Geometry:** Test noisy samples, incomplete coverage, alternative trajectories and figure-eight crossover branch selection with synthetic known-answer tracks. Do not infer lateral racing lines from provider coordinates that appear track-snapped.
 - **Behaviour feature validity:** Check that apparent braking onset, minimum-speed location and throttle changes survive reasonable sampling and interpolation changes. Boolean Brake is not pressure; throttle is not drive torque.
 - **Analysis design:** Compare repeated within-driver, teammate, and cross-team laps, account for car/setup and condition confounding, and report clustering by driver/session/circuit. A pair of fast laps separated by 12 ms at the finish can have larger local differences, but only defensibly resolved differences can support empirical claims.
 - **Replication:** At least one other session/track type should challenge the method before generalization. Benchmark any Corner Influence Model against ordinary segment deltas.
 
 CI tests code, **not** the validity of inferred behaviour-performance relationships.
+
+## Decisive Qualifying Margins: validation requirements (D-009)
+
+1. **Battle definitions** are checked against the official qualifying classification: segment, positions, eliminated drivers and deleted laps. The checks must cover format edge cases, such as a different number of entrants and eliminations, or sprint weekends.
+2. **The deciding laps' official lap and sector times are reproduced exactly** by the reconstruction. This is a consistency check, not evidence of accuracy between timing lines.
+3. **Resolving power comes from many laps, not from the battle itself:**
+   - a single battle is one lap pair;
+   - alignment error and uncertainty coverage are estimated from held-out timing lines across many laps and sessions;
+   - those estimates are then applied to the battle's sections.
+4. **A section difference is "resolved" only when** it exceeds the calibrated uncertainty and both laps pass section quality. Otherwise it is reported as unresolved.
+5. **Comparisons against baselines** (e.g. Method D and plain official sector deltas) are mandatory before any more complex method's battle-level result is preferred.
+6. **Selection integrity:** battles are chosen by pre-stated rules, and every analysed battle is reported.
