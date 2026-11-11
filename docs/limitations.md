@@ -13,3 +13,14 @@
 9. **Novelty:** A custom metric is not a validated new scientific discovery until baseline comparison and prior-art checks are complete.
 
 Every report must state which limitations materially affect its conclusions.
+
+## Scope-specific limits, November 2026
+
+- **Behaviour versus intrinsic style:** Public streams describe selected actions and speeds under specific cars/conditions. Single-lap differences cannot establish a stable, innate driver technique.
+- **Car versus driver:** Within-driver repeated laps reduce identity confounding but change with fuel, tyres and track; teammate laps may differ in setup; cross-team laps mix car and driver. Do not imply a unique cause.
+- **Position feed:** The initial M02a report found X/Y positions nearly coincident across drivers. Common-provider-path snapping is a hypothesis, not independently verified, and lateral racing lines cannot be inferred reliably from this evidence.
+- **Precision:** Reported 48 ms pairwise alignment uncertainty is provisional and case-specific. Calibrated official-sector matches cannot validate arbitrary corner timing. Separate between-anchor error from abrupt slow-corner artifacts.
+- **Statistical dependence:** Multiple laps or paired corners from the same driver/session do not automatically count as independent observations.
+- **Data source:** The OpenF1 audit reported no additional usable observations for the initial sample. Matching FastF1/OpenF1 outputs should not be treated as independent corroboration.
+
+The research outcome remains **lap-time performance**; observable cornering behaviour provides descriptive context and testable associations, not causal attribution.
