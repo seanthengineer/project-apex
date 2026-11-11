@@ -1,0 +1,63 @@
+Suzuka 2025 Q development run, FastF1 3.9.2
+lap rows 292, alignment-eligible 100, drivers 20, teams 10
+exclusion reasons: {'not IsAccurate': 192, 'pit in/out lap': 192, 'missing official timing event': 96, 'zero-filled samples inside lap': 62, 'track status not green throughout': 7}
+eligible laps by part {'Q1': 52, 'Q2': 28, 'Q3': 20}; lap time range 86.983-129.492 s
+LOTO references: lengths Alpine 5776.0, Aston Ma 5776.0, Ferrari 5776.1, Haas F1  5776.0, Kick Sau 5776.0, McLaren 5776.0, Mercedes 5775.9, Racing B 5775.9, Red Bull 5775.9, Williams 5776.1
+LOTO line stations S1/S2 spread: S1 0.22 m, S2 0.32 m
+
+[A] Held-out S1/S2 crossing-time error, LOTO, all eligible laps (ms; SD with driver-cluster bootstrap 95% CI):
+ config method   n  mean   sd  sd_lo  sd_hi  med_abs  p90_abs  max_abs
+default      A 200 -17.0 95.4   84.6  106.6     68.1    160.9    316.3
+default      B 200   7.4 71.6   65.2   78.5     61.6     92.9    302.1
+default      C 200 -20.5 42.8   35.9   49.8     33.3     74.6    176.2
+default      D 200  -2.0 33.5   28.6   38.2     19.8     56.9    106.9
+default E-dist 200 -10.5 40.5   33.8   46.0     29.1     65.1    155.1
+default E-path 200 -12.7 39.7   32.9   45.3     29.7     65.8    156.7
+default E-time 200  47.0 42.9   36.8   47.8     44.1    101.7    186.9
+E-dist calibration: model-only |z|<1 0.15 |z|<2 0.28; with gap term |z|<1 0.20 |z|<2 0.34; median model sd 8.9 ms; empirical SD 40.5; required inflation for 68% coverage 4.19
+E-path calibration: model-only |z|<1 0.14 |z|<2 0.30; with gap term |z|<1 0.18 |z|<2 0.34; median model sd 9.4 ms; empirical SD 39.7; required inflation for 68% coverage 4.02
+
+[B] E-path smoothing grid, LOTO held-out RMS on half the laps (ms):
+     lam_c    lam_n  rms   sd  mean
+  100000.0   1000.0 46.7 43.5 -17.5
+  100000.0  10000.0 46.6 43.4 -17.5
+  100000.0 100000.0 46.7 43.4 -17.6
+ 1000000.0   1000.0 44.8 42.6 -14.5
+ 1000000.0  10000.0 44.7 42.6 -14.0
+ 1000000.0 100000.0 44.7 42.7 -13.8
+10000000.0   1000.0 43.6 42.1 -11.9
+10000000.0  10000.0 43.5 42.3 -10.8
+10000000.0 100000.0 43.6 42.6 -10.5
+Selected (development only): lam_c=1e+07, lam_n=10000
+
+[C] E-path one-at-a-time sensitivity (LOTO held-out, half the laps, ms):
+                    variant  rms   sd  mean  max_abs
+                     chosen 43.5 42.3 -10.8    152.8
+                    s_g=0.5 43.6 42.3 -11.4    154.0
+                    s_g=2.0 43.2 42.5  -8.7    150.7
+                s_tau=0.020 44.3 42.0 -14.7    153.6
+                s_tau=0.050 42.9 42.9  -4.6    153.1
+                   lag=0.00 43.5 41.5 -13.7    157.2
+                   lag=0.05 43.4 41.9 -12.1    154.7
+                   lag=0.13 43.6 42.8  -9.6    150.9
+                   lag=0.18 43.9 43.3  -8.2    148.6
+                  window=60 43.5 42.3 -10.8    152.8
+                 window=150 43.5 42.3 -10.8    152.8
+                 u_step=2.5 43.5 42.3 -10.8    152.8
+                  u_step=10 43.5 42.3 -10.8    152.9
+              no path model 45.4 45.6  -1.4    148.8
+reference: all laps (leaky) 43.4 42.2 -10.8    154.3
+  half the position samples 43.2 42.9  -6.8    161.3
+
+[D] Pairwise held-out split error (E-path), descriptive; SD CI by driver cluster (pairs share laps and drivers):
+  cross-team     n_pairs= 4447  SD  53.8 ms [49.8, 57.3]
+  teammate       n_pairs=  267  SD  54.4 ms [43.0, 59.8]
+  within-driver  n_pairs=  236  SD  56.4 ms [47.0, 63.9]
+
+[E] VER16 vs NOR14 (illustrative; reference excludes both teams). Largest delta change over any 60 m window, and where:
+  E-time  max 60 m change  230.7 ms at   5295-  5355 m (median speed there 91 km/h); changes >50 ms: 50 windows
+  E-dist  max 60 m change  164.2 ms at   5295-  5355 m (median speed there 91 km/h); changes >50 ms: 43 windows
+  E-path  max 60 m change  159.4 ms at   5285-  5345 m (median speed there 109 km/h); changes >50 ms: 47 windows
+  slow-zone sections (<150 km/h median, +/-150 m): 3; resolved at 2 sigma (model+gap): 3; median sigma 18 ms (model-only 15 ms). Magnitudes withheld from summary by design; see CSV for diagnostics.
+
+runtime 2847 s

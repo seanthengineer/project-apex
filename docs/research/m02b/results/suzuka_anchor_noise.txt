@@ -1,0 +1,7 @@
+D (reference): n=100 mean -3.0 SD 35.0 [30.2, 39.5] ms
+E-path with soft anchors (held-out S1/S2, LOTO, half the laps):
+ s_anchor_ms   n   mean    sd  sd_lo  sd_hi  median_pred_sd  cover1  cover2
+         1.0 100 -10.80 42.32  32.51  50.67            8.99    0.20    0.36
+        20.0 100 -10.82 42.16  32.40  50.49           21.90    0.43    0.69
+        35.0 100 -10.82 42.13  32.37  50.46           36.12    0.60    0.92
+        50.0 100 -10.83 42.12  32.36  50.45           50.79    0.78    0.98
