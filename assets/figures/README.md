@@ -1,6 +1,6 @@
 # Figure gallery | M01.1
 
-**Status:** Exploratory visual evidence. These figures show raw FastF1 telemetry. They are not a time-delta analysis, corner segmentation or Corner Influence Model result, and they support no causal claims.
+**Status:** M01.1 exploratory figures, created before the M02 alignment research. These plots show FastF1 telemetry, not validated corner-time differences. They do not establish why either lap was faster. The later [M02b study](../../docs/research/m02b/README.md) explains why comparing points at the same estimated distance can be misleading.
 
 ## Provenance (applies to every figure)
 

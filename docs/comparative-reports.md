@@ -1,6 +1,6 @@
 # Comparative performance reports
 
-**Maturity:** The report format and a synthetic-friendly baseline are being established. No genuine Formula 1 comparison report exists yet.
+**Maturity:** This document specifies what a future performance-comparison report must contain. M02b produced a published methods report and numerical diagnostics, but **no validated driver-performance comparison** exists yet.
 
 ## Minimum report
 

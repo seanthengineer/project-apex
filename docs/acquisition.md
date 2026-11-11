@@ -1,6 +1,6 @@
 # SC-002 | Reusable session inspection
 
-**Status:** FastF1 archive access and separate VER car/position feeds verified manually for 2025 Japanese Grand Prix Qualifying. The new reusable script is awaiting its first local execution.
+**Status:** The session inspector was implemented and used during the verified 2025 Japanese Grand Prix qualifying retrieval. The subsequent [M02b research](research/m02b/README.md) used the cached session. This script checks feed availability and quality; it does not validate lap alignment.
 
 ## Run the inspector
 

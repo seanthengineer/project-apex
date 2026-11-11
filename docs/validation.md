@@ -1,6 +1,6 @@
 # Validation and testing protocol
 
-**Status:** Protocol defined; the full physics model and real-session validation have not been completed.
+**Status:** Software checks are implemented, but scientific validation remains open. The [M02-specific protocol](m02-validation-protocol.md) is still a draft and has not been frozen. M02b was tested on synthetic cases and Suzuka development data only.
 
 ## Numerical unit checks
 

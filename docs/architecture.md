@@ -31,7 +31,7 @@ flowchart LR
 
 `src/apex/` houses tested reusable numerical and reporting functions. `notebooks/` holds exploration. `docs/` states design and evidence criteria. The theory Word file remains the controlled source in `research/theoretical-framework/`. Notion logs execution milestones, not duplicate technical masters.
 
-No web UI, database, deployment infrastructure or external service is required at this stage.
+The current work covers tested numerical components and the research record. The qualifying-battle selection layer shown above is planned, not yet implemented.
 
 ## Research-design boundary
 

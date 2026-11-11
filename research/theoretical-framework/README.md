@@ -24,7 +24,7 @@ Theoretical equations and bibliographic identities have been audited in part, bu
 - [Project README](../../README.md)
 - [Research overview](../README.md)
 
-## Current research-program scope (11 November 2026)
+## Earlier research scope: D-007 (11 November 2026)
 
 APEX has adopted two complementary aims: observable cornering behaviour (descriptive) and its association with **lap-time performance as the primary outcome**. Repeated laps and multiple circuits will test robustness. See [research questions](../../docs/research-questions.md) and [methodology](../../docs/methodology.md).
 

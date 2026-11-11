@@ -44,7 +44,7 @@ It then tested E against six alternatives on synthetic known-answer data and on 
 - uncertainty under-stated about 4× until an empirical ~40 ms term is added;
 - 100–200 ms slow-corner steps that remain.
 
-**What it means:** neither "E failed" nor "E is superior" is supported. Real-data corner-level time differences remain **unresolved**, and the validation gate is **not met**.
+**What it means:** Method D has a measurable advantage at Suzuka's withheld timing lines, but that test cannot tell us which method is more accurate between the lines. Method E performed best in the synthetic study and still needs work on real telemetry. Corner-level time differences remain **unresolved**, and the validation gate is **not met**.
 
 ## How Method E works
 

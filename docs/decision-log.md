@@ -22,7 +22,7 @@ This log is the permanent, chronological record of how Project APEX's research d
 
 ## Initial concept
 
-**Problem.** Public F1 telemetry is widely visualised but rarely analysed rigorously. The project wanted an original engineering question.
+**Problem.** The first telemetry plots described what happened on track, but did not show where elapsed-time differences arose. The project wanted a research question that required more than plotting the same data in another way.
 
 **Reasoning.** Corner performance affects not only the corner but the following straight. A "Corner Influence Model" could separate corner-local time from downstream consequences.
 
