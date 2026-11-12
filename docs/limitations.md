@@ -35,7 +35,11 @@ The research outcome remains **lap-time performance**; observable cornering beha
 
 ## Decisive Qualifying Margins: specific limitations (D-009)
 
-- **One lap pair per battle:** a battle is a single comparison. Battle-level statements carry single-lap uncertainty (development estimate: pairwise SD of about 54 ms at timing lines), and differences below it are unresolved.
+- **One lap pair per battle:** a battle is a single comparison.
+  - Official whole-lap margins are exact.
+  - Any **modelled local (sub-lap) difference** carries reconstruction uncertainty that must be quantified for the sections concerned.
+  - The only real-data estimate so far is the M02b development figure: a pairwise SD of about 54 ms for errors at withheld official timing lines. It describes accuracy *at timing lines*. It is **not** a general lower bound on resolvable corner differences.
+  - Between-line accuracy has not been validated.
 - **A small official gap is not a localised cause:** a 0.01 s margin does not show which corner decided the result. Offsetting section differences are expected.
 - **Cross-team battles:** most pole and cut-line battles involve different cars, so car, setup and driver effects are confounded. Results are not attributed to driver skill.
 - **Run conditions:** the two deciding laps may differ in track evolution (time within the segment), tyre age and freshness, tow, traffic, wind and track temperature.

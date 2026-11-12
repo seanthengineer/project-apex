@@ -1,0 +1,23 @@
+driver,action,reason,rc_lap,lap_number,match_method,stated_time_agrees,rc_lap_offset,pit
+LAW,deleted,DOUBLE YELLOW AT TURN 7,3,2,incident_time,True,1,False
+STR,deleted,TRACK LIMITS AT TURN 7,3,2,incident_time,,1,True
+LIN,deleted,DOUBLE YELLOW AT TURN 7,3,2,incident_time,True,1,False
+NOR,deleted,TRACK LIMITS AT TURN 15,2,1,incident_time,,1,False
+ALB,deleted,TRACK LIMITS AT TURN 16,4,3,incident_time,True,1,False
+PER,deleted,TRACK LIMITS AT TURN 15,5,4,incident_time,True,1,False
+COL,deleted,TRACK LIMITS AT TURN 15,5,4,incident_time,,1,True
+GAS,deleted,TRACK LIMITS AT TURN 1,5,4,incident_time,,1,True
+PER,deleted,TRACK LIMITS AT TURN 15,7,6,incident_time,,1,True
+HAD,deleted,TRACK LIMITS AT TURN 1,7,6,incident_time,True,1,False
+ALO,deleted,TRACK LIMITS AT TURN 15,10,9,incident_time,,1,True
+LEC,deleted,DOUBLE YELLOW AT TURN 3,10,9,incident_time,,1,True
+STR,deleted,TRACK LIMITS AT TURN 3,10,9,incident_time,,1,True
+BOT,deleted,DOUBLE YELLOW AT TURN 3,10,9,incident_time,True,1,False
+LIN,deleted,TRACK LIMITS AT TURN 4,11,10,incident_time,False,1,False
+HAD,deleted,TRACK LIMITS AT TURN 15,16,15,incident_time,,1,True
+LIN,deleted,TRACK LIMITS AT TURN 1,17,16,incident_time,,1,True
+OCO,deleted,TRACK LIMITS AT TURN 2,19,18,incident_time,,1,True
+COL,deleted,TRACK LIMITS AT TURN 15,19,18,incident_time,True,1,False
+SAI,deleted,TRACK LIMITS AT TURN 15,23,22,incident_time,True,1,False
+NOR,deleted,TRACK LIMITS AT TURN 3,22,21,incident_time,,1,True
+NOR,deleted,TRACK LIMITS AT TURN 15,22,21,incident_time,,1,True

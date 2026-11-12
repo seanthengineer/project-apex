@@ -17,6 +17,7 @@ This log is the permanent, chronological record of how Project APEX's research d
 | [M02b](#m02b-method-e-implementation-and-evaluation-milestone-record) | 11 Nov 2026 | Method E implemented and evaluated; D beats E-path on real held-out timing lines |
 | [D-009](#d-009-decisive-qualifying-margins-11-november-2026) | 11 Nov 2026 | Strategic focus on Decisive Qualifying Margins |
 | [D-009 clarification](#d-009-clarification-focus-is-narrower-ambition-is-unchanged) | 11 Nov 2026 | Narrower focus; mathematical and scientific standards unchanged |
+| [M03](#m03-decisive-qualifying-battle-discovery-milestone-record) | 12 Nov 2026 | Battle discovery implemented; Baku 2026 development session; segment-independent ranking corrects the expected Q2-cut pair |
 
 ---
 
@@ -169,3 +170,60 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
 - Observable telemetry differences, modelled local time differences and causal explanations are distinct.
 - Measurement uncertainty must be respected.
 - Cross-team differences are not attributed entirely to driver skill.
+
+## M03: Decisive qualifying battle discovery (milestone record)
+
+**Problem.** D-009 battles must compare the right two drivers and the exact laps that decided the result. That has to work for any knockout session, with deleted laps, ties, missing times and incomplete provider metadata.
+
+**What was done.** Details in [`research/m03/`](research/m03/README.md).
+- Package `src/apex/qualifying/`, pure pandas/numpy, with FastF1 isolated in an adapter.
+- Development session: 2026 Azerbaijan GP qualifying. Metadata only; no telemetry.
+- The FastF1 classification was verified locally against a transcription of FIA Document 51.
+- Rules: FIA 2026 F1 Regulations, Section B, Issue 08 (05 Aug 2026), Art. B2.4.3:
+  - (a)(iv), identical times;
+  - (a)(v), several drivers without a Q2/Q3 time;
+  - (b), unclassified drivers: their order is not derived.
+- 90 new tests (167 total), all passing locally. CI verification is pending.
+
+**Design decisions:**
+- **Rank each segment on its own official times.** The final classification position is never a proxy for a segment rank.
+- **Integer-millisecond arithmetic** throughout. Float durations are rejected.
+- **Match race-control deletions to laps by incident time, never by lap number.**
+- **Treat a lap as valid only if neither race control nor FastF1 deletes it.** Report every disagreement.
+- **Confirm each counted lap against the FIA time of day** at which the official time was set.
+- **Never substitute a driver.** A boundary without a time is `not_comparable`.
+- **Approve supplemental comparisons explicitly** (`ComparisonRequest`). Nothing is selected by threshold.
+- **Do not redistribute official timing sheets.** Reuse rights are not established. The repository keeps:
+  - a link and SHA-256 fingerprint of the FIA document;
+  - minimal battle-level benchmark values;
+  - reduced result tables.
+
+  Full transcriptions stay local and git-ignored.
+
+**Evidence and results** (Baku, development session):
+- 88/88 classification fields agree with FIA Doc 51.
+- 47/47 official segment times match exactly one undeleted lap, each confirmed by FIA set time (0.31–1.30 s).
+- Battles:
+  - pole: RUS–LEC, 837 ms;
+  - Q3 cut: COL–BEA, 92 ms;
+  - Q2 cut: LAW–BOR, 264 ms;
+  - supplemental: LEC–PIA, 1 ms.
+
+**Where results challenged earlier assumptions:**
+1. **The assignment brief's expected Q2-cut pair was wrong.** It expected Antonelli vs Bortoleto (295 ms). Antonelli was 15th in Q1, advanced, and set no Q2 time, so he was classified P16. Ranking Q1 on its own times gives Lawson (Q1 rank 16) vs Bortoleto. The sources agree; the expectation had used overall positions. **Accepted by the owner in review (12 Nov 2026).**
+2. **FastF1's lap-validity metadata is incomplete.** 13 race-control deletions carry no FastF1 `Deleted` flag. None affects the classification.
+3. **Lap numbers differ between sources.** Race-control lap numbers exceed FastF1 `LapNumber` by one in this session.
+4. **FastF1's `t0_date` requires telemetry.** Without it, the session clock is anchored on paired race-control and session-status events (±1 s).
+
+**Decision.**
+- Preserve M03 as a development milestone once committed. It is currently verified locally and pending CI.
+- Battle outputs (`battles.json`, `selected_laps.csv`) are the interface to any future corner-analysis milestone.
+
+**Implications.**
+- M03 does not resolve the M02b alignment problems, and it claims nothing about where margins arose.
+- The B and C margins (92 and 264 ms) and the 1 ms supplemental gap are exact whole-lap values.
+- **Sub-lap resolvability is an open question.** Whether parts of these margins can be resolved within the lap is unknown.
+  - The M02b estimate (about 54 ms SD, pairwise, Suzuka development data, unvalidated) concerns errors at withheld official timing lines only.
+  - It is not a general lower bound on resolvable corner differences.
+  - No between-line timing estimate has been validated, and M03 validates none.
+- **This record does not authorise the next milestone.**

@@ -1,0 +1,52 @@
+{
+  "provider": "FastF1 (Formula 1 live-timing archive)",
+  "fastf1_version": "3.9.2",
+  "event": "Azerbaijan Grand Prix",
+  "official_event_name": "FORMULA 1 QATAR AIRWAYS AZERBAIJAN GRAND PRIX 2026",
+  "location": "Baku",
+  "session": "Qualifying",
+  "meeting_key": 1295,
+  "session_key": 11373,
+  "archive_path": "2026/2026-09-26_Azerbaijan_Grand_Prix/2026-09-25_Qualifying/",
+  "archive_status": "Generating",
+  "gmt_offset": "0 days 04:00:00",
+  "session_clock_origin_utc": "2026-09-25T11:47:14.004000+00:00",
+  "session_clock_anchor_pairs": 6,
+  "session_clock_anchor_spread_s": 0.045,
+  "session_clock_method": "median of race-control UTC minus session-status time over paired segment start / chequered-flag events; RC times are whole seconds (about +/-1 s)",
+  "channels_loaded": [
+    "results",
+    "laps",
+    "session_status",
+    "track_status",
+    "race_control_messages",
+    "weather"
+  ],
+  "telemetry_loaded": false,
+  "n_laps": 373,
+  "n_drivers": 22,
+  "fia_reference": "FIA Doc 51, Final Qualifying Classification, 25 Sep 2026 19:55",
+  "format": "knockout, 22 entrants",
+  "tie_rule": "identical times: the driver who set the time first ranks ahead (2026 F1 Sporting Regulations, Section B Iss. 08, Art. B2.4.3(a)(iv))",
+  "segment_starts_utc": {
+    "Q1": "2026-09-25T12:03:59.995000+00:00",
+    "Q2": "2026-09-25T12:28:59.991000+00:00",
+    "Q3": "2026-09-25T12:51:00.006000+00:00"
+  },
+  "segment_assignment_agrees_with_fastf1_split": 373,
+  "segment_assignment_compared": 373,
+  "classification_fields_compared": 88,
+  "classification_fields_agreeing": 88,
+  "classification_used": "FastF1 results (verified against FIA)",
+  "fia_document_url": "https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_final_qualifying_classification.pdf",
+  "fia_document_sha256": "48d1249cf27670429c9d71ff31b31f189f436ed04507dadb9940efbc6496b2a8",
+  "regulations": "FIA 2026 F1 Regulations, Section B (Sporting), Issue 08 (05 Aug 2026), Art. B2.4.3",
+  "session_notes": [],
+  "rc_deletion_messages": 22,
+  "rc_deletions_matched": 22,
+  "rc_lap_offsets_observed": [
+    1
+  ],
+  "laps_with_validity_conflict": 13,
+  "session_issues": []
+}

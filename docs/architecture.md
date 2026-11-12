@@ -31,7 +31,7 @@ flowchart LR
 
 `src/apex/` houses tested reusable numerical and reporting functions. `notebooks/` holds exploration. `docs/` states design and evidence criteria. The theory Word file remains the controlled source in `research/theoretical-framework/`. Notion logs execution milestones, not duplicate technical masters.
 
-The current work covers tested numerical components and the research record. The qualifying-battle selection layer shown above is planned, not yet implemented.
+The current work covers tested numerical components and the research record. The qualifying-battle selection layer shown above is implemented as `src/apex/qualifying/` ([M03](research/m03/README.md)). The downstream layers are planned.
 
 ## Research-design boundary
 
@@ -39,7 +39,7 @@ The initial 2025 Suzuka VER/NOR visualization is an exploratory input, **not a h
 
 Spatial and timing alignment (M02) is an unvalidated development gate. Method E is approved for prototype testing only; calibrated sector matches, provider-snapped-looking X/Y and local timestamp errors must be considered before using time deltas in corner-performance analysis.
 
-## Implemented components (as of the M02b closeout)
+## Implemented components (as of M03)
 
 | Component | Location | Status |
 |---|---|---|
@@ -47,9 +47,10 @@ Spatial and timing alignment (M02) is an unvalidated development gate. Method E 
 | Timing baselines on a common grid | `src/apex/time_delta.py` | Implemented, tested (synthetic) |
 | Alignment library: Method E, baselines A–D, reference construction, quality rules, synthetic generator | `src/apex/alignment/` | **Implemented and tested as software; not validated as a measurement method** ([M02b](research/m02b/README.md)) |
 | FastF1 isolation | `src/apex/alignment/fastf1_adapter.py` | The only alignment module that imports FastF1 |
+| Qualifying battle discovery: formats, exact-ms classification, independent segment ranking, lap-validity audit, counted-lap selection, battles A/B/C | `src/apex/qualifying/` | Implemented, tested (synthetic edge cases + Baku 2026 benchmark) ([M03](research/m03/README.md)); FastF1 only in `qualifying/fastf1_adapter.py` |
 
 **Not implemented** (planned under [D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)):
-- battle identification from the official classification;
+- ranking battles across many sessions;
 - corner segmentation;
 - behaviour descriptors;
 - multi-battle association analysis;

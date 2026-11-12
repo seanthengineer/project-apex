@@ -235,3 +235,6 @@ outputs/tmp/
 *.hdf5
 .env.*
 !.env.example
+
+# Project APEX: official FIA timing sheets and transcriptions (reuse rights not established)
+data/reference/fia/local/

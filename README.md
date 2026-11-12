@@ -4,6 +4,7 @@
 
 > **Research-stage engineering project.**
 > - **Established:** real FastF1 acquisition, exploratory visualisation, and a completed, tested alignment research milestone ([M02b](docs/research/m02b/README.md)).
+> - **In review:** qualifying battle discovery ([M03](docs/research/m03/README.md)), implemented and verified locally; CI verification is pending.
 > - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
 > - **Claimed:** no performance findings.
 
@@ -19,7 +20,7 @@ Qualifying battles are often decided by hundredths of a second: pole position, t
 | **B. Q3 advancement** | Last through vs first eliminated (normally P10 vs P11) | Q2 laps |
 | **C. Q2 advancement** | Last through vs first eliminated (normally P15 vs P16) | Q1 laps |
 
-The planned battle-selection logic will use official qualifying results, not post-penalty starting grids. It will need to account for changing formats, deleted laps and interrupted sessions. **Battle discovery has not been implemented yet.**
+Battles are defined from the official qualifying classification, not post-penalty starting grids. Each segment is ranked on its own times, and deleted laps, ties and missing times are handled by documented rules. **Battle discovery is implemented ([M03](docs/research/m03/README.md))**; section-level analysis of the battles is not.
 
 **The research focus is narrower; the engineering ambition is unchanged.** APEX still treats each of these as a research problem in its own right:
 - spatial and temporal alignment of laps;
@@ -73,6 +74,29 @@ Comparing two laps corner by corner needs **the time each lap passed the same ph
 
 **[M02b gallery and overview](docs/research/m02b/README.md)** · **[Full research report](docs/research/m02b/report.md)** · [Validation protocol (draft)](docs/m02-validation-protocol.md) · [Earlier M02 investigations](docs/research/m02-history/README.md)
 
+## Research chapter M03: decisive qualifying battle discovery
+
+Before any corner comparison, APEX must compare **the right two drivers** and **the exact laps that decided the result**. M03 builds a reusable battle-discovery component:
+- it ranks Q1, Q2 and Q3 independently in exact integer milliseconds;
+- it verifies the classification against the FIA final classification;
+- it audits lap validity from race-control messages as well as FastF1's flags;
+- it confirms each deciding lap against the official time of day at which it was set.
+
+[![M03 classification ladders for the 2026 Azerbaijan GP: Q1, Q2 and Q3 each ranked on their own times, with advancement cuts after Q1 rank 16 and Q2 rank 10, and the battle drivers ringed.](docs/research/m03/figures/m03_03_classification_ladders.png)](docs/research/m03/figures/m03_03_classification_ladders.png)
+
+*Real official timing, 2026 Azerbaijan GP qualifying (development session; no telemetry).*
+- **Battles:**
+  - pole: Russell vs Leclerc, 837 ms;
+  - Q3 cut: Colapinto vs Bearman, 92 ms;
+  - Q2 cut: Lawson vs Bortoleto, 264 ms;
+  - supplemental P2–P3: Leclerc vs Piastri, 1 ms.
+- **The independent ranking matters here.** Antonelli was 15th in Q1, then set no Q2 time and is classified P16. He is **not** the last driver through Q1.
+- **Verification (local):** 88/88 fields match FIA Document 51, and all 47 official segment times are matched to a confirmed lap. The official sheet is linked, not redistributed.
+- **Status:** implemented and verified locally; in review; CI confirmation pending.
+- **Not claimed:** where on the lap any margin arose.
+
+**[M03 gallery and overview](docs/research/m03/README.md)** · **[Full research report](docs/research/m03/report.md)**
+
 ## System architecture
 
 ```mermaid
@@ -106,7 +130,8 @@ flowchart TD
 | Exploratory telemetry figures | Published: [Suzuka 2025 VER vs NOR gallery](assets/figures/README.md) (not spatially aligned) |
 | Physics-informed kinematic utilities | Synthetic numerical prototypes; no validated real corner-time estimates |
 | M02 alignment | **M02b complete as a development milestone:** Method E and baselines implemented in [`src/apex/alignment/`](src/apex/alignment/) with 57 tests; synthetic and Suzuka studies [documented](docs/research/m02b/README.md). **Not validated:** D outperformed E-path on real held-out timing lines; validation gate not met |
-| Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context. **Battle analysis not yet implemented** |
+| Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context |
+| M03 battle discovery | **Implemented and verified locally (12 Nov 2026); review, CI confirmation pending:** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 tests (3 Baku tests need the local FastF1 cache and skip in CI); Baku 2026 battles and deciding laps [documented](docs/research/m03/README.md). **Section-level battle analysis not implemented** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -136,6 +161,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | [Corner Influence Model specification](docs/corner-influence-model.md) | Proposed model and acceptance criteria |
 | [Validation protocol](docs/validation.md) | Verification and uncertainty requirements |
 | [**M02b research chapter**](docs/research/m02b/README.md) | Method E alignment: mathematics, code, tests, synthetic and Suzuka evidence, negative results |
+| [**M03 research chapter**](docs/research/m03/README.md) | Battle discovery: independent segment ranking, lap validity evidence, Baku 2026 battles |
 | [M02 validation protocol (draft)](docs/m02-validation-protocol.md) | Development/validation split, quality rules, timing tests |
 | [M02 history](docs/research/m02-history/README.md) | M02a geometry study, M02a.1 OpenF1 audit, M02b.0 dataset selection |
 | [Research limitations](docs/limitations.md) | Identifiability, sampling and causal caveats |
@@ -164,12 +190,12 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 3. [x] M02b: alignment prototype (Method E), baselines, tests and development studies, preserved with negative results
 4. [x] Approve the research focus on Decisive Qualifying Margins (D-009)
 5. [ ] Validate reusable spatial and timing alignment, including resolving power, on independent sessions
-6. [ ] Identify and rank decisive qualifying battles from official classifications
+6. [ ] Identify decisive qualifying battles from official classifications. M03 is implemented and verified locally on one development session and is in review. Ranking battles across many sessions is not done
 7. [ ] Develop operational corner boundaries and observable behaviour descriptors
 8. [ ] Analyse selected battles section by section with resolved uncertainty, against simpler baselines
 9. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
 10. [ ] Publish repeatable analyses, visualisations and an evidence-backed technical report
 
-*Items 5–10 are planned. Each requires a separately authorised milestone.*
+*Item 6 is in review; items 5 and 7–10 are planned. Each requires a separately authorised milestone.*
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**

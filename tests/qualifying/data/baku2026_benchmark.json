@@ -1,0 +1,32 @@
+{
+  "description": "Minimal benchmark expectations for M03 on the 2026 Azerbaijan GP qualifying. Only the values needed to test battle discovery are recorded; the full official classification is not redistributed.",
+  "source": {
+    "document": "FIA 2026 Azerbaijan Grand Prix, Document 51, Final Qualifying Classification (Timing Sheet), the Stewards",
+    "published_local": "2026-09-25 19:55",
+    "url": "https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_final_qualifying_classification.pdf",
+    "sha256_of_pdf_retrieved_2026-11-12": "48d1249cf27670429c9d71ff31b31f189f436ed04507dadb9940efbc6496b2a8",
+    "verified_by": "Project APEX M03 cross-check (88/88 fields agree with FastF1) and independent review against Doc 51 (owner/ChatGPT, 12 Nov 2026)",
+    "rules": "FIA 2026 F1 Regulations, Section B (Sporting), Issue 08 (05 Aug 2026), Art. B2.4.3"
+  },
+  "lap_numbers": "FastF1 LapNumber; race-control lap numbers are one higher in this session",
+  "battles": {
+    "A": {"segment": "Q3", "ranks": [1, 2], "drivers": ["RUS", "LEC"], "car_numbers": ["63", "16"],
+          "official_ms": [102526, 103363], "margin_ms": 837, "fastf1_laps": [25, 22],
+          "fia_set_local": ["17:03:59", "17:04:43"]},
+    "B": {"segment": "Q2", "ranks": [10, 11], "drivers": ["COL", "BEA"], "car_numbers": ["43", "87"],
+          "official_ms": [104683, 104775], "margin_ms": 92, "fastf1_laps": [14, 15],
+          "fia_set_local": ["16:44:56", "16:39:14"]},
+    "C": {"segment": "Q1", "ranks": [16, 17], "drivers": ["LAW", "BOR"], "car_numbers": ["30", "5"],
+          "official_ms": [105535, 105799], "margin_ms": 264, "fastf1_laps": [9, 5],
+          "fia_set_local": ["16:23:09", "16:14:21"]},
+    "S1": {"segment": "Q3", "ranks": [2, 3], "drivers": ["LEC", "PIA"], "car_numbers": ["16", "81"],
+           "official_ms": [103363, 103364], "margin_ms": 1, "fastf1_laps": [22, 21],
+           "fia_set_local": ["17:04:43", "17:04:47"]}
+  },
+  "segment_independence": {
+    "ANT": {"q1_rank": 15, "final_position": 16, "q2_time": null},
+    "LAW": {"q1_rank": 16, "final_position": 12}
+  },
+  "session_counts": {"entrants": 22, "official_segment_times": 47, "rc_deletion_messages": 22,
+                     "rc_lap_minus_fastf1_lap": 1}
+}
