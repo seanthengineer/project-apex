@@ -96,6 +96,12 @@ Require explicit owner approval for Git commits, pushes, destructive operations,
 - Check edge cases, sampling behavior and numerical sensitivity.
 - Avoid speculative explanations presented as confirmed findings.
 - Make code and results reproducible.
+- **Data source:** use FastF1 as the single primary source. OpenF1 serves the same observations, so it is not independent corroboration (M02a.1).
+- **Code boundaries:**
+  - Keep reusable analysis code in `src/apex/` and keep it free of FastF1 imports outside dedicated adapters (e.g. `alignment/fastf1_adapter.py`).
+  - scipy is not a declared dependency; do not use it in `src/` without approval.
+- **Data handling:** keep raw observations read-only and separate from reconstructed or interpolated quantities.
+- **Sign convention:** ΔT = T_A − T_B; positive means A is slower.
 
 Run appropriate checks, including:
 
@@ -122,6 +128,9 @@ FastF1 telemetry has limitations.
 - Distinguish observable telemetry differences from modeled local time differences and from causal explanations.
 - Do not attribute cross-team performance differences entirely to driver skill.
 - A single qualifying battle is one lap pair. Its resolving power must come from validation across many laps.
+- **Synthetic success does not imply real-data success.** In M02b, E-path was best on synthetic truth, but simpler Method D was better on real held-out timing lines. Always confirm on held-out real data against baselines, using paired comparisons and driver-clustered uncertainty, because laps and pairs share drivers.
+- **Limits of the held-out test.** A withheld official timing line tests accuracy only *at* that line. On Suzuka this test has a noise floor of about 35–40 ms per lap.
+- **The ~40 ms empirical error term (M02b) is unexplained.** The "noisy official timing events" explanation was contradicted: D and E-path errors correlate at only 0.18. Do not present a hypothesis as the cause.
 
 Distinguish observations, estimates, hypotheses and validated findings.
 
@@ -151,6 +160,12 @@ Completed:
 Current phase:
 - Awaiting owner and ChatGPT review of the M02b closeout and D-009 documentation.
 - **The next milestone is not yet authorised.** Do not begin battle identification, new alignment development or data acquisition without an explicit assignment.
+
+Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is not frozen):
+- **Suzuka 2025 Q** is development data only. Leave-one-team-out results on it are internal development validation, never independent validation.
+- **Do not download** the proposed validation sessions (Monza Q, Hungaroring Q, Spa SQ/Q) or the sealed-test sessions (Monaco Q, Interlagos Q) until the protocol is approved and frozen.
+- **Undecided:** whether those session roles carry forward under D-009.
+- **Withheld lines:** official timing lines used to fit a lap are calibration inputs. Only a withheld line is a test target.
 
 Planned future phases (not implemented):
 - Independent validation of alignment and resolving power
@@ -194,7 +209,32 @@ Avoid misleading scales, invented data and decorative complexity without analyti
 
 Store temporary outputs in `outputs/generated/`.
 
-Place approved publication figures in `assets/figures/`.
+Place approved publication figures in `assets/figures/`. Place milestone research figures in `docs/research/<milestone>/figures/`.
+
+### Visual research documentation
+
+The owner strongly prefers visual documentation. Important findings should be visible on GitHub, not hidden in directories or long text.
+
+**Where figures appear:**
+- Embed representative figures in the main README.
+- Give each research milestone a gallery `README.md`.
+- Show figures inside the technical documents they support.
+- Link every image to its full-resolution file.
+
+**What every caption states:**
+- the experiment, data source, session and units;
+- whether the data is **synthetic** or **real telemetry**;
+- whether the evidence is **development/internal** or **independent**;
+- **provisional** or unvalidated status, and the uncertainty needed for interpretation.
+
+**Content rules:**
+- Preserve figures that document negative or unexpected findings.
+- Use descriptive alt text.
+- Use only authentic, project-generated figures.
+- Make only scientifically faithful readability changes; never alter results.
+- Label lap-pair diagnostics that are not performance comparisons explicitly as such.
+
+**Before publishing,** verify that every image path and link renders in GitHub Markdown.
 
 ## 8. Superpowers
 
@@ -238,7 +278,18 @@ At the end of a task, summarize:
 
 Do not manufacture progress or automatically begin unrelated milestones.
 
-## 11. Ultimate Standard
+## 11. Working Environment Notes
+
+- **Platform:** Windows with PowerShell 5.1; the virtual environment is `.venv` (Python 3.13, FastF1 3.9.2).
+- **FastF1 cache:** `data/cache/` (git-ignored). `fastf1.Cache.offline_mode(True)` works for cached sessions.
+- **Commit messages:** write a multi-line message to a file and use `git commit -F <file>`. Piping a PowerShell here-string to `-F -` does not work.
+- **CI checks:** the GitHub repository is private and `gh` is not installed, so GitHub Actions results cannot be checked without the owner's credentials. Ask the owner to confirm CI rather than accessing credentials.
+- **Long analyses:** the M02b Suzuka run takes about 47 minutes.
+  - Run long analyses in the background and monitor progress through CPU time and the log.
+  - Before launching, check for an already-running instance and never start a duplicate.
+  - Do not re-run expensive experiments without authorisation.
+
+## 12. Ultimate Standard
 
 Project APEX should be an exceptional engineering portfolio and research project.
 
