@@ -1,0 +1,4 @@
+segment,start_utc,end_utc,air_temp_c_mean,track_temp_c_min,track_temp_c_max,rainfall_any,wind_speed_ms_max,track_status_yellow_events,red_flag,safety_car_or_vsc,rc_double_yellow_messages,rc_yellow_messages,weather_samples
+Q1,2026-09-25T12:03:59.995000+00:00,2026-09-25T12:28:59.991000+00:00,24.6,38.3,40.5,False,3.3,5,False,False,4,9,25
+Q2,2026-09-25T12:28:59.991000+00:00,2026-09-25T12:51:00.006000+00:00,24.3,35.5,39.2,False,5.6,4,False,False,2,7,22
+Q3,2026-09-25T12:51:00.006000+00:00,2026-09-25T13:11:03.612000+00:00,24.0,34.5,36.3,False,2.5,2,False,False,3,5,17

@@ -1,0 +1,374 @@
+driver,segment,lap_number,valid,rc_deleted,provider_deleted,validity_conflict,validity_note,track_status_decoded,pit_in,pit_out
+ALB,Q1,1,True,False,False,False,,green,False,True
+ALB,Q1,2,True,False,False,False,,"green, yellow",False,False
+ALB,Q1,3,False,True,True,False,,green,False,False
+ALB,Q1,4,True,False,False,False,,green,True,False
+ALB,Q1,5,True,False,False,False,,"green, yellow",False,True
+ALB,Q1,6,True,False,False,False,,green,False,False
+ALB,Q1,7,True,False,False,False,,green,False,False
+ALB,Q1,8,True,False,False,False,,"green, yellow",False,False
+ALB,Q1,9,True,False,False,False,,green,True,False
+ALB,Q2,10,True,False,False,False,,"green, yellow",False,True
+ALB,Q2,11,True,False,False,False,,green,False,False
+ALB,Q2,12,True,False,False,False,,green,False,False
+ALB,Q2,13,True,False,False,False,,green,True,False
+ALB,Q2,14,True,False,False,False,,green,False,True
+ALB,Q2,15,True,False,False,False,,green,False,False
+ALB,Q2,16,True,False,False,False,,"green, yellow",False,False
+ALB,Q2,17,True,False,False,False,,green,True,False
+ALO,Q1,1,True,False,False,False,,green,False,True
+ALO,Q1,2,True,False,False,False,,"green, yellow",False,False
+ALO,Q1,3,True,False,False,False,,green,False,False
+ALO,Q1,4,True,False,False,False,,green,True,False
+ALO,Q1,5,True,False,False,False,,"green, yellow",False,True
+ALO,Q1,6,True,False,False,False,,green,False,False
+ALO,Q1,7,True,False,False,False,,green,False,False
+ALO,Q1,8,True,False,False,False,,green,False,False
+ALO,Q1,9,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+ANT,Q1,1,True,False,False,False,,green,False,True
+ANT,Q1,2,True,False,False,False,,"green, yellow",False,False
+ANT,Q1,3,True,False,False,False,,green,False,False
+ANT,Q1,4,True,False,False,False,,green,False,False
+ANT,Q1,5,True,False,False,False,,"green, yellow",True,False
+BEA,Q1,1,True,False,False,False,,green,False,True
+BEA,Q1,2,True,False,False,False,,"green, yellow",False,False
+BEA,Q1,3,True,False,False,False,,green,False,False
+BEA,Q1,4,True,False,False,False,,green,False,False
+BEA,Q1,5,True,False,False,False,,green,False,False
+BEA,Q1,6,True,False,False,False,,"green, yellow",False,False
+BEA,Q1,7,True,False,False,False,,green,False,False
+BEA,Q1,8,True,False,False,False,,green,False,False
+BEA,Q1,9,True,False,False,False,,"green, yellow",False,False
+BEA,Q1,10,True,False,False,False,,"yellow, green",True,False
+BEA,Q2,11,True,False,False,False,,"green, yellow",False,True
+BEA,Q2,12,True,False,False,False,,green,False,False
+BEA,Q2,13,True,False,False,False,,green,False,False
+BEA,Q2,14,True,False,False,False,,green,False,False
+BEA,Q2,15,True,False,False,False,,green,False,False
+BEA,Q2,16,True,False,False,False,,green,False,False
+BEA,Q2,17,True,False,False,False,,"green, yellow",True,False
+BOR,Q1,1,True,False,False,False,,green,False,True
+BOR,Q1,2,True,False,False,False,,"green, yellow",False,False
+BOR,Q1,3,True,False,False,False,,green,False,False
+BOR,Q1,4,True,False,False,False,,green,False,False
+BOR,Q1,5,True,False,False,False,,green,False,False
+BOR,Q1,6,True,False,False,False,,"green, yellow",True,False
+BOR,Q1,7,True,False,False,False,,green,False,True
+BOR,Q1,8,True,False,False,False,,green,False,False
+BOR,Q1,9,True,False,False,False,,"green, yellow",False,False
+BOR,Q1,10,True,False,False,False,,"green, yellow",True,False
+BOT,Q1,1,True,False,False,False,,green,False,True
+BOT,Q1,2,True,False,False,False,,"green, yellow",False,False
+BOT,Q1,3,True,False,False,False,,green,False,False
+BOT,Q1,4,True,False,False,False,,green,False,False
+BOT,Q1,5,True,False,False,False,,green,False,False
+BOT,Q1,6,True,False,False,False,,"green, yellow",True,False
+BOT,Q1,7,True,False,False,False,,green,False,True
+BOT,Q1,8,True,False,False,False,,green,False,False
+BOT,Q1,9,False,True,True,False,,"green, yellow",False,False
+BOT,Q1,10,True,False,False,False,,"green, yellow",True,False
+COL,Q1,1,True,False,False,False,,green,False,True
+COL,Q1,2,True,False,False,False,,"green, yellow",False,False
+COL,Q1,3,True,False,False,False,,green,False,False
+COL,Q1,4,False,True,False,True,race control deleted this lap; provider flag missing,green,True,False
+COL,Q1,5,True,False,False,False,,"green, yellow",False,True
+COL,Q1,6,True,False,False,False,,green,False,False
+COL,Q1,7,True,False,False,False,,green,False,False
+COL,Q1,8,True,False,False,False,,green,False,False
+COL,Q1,9,True,False,False,False,,"green, yellow",True,False
+COL,Q2,10,True,False,False,False,,"green, yellow",False,True
+COL,Q2,11,True,False,False,False,,green,False,False
+COL,Q2,12,True,False,False,False,,green,False,False
+COL,Q2,13,True,False,False,False,,"green, yellow",False,False
+COL,Q2,14,True,False,False,False,,"green, yellow",False,False
+COL,Q2,15,True,False,False,False,,green,True,False
+COL,Q3,16,True,False,False,False,,"green, yellow",False,True
+COL,Q3,17,True,False,False,False,,green,False,False
+COL,Q3,18,False,True,True,False,,"green, yellow",False,False
+COL,Q3,19,True,False,False,False,,"green, yellow",False,False
+COL,Q3,20,True,False,False,False,,green,False,False
+COL,Q3,21,True,False,False,False,,green,True,False
+GAS,Q1,1,True,False,False,False,,green,False,True
+GAS,Q1,2,True,False,False,False,,"green, yellow",False,False
+GAS,Q1,3,True,False,False,False,,green,False,False
+GAS,Q1,4,False,True,False,True,race control deleted this lap; provider flag missing,green,True,False
+GAS,Q1,5,True,False,False,False,,"green, yellow",False,True
+GAS,Q1,6,True,False,False,False,,green,False,False
+GAS,Q1,7,True,False,False,False,,green,False,False
+GAS,Q1,8,True,False,False,False,,green,False,False
+GAS,Q1,9,True,False,False,False,,"green, yellow",False,False
+GAS,Q1,10,True,False,False,False,,green,True,False
+GAS,Q2,11,True,False,False,False,,"green, yellow",False,True
+GAS,Q2,12,True,False,False,False,,green,False,False
+GAS,Q2,13,True,False,False,False,,green,False,False
+GAS,Q2,14,True,False,False,False,,"green, yellow",False,False
+GAS,Q2,15,True,False,False,False,,"green, yellow",True,False
+GAS,Q3,16,True,False,False,False,,"green, yellow",False,True
+GAS,Q3,17,True,False,False,False,,green,False,False
+GAS,Q3,18,True,False,False,False,,"green, yellow",False,False
+GAS,Q3,19,True,False,False,False,,"yellow, green",False,False
+GAS,Q3,20,True,False,False,False,,"green, yellow",True,False
+HAD,Q1,1,True,False,False,False,,green,False,True
+HAD,Q1,2,True,False,False,False,,"green, yellow",False,False
+HAD,Q1,3,True,False,False,False,,green,False,False
+HAD,Q1,4,True,False,False,False,,green,False,False
+HAD,Q1,5,True,False,False,False,,"green, yellow",False,False
+HAD,Q1,6,False,True,True,False,,green,False,False
+HAD,Q1,7,True,False,False,False,,green,False,False
+HAD,Q1,8,True,False,False,False,,green,True,False
+HAD,Q2,9,True,False,False,False,,"green, yellow",False,True
+HAD,Q2,10,True,False,False,False,,green,False,False
+HAD,Q2,11,True,False,False,False,,green,False,False
+HAD,Q2,12,True,False,False,False,,green,False,False
+HAD,Q2,13,True,False,False,False,,green,False,False
+HAD,Q2,14,True,False,False,False,,green,False,False
+HAD,Q2,15,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+HAD,Q3,16,True,False,False,False,,"yellow, green",False,True
+HAD,Q3,17,True,False,False,False,,green,False,False
+HAD,Q3,18,True,False,False,False,,green,False,False
+HAD,Q3,19,True,False,False,False,,"green, yellow",False,False
+HAD,Q3,20,True,False,False,False,,"green, yellow",False,False
+HAD,Q3,21,True,False,False,False,,green,True,False
+HAM,Q1,1,True,False,False,False,,"green, yellow",False,True
+HAM,Q1,2,True,False,False,False,,"yellow, green",False,False
+HAM,Q1,3,True,False,False,False,,green,False,False
+HAM,Q1,4,True,False,False,False,,green,False,False
+HAM,Q1,5,True,False,False,False,,"green, yellow",False,False
+HAM,Q1,6,True,False,False,False,,green,False,False
+HAM,Q1,7,True,False,False,False,,green,False,False
+HAM,Q1,8,True,False,False,False,,green,False,False
+HAM,Q1,9,True,False,False,False,,"green, yellow",True,False
+HAM,Q2,10,True,False,False,False,,"green, yellow",False,True
+HAM,Q2,11,True,False,False,False,,green,False,False
+HAM,Q2,12,True,False,False,False,,green,False,False
+HAM,Q2,13,True,False,False,False,,green,False,False
+HAM,Q2,14,True,False,False,False,,green,False,False
+HAM,Q2,15,True,False,False,False,,green,False,False
+HAM,Q2,16,True,False,False,False,,"green, yellow",True,False
+HAM,Q3,17,True,False,False,False,,"green, yellow",False,True
+HAM,Q3,18,True,False,False,False,,green,False,False
+HAM,Q3,19,True,False,False,False,,"green, yellow",False,False
+HAM,Q3,20,True,False,False,False,,"yellow, green",False,False
+HAM,Q3,21,True,False,False,False,,"green, yellow",False,False
+HAM,Q3,22,True,False,False,False,,green,True,False
+HUL,Q1,1,True,False,False,False,,green,False,True
+HUL,Q1,2,True,False,False,False,,"green, yellow",False,False
+HUL,Q1,3,True,False,False,False,,green,False,False
+HUL,Q1,4,True,False,False,False,,green,False,False
+HUL,Q1,5,True,False,False,False,,green,False,False
+HUL,Q1,6,True,False,False,False,,"green, yellow",True,False
+HUL,Q1,7,True,False,False,False,,green,False,True
+HUL,Q1,8,True,False,False,False,,green,False,False
+HUL,Q1,9,True,False,False,False,,"green, yellow",False,False
+HUL,Q1,10,True,False,False,False,,green,True,False
+LAW,Q1,1,True,False,False,False,,green,False,True
+LAW,Q1,2,False,True,True,False,,"green, yellow",False,False
+LAW,Q1,3,True,False,False,False,,green,False,False
+LAW,Q1,4,True,False,False,False,,green,False,False
+LAW,Q1,5,True,False,False,False,,green,False,False
+LAW,Q1,6,True,False,False,False,,"green, yellow",True,False
+LAW,Q1,7,True,False,False,False,,green,False,True
+LAW,Q1,8,True,False,False,False,,green,False,False
+LAW,Q1,9,True,False,False,False,,"green, yellow",False,False
+LAW,Q1,10,True,False,False,False,,"green, yellow",True,False
+LAW,Q2,11,True,False,False,False,,"yellow, green",False,True
+LAW,Q2,12,True,False,False,False,,green,False,False
+LAW,Q2,13,True,False,False,False,,green,False,False
+LAW,Q2,14,True,False,False,False,,green,False,False
+LAW,Q2,15,True,False,False,False,,green,False,False
+LAW,Q2,16,True,False,False,False,,green,False,False
+LAW,Q2,17,True,False,False,False,,"green, yellow",False,False
+LAW,Q2,18,True,False,False,False,,"yellow, green",True,False
+LEC,Q1,1,True,False,False,False,,"green, yellow",False,True
+LEC,Q1,2,True,False,False,False,,green,False,False
+LEC,Q1,3,True,False,False,False,,green,False,False
+LEC,Q1,4,True,False,False,False,,green,False,False
+LEC,Q1,5,True,False,False,False,,"green, yellow",False,False
+LEC,Q1,6,True,False,False,False,,green,False,False
+LEC,Q1,7,True,False,False,False,,green,False,False
+LEC,Q1,8,True,False,False,False,,green,False,False
+LEC,Q1,9,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+LEC,Q2,10,True,False,False,False,,"green, yellow",False,True
+LEC,Q2,11,True,False,False,False,,green,False,False
+LEC,Q2,12,True,False,False,False,,green,False,False
+LEC,Q2,13,True,False,False,False,,green,False,False
+LEC,Q2,14,True,False,False,False,,green,False,False
+LEC,Q2,15,True,False,False,False,,green,False,False
+LEC,Q2,16,True,False,False,False,,"green, yellow",False,False
+LEC,Q2,17,True,False,False,False,,"yellow, green",True,False
+LEC,Q3,18,True,False,False,False,,"green, yellow",False,True
+LEC,Q3,19,True,False,False,False,,green,False,False
+LEC,Q3,20,True,False,False,False,,"green, yellow",False,False
+LEC,Q3,21,True,False,False,False,,"yellow, green",False,False
+LEC,Q3,22,True,False,False,False,,"green, yellow",False,False
+LEC,Q3,23,True,False,False,False,,green,True,False
+LIN,Q1,1,True,False,False,False,,green,False,True
+LIN,Q1,2,False,True,True,False,,"green, yellow",False,False
+LIN,Q1,3,True,False,False,False,,green,False,False
+LIN,Q1,4,True,False,False,False,,green,True,False
+LIN,Q1,5,True,False,False,False,,"green, yellow",False,True
+LIN,Q1,6,True,False,False,False,,green,False,False
+LIN,Q1,7,True,False,False,False,,green,False,False
+LIN,Q1,8,True,False,False,False,,"green, yellow",False,False
+LIN,Q1,9,True,False,False,False,,green,True,False
+LIN,Q2,10,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",False,True
+LIN,Q2,11,True,False,False,False,,green,False,False
+LIN,Q2,12,True,False,False,False,,green,False,False
+LIN,Q2,13,True,False,False,False,,green,False,False
+LIN,Q2,14,True,False,False,False,,green,False,False
+LIN,Q2,15,True,False,False,False,,green,False,False
+LIN,Q2,16,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+NOR,Q1,1,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",False,True
+NOR,Q1,2,True,False,False,False,,green,False,False
+NOR,Q1,3,True,False,False,False,,green,False,False
+NOR,Q1,4,True,False,False,False,,green,False,False
+NOR,Q1,5,True,False,False,False,,"green, yellow",False,False
+NOR,Q1,6,True,False,False,False,,green,False,False
+NOR,Q1,7,True,False,False,False,,green,False,False
+NOR,Q1,8,True,False,False,False,,"green, yellow",True,False
+NOR,Q2,9,True,False,False,False,,"yellow, green",False,True
+NOR,Q2,10,True,False,False,False,,green,False,False
+NOR,Q2,11,True,False,False,False,,green,False,False
+NOR,Q2,12,True,False,False,False,,green,True,False
+NOR,Q2,13,True,False,False,False,,green,False,True
+NOR,Q2,14,True,False,False,False,,"green, yellow",False,False
+NOR,Q2,15,True,False,False,False,,green,True,False
+NOR,Q3,16,True,False,False,False,,"green, yellow",False,True
+NOR,Q3,17,True,False,False,False,,green,False,False
+NOR,Q3,18,True,False,False,False,,green,False,False
+NOR,Q3,19,True,False,False,False,,green,True,False
+NOR,Q3,20,True,False,False,False,,"green, yellow",False,True
+NOR,Q3,21,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+OCO,Q1,1,True,False,False,False,,green,False,True
+OCO,Q1,2,True,False,False,False,,"green, yellow",False,False
+OCO,Q1,3,True,False,False,False,,green,False,False
+OCO,Q1,4,True,False,False,False,,green,False,False
+OCO,Q1,5,True,False,False,False,,green,False,False
+OCO,Q1,6,True,False,False,False,,"green, yellow",False,False
+OCO,Q1,7,True,False,False,False,,green,False,False
+OCO,Q1,8,True,False,False,False,,green,False,False
+OCO,Q1,9,True,False,False,False,,"green, yellow",False,False
+OCO,Q1,10,True,False,False,False,,"yellow, green",True,False
+OCO,Q2,11,True,False,False,False,,"green, yellow",False,True
+OCO,Q2,12,True,False,False,False,,green,False,False
+OCO,Q2,13,True,False,False,False,,green,False,False
+OCO,Q2,14,True,False,False,False,,green,False,False
+OCO,Q2,15,True,False,False,False,,green,False,False
+OCO,Q2,16,True,False,False,False,,green,False,False
+OCO,Q2,17,True,False,False,False,,"green, yellow",False,False
+OCO,Q2,18,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+PER,Q1,1,True,False,False,False,,green,False,True
+PER,Q1,2,True,False,False,False,,"green, yellow",False,False
+PER,Q1,3,True,False,False,False,,green,False,False
+PER,Q1,4,False,True,True,False,,green,False,False
+PER,Q1,5,True,False,False,False,,green,False,False
+PER,Q1,6,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+PER,Q1,7,True,False,False,False,,green,False,True
+PER,Q1,8,True,False,False,False,,green,False,False
+PER,Q1,9,True,False,False,False,,"green, yellow",True,False
+PIA,Q1,1,True,False,False,False,,"green, yellow",False,True
+PIA,Q1,2,True,False,False,False,,green,False,False
+PIA,Q1,3,True,False,False,False,,green,False,False
+PIA,Q1,4,True,False,False,False,,green,False,False
+PIA,Q1,5,True,False,False,False,,"green, yellow",False,False
+PIA,Q1,6,True,False,False,False,,green,False,False
+PIA,Q1,7,True,False,False,False,,green,False,False
+PIA,Q1,8,True,False,False,False,,"green, yellow",True,False
+PIA,Q2,9,True,False,False,False,,"green, yellow",False,True
+PIA,Q2,10,True,False,False,False,,green,False,False
+PIA,Q2,11,True,False,False,False,,green,False,False
+PIA,Q2,12,True,False,False,False,,green,True,False
+PIA,Q2,13,True,False,False,False,,"green, yellow",False,True
+PIA,Q2,14,True,False,False,False,,"yellow, green",False,False
+PIA,Q2,15,True,False,False,False,,green,True,False
+PIA,Q3,16,True,False,False,False,,"green, yellow",False,True
+PIA,Q3,17,True,False,False,False,,green,False,False
+PIA,Q3,18,True,False,False,False,,green,False,False
+PIA,Q3,19,True,False,False,False,,green,True,False
+PIA,Q3,20,True,False,False,False,,"green, yellow",False,True
+PIA,Q3,21,True,False,False,False,,"green, yellow",False,False
+PIA,Q3,22,True,False,False,False,,green,True,False
+RUS,Q1,1,True,False,False,False,,green,False,True
+RUS,Q1,2,True,False,False,False,,"green, yellow",False,False
+RUS,Q1,3,True,False,False,False,,green,False,False
+RUS,Q1,4,True,False,False,False,,green,False,False
+RUS,Q1,5,True,False,False,False,,"green, yellow",False,False
+RUS,Q1,6,True,False,False,False,,"yellow, green",False,False
+RUS,Q1,7,True,False,False,False,,green,False,False
+RUS,Q1,8,True,False,False,False,,green,False,False
+RUS,Q1,9,True,False,False,False,,"green, yellow",True,False
+RUS,Q2,10,True,False,False,False,,"green, yellow",False,True
+RUS,Q2,11,True,False,False,False,,green,False,False
+RUS,Q2,12,True,False,False,False,,green,False,False
+RUS,Q2,13,True,False,False,False,,green,False,False
+RUS,Q2,14,True,False,False,False,,green,False,False
+RUS,Q2,15,True,False,False,False,,green,False,False
+RUS,Q2,16,True,False,False,False,,"green, yellow",False,False
+RUS,Q2,17,True,False,False,False,,green,False,False
+RUS,Q2,18,True,False,False,False,,green,True,False
+RUS,Q3,19,True,False,False,False,,"green, yellow",False,True
+RUS,Q3,20,True,False,False,False,,green,False,False
+RUS,Q3,21,True,False,False,False,,green,False,False
+RUS,Q3,22,True,False,False,False,,green,False,False
+RUS,Q3,23,True,False,False,False,,green,False,False
+RUS,Q3,24,True,False,False,False,,"green, yellow",False,False
+RUS,Q3,25,True,False,False,False,,"green, yellow",False,False
+RUS,Q3,26,True,False,False,False,,green,True,False
+SAI,Q1,1,True,False,False,False,,"green, yellow",False,True
+SAI,Q1,2,True,False,False,False,,"yellow, green",False,False
+SAI,Q1,3,True,False,False,False,,green,False,False
+SAI,Q1,4,True,False,False,False,,green,True,False
+SAI,Q1,5,True,False,False,False,,"green, yellow",False,True
+SAI,Q1,6,True,False,False,False,,green,False,False
+SAI,Q1,7,True,False,False,False,,green,False,False
+SAI,Q1,8,True,False,False,False,,"green, yellow",False,False
+SAI,Q1,9,True,False,False,False,,"yellow, green",True,False
+SAI,Q2,10,True,False,False,False,,"green, yellow",False,True
+SAI,Q2,11,True,False,False,False,,green,False,False
+SAI,Q2,12,True,False,False,False,,green,False,False
+SAI,Q2,13,True,False,False,False,,green,True,False
+SAI,Q2,14,True,False,False,False,,green,False,True
+SAI,Q2,15,True,False,False,False,,green,False,False
+SAI,Q2,16,True,False,False,False,,"green, yellow",False,False
+SAI,Q2,17,True,False,False,False,,green,True,False
+SAI,Q3,18,True,False,False,False,,"green, yellow",False,True
+SAI,Q3,19,True,False,False,False,,green,False,False
+SAI,Q3,20,True,False,False,False,,green,False,False
+SAI,Q3,21,True,False,False,False,,green,True,False
+SAI,Q3,22,False,True,True,False,,"green, yellow",False,True
+SAI,Q3,23,True,False,False,False,,green,False,False
+SAI,Q3,24,True,False,False,False,,"green, yellow",False,False
+SAI,Q3,25,True,False,False,False,,green,True,False
+STR,Q1,1,True,False,False,False,,green,False,True
+STR,Q1,2,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+STR,Q1,3,True,False,False,False,,green,False,True
+STR,Q1,4,True,False,False,False,,green,False,False
+STR,Q1,5,True,False,False,False,,"green, yellow",False,False
+STR,Q1,6,True,False,False,False,,green,False,False
+STR,Q1,7,True,False,False,False,,green,False,False
+STR,Q1,8,True,False,False,False,,green,False,False
+STR,Q1,9,False,True,False,True,race control deleted this lap; provider flag missing,"green, yellow",True,False
+VER,Q1,1,True,False,False,False,,green,False,True
+VER,Q1,2,True,False,False,False,,"green, yellow",False,False
+VER,Q1,3,True,False,False,False,,green,False,False
+VER,Q1,4,True,False,False,False,,green,False,False
+VER,Q1,5,True,False,False,False,,green,False,False
+VER,Q1,6,True,False,False,False,,"green, yellow",False,False
+VER,Q1,7,True,False,False,False,,green,False,False
+VER,Q1,8,True,False,False,False,,green,True,False
+VER,Q2,9,True,False,False,False,,"green, yellow",False,True
+VER,Q2,10,True,False,False,False,,green,False,False
+VER,Q2,11,True,False,False,False,,green,False,False
+VER,Q2,12,True,False,False,False,,green,False,False
+VER,Q2,13,True,False,False,False,,green,False,False
+VER,Q2,14,True,False,False,False,,green,False,False
+VER,Q2,15,True,False,False,False,,"green, yellow",False,False
+VER,Q2,16,True,False,False,False,,"yellow, green",True,False
+VER,Q3,17,True,False,False,False,,"green, yellow",False,True
+VER,Q3,18,True,False,False,False,,green,False,False
+VER,Q3,19,True,False,False,False,,green,False,False
+VER,Q3,20,True,False,False,False,,green,False,False
+VER,Q3,21,True,False,False,False,,"green, yellow",False,False
+VER,Q3,22,True,False,False,False,,green,False,False
+VER,Q3,23,True,False,False,False,,"green, yellow",False,False
+VER,Q3,24,True,False,False,False,,green,True,False

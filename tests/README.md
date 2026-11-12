@@ -1,6 +1,12 @@
 # Tests and validation
 
-The repository has **77 automated tests**, including 57 added during the M02b alignment study. They cover numerical correctness, units, input validation, synthetic known-answer cases, timing consistency, alignment quality and edge cases.
+The repository has **167 automated tests**:
+- 57 added during the M02b alignment study. They cover numerical correctness, units, input validation, synthetic known-answer cases, timing consistency, alignment quality and edge cases.
+- 90 added in M03 ([`qualifying/`](qualifying/)) for battle discovery. They cover formats, exact-millisecond margins, independent segment ranking, ties, multiple no-time drivers (FIA 2026 Sporting Regulations, B2.4.3(a)(v)), missing times, deleted laps, conflicting evidence and deterministic outputs.
+
+**Baku 2026 benchmark tests** use minimal battle-level expectations ([`qualifying/data/baku2026_benchmark.json`](qualifying/data/baku2026_benchmark.json)):
+- The three session tests need the local FastF1 cache and are skipped without it, as in CI.
+- The full FIA cross-check also needs a local, git-ignored transcription of the official sheet.
 
 Run the checks from the repository root:
 
