@@ -156,10 +156,11 @@ Completed:
   - **Open problems:** an unexplained E-path S2 bias (−23 ms); E-path uncertainty under-stated about 4× (an empirical ~40 ms term is required); slow-corner steps of 100–200 ms persist.
   - **Status:** the validation gate in `docs/m02-validation-protocol.md` is **not met**, and no validation session has been downloaded.
 - D-009: research focus changed to Decisive Qualifying Margins.
+- **M03 completed (12 Nov 2026):** qualifying battle discovery using Baku 2026 official classification and FastF1 live-timing metadata; 90 new tests (167 locally passing). Four comparisons: pole RUS–LEC 837 ms; Q3 cut COL–BEA 92 ms; Q2 cut LAW–BOR 264 ms; approved supplemental LEC–PIA 1 ms. The original ANT–BOR expectation was incorrect because Q1 and overall ranks differ. Six figures, source, tests and research report preserved in `docs/research/m03/`. Commit `5ac2816`, [CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192); three cache-dependent Baku tests skip in CI. No car or position telemetry was loaded for M03. This does not validate M02b or any corner-level time estimate.
 
 Current phase:
-- Awaiting owner and ChatGPT review of the M02b closeout and D-009 documentation.
-- **The next milestone is not yet authorised.** Do not begin battle identification, new alignment development or data acquisition without an explicit assignment.
+- M02b and M03 engineering closeouts are documented; M03 is published and CI-verified. The owner prioritizes two-driver corner maps and aligned observable telemetry visualizations in a future milestone.
+- **The next milestone is not yet authorized.** Do not begin corner segmentation, new alignment development, additional telemetry acquisition, or expensive experiments without an explicit assignment.
 
 Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is not frozen):
 - **Suzuka 2025 Q** is development data only. Leave-one-team-out results on it are internal development validation, never independent validation.
@@ -169,7 +170,7 @@ Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is n
 
 Planned future phases (not implemented):
 - Independent validation of alignment and resolving power
-- Battle identification and ranking from official classifications
+- Cross-session battle identification and ranking (M03 single-session discovery is complete)
 - Corner segmentation and observable behaviour descriptors
 - Section-level battle analysis with resolved uncertainty, against baselines
 - Multi-battle, cross-circuit and cross-season replication
@@ -214,6 +215,8 @@ Place approved publication figures in `assets/figures/`. Place milestone researc
 ### Visual research documentation
 
 The owner strongly prefers visual documentation. Important findings should be visible on GitHub, not hidden in directories or long text.
+
+**Priority for future authorized work:** original two-driver circuit and corner maps, with matching speed, brake, throttle and gear overlays, labelled entry, apex, exit and downstream straight sections. Use the exact deciding laps from M03. Observed telemetry visualizations may be useful before sub-lap timing is independently validated, provided coordinate/station uncertainty is explicit. Quantified errors are acceptable as research limitations; never disguise uncertain section-time gains or present modelled racing lines as measured ones.
 
 **Where figures appear:**
 - Embed representative figures in the main README.

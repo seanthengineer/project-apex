@@ -2,8 +2,8 @@
 
 **Status:**
 - Implemented and verified **locally**: the full test suite and Ruff pass (12 Nov 2026).
-- **Not yet committed, published or CI-verified.**
-- The corrected Q2-cut battle has been accepted in review.
+- **Published:** commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777), 12 Nov 2026; [GitHub Actions passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192) (lint and available automated tests).
+- The corrected Q2-cut battle was accepted during review; all six figures were reviewed before publication. Three Baku session tests depend on a local FastF1 cache and skip in CI.
 - **Development session:** 2026 Azerbaijan Grand Prix qualifying, Baku.
 - **Data:** official timing only (FIA final classification and FastF1 live-timing metadata). **No car or position telemetry was loaded.**
 - **Not claimed:** where on the lap any margin arose, or why. M03 identifies battles and the laps that decided them; it does not analyse them.

@@ -4,7 +4,7 @@
 
 > **Research-stage engineering project.**
 > - **Established:** real FastF1 acquisition, exploratory visualisation, and a completed, tested alignment research milestone ([M02b](docs/research/m02b/README.md)).
-> - **In review:** qualifying battle discovery ([M03](docs/research/m03/README.md)), implemented and verified locally; CI verification is pending.
+> - **Completed (M03):** qualifying battle discovery ([M03](docs/research/m03/README.md)) is implemented, published in commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777), and [GitHub CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192). Baku integration tests ran locally; cache-dependent tests skip in CI.
 > - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
 > - **Claimed:** no performance findings.
 
@@ -92,10 +92,12 @@ Before any corner comparison, APEX must compare **the right two drivers** and **
   - supplemental P2–P3: Leclerc vs Piastri, 1 ms.
 - **The independent ranking matters here.** Antonelli was 15th in Q1, then set no Q2 time and is classified P16. He is **not** the last driver through Q1.
 - **Verification (local):** 88/88 fields match FIA Document 51, and all 47 official segment times are matched to a confirmed lap. The official sheet is linked, not redistributed.
-- **Status:** implemented and verified locally; in review; CI confirmation pending.
+- **Status:** reviewed, committed and CI-verified (12 Nov 2026). Claude reported 167 passing local tests; the GitHub workflow passed lint and cache-free tests, with three Baku cache-dependent tests skipped.
 - **Not claimed:** where on the lap any margin arose.
 
 **[M03 gallery and overview](docs/research/m03/README.md)** · **[Full research report](docs/research/m03/report.md)**
+
+**Next visual research priority (not yet implemented):** driver-versus-driver circuit/corner maps and aligned speed, brake, throttle and gear overlays for the M03 selected laps. Show braking, apex and exit behaviour through named corners and their following straights. Distinguish observed telemetry from model-dependent station alignment and unvalidated section-time estimates; documented errors are acceptable, unsupported precision is not.
 
 ## System architecture
 
@@ -131,7 +133,7 @@ flowchart TD
 | Physics-informed kinematic utilities | Synthetic numerical prototypes; no validated real corner-time estimates |
 | M02 alignment | **M02b complete as a development milestone:** Method E and baselines implemented in [`src/apex/alignment/`](src/apex/alignment/) with 57 tests; synthetic and Suzuka studies [documented](docs/research/m02b/README.md). **Not validated:** D outperformed E-path on real held-out timing lines; validation gate not met |
 | Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context |
-| M03 battle discovery | **Implemented and verified locally (12 Nov 2026); review, CI confirmation pending:** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 tests (3 Baku tests need the local FastF1 cache and skip in CI); Baku 2026 battles and deciding laps [documented](docs/research/m03/README.md). **Section-level battle analysis not implemented** |
+| M03 battle discovery | **Completed, published and CI passed (12 Nov 2026):** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 M03 tests; Baku 2026 battle selection and six figures [preserved](docs/research/m03/README.md). Three real-session tests require the local FastF1 cache and skip in CI. **No corner-level timing findings claimed** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -190,12 +192,12 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 3. [x] M02b: alignment prototype (Method E), baselines, tests and development studies, preserved with negative results
 4. [x] Approve the research focus on Decisive Qualifying Margins (D-009)
 5. [ ] Validate reusable spatial and timing alignment, including resolving power, on independent sessions
-6. [ ] Identify decisive qualifying battles from official classifications. M03 is implemented and verified locally on one development session and is in review. Ranking battles across many sessions is not done
+6. [x] Identify decisive qualifying battles from official classifications. M03 is implemented and CI-verified for Baku 2026; cross-session ranking remains future work.
 7. [ ] Develop operational corner boundaries and observable behaviour descriptors
 8. [ ] Analyse selected battles section by section with resolved uncertainty, against simpler baselines
 9. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
 10. [ ] Publish repeatable analyses, visualisations and an evidence-backed technical report
 
-*Item 6 is in review; items 5 and 7–10 are planned. Each requires a separately authorised milestone.*
+*M03 single-session battle discovery is complete. Cross-session ranking and items 5 and 7–10 remain planned and need separate authorization.*
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**

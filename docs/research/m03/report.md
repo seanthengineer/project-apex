@@ -3,10 +3,10 @@
 **Milestone:** M03 (Project APEX, November 2026), under [D-009 Decisive Qualifying Margins](../../decision-log.md#d-009-decisive-qualifying-margins-11-november-2026).
 
 **Status:**
-- **Implemented and verified locally only, as of 12 Nov 2026.**
-  - The full test suite and Ruff pass on the development machine.
-  - The work is **not yet committed or published**, and **CI has not run it**.
-  - The owner has accepted the corrected Q2-cut battle. Final review is pending.
+- **Implemented, reviewed and published on 12 Nov 2026.**
+  - Claude Code reported 167 locally passing tests and clean Ruff checks.
+  - Published in commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777). [GitHub Actions run 43217633192](https://github.com/seanthengineer/project-apex/actions/runs/43217633192) completed successfully, including lint and the cache-free tests.
+  - Three Baku session integration tests require a local FastF1 cache and skip in CI; the full FIA cross-check also needs the local, git-ignored transcription. Scientific alignment validation remains open.
 - Development session: 2026 Azerbaijan Grand Prix qualifying (Baku).
 - Official timing data only. **No car or position telemetry was loaded.**
 - **No performance conclusions** are drawn about any driver, team or corner.
@@ -227,7 +227,7 @@ The official classification time is authoritative. Lap selection only **locates*
 
 ## 6. Test methodology
 
-**90 new tests** in [`tests/qualifying/`](../../../tests/qualifying/) (167 total, all passing locally; CI not yet run). Synthetic fixtures ([`qsynth.py`](../../../tests/qualifying/qsynth.py)) cover the edge cases without downloading other sessions.
+**90 new tests** in [`tests/qualifying/`](../../../tests/qualifying/) (167 total, reported passing locally; GitHub CI passed with cache-dependent Baku session tests skipped). Synthetic fixtures ([`qsynth.py`](../../../tests/qualifying/qsynth.py)) cover the edge cases without downloading other sessions.
 
 | Acceptance criterion | Tests |
 |---|---|
