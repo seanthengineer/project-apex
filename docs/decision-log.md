@@ -183,7 +183,7 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
   - (a)(iv), identical times;
   - (a)(v), several drivers without a Q2/Q3 time;
   - (b), unclassified drivers: their order is not derived.
-- 90 new tests (167 total), all passing locally. CI verification is pending.
+- 90 new tests (167 total), all reported passing locally. M03 was committed as [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777) on 12 Nov 2026; [GitHub CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192). The three cache-dependent Baku session tests skip in CI.
 
 **Design decisions:**
 - **Rank each segment on its own official times.** The final classification position is never a proxy for a segment rank.
@@ -216,11 +216,12 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
 4. **FastF1's `t0_date` requires telemetry.** Without it, the session clock is anchored on paired race-control and session-status events (±1 s).
 
 **Decision.**
-- Preserve M03 as a development milestone once committed. It is currently verified locally and pending CI.
+- M03 is preserved as a completed, reviewed and CI-verified engineering development milestone, with six project-generated figures and reproducible results. It does not validate sub-lap timing.
 - Battle outputs (`battles.json`, `selected_laps.csv`) are the interface to any future corner-analysis milestone.
 
 **Implications.**
 - M03 does not resolve the M02b alignment problems, and it claims nothing about where margins arose.
+- The intended next visual research direction is two-driver corner/circuit maps with observable speed, brake, throttle and gear overlays on the selected laps. This is a planned objective, not yet an authorized or validated implementation. Quantified uncertainty is acceptable when reported accurately; an unresolved local time difference cannot be attributed to a corner.
 - The B and C margins (92 and 264 ms) and the 1 ms supplemental gap are exact whole-lap values.
 - **Sub-lap resolvability is an open question.** Whether parts of these margins can be resolved within the lap is unknown.
   - The M02b estimate (about 54 ms SD, pairwise, Suzuka development data, unvalidated) concerns errors at withheld official timing lines only.
