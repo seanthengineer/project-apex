@@ -158,9 +158,29 @@ Completed:
 - D-009: research focus changed to Decisive Qualifying Margins.
 - **M03 completed (12 Nov 2026):** qualifying battle discovery using Baku 2026 official classification and FastF1 live-timing metadata; 90 new tests (167 locally passing). Four comparisons: pole RUS–LEC 837 ms; Q3 cut COL–BEA 92 ms; Q2 cut LAW–BOR 264 ms; approved supplemental LEC–PIA 1 ms. The original ANT–BOR expectation was incorrect because Q1 and overall ranks differ. Six figures, source, tests and research report preserved in `docs/research/m03/`. Commit `5ac2816`, [CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192); three cache-dependent Baku tests skip in CI. No car or position telemetry was loaded for M03. This does not validate M02b or any corner-level time estimate.
 
+- **M04 completed (14 Nov 2026): Two-Driver Corner Atlas.** Development milestone, approved by the owner; **not independently validated**.
+  - **Code:** reusable package `src/apex/corners/`, with FastF1 only in `corners/fastf1_adapter.py`. It covers a shared circuit reference, data-defined zones Z1–Z10, B/C/D/E-path registration, bracketed event descriptors, exact official vs model timing, flag exposure, consistency gate and identity colours (`style.py`).
+  - **Scripts:** `scripts/m04_corner_atlas.py`, `m04_figures.py`, `m04_baku_timing_check.py`, `m04_reference_length_check.py`. 55 M04 tests (222 total locally).
+  - **Data:** Baku 2026 Q car and position telemetry is cached locally (git-ignored). No other session was downloaded.
+  - **Seven-figure atlas framework** (M04-01 to M04-07: speed maps, brake/throttle/acceleration maps, full-lap overlay, deep dive, behaviour summary, timing limits, ten-zone atlas). Drawn only if the consistency checks pass. Each battle publishes to its own folder.
+  - **Galleries:**
+    - primary, RUS vs LEC (battle A, 837 ms): `docs/research/m04/`;
+    - supplemental, LAW vs BOR (battle C, 264 ms): `docs/research/m04/supplemental/c-law-bor/`. Every figure carries a **yellow-flag warning**: LAW's lap passed flagged marshal sectors 4–5, so the laps are not condition-equivalent. The official result and M03's assessment are unchanged.
+  - **Key findings and limits:**
+    - Exact sector splits only. **Local timing allocation is mostly unresolved:** 9 of 10 zones for RUS–LEC, 10 of 10 for LAW–BOR. δt = δσ / v, and methods disagree by 10–23 m at slow corners.
+    - Only 7 of 70 event comparisons are bracket-separated for RUS–LEC.
+    - In battle C, the Z5 deceleration onset is **method-dependent, direction unresolved**, and the Z3 +286 ms estimate is model-dependent and unresolved.
+  - **Negative finding:** Method D's Suzuka advantage **did not replicate at Baku.** Held-out SD: D 56.9 ms against C and E-path 50.2 ms, unresolved. σε = 56.9 ms (Baku) is used for zone status.
+  - **Data quality:** the FastF1 car feed contains stale repeated samples (131 of 373 Baku laps). Rules in `telemetry.suspect_samples`:
+    - (A) identical speed, RPM and gear for ≥ 3 samples;
+    - (B) a constant run before a jump implying > +2.5 g.
+
+    Flagged samples are excluded from descriptors, the profile and acceleration, and drawn hollow.
+  - **Reference length:** 5,960.5 m against a published 6,003 m centreline. Speed-integrated and position distances agree with the reference. The centreline-vs-driven-line explanation is a **hypothesis**; stations are "reference metres".
+
 Current phase:
-- M02b and M03 engineering closeouts are documented; M03 is published and CI-verified. The owner prioritizes two-driver corner maps and aligned observable telemetry visualizations in a future milestone.
-- **The next milestone is not yet authorized.** Do not begin corner segmentation, new alignment development, additional telemetry acquisition, or expensive experiments without an explicit assignment.
+- M02b, M03 and M04 are complete. M04 corner-level time allocation remains unresolved; resolving power, not visualisation, is the binding constraint.
+- **The next milestone is not yet authorized.** Do not begin M05, new alignment development, additional telemetry acquisition, new research datasets or expensive experiments without an explicit assignment.
 
 Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is not frozen):
 - **Suzuka 2025 Q** is development data only. Leave-one-team-out results on it are internal development validation, never independent validation.
@@ -171,7 +191,7 @@ Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is n
 Planned future phases (not implemented):
 - Independent validation of alignment and resolving power
 - Cross-session battle identification and ranking (M03 single-session discovery is complete)
-- Corner segmentation and observable behaviour descriptors
+- Multi-lap corner descriptors and their validation (the M04 single-pair version is complete)
 - Section-level battle analysis with resolved uncertainty, against baselines
 - Multi-battle, cross-circuit and cross-season replication
 - Corner Influence Model development and validation
@@ -197,6 +217,16 @@ Use accessible, consistent driver colors. In the existing Suzuka gallery:
 - NOR: orange
 
 Never hard-code these two drivers or this circuit into reusable algorithms.
+
+**Team-colour consistency (from M04, owner requirement):**
+- **Source.** Driver identity colours are the official team colours from the F1 live-timing `TeamColour` field (FastF1 `session.results`), registered in `apex.corners.style.TEAM_COLOURS`. They are never FastF1's built-in palette or arbitrary colours.
+- **Contrast.** Colours below 3:1 contrast are darkened at constant hue.
+- **Pair separation.** Separation is checked for colour-vision deficiency, and team-mate pairs fall back to a shifted colour with a dashed line. Role A uses circles and role B squares.
+- **Use.** Team colours identify drivers only, through headings, traces, markers and legends.
+- **Measurement scales** keep their own non-team colour maps: speed violet, throttle amber, acceleration plum–olive, brake near-black, and the Δv map diverging between the pair's colours.
+- **Labels.** Zones are labelled Z1–Z10, distinct from turns T1–T20.
+
+The owner wants research that is **visually compelling and scientifically defensible**. Embed real figures in GitHub Markdown, with captions that separate observation from model-dependent estimate.
 
 Each important figure should include:
 - Clear title and relevant context

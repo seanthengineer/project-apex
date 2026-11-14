@@ -1,0 +1,7 @@
+variant,decel_onset_m_median_shift,decel_onset_m_max_shift,decel_onset_m_n_changed,pickup_m_median_shift,pickup_m_max_shift,pickup_m_n_changed,full_throttle_m_median_shift,full_throttle_m_max_shift,full_throttle_m_n_changed
+"baseline (98 %, 20 %)",0.0,0.0,0,0.0,0.0,0,0.0,0.0,0
+full throttle 95 %,0.0,0.0,0,0.0,0.0,0,0.0,10.959628609371066,1
+full throttle 99.5 %,0.0,18.403798259157384,1,0.0,0.0,0,0.0,71.14253608951913,6
+pickup 10 %,0.0,0.0,0,0.0,48.44738713422885,7,0.0,0.0,0
+pickup 40 %,0.0,0.0,0,7.306796317711019,16.523265090162568,15,0.0,0.0,0
+sustain 1.0 s,0.0,0.0,0,0.0,0.0,0,0.0,0.0,0

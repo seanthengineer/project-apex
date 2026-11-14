@@ -1,0 +1,24 @@
+circuit,quantity,value,unit,note
+Baku,reference_length,5960.490330793702,m,"M04 session reference (130 laps, lam 200, 2.5 m)"
+Baku,published_centreline_length,6003.0,m,formula1.com circuit page
+Baku,shortfall,42.509669206297986,m,0.71 % of published
+Baku,speed_integrated_median,5956.301550571659,m,"wheel-speed channel, no coordinates; per-lap IQR 5948.9-5962.0"
+Baku,position_xy_chord_median,5958.550701509107,m,"raw X/Y polyline, ~4 Hz"
+Baku,position_xyz_chord_median,5960.364589954087,m,raw X/Y/Z polyline
+Baku,projected_progress_median,5961.101103255583,m,station gain over the lap
+Baku,ratio_position_xy_to_speed_integrated,1.0005049699267592,-,per-lap median
+Baku,median_abs_lateral_offset,0.02505911808463316,m,"raw samples from the reference (common model path, M02a)"
+Baku,reference_length_fit_min,5959.741450447122,m,"lam 5-3200 m^3, step 1-5 m"
+Baku,reference_length_fit_max,5961.098105211084,m,"lam 5-3200 m^3, step 1-5 m"
+Baku,reference_length_driver_half_1,5960.367591783792,m,alternate drivers
+Baku,reference_length_driver_half_2,5960.501175832349,m,alternate drivers
+Baku,elevation_range,26.8,m,median Z profile
+Baku,elevation_3d_increment,2.0443191167797936,m,3-D minus 2-D reference length
+Baku,total_abs_turning,25.03687864189773,rad,"reference heading change, 10 m smoothing"
+Baku,shortfall_2d_per_radian,1.6162298291370008,m/rad,(shortfall - elevation) / turning
+Suzuka,reference_length,5775.990441543274,m,"50 eligible laps, development data"
+Suzuka,published_centreline_length,5807.0,m,formula1.com circuit page
+Suzuka,shortfall,31.009558456726154,m,0.53 % of published
+Suzuka,speed_integrated_median,5778.842020870816,m,wheel-speed channel
+Suzuka,total_abs_turning,30.367293082992546,rad,10 m smoothing
+Suzuka,shortfall_2d_per_radian,1.0211499053267055,m/rad,elevation not removed (M02a: 3-D adds ~4 m)

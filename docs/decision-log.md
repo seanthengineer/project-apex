@@ -18,6 +18,7 @@ This log is the permanent, chronological record of how Project APEX's research d
 | [D-009](#d-009-decisive-qualifying-margins-11-november-2026) | 11 Nov 2026 | Strategic focus on Decisive Qualifying Margins |
 | [D-009 clarification](#d-009-clarification-focus-is-narrower-ambition-is-unchanged) | 11 Nov 2026 | Narrower focus; mathematical and scientific standards unchanged |
 | [M03](#m03-decisive-qualifying-battle-discovery-milestone-record) | 12 Nov 2026 | Battle discovery implemented; Baku 2026 development session; segment-independent ranking corrects the expected Q2-cut pair |
+| [M04](#m04-two-driver-corner-atlas-milestone-record) | 14 Nov 2026 | Two-driver corner atlas (approved and published); corner-level timing mostly unresolved; D's Suzuka advantage does not replicate at Baku |
 
 ---
 
@@ -227,4 +228,61 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
   - The M02b estimate (about 54 ms SD, pairwise, Suzuka development data, unvalidated) concerns errors at withheld official timing lines only.
   - It is not a general lower bound on resolvable corner differences.
   - No between-line timing estimate has been validated, and M03 validates none.
+- **This record does not authorise the next milestone.**
+
+## M04: Two-Driver Corner Atlas (milestone record)
+
+**Problem.** The owner wants to compare two drivers visually through the same corners: entry, braking, minimum speed, throttle recovery, exit and the following straight. The comparison must use the exact M03 deciding laps, real telemetry and an explicit, defensible common coordinate, with its uncertainty kept visible.
+
+**What was done.** Details in [`research/m04/`](research/m04/README.md).
+- Package `src/apex/corners/`, pure numpy/pandas, with FastF1 isolated in an adapter.
+- Car and position telemetry downloaded for Baku 2026 qualifying only, as authorised.
+- Development case: the M03 pole battle, RUS lap 25 vs LEC lap 22.
+- Seven figures and a held-out timing-line check at Baku.
+- 36 new tests (203 total, passing locally); 55 (222 total) after the review corrections below.
+- Approved by the owner after ChatGPT review and published on 14 Nov 2026.
+
+**Design decisions:**
+- **Lap identity comes from M03's tracked results, never hard-coded.** FastF1 `LapTime` must equal the official time to the millisecond.
+- **Calibration excludes the compared teams.** The reference line, timing-line stations, speed profile and corner zones are built only from other teams' alignment-eligible laps.
+- **The comparison coordinate is a station on a shared reference line,** with four registration methods (B, C, D, E-path) always computed together.
+  - D is primary because of its M02b record.
+  - Every station-dependent result reports the spread across the methods.
+- **Corner zones are data-defined.**
+  - Boundaries are speed maxima between prominent minima of the calibration speed profile.
+  - Common phases come from median calibration lift/brake onset and full-throttle stations.
+  - The minimum-speed station is never called an apex.
+- **Transitions are brackets, not points.** An event lies between the last sample before it and the first after. Two events are compared only when their brackets are disjoint under every method.
+- **Zone time allocations are labelled "indicative" or "unresolved"** under an explicit rule, and their partition of the lap is tested.
+- **Stale repeated car samples are excluded by explicit, tested rules,** never smoothed over.
+
+**Where results challenged earlier assumptions:**
+1. **M02b's preference for D does not replicate at Baku.** Leave-one-team-out at withheld lines gives SD 56.9 ms for D against 50.2 ms for both C and E-path. The paired differences are unresolved, and every method is worse than at Suzuka.
+
+   Decision: use the Baku σε (56.9 ms) rather than the Suzuka 40 ms for zone uncertainty. This moved T15 from indicative to unresolved, leaving 1 of 10 zones indicative.
+2. **Station registration, not sampling alone, limits corner timing.** A station error δσ costs δσ / v. The methods disagree by 10–23 m in the slow sector, which produces 150–270 ms steps over 60 m.
+3. **The FastF1 car feed contains stale repeated samples** in 131 of 373 laps. Before the rule was added, one produced a spurious −38 km/h speed difference.
+4. **Both pole laps carry a yellow-flag track status.** The race-control timing check shows neither car was in the flagged marshal sectors. For battle C, the same check flags LAW's Q1 lap, which matches M03's steward record.
+5. **The M03 clock estimate is confirmed.** With telemetry, FastF1's `t0_date` is within 87 ms of M03's race-control estimate.
+
+**Decision (approved by the owner, 14 Nov 2026).** Preserve M04 as a visual development milestone: observed differences are shown, and corner-level time allocation is reported as mostly unresolved.
+
+**Review corrections (14 Nov 2026, after the ChatGPT visual and scientific review).** No research value changed; the primary results tables are byte-identical before and after.
+- **Reference length.** The 5,960.5 m reference against the published 6,003 m was investigated rather than rescaled.
+  - Speed-integrated (5,956 m) and raw position (5,959 m) lap distances agree with it.
+  - Smoothing, grid and projection change it by ≤ 1.4 m, and elevation adds 2 m.
+  - The remainder is consistent with a centreline-versus-driven-line difference (Suzuka shows the same pattern), but that is not proven.
+  - It is not an analysis error and does not affect relative comparisons. Alternative rejected: stretching the reference to 6,003 m, which has no physical justification and would disagree with both measured distances.
+- **Driver colours** are now the official team colours from F1 live timing (not FastF1's default palette, and not the earlier arbitrary blue/orange). Colours below WCAG 3:1 contrast are darkened at constant hue, and colour-vision separation is checked automatically. Measurement colour scales were moved off team hues.
+- **The battle C supplemental comparison is published separately,** with a yellow-flag warning on every figure, because LAW's lap was exposed. The official result and M03's sporting-validity assessment are unchanged.
+- **Figure layouts are now driven by the data.** The battle C timing figure had shown the pole pair's hard-coded 837 ms margin.
+- **Zone labels** are Z1–Z10, kept distinct from the numbered turns T1–T20.
+- **Final scientific clarifications (owner, 14 Nov 2026):**
+  - Battle C's Z5 · T5–T6 deceleration-onset comparison is labelled **method-dependent, direction unresolved**. Its brackets separate under every method, but the direction changes between methods; the measurements are preserved.
+  - Battle C's Z3 · T3 estimate (+286 ms with D) is **model-dependent and unresolved**, inside the yellow-flag-exposed section.
+  - The centreline explanation of the reference-length gap stays a hypothesis.
+
+**Implications.**
+- Resolving power, not visualisation, is now the binding constraint on D-009's primary outcome.
+- Any section-level claim needs either a better-validated registration or multi-lap evidence of the between-line error structure.
 - **This record does not authorise the next milestone.**

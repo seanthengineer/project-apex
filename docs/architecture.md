@@ -31,7 +31,7 @@ flowchart LR
 
 `src/apex/` houses tested reusable numerical and reporting functions. `notebooks/` holds exploration. `docs/` states design and evidence criteria. The theory Word file remains the controlled source in `research/theoretical-framework/`. Notion logs execution milestones, not duplicate technical masters.
 
-The current work covers tested numerical components and the research record. The qualifying-battle selection layer shown above is implemented as `src/apex/qualifying/` ([M03](research/m03/README.md)). The downstream layers are planned.
+The current work covers tested numerical components and the research record. The qualifying-battle selection layer shown above is implemented as `src/apex/qualifying/` ([M03](research/m03/README.md)). A first, single-pair version of corner segmentation, observable behaviour descriptors and model-dependent elapsed-time comparison is implemented as `src/apex/corners/` ([M04](research/m04/README.md), completed development milestone). Multi-lap comparison and validation layers are planned.
 
 ## Research-design boundary
 
@@ -39,7 +39,7 @@ The initial 2025 Suzuka VER/NOR visualization is an exploratory input, **not a h
 
 Spatial and timing alignment (M02) is an unvalidated development gate. Method E is approved for prototype testing only; calibrated sector matches, provider-snapped-looking X/Y and local timestamp errors must be considered before using time deltas in corner-performance analysis.
 
-## Implemented components (as of M03)
+## Implemented components (as of M04, local development)
 
 | Component | Location | Status |
 |---|---|---|
@@ -48,11 +48,11 @@ Spatial and timing alignment (M02) is an unvalidated development gate. Method E 
 | Alignment library: Method E, baselines A–D, reference construction, quality rules, synthetic generator | `src/apex/alignment/` | **Implemented and tested as software; not validated as a measurement method** ([M02b](research/m02b/README.md)) |
 | FastF1 isolation | `src/apex/alignment/fastf1_adapter.py` | The only alignment module that imports FastF1 |
 | Qualifying battle discovery: formats, exact-ms classification, independent segment ranking, lap-validity audit, counted-lap selection, battles A/B/C | `src/apex/qualifying/` | Implemented, tested (synthetic edge cases + Baku 2026 benchmark) ([M03](research/m03/README.md)); FastF1 only in `qualifying/fastf1_adapter.py` |
+| Two-driver corner analysis: measured-channel container, shared circuit model and markers, data-defined corner zones, registration with methods B/C/D/E-path, bracketed corner descriptors, official vs model time deltas, local flag exposure, consistency checks, driver identity colours (official team colours with contrast and colour-vision checks, `style.py`) | `src/apex/corners/` | Implemented, tested (synthetic known-truth laps + Baku 2026 session) ([M04](research/m04/README.md)); FastF1 only in `corners/fastf1_adapter.py`. **Registration between timing lines is not validated** |
 
 **Not implemented** (planned under [D-009](decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)):
 - ranking battles across many sessions;
-- corner segmentation;
-- behaviour descriptors;
+- validated corner-level time allocation (M04 shows it is unresolved at current sampling and registration accuracy);
 - multi-battle association analysis;
 - the Corner Influence Model.
 

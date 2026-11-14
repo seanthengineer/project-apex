@@ -1,0 +1,2 @@
+laps_total,alignment_eligible,excluded_teams,geometry_laps,geometry_drivers,profile_laps,profile_drivers,pace_ratio,reference_length_m,s1_station_m,s2_station_m,compared_laps_alignment_eligible
+373,169,Audi; Racing Bulls,144,18,52,14,1.03,5960.5340833777245,2005.8647294993666,4017.6974697108053,LAW9: False (track status not green throughout); BOR5: True ()

@@ -5,8 +5,50 @@
 > **Research-stage engineering project.**
 > - **Established:** real FastF1 acquisition, exploratory visualisation, and a completed, tested alignment research milestone ([M02b](docs/research/m02b/README.md)).
 > - **Completed (M03):** qualifying battle discovery ([M03](docs/research/m03/README.md)) is implemented, published in commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777), and [GitHub CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192). Baku integration tests ran locally; cache-dependent tests skip in CI.
+> - **Completed (M04):** a two-driver corner atlas for the Baku 2026 pole laps, with a reusable corner-analysis package and a supplemental second battle ([M04](docs/research/m04/README.md)). Development data only; not independently validated.
 > - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
 > - **Claimed:** no performance findings.
+
+## Featured research · M04: Two-Driver Corner Atlas
+
+**Where, corner by corner, do two pole-deciding qualifying laps actually differ, and how much of that can the data honestly resolve?**
+
+M04 places George Russell's pole lap (Mercedes, Q3 lap 25, 1:42.526) and Charles Leclerc's second-placed lap (Ferrari, Q3 lap 22, 1:43.363) from the 2026 Azerbaijan Grand Prix on **one shared reference line of the Baku circuit**. The line is built only from other teams' laps. Every braking zone, minimum speed, throttle pickup and following straight is then compared on that common coordinate. The 837 ms gap is split exactly by the official sectors; what happens *between* the timing lines is tested against four alignment methods, not assumed.
+
+[![M04-01 Baku speed comparison: two circuit maps on one shared violet speed scale for Russell (Mercedes teal heading) and Leclerc (Ferrari red heading), with turns T1 to T20 and the measured 4 Hz samples as dots, and a separate map of the speed difference, teal where Russell is faster and red where Leclerc is faster.](docs/research/m04/figures/m04_01_speed_maps.png)](docs/research/m04/figures/m04_01_speed_maps.png)
+
+*Figure M04-01. Real FastF1 telemetry, 2026 Azerbaijan GP qualifying. Measured speed on one shared reference line (left, one speed scale for both drivers) and the derived speed difference at the same point (right). The maps show the shared reference line, **not racing lines**. Click for full resolution.*
+
+[![M04-04 corner deep dive: four columns for zones Z3 (T3, heaviest braking), Z6 (T7, slowest corner), Z8 (T11-T12, median-speed corner) and Z10 (T16, longest following straight), each with a locator map, speed through approach, entry, exit and straight phases, throttle, sampling brackets for final brake on, throttle pickup and full throttle, and gear, for Russell (teal circles) and Leclerc (red squares).](docs/research/m04/figures/m04_04_corner_deep_dive.png)](docs/research/m04/figures/m04_04_corner_deep_dive.png)
+
+*Figure M04-04. Four zones chosen in advance from the reference speed profile, not from where the drivers differ. Each braking or throttle transition is drawn as a bracket from the last sample before it to the first after it, because ~4 Hz telemetry cannot pin it more precisely.*
+
+**What the telemetry shows (observed):**
+- **Lap start:** Leclerc is 11–15 km/h faster on the run to T1, with Russell still in 7th gear where Leclerc is in 8th.
+- **T14 into T15:** Russell is 10–12 km/h faster, and about 4 km/h faster on average along the final straight.
+- **Minimum speeds:** Russell is +9 km/h through T16 (125 vs 116 km/h) and +5 at T4; Leclerc is +6 through T5–T6.
+- **T11–T12:** the two laps use different brake-application patterns. Russell's minimum is 7–16 m later and his full throttle 20–25 m later.
+
+**What the timing can and cannot resolve:**
+- **Exact:** the 837 ms and its sector split (−70 / −414 / −353 ms).
+- **Unresolved:** 9 of 10 corner-zone time allocations. A station error δσ shifts a passing time by δσ / v, so at a 90 km/h corner every metre of uncertainty is worth 40 ms, and the four alignment methods disagree by up to 10–23 m there.
+- **Indicative:** the one remaining zone, T16 plus the straight, largely overlaps the exact sector 3 anyway.
+- **Not separable:** only 7 of 70 braking and throttle comparisons have separable brackets.
+- **Not inferred:** observable behaviour is reported, but no corner is shown to have decided the result, and nothing is attributed to driver skill alone.
+
+| [![M04-06 timing limits: exact official sector split, registration error and held-out error by method, cumulative time difference along the lap for four alignment methods, the time cost of station uncertainty, and per-zone allocations marked unresolved or indicative.](docs/research/m04/figures/m04_06_timing_limits.png)](docs/research/m04/figures/m04_06_timing_limits.png) | [![M04-03 full-lap telemetry overlay: speed, speed difference, throttle, brake on/off, gear and alignment-method spread for Russell and Leclerc against distance along the shared reference line, with zones Z1 to Z10 shaded.](docs/research/m04/figures/m04_03_full_lap_overlay.png)](docs/research/m04/figures/m04_03_full_lap_overlay.png) |
+|---|---|
+| **M04-06 · Timing limits.** Exact official sectors against model-dependent local estimates, with each zone's status. | **M04-03 · Full-lap overlay.** Speed, Δv, throttle, brake, gear and alignment sensitivity along the lap. |
+
+**Also in M04:**
+- **Negative finding:** at withheld Baku timing lines, Method D's Suzuka advantage does not replicate (single-lap error SD 57 ms against 50 ms for C and E-path; unresolved).
+- **Data quality:** stale repeated values in the FastF1 car feed are detected and excluded by explicit rules (131 of 373 session laps contain them).
+- **Reference length:** the shared line is 5,960.5 m against a published 6,003 m centreline length. The cars' speed-integrated distance agrees with the line. A centreline-versus-driven-line difference is the working **hypothesis**, and it does not affect any comparison.
+- **Reusable system:** the same code runs on M03's Q2-cut battle, **Lawson vs Bortoleto**. That supplemental set carries a prominent **yellow-flag warning**: Lawson's lap passed yellow-flagged sectors, so it is not a condition-equivalent comparison.
+
+*Status: completed development milestone. Real telemetry from one development session, **not independently validated**. No driver ranking or causal claim.*
+
+**[M04 research gallery (all seven figures)](docs/research/m04/README.md)** · **[Technical report](docs/research/m04/report.md)** · **[Supplemental: Lawson vs Bortoleto](docs/research/m04/supplemental/c-law-bor/README.md)** · Code: [`src/apex/corners/`](src/apex/corners/)
 
 ## The question
 
@@ -97,7 +139,11 @@ Before any corner comparison, APEX must compare **the right two drivers** and **
 
 **[M03 gallery and overview](docs/research/m03/README.md)** · **[Full research report](docs/research/m03/report.md)**
 
-**Next visual research priority (not yet implemented):** driver-versus-driver circuit/corner maps and aligned speed, brake, throttle and gear overlays for the M03 selected laps. Show braking, apex and exit behaviour through named corners and their following straights. Distinguish observed telemetry from model-dependent station alignment and unvalidated section-time estimates; documented errors are acceptable, unsupported precision is not.
+## Research chapter M04: two-driver corner atlas
+
+M04 is the featured research chapter at the [top of this page](#featured-research--m04-two-driver-corner-atlas). It places the Baku 2026 pole laps on a shared reference line, compares braking, minimum speed, throttle and gear corner by corner, and shows that corner-level time allocation remains largely unresolved.
+
+**[M04 gallery and overview](docs/research/m04/README.md)** · **[Full research report](docs/research/m04/report.md)** · **[Supplemental: Lawson vs Bortoleto](docs/research/m04/supplemental/c-law-bor/README.md)**
 
 ## System architecture
 
@@ -134,6 +180,7 @@ flowchart TD
 | M02 alignment | **M02b complete as a development milestone:** Method E and baselines implemented in [`src/apex/alignment/`](src/apex/alignment/) with 57 tests; synthetic and Suzuka studies [documented](docs/research/m02b/README.md). **Not validated:** D outperformed E-path on real held-out timing lines; validation gate not met |
 | Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context |
 | M03 battle discovery | **Completed, published and CI passed (12 Nov 2026):** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 M03 tests; Baku 2026 battle selection and six figures [preserved](docs/research/m03/README.md). Three real-session tests require the local FastF1 cache and skip in CI. **No corner-level timing findings claimed** |
+| M04 corner atlas | **Completed development milestone (14 Nov 2026):** [`src/apex/corners/`](src/apex/corners/) with 55 M04 tests (222 total, passing locally); seven figures for RUS vs LEC, Baku 2026 [documented](docs/research/m04/README.md), plus a supplemental LAW vs BOR set with yellow-flag context. Two session tests require the local telemetry cache. **Corner-level time allocation mostly unresolved; no causal or ranking claims** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -164,6 +211,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | [Validation protocol](docs/validation.md) | Verification and uncertainty requirements |
 | [**M02b research chapter**](docs/research/m02b/README.md) | Method E alignment: mathematics, code, tests, synthetic and Suzuka evidence, negative results |
 | [**M03 research chapter**](docs/research/m03/README.md) | Battle discovery: independent segment ranking, lap validity evidence, Baku 2026 battles |
+| [**M04 research chapter**](docs/research/m04/README.md) | Two-driver corner atlas: shared circuit reference, corner zones, bracketed braking/throttle events, official vs model timing; supplemental Lawson vs Bortoleto |
 | [M02 validation protocol (draft)](docs/m02-validation-protocol.md) | Development/validation split, quality rules, timing tests |
 | [M02 history](docs/research/m02-history/README.md) | M02a geometry study, M02a.1 OpenF1 audit, M02b.0 dataset selection |
 | [Research limitations](docs/limitations.md) | Identifiability, sampling and causal caveats |
@@ -193,11 +241,11 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 4. [x] Approve the research focus on Decisive Qualifying Margins (D-009)
 5. [ ] Validate reusable spatial and timing alignment, including resolving power, on independent sessions
 6. [x] Identify decisive qualifying battles from official classifications. M03 is implemented and CI-verified for Baku 2026; cross-session ranking remains future work.
-7. [ ] Develop operational corner boundaries and observable behaviour descriptors
+7. [x] Develop operational corner boundaries and observable behaviour descriptors. M04 implements them for single lap pairs in Baku 2026; multi-lap validation remains future work.
 8. [ ] Analyse selected battles section by section with resolved uncertainty, against simpler baselines
 9. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
 10. [ ] Publish repeatable analyses, visualisations and an evidence-backed technical report
 
-*M03 single-session battle discovery is complete. Cross-session ranking and items 5 and 7–10 remain planned and need separate authorization.*
+*M03 single-session battle discovery and the M04 corner atlas (item 7, first version) are complete. Cross-session ranking and items 5 and 8–10 remain planned and need separate authorization.*
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**
