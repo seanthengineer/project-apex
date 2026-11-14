@@ -1,0 +1,54 @@
+{
+  "provider": "FastF1 (Formula 1 live-timing archive)",
+  "fastf1_version": "3.9.2",
+  "event": "Azerbaijan Grand Prix",
+  "official_event_name": "FORMULA 1 QATAR AIRWAYS AZERBAIJAN GRAND PRIX 2026",
+  "location": "Baku",
+  "session": "Qualifying",
+  "session_key": 11373,
+  "archive_path": "2026/2026-09-26_Azerbaijan_Grand_Prix/2026-09-25_Qualifying/",
+  "t0_date_utc": "2026-09-25 11:47:14.091000",
+  "channels_loaded": [
+    "laps",
+    "car_data",
+    "pos_data",
+    "track_status",
+    "race_control_messages",
+    "circuit_info"
+  ],
+  "telemetry_loaded": true,
+  "n_laps": 373,
+  "n_drivers_with_car_data": 22,
+  "battle": "C",
+  "m03_source": "docs/research/m03/results/selected_laps.csv",
+  "m03_clock_origin_utc": "2026-09-25 11:47:14.004000",
+  "m03_clock_minus_fastf1_t0_ms": -87.0,
+  "circuit_markers": "FastF1 CircuitInfo (MultiViewer circuit API)",
+  "map_rotation_deg": 357.0,
+  "registration_methods": [
+    "B",
+    "C",
+    "D",
+    "E-path"
+  ],
+  "primary_method": "D",
+  "method_config": {
+    "lam_c": 10000000.0,
+    "lam_n": 10000.0,
+    "lam_pos": 0.01,
+    "s_g": 1.0,
+    "s_tau": 0.033,
+    "lag": 0.09,
+    "window": 100.0,
+    "path_model": true
+  },
+  "event_thresholds": {
+    "full_throttle_pct": 98.0,
+    "pickup_pct": 20.0,
+    "sustain_s": 0.5,
+    "accel_window_s": 1.0
+  },
+  "sigma_eps_s": 0.05688286971497657,
+  "sigma_eps_source": "Baku 2026 Q leave-one-team-out held-out timing-line SD of method D (56.9 ms; M04 development check)",
+  "runtime_s": 90.6
+}

@@ -45,3 +45,20 @@ The research outcome remains **lap-time performance**; observable cornering beha
 - **Run conditions:** the two deciding laps may differ in track evolution (time within the segment), tyre age and freshness, tow, traffic, wind and track temperature.
 - **Segment rules:** eliminations, deleted laps, red flags and format changes vary by season and must be handled by rule. A battle may be undefined or excluded.
 - **Classification:** official classification, not post-penalty starting grids.
+
+## M04 findings that limit current claims (Two-Driver Corner Atlas, Baku 2026)
+
+- **Corner-level time allocation is unresolved.** For the pole pair, 9 of 10 corner zones are unresolved. The one "indicative" zone largely overlaps the exact official sector 3.
+- **Station error dominates at slow corners:** a station error δσ shifts a passing time by δσ / v.
+  - At about 90 km/h, 1 m is worth about 40 ms.
+  - Registration methods disagree by 10–23 m in Baku's slow middle sector.
+  - 60 m changes of 150–270 ms in ΔT are registration artefacts.
+- **The method ranking is session-dependent.** At withheld Baku timing lines (leave-one-team-out, development only), the single-lap error SD is about 50–57 ms for C, D and E-path, against 34–43 ms at Suzuka. D's Suzuka advantage does not replicate.
+- **Event timing resolution is one sample interval** (~0.24 s, typically 10–30 m). Braking and throttle points are reported as brackets and compared only when the brackets are disjoint under every registration method.
+- **Stale repeated car samples occur in the FastF1 feed** (131 of 373 Baku laps). They are excluded by an explicit rule; undetected stale values remain possible.
+- **Straight-line speed differences in 2026** may reflect power-unit energy deployment, which is not observed.
+- **Stations are reference metres, not official track distance.** The Baku reference is 5,960.5 m against a published 6,003 m centreline length.
+  - Speed-integrated (5,956 m) and position-derived (5,959 m) lap distances agree with the reference, and elevation adds 2 m.
+  - The rest is consistent with a centreline-versus-driven-line difference, but this is not proven; a shared sensor calibration bias cannot be excluded.
+  - Relative comparisons are unaffected ([M04 report §3.1](research/m04/report.md#31-reference-length-versus-the-published-6003-m)).
+- **The supplemental LAW vs BOR comparison is not condition-equivalent.** LAW's Q1 lap passed yellow-flagged marshal sectors 4–5. Those figures carry a warning, and no difference there is attributed to the drivers.

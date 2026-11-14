@@ -1,0 +1,13 @@
+Baku 2026 Q LOTO held-out timing-line check (development only); 169 eligible laps, 22 drivers, 11 teams
+method   n  mean_ms  sd_ms  sd_lo  sd_hi  s1_bias_ms  s2_bias_ms  p90_abs_ms  max_abs_ms  failures
+     B 338   -170.2  119.3  105.2  140.5      -261.6       -78.9       314.5       587.9         0
+     C 338     -6.9   50.2   43.6   57.5        -6.0        -7.7        77.5       229.1         0
+     D 338     21.4   56.9   49.7   63.6        18.9        23.9       101.8       317.1         0
+E-path 338     14.7   50.2   37.5   68.5         9.4        19.9        70.5       535.3         0
+
+Paired SD difference vs D (driver-cluster bootstrap, 2000 resamples):
+comparison  sd_difference_ms  ci_lo  ci_hi  n_events
+     B - D              62.4   46.3   87.3       338
+     C - D              -6.6  -14.1    1.7       338
+E-path - D              -6.7  -21.2   14.7       338
+runtime 1842 s

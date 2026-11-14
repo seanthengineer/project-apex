@@ -1,0 +1,2 @@
+laps_total,alignment_eligible,excluded_teams,geometry_laps,geometry_drivers,profile_laps,profile_drivers,pace_ratio,reference_length_m,s1_station_m,s2_station_m,compared_laps_alignment_eligible
+373,169,Ferrari; Mercedes,130,18,53,16,1.03,5960.490330793702,2005.4705060190531,4016.798118023897,RUS25: False (track status not green throughout); LEC22: False (track status not green throughout)

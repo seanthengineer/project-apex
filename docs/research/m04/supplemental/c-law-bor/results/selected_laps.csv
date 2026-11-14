@@ -1,0 +1,3 @@
+role,battle_id,driver,team,segment,provider_lap_number,official_ms,fastf1_lap_ms,sector1_ms,sector2_ms,sector3_ms,compound,tyre_life_laps,track_status,is_accurate,official_SpeedI1,official_SpeedI2,official_SpeedFL,official_SpeedST,lap_start_s,lap_end_s
+A,2026-Azerbaijan Grand Prix-Q:C,LAW,Racing Bulls,Q1,9,105535,105535,37515,42557,25463,SOFT,3.0,12,True,204.0,204.0,303.0,320.0,2050.334,2155.869
+B,2026-Azerbaijan Grand Prix-Q:C,BOR,Audi,Q1,5,105799,105799,37306,42872,25621,SOFT,5.0,1,True,207.0,205.0,304.0,317.0,1521.744,1627.543
