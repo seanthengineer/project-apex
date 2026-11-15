@@ -124,6 +124,52 @@ def suspect_samples(tel: LapTelemetry, min_run: int = 3,
     return out
 
 
+def frozen_frames(tel: LapTelemetry) -> np.ndarray:
+    """Broader frozen-feed rule (M05 review, 15 Nov 2026): every sample of a run of >= 2
+    consecutive car samples with identical Speed, RPM AND gear while moving, INCLUDING the
+    first sample of the run AND the first sample after it.
+
+    Motivation (M05, Baku): Russell's car feed repeats identical speed and RPM for 2-4 samples
+    at fixed track locations on most laps, followed by physically impossible jumps (up to
+    +40 km/h in ~0.25 s). suspect_samples (>= 3 samples or a > 2.5 g jump) missed 35 of 55 such
+    samples. Inside a frozen frame the brake and throttle channels are also unreliable (brake
+    = True was recorded at 100 % throttle), so callers should treat ALL channels of these
+    samples as unknown (see drop_samples), not only speed. A genuine first sample of a run
+    cannot be told apart from a frozen one, so the whole run is excluded (conservative). The
+    sample after a run is excluded too: in Baku it still carried brake = True at 100 % throttle
+    (2 of 4 cases) and once an unchanged speed with only the RPM updated.
+    suspect_samples is kept unchanged for the published M04 results.
+    """
+    v, r, g = tel.speed_kmh, tel.rpm, tel.gear
+    n = len(v)
+    rep = np.zeros(n, dtype=bool)
+    if n > 1:
+        rep[1:] = (v[1:] == v[:-1]) & (r[1:] == r[:-1]) & (g[1:] == g[:-1]) & (v[1:] > 0)
+    first = np.zeros(n, dtype=bool)
+    first[:-1] = rep[1:]
+    after = np.zeros(n, dtype=bool)
+    after[1:] = rep[:-1] & ~rep[1:]
+    return rep | first | after
+
+
+def unreliable_samples(tel: LapTelemetry) -> np.ndarray:
+    """Union of the M04 stale-sample rules and the broader frozen-frame rule."""
+    return suspect_samples(tel) | frozen_frames(tel)
+
+
+def drop_samples(tel: LapTelemetry, mask) -> LapTelemetry:
+    """A copy of the lap without the masked CAR samples (all car channels: speed, throttle,
+    brake, gear, RPM). Position samples and timing anchors are unchanged. Events are then
+    bracketed between the remaining reliable samples, i.e. masked samples count as unknown,
+    never as 'off' or 'not full throttle'."""
+    from dataclasses import replace
+
+    keep = ~np.asarray(mask, dtype=bool)
+    raw = replace(tel.raw, car_t=tel.raw.car_t[keep], speed_ms=tel.raw.speed_ms[keep])
+    return LapTelemetry(raw=raw, throttle_pct=tel.throttle_pct[keep], brake=tel.brake[keep],
+                        gear=tel.gear[keep], rpm=tel.rpm[keep], meta=dict(tel.meta))
+
+
 def _gaps(t, t_from, t_to):
     m = (t >= t_from) & (t <= t_to)
     tt = t[m]

@@ -1,0 +1,23 @@
+{
+  "outcome": "A",
+  "reason": "each driver >= 5 eligible laps and 3 common segments with >= 2 laps each (Q1, Q2, Q3)",
+  "n": {
+    "RUS": 8,
+    "LEC": 7
+  },
+  "common_segments": [
+    "Q1",
+    "Q2",
+    "Q3"
+  ],
+  "criteria": {
+    "study_min_laps": 5,
+    "stratum_min_laps": 2,
+    "study_min_segments": 2,
+    "pilot_min_laps": 3
+  },
+  "drivers": [
+    "RUS",
+    "LEC"
+  ]
+}
