@@ -19,6 +19,7 @@ This log is the permanent, chronological record of how Project APEX's research d
 | [D-009 clarification](#d-009-clarification-focus-is-narrower-ambition-is-unchanged) | 11 Nov 2026 | Narrower focus; mathematical and scientific standards unchanged |
 | [M03](#m03-decisive-qualifying-battle-discovery-milestone-record) | 12 Nov 2026 | Battle discovery implemented; Baku 2026 development session; segment-independent ranking corrects the expected Q2-cut pair |
 | [M04](#m04-two-driver-corner-atlas-milestone-record) | 14 Nov 2026 | Two-driver corner atlas (approved and published); corner-level timing mostly unresolved; D's Suzuka advantage does not replicate at Baku |
+| [M05](#m05-corner-dynamics-repeatability-and-downstream-performance-milestone-record) | 15 Nov 2026 | Multi-lap repeatability (approved and published): pre-specified protocol, lap as the unit, all-method separation, exact permutation; registration error is driver-specific; frozen car-feed frames removed |
 
 ---
 
@@ -285,4 +286,47 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
 **Implications.**
 - Resolving power, not visualisation, is now the binding constraint on D-009's primary outcome.
 - Any section-level claim needs either a better-validated registration or multi-lap evidence of the between-line error structure.
+- **This record does not authorise the next milestone.**
+
+---
+
+## M05: Corner Dynamics, Repeatability and Downstream Performance (milestone record)
+
+**Problem.** M04 showed what one lap pair reveals. The open question was which corner-entry, cornering, exit and downstream differences survive across repeated laps. A second question was whether repeated laps help with local timing.
+
+**Evidence.** Details in [`research/m05/`](research/m05/README.md).
+- 2026 Baku qualifying: 8 RUS and 7 LEC eligible push laps, at least two per driver in each segment (feasibility outcome A). Each segment is one run on one soft set, new at stint start, so the laps are the 1st to 3rd pushes on that set.
+- 11 of 156 descriptor contrasts exceed within-driver variation, all with the same sign in every segment.
+- The M04 pole-lap minimum-speed gaps came from extreme laps.
+- Exit-to-straight profiles: differences emerge downstream (RUS faster 200 m after T11–T12 and 400 m after T16); the T16 downstream gap is not carried from the exit.
+- No corner-level time allocation is resolved.
+- Systematic registration differences between methods are driver-specific.
+
+**Design decisions:**
+- **Rules before data.** Inclusion rules, feasibility thresholds and statistical criteria were fixed in [`protocol.md`](research/m05/protocol.md) before any multi-lap corner descriptor was computed. Amendments made after the first run are listed with their effects.
+- **The lap is the unit of replication.** Statistical intervals were not used where n = 7–8 cannot support them.
+- **"Exceeds within-driver variation"** requires complete separation of lap values (brackets used conservatively), the same direction under all four registration methods, and leave-one-lap-out stability.
+  - Alternatives considered: t-intervals, rejected because of small n and non-exchangeable laps; and bootstrap of medians, rejected because with 7–8 laps it is unstable and overstates precision.
+- **Segments are pooled for power,** but every result is checked within Q1, Q2 and Q3, because track evolution (~−25 ms/min) makes the segments non-equivalent.
+
+**Where results challenged earlier assumptions:**
+1. **Single-lap comparisons mislead in both directions.** A lap pair is one draw from each driver's 3–8 km/h lap-to-lap spread at the corner minima.
+2. **More laps do not remove systematic registration error.** It differs between drivers: up to 84 ms between methods in one zone, and a 3 m position offset at the S2 line.
+3. **The pre-specified exit-to-gain association was mathematically coupled** (median ρ −0.91 by construction) and was replaced.
+4. **Scientific review (15 Nov 2026):**
+   - **Chance calibration.** "0.05 expected by chance" was a misread pre-specified upper bound. It was replaced by the exact permutation null of the count (p = 1/1,200 within segments), which rules out lap-to-lap variation, not a driver difference.
+   - **Tyres.** "New softs" was corrected.
+   - **Withdrawn.** A pre-T3 "brake application" was withdrawn as a stale-frame artefact.
+   - **T16.** About 1,900 rpm lower engine speed in a higher gear is a gear choice: the Ferrari team-mate also uses 2nd, and so does the Mercedes team-mate (n = 1).
+   - **Regulations.** The 2026 context was verified against FIA Section C, Issue 17 (C5.2.7, C5.2.8, C9.6).
+5. **Final review (15 Nov 2026): frozen car-feed frames.**
+   - **Problem.** RUS's feed freezes at fixed track locations on most laps (before T3, and at the T11–T12 exit on all 8 laps). The M04 stale-sample rules caught only 24 of 78 unreliable RUS samples.
+   - **Decision.** A broader rule (`frozen_frames`: any run of ≥ 2 identical speed, RPM and gear samples, its first sample and the sample after it) removes **all car channels** of those samples as unknown. The M04 rule is unchanged, so M04 results are unaffected.
+   - **Effect.** The T11–T12 "reversal" (LEC faster at 50 m) is withdrawn as an artefact, and the zone is now classed "emerges". M05-03 no longer draws the frozen-frame brake samples. The 11 "exceeds", the chance calibration and the T16 findings are unchanged.
+   - **Alternative considered:** keeping the M04 rule and flagging only the affected station. Rejected, because the brake and throttle channels inside frozen frames are also unreliable.
+
+**Decision (approved by the owner, 15 Nov 2026).** Preserve M05 as a repeatability milestone. It reports repeatable behaviour, documents non-repeatable M04 differences, and keeps corner-level timing unresolved.
+
+**Implications.**
+- The next timing advance needs driver-specific registration correction (for example, per-lap position-bias terms estimated at the official lines), not only more laps.
 - **This record does not authorise the next milestone.**

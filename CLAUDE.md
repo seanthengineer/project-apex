@@ -178,9 +178,37 @@ Completed:
     Flagged samples are excluded from descriptors, the profile and acceleration, and drawn hollow.
   - **Reference length:** 5,960.5 m against a published 6,003 m centreline. Speed-integrated and position distances agree with the reference. The centreline-vs-driven-line explanation is a **hypothesis**; stations are "reference metres".
 
+- **M05 completed (15 Nov 2026): Corner Dynamics, Repeatability and Downstream Performance.** Development milestone, approved by the owner after ChatGPT scientific review and published; **not independently validated**.
+  - **Code:** `src/apex/repeatability/` (eligibility and the A/B/C feasibility gate, lap-level statistics with exact permutation relabelling, downstream profiles, zone-time and registration repeatability), `scripts/m05_*.py` (repeatability, analysis, figures, review checks), `tests/repeatability/`. Frozen-frame tests are in `tests/corners/test_c_frozen_frames.py`.
+  - **Chapter:** `docs/research/m05/`, with a pre-specified `protocol.md` whose change record separates A pre-specified, B corrections and C exploratory.
+  - **Cohort:** RUS 8 and LEC 7 eligible Baku laps (Q1 2/2, Q2 3/3, Q3 3/2), feasibility outcome A. Each segment is one run on one soft set, new at stint start, so the laps are the 1st to 3rd pushes on that set.
+  - **Findings:**
+    - **11 of 156 contrasts exceed within-driver variation:** complete separation of lap values under all four methods, which implies leave-one-lap-out stability. The count was 13 under D alone.
+    - **Exact permutation of the count:** p = 1/6,435 unrestricted and 1/1,200 within segments. This is *exploratory*; it rules out lap-to-lap variation, not car or context differences. The all-method rule was introduced after the first run.
+    - **Four repeated groups:**
+      - LEC +10 km/h into T1 at the lap start;
+      - RUS +8–11 km/h at the end of the runs into T2 and T15;
+      - RUS +9 km/h approach into T15;
+      - T16 gear 3rd (RUS, 8/8) against 2nd (LEC, 7/7), about 1,900 rpm lower for RUS. HAM also uses 2nd.
+    - **Not repeatable:** the M04 single-lap minimum-speed gaps (T16, T5–T6). No braking or exit event separates.
+    - **Downstream:** RUS is faster 200 m after T11–T12 and 400 m after T16 on every lap ("emerges"). The T11–T12 "reversal" was withdrawn as a frozen-data artefact.
+    - **Timing:** all 10 zone allocations are unresolved. Registration differences are driver-specific, so averaging laps does not remove them.
+  - **2026 regulation context, verified from FIA Section C, Issue 17:**
+    - C9.6: 8 forward ratios, nominated by each team;
+    - C5.2.7: ERS-K capped at 350 kW;
+    - C5.2.8: ERS-K propulsion power 1800 − 5·v kW above 290 km/h (no Overtake);
+    - the 7 MJ recharge figure is from an FIA announcement and is not a documented Baku value.
+
 Current phase:
-- M02b, M03 and M04 are complete. M04 corner-level time allocation remains unresolved; resolving power, not visualisation, is the binding constraint.
-- **The next milestone is not yet authorized.** Do not begin M05, new alignment development, additional telemetry acquisition, new research datasets or expensive experiments without an explicit assignment.
+- M02b, M03, M04 and M05 are complete. Corner-level time allocation remains unresolved; registration accuracy (including driver-specific error), not the number of laps or the visualisation, is the binding constraint.
+- **The milestone after M05 (M06) is not authorized.** Do not begin M06, new alignment development, additional telemetry acquisition, new research datasets or expensive experiments without an explicit assignment.
+- **The five-stage corner-analysis mission remains the long-term objective:** entry, cornering, exit, downstream influence and lap-time consequences.
+
+**Permanent data-quality rule (frozen car-feed frames, from M05):** the FastF1 car feed can freeze at fixed track locations. It then repeats identical speed, RPM and gear for 2 or more samples, followed by a physically impossible jump.
+- Inside such frames **every car channel is unreliable**, including brake and throttle; brake = True has been recorded at 100 % throttle.
+- Use `apex.corners.telemetry.frozen_frames` / `unreliable_samples`, which cover the run, its first sample and the sample after it, then `drop_samples`, so removed samples count as unknown, never as "off".
+- The M04 `suspect_samples` rules alone miss most frozen frames: 24 of 78 RUS samples caught at Baku.
+- Before claiming any local difference, check whether it coincides with removed samples.
 
 Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is not frozen):
 - **Suzuka 2025 Q** is development data only. Leave-one-team-out results on it are internal development validation, never independent validation.
@@ -191,7 +219,7 @@ Validation-data rules (from `docs/m02-validation-protocol.md`, a draft that is n
 Planned future phases (not implemented):
 - Independent validation of alignment and resolving power
 - Cross-session battle identification and ranking (M03 single-session discovery is complete)
-- Multi-lap corner descriptors and their validation (the M04 single-pair version is complete)
+- Independent validation of multi-lap corner descriptors (the M04 single-pair and M05 single-session multi-lap versions are complete)
 - Section-level battle analysis with resolved uncertainty, against baselines
 - Multi-battle, cross-circuit and cross-season replication
 - Corner Influence Model development and validation
