@@ -1,9 +1,9 @@
 # M05 scientific-integrity correction (26 November 2026)
 
-**Status:**
-- Local correction on branch `fix/m05-scientific-integrity`, prepared for the owner's review.
-- **Not yet approved or published.**
-- Development data only; nothing here is independently validated.
+**Status (updated 26 Nov 2026 after the merge):**
+- **Published and merged into `main` on 26 Nov 2026** as [PR #1](https://github.com/seanthengineer/project-apex/pull/1), merge commit `37ed04a3e690d9f9a3745b4f02390662037066c0` (correction commit `94bb3389cd677facebcb9d25eff07de7249a3969`, branch `fix/m05-scientific-integrity`).
+- GitHub Actions on the merge commit: [run 45892766765](https://github.com/seanthengineer/project-apex/actions/runs/45892766765) succeeded (lint passed; 298 passed, 5 skipped for lack of the local data cache).
+- This is a published development milestone. It is **not independently validated**: nothing here is validated research, and the scientific findings below are unchanged by the merge.
 
 **Authority:** owner assignment of 26 Nov 2026, which reopened M05 for a controlled correction.
 
