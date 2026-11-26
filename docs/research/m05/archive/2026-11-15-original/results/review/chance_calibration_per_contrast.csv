@@ -1,0 +1,313 @@
+null,zone_id,descriptor,p_separated_D,p_exceeds
+exchangeable (all 15 laps),1,approach_ref_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),1,brake_off,0.0,0.0
+exchangeable (all 15 laps),1,brake_on,0.0,0.0
+exchangeable (all 15 laps),1,decel_onset,0.0,0.0
+exchangeable (all 15 laps),1,end_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),1,entry_speed_max_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),1,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),1,exit_ref_speed_kmh,0.0003108003108003108,0.0001554001554001554
+exchangeable (all 15 laps),1,full_throttle,0.0,0.0
+exchangeable (all 15 laps),1,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),1,lift,0.0,0.0
+exchangeable (all 15 laps),1,min_speed,0.0,0.0
+exchangeable (all 15 laps),1,min_speed_kmh,0.0,0.0
+exchangeable (all 15 laps),1,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),1,pickup,0.0,0.0
+exchangeable (all 15 laps),1,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),2,approach_ref_speed_kmh,0.0003108003108003108,0.0001554001554001554
+exchangeable (all 15 laps),2,brake_off,0.0,0.0
+exchangeable (all 15 laps),2,brake_on,0.0,0.0
+exchangeable (all 15 laps),2,decel_onset,0.0,0.0
+exchangeable (all 15 laps),2,end_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),2,entry_speed_max_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),2,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),2,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),2,full_throttle,0.0,0.0
+exchangeable (all 15 laps),2,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),2,lift,0.0,0.0
+exchangeable (all 15 laps),2,min_speed,0.0,0.0
+exchangeable (all 15 laps),2,min_speed_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),2,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),2,pickup,0.0,0.0
+exchangeable (all 15 laps),2,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),3,approach_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),3,brake_off,0.0,0.0
+exchangeable (all 15 laps),3,brake_on,0.0,0.0
+exchangeable (all 15 laps),3,decel_onset,0.0,0.0
+exchangeable (all 15 laps),3,end_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),3,entry_speed_max_kmh,0.0,0.0
+exchangeable (all 15 laps),3,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),3,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),3,full_throttle,0.0,0.0
+exchangeable (all 15 laps),3,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),3,lift,0.0,0.0
+exchangeable (all 15 laps),3,min_speed,0.0,0.0
+exchangeable (all 15 laps),3,min_speed_kmh,0.0,0.0
+exchangeable (all 15 laps),3,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),3,pickup,0.0,0.0
+exchangeable (all 15 laps),3,speed_drop_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),4,approach_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),4,brake_off,0.0,0.0
+exchangeable (all 15 laps),4,brake_on,0.0,0.0
+exchangeable (all 15 laps),4,decel_onset,0.0,0.0
+exchangeable (all 15 laps),4,end_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),4,entry_speed_max_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),4,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),4,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),4,full_throttle,0.0,0.0
+exchangeable (all 15 laps),4,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),4,lift,0.0,0.0
+exchangeable (all 15 laps),4,min_speed,0.0,0.0
+exchangeable (all 15 laps),4,min_speed_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),4,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),4,pickup,0.0,0.0
+exchangeable (all 15 laps),4,speed_drop_kmh,0.0,0.0
+exchangeable (all 15 laps),5,approach_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),5,brake_off,0.0,0.0
+exchangeable (all 15 laps),5,brake_on,0.0,0.0
+exchangeable (all 15 laps),5,decel_onset,0.0,0.0
+exchangeable (all 15 laps),5,end_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),5,entry_speed_max_kmh,0.0,0.0
+exchangeable (all 15 laps),5,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),5,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),5,full_throttle,0.0,0.0
+exchangeable (all 15 laps),5,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),5,lift,0.0,0.0
+exchangeable (all 15 laps),5,min_speed,0.0,0.0
+exchangeable (all 15 laps),5,min_speed_kmh,0.0,0.0
+exchangeable (all 15 laps),5,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),5,pickup,0.0,0.0
+exchangeable (all 15 laps),5,speed_drop_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),6,approach_ref_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),6,brake_off,0.0,0.0
+exchangeable (all 15 laps),6,brake_on,0.0,0.0
+exchangeable (all 15 laps),6,decel_onset,0.0,0.0
+exchangeable (all 15 laps),6,end_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),6,entry_speed_max_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),6,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),6,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),6,full_throttle,0.0,0.0
+exchangeable (all 15 laps),6,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),6,lift,0.0,0.0
+exchangeable (all 15 laps),6,min_speed,0.0,0.0
+exchangeable (all 15 laps),6,min_speed_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),6,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),6,pickup,0.0,0.0
+exchangeable (all 15 laps),6,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),7,approach_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),7,brake_off,0.0,0.0
+exchangeable (all 15 laps),7,brake_on,0.0,0.0
+exchangeable (all 15 laps),7,decel_onset,0.0,0.0
+exchangeable (all 15 laps),7,end_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),7,entry_speed_max_kmh,0.0,0.0
+exchangeable (all 15 laps),7,exit_accel_ms2,0.0012432012432012432,0.0006216006216006216
+exchangeable (all 15 laps),7,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),7,lift,0.0,0.0
+exchangeable (all 15 laps),7,min_speed,0.0,0.0
+exchangeable (all 15 laps),7,min_speed_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),7,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),7,speed_drop_kmh,0.0,0.0
+exchangeable (all 15 laps),8,approach_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),8,brake_off,0.0,0.0
+exchangeable (all 15 laps),8,brake_on,0.0,0.0
+exchangeable (all 15 laps),8,decel_onset,0.0,0.0
+exchangeable (all 15 laps),8,end_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),8,entry_speed_max_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),8,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),8,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),8,full_throttle,0.0,0.0
+exchangeable (all 15 laps),8,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),8,min_speed,0.0,0.0
+exchangeable (all 15 laps),8,min_speed_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),8,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),8,pickup,0.0,0.0
+exchangeable (all 15 laps),8,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),9,approach_ref_speed_kmh,0.0003108003108003108,0.0001554001554001554
+exchangeable (all 15 laps),9,brake_off,0.0,0.0
+exchangeable (all 15 laps),9,brake_on,0.0,0.0
+exchangeable (all 15 laps),9,decel_onset,0.0,0.0
+exchangeable (all 15 laps),9,end_speed_kmh,0.0003108003108003108,0.0001554001554001554
+exchangeable (all 15 laps),9,entry_speed_max_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),9,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),9,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),9,full_throttle,0.0,0.0
+exchangeable (all 15 laps),9,gear_at_min,0.0,0.0
+exchangeable (all 15 laps),9,lift,0.0,0.0
+exchangeable (all 15 laps),9,min_speed,0.0,0.0
+exchangeable (all 15 laps),9,min_speed_kmh,0.0,0.0
+exchangeable (all 15 laps),9,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),9,pickup,0.0,0.0
+exchangeable (all 15 laps),9,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),10,approach_ref_speed_kmh,0.0003108003108003108,0.0001554001554001554
+exchangeable (all 15 laps),10,brake_off,0.0,0.0
+exchangeable (all 15 laps),10,brake_on,0.0,0.0
+exchangeable (all 15 laps),10,decel_onset,0.0,0.0
+exchangeable (all 15 laps),10,end_speed_kmh,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),10,entry_speed_max_kmh,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),10,exit_accel_ms2,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),10,exit_ref_speed_kmh,0.0003108003108003108,0.0
+exchangeable (all 15 laps),10,full_throttle,0.0,0.0
+exchangeable (all 15 laps),10,gear_at_min,0.0001554001554001554,0.0001554001554001554
+exchangeable (all 15 laps),10,lift,0.0,0.0
+exchangeable (all 15 laps),10,min_speed,0.0,0.0
+exchangeable (all 15 laps),10,min_speed_kmh,0.0,0.0
+exchangeable (all 15 laps),10,peak_decel_g,0.0003108003108003108,0.0003108003108003108
+exchangeable (all 15 laps),10,pickup,0.0,0.0
+exchangeable (all 15 laps),10,speed_drop_kmh,0.0003108003108003108,0.0003108003108003108
+within segments (Q1/Q2/Q3 counts kept),1,approach_ref_speed_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),1,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,end_speed_kmh,0.0016666666666666668,0.0016666666666666668
+within segments (Q1/Q2/Q3 counts kept),1,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),1,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,peak_decel_g,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),1,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),1,speed_drop_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),2,approach_ref_speed_kmh,0.0016666666666666668,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),2,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,end_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),2,exit_accel_ms2,0.0016666666666666668,0.0016666666666666668
+within segments (Q1/Q2/Q3 counts kept),2,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),2,speed_drop_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),3,approach_ref_speed_kmh,0.0016666666666666668,0.0
+within segments (Q1/Q2/Q3 counts kept),3,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,end_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,entry_speed_max_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,peak_decel_g,0.0016666666666666668,0.0016666666666666668
+within segments (Q1/Q2/Q3 counts kept),3,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),3,speed_drop_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,approach_ref_speed_kmh,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),4,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,end_speed_kmh,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),4,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),4,exit_accel_ms2,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),4,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),4,speed_drop_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,approach_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,end_speed_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),5,entry_speed_max_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),5,speed_drop_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),6,approach_ref_speed_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),6,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,end_speed_kmh,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),6,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),6,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,exit_ref_speed_kmh,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),6,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),6,speed_drop_kmh,0.0016666666666666668,0.0016666666666666668
+within segments (Q1/Q2/Q3 counts kept),7,approach_ref_speed_kmh,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),7,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,end_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,entry_speed_max_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,exit_accel_ms2,0.0008333333333333334,0.0
+within segments (Q1/Q2/Q3 counts kept),7,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),7,speed_drop_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,approach_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,end_speed_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),8,entry_speed_max_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,min_speed_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),8,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),8,speed_drop_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),9,approach_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,end_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),9,exit_accel_ms2,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,exit_ref_speed_kmh,0.0016666666666666668,0.0
+within segments (Q1/Q2/Q3 counts kept),9,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,gear_at_min,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),9,speed_drop_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),10,approach_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,brake_off,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,brake_on,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,decel_onset,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,end_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,entry_speed_max_kmh,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),10,exit_accel_ms2,0.0016666666666666668,0.0016666666666666668
+within segments (Q1/Q2/Q3 counts kept),10,exit_ref_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,full_throttle,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,gear_at_min,0.0008333333333333334,0.0008333333333333334
+within segments (Q1/Q2/Q3 counts kept),10,lift,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,min_speed,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,min_speed_kmh,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,peak_decel_g,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,pickup,0.0,0.0
+within segments (Q1/Q2/Q3 counts kept),10,speed_drop_kmh,0.0,0.0

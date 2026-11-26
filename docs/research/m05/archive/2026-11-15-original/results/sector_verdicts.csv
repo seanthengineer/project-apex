@@ -1,0 +1,5 @@
+zone_id,descriptor,verdict,direction,delta,s_w,ratio,n_a,n_b,p_separation,loo_stable,methods_separated,methods,delta_min_methods,delta_max_methods,segment_deltas
+0,lap_time_ms,overlapping,0,-184.5,607.3215843917717,0.30379292411412556,8,7,0.0003108003108003108,True,0,1,-184.5,-184.5,Q1:-934 Q2:-149 Q3:-380
+0,sector1_ms,overlapping,0,101.0,276.3218381557242,0.36551580821158386,8,7,0.0003108003108003108,True,0,1,101.0,101.0,Q1:-68 Q2:+94 Q3:+116
+0,sector2_ms,overlapping,0,-251.0,264.9308949912771,0.9474168726462204,8,7,0.0003108003108003108,True,0,1,-251.0,-251.0,Q1:-646 Q2:-227 Q3:-310
+0,sector3_ms,overlapping,0,-113.5,127.00554305632872,0.8936617825385871,8,7,0.0003108003108003108,True,0,1,-113.5,-113.5,Q1:-221 Q2:-86 Q3:-186

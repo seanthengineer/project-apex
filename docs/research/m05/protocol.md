@@ -171,3 +171,54 @@ The protocol text above (sections 1–8) is reproduced as it was **pre-specified
    - downstream results by segment and method;
    - the sample-level audit of the pre-T3 brake samples;
    - a team-mate context check (ANT, Mercedes; HAM, Ferrari) on their push laps under the same pace rule. This is outside the pre-specified cohort and descriptive only.
+
+### D. Amendments after the independent audit (26 Nov 2026)
+
+**Context.** An independent, read-only Codex audit of the published M05 (commit `2464abc`; job `task-mwxa8ai7-cmwox7`) reported seven findings, F1–F7. The owner reopened M05 for a controlled correction on 26 Nov 2026. Every amendment below was made **after all results were known**.
+
+**What stays unchanged.**
+- Sections 1–8 and change-record entries A, B and C above are unchanged.
+- Each amendment is classed as a correction (the published calculation did not do what its definition said) or as a sensitivity / interpretation addition.
+- Details, evidence and effects: [correction record](correction-2026-11-26.md).
+
+**Corrections.**
+
+1. **D1. Unreliable car samples are removed before registration (F1).**
+   - **Problem.** The published pipeline registered every lap from the raw car speed and removed frozen samples only afterwards. B and E-path therefore integrated frozen speeds. On RUS lap 25, zone times changed by up to 117.6 ms under B (90.7 ms on RUS lap 8).
+   - **Rule.** Registration now uses the cleaned lap. Across each removed interval, the speed integral is a linear bridge in time, which is a model estimate.
+   - **One quality mask.** The M04 stale rules are re-applied to the cleaned lap until no new sample is flagged (no sample was flagged in this cohort).
+2. **D2. No interpolation across removed or invalid samples (F3).**
+   - **Rule.** A speed read at a station or time (approach reference, exit reference, zone end, downstream stations, the 1 s acceleration endpoint, figure grids) is supported only if its two bracketing samples are adjacent in time with nothing removed between them. Exact sample hits are kept.
+   - **Unsupported values are unknown.**
+   - **Unchanged:** the 60 m nearest-sample rule (§6).
+3. **D3. Gap-aware event semantics (F4).**
+   - **Known samples.** Transitions are found on each channel's sequence of known samples. Out-of-range throttle is unknown.
+   - **Unobserved intervals.** An interval is unobserved if it contains removed or unknown samples, or exceeds **0.6 s** (about the p99 of raw in-lap spacing).
+   - **Brackets.** A bracket may span unobserved data when its two ends have opposite states. It is widened where unobserved data could hide a superseding transition. An event that could be wholly hidden is "ambiguous", never "absent".
+   - **Sustained full throttle** needs verified, contiguous support. A start at the minimum is reported as left-censored, and a start cut short by the zone end as truncated.
+   - **Derived quantities.** Derived acceleration is computed per contiguous block. Time shares use observed intervals only.
+4. **D4. Explicit unsupported states (F7).**
+   - **All-method verdicts.** An all-method verdict needs all four methods to have ≥ 2 supported laps per driver; otherwise it is "unsupported".
+   - **Profile classes.** A downstream profile class that is relative to the exit needs a supported exit station; otherwise it is "exit-unsupported".
+   - **Schema.** Descriptor tables have a fixed schema.
+
+**Sensitivity and interpretation (no confirmatory weight).**
+
+5. **D5. Interpreting the permutation calculation (F2).**
+   - **Status.** The lap-level counts (1/6,435 and 1/1,200) are exploratory **relabelling references** under an exchangeability assumption that shared runs, tyre sets and session time make implausible. They do not rule out lap-to-lap variation as an explanation.
+   - **Run-level reference, added as a descriptive check.** The unit is one driver's run on one soft set: 6 runs, smallest attainable tail fractions 2/20 and 2/8.
+   - **Also added:** paired within-segment contrasts, with leave-one-segment-out.
+6. **D6. Bridge stress tests (F1).** Each removed interval is re-bridged with its extreme monotone speed history. Two limits are used:
+   - **kinematic:** acceleration ≤ +1.5 g and deceleration ≤ 6 g;
+   - **hold:** unlimited acceleration.
+
+   Each gap is re-bridged on its own in **both** directions ('early' and 'late') under each limit. The larger station effect per gap is summed over gaps, which gives the worst sign per target. The envelope is checked against mixed all-gap scenarios (all early, all late, alternating); any excess is reported, so it is a scenario sensitivity, not a proven bound. Station-read speeds are judged as intervals under the 60 m support rule.
+
+   A position-based consistency check compares the progress across each gap with the linear bridge. Because C and D still use car speed for projection and weights, it is not fully independent.
+7. **D7. Driver-specific station perturbations (F5).**
+   - **Shifts:** one driver's stations, by 1, 2, 3, 5 and 8 m, as a constant or as a tent (zero at the start, S1, S2 and finish lines).
+   - **Reported:** for every headline verdict, the smallest shift that breaks it.
+8. **D8. Wording (F5, F6).**
+   - **Method agreement** is a sensitivity check across four related registrations, not four confirmations.
+   - **The 104 ms bound** is a model-based resolution screen under independent errors.
+   - **T15 "approach speed"** is the highest sampled speed before detected deceleration. It is not the speed at brake application, and it does not imply equal minimum speeds.

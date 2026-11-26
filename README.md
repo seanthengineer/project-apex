@@ -7,6 +7,8 @@
 > - **Completed (M03):** qualifying battle discovery ([M03](docs/research/m03/README.md)) is implemented, published in commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777), and [GitHub CI passed](https://github.com/seanthengineer/project-apex/actions/runs/43217633192). Baku integration tests ran locally; cache-dependent tests skip in CI.
 > - **Completed (M04):** a two-driver corner atlas for the Baku 2026 pole laps, with a reusable corner-analysis package and a supplemental second battle ([M04](docs/research/m04/README.md)). Development data only; not independently validated.
 > - **Completed (M05):** repeated-lap corner analysis for the Baku 2026 pole pair: 8 Russell and 7 Leclerc laps, a pre-specified protocol, within- against between-driver variation, exit-to-straight profiles, and a scientific review with documented corrections ([M05](docs/research/m05/README.md)). Development data only; not independently validated.
+>   - **Corrected 26 Nov 2026 after an independent audit; the correction awaits owner approval** ([record](docs/research/m05/correction-2026-11-26.md)).
+> - **Engineering process:** a permanent independent review protocol. The AI coding assistant implements; OpenAI Codex independently reviews plans, code, statistics and documentation; the owner approves.
 > - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
 > - **Claimed:** no performance findings.
 
@@ -19,22 +21,22 @@ M05 takes **every eligible push lap** of George Russell (Mercedes, 8 laps) and C
 - **One lap is one observation.** A difference counts only if every lap of one driver lies beyond every lap of the other, under all four alignment methods.
 - **Five stages.** Each corner is followed from entry through braking, minimum speed and exit to the following straight, and then to lap time.
 
-[![M05-02 Baku repeatability maps: Russell's and Leclerc's lap-to-lap speed spread on one shared scale, largest in braking zones and exits, and a third map coloured Mercedes teal or Ferrari red only where every lap of one driver is faster than every lap of the other under all four alignment methods.](docs/research/m05/figures/m05_02_repeatability_maps.png)](docs/research/m05/figures/m05_02_repeatability_maps.png)
+[![M05-02 Baku repeatability maps: Russell's and Leclerc's lap-to-lap speed spread on one shared scale, largest in braking zones and exits, and a third map coloured Mercedes teal or Ferrari red only where every supported lap of one driver is faster than every supported lap of the other under all four alignment methods.](docs/research/m05/figures/m05_02_repeatability_maps.png)](docs/research/m05/figures/m05_02_repeatability_maps.png)
 
 *Figure M05-02. Real FastF1 telemetry from 15 laps, 2026 Azerbaijan GP qualifying. Left: how much each driver's own speed varies from lap to lap at every point of the circuit. Right: where the two drivers' laps separate completely, about 15 % of the lap. Elsewhere the difference between the drivers is within their own lap-to-lap variation. Click for full resolution.*
 
 [![M05-06 corner exit to the following straight for T2, T11-T12 and T16: every lap's speed against distance after the corner exit, the median speed difference with a within-driver band and markers filled where the laps separate, removed frozen-feed samples marked, and exit speed against later speed for each lap.](docs/research/m05/figures/m05_06_exit_to_straight.png)](docs/research/m05/figures/m05_06_exit_to_straight.png)
 
-*Figure M05-06. From corner exit to the following straight, lap by lap. No exit-speed difference separates the drivers at the exits themselves. Russell is faster on every lap 200 m after T11–T12 and 400 m after T16, including his slowest T16 exit, so that gap is not carried from the corner.*
+*Figure M05-06. From corner exit to the following straight, lap by lap. No exit-speed difference separates the drivers at the exits themselves. After T16 Russell is faster on every lap 400 m later, including his slowest exit: the gap emerges between the exit and +400 m. After T11–T12 the result is unresolved: Russell's car feed is frozen just after the exit, and at +200 m the laps do not separate under all four alignment methods (corrected 26 Nov 2026).*
 
 [![M05-07 integrated summary: a verdict matrix of sixteen corner descriptors by ten zones coloured where differences exceed within-driver variation, exact official sector times for every lap, model zone-time differences against a 104 ms bound with all ten zones unresolved, registration error at the official timing lines by method and driver, and a five-objective summary.](docs/research/m05/figures/m05_07_integrated_summary.png)](docs/research/m05/figures/m05_07_integrated_summary.png)
 
 *Figure M05-07. The five objectives together: what repeats, what differs, and what lap time can and cannot show.*
 
-**What persists across laps** (11 of 156 corner contrasts; every one holds in Q1, Q2 and Q3):
+**What persists across laps** (11 of 156 corner contrasts; each keeps its sign in every qualifying segment where it can be tested):
 - **Lap start:** Leclerc carries about 10 km/h more into T1.
 - **The ends of the runs into T2 and T15:** Russell is 8–11 km/h faster.
-- **T15 braking:** Russell brakes from +9 km/h more speed, to the same minimum.
+- **T15:** Russell's highest sampled speed before deceleration is 9 km/h higher. The minimum speeds overlap.
 - **T16 gear and engine speed:** Russell takes T16 in **3rd gear on all 8 laps**, about 1,900 rpm lower than Leclerc in **2nd on all 7**. Ferrari team-mate Hamilton also uses 2nd. The pattern is consistent with several explanations under the 2026 power-unit rules (traction, engine operating point, energy management) that this data cannot distinguish; battery state is not observed.
 
 **What does not persist:**
@@ -46,16 +48,21 @@ M05 takes **every eligible push lap** of George Russell (Mercedes, 8 laps) and C
 - **Sectors:** exact official sector times favour Russell in S2 and S3 in every segment, but the laps overlap.
 - **Why:** alignment errors differ between the drivers, so averaging more laps does not remove them.
 
-**Corrected in review:**
+**Corrected in review (15 Nov):**
 - the chance calibration;
 - the tyre description;
 - two telemetry artefacts, where frozen car-feed frames had produced a false "brake application" and a false speed reversal.
 
-These are documented openly in the report.
+**Corrected after an independent audit (26 Nov, [record](docs/research/m05/correction-2026-11-26.md)):**
+- **Registration.** It now uses laps with frozen samples removed, and no speed is interpolated across removed data.
+- **T11–T12.** "Russell faster on every lap at +200 m" no longer holds under all four methods, so T11–T12 is unresolved.
+- **The permutation calculation** is now described as a descriptive relabelling reference. It does **not** rule out lap-to-lap variation, because laps share runs and tyre sets.
 
-*Status: completed development milestone. Real telemetry from one session, **not independently validated**. Exploratory permutation evidence (p = 1/1,200 within segments) rules out lap-to-lap variation as the explanation for the 11 separations, **not** car or context. No driver ranking or causal claim.*
+The 15 Nov version is [archived unchanged](docs/research/m05/archive/2026-11-15-original/README.md).
 
-**[M05 research gallery (all seven figures)](docs/research/m05/README.md)** · **[Technical report](docs/research/m05/report.md)** · **[Pre-specified protocol and change record](docs/research/m05/protocol.md)** · Code: [`src/apex/repeatability/`](src/apex/repeatability/)
+*Status: development milestone; the 26 Nov correction awaits owner approval. Real telemetry from one session, **not independently validated**. The 11 separations repeat in every qualifying segment. That is descriptive evidence: it separates neither driver from car nor any context. No driver ranking or causal claim.*
+
+**[M05 research gallery (all seven figures)](docs/research/m05/README.md)** · **[Technical report](docs/research/m05/report.md)** · **[Pre-specified protocol and change record](docs/research/m05/protocol.md)** · **[Correction record (26 Nov)](docs/research/m05/correction-2026-11-26.md)** · Code: [`src/apex/repeatability/`](src/apex/repeatability/)
 
 ## Featured research · M04: Two-Driver Corner Atlas
 
@@ -236,7 +243,7 @@ flowchart TD
 | Study scope | **Decisive Qualifying Margins** (D-009): pole, Q3-advancement and Q2-advancement battles. Broad multi-lap data supports validation and context |
 | M03 battle discovery | **Completed, published and CI passed (12 Nov 2026):** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 M03 tests; Baku 2026 battle selection and six figures [preserved](docs/research/m03/README.md). Three real-session tests require the local FastF1 cache and skip in CI. **No corner-level timing findings claimed** |
 | M04 corner atlas | **Completed development milestone (14 Nov 2026):** [`src/apex/corners/`](src/apex/corners/) with 55 M04 tests (222 total, passing locally); seven figures for RUS vs LEC, Baku 2026 [documented](docs/research/m04/README.md), plus a supplemental LAW vs BOR set with yellow-flag context. Two session tests require the local telemetry cache. **Corner-level time allocation mostly unresolved; no causal or ranking claims** |
-| M05 repeatability | **Completed development milestone (15 Nov 2026):** [`src/apex/repeatability/`](src/apex/repeatability/) with a pre-specified protocol and 39 new tests; seven figures [documented](docs/research/m05/README.md). Exploratory permutation evidence; frozen car-feed frames removed by an explicit rule. **Corner-level time allocation unresolved; no causal or ranking claims** |
+| M05 repeatability | **Completed development milestone (15 Nov 2026):** [`src/apex/repeatability/`](src/apex/repeatability/) with a pre-specified protocol and 39 new tests; seven figures [documented](docs/research/m05/README.md). Frozen car-feed frames removed by an explicit rule. **Corrected on 26 Nov 2026 after an independent Codex audit; merge awaiting owner approval** ([record](docs/research/m05/correction-2026-11-26.md)): registration from cleaned laps, gap-aware descriptors, a descriptive relabelling reference, and 42 new tests. **Corner-level time allocation unresolved; no causal or ranking claims** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -259,6 +266,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | --- | --- |
 | [Theoretical framework](research/theoretical-framework/README.md) | Approved Word master and source-verification limitations |
 | [**Engineering decision log**](docs/decision-log.md) | How and why APEX evolved: initial concept, D-007, D-008, M02b, D-009 |
+| **Independent review protocol** | How work is implemented, independently reviewed (OpenAI Codex) and approved (owner) |
 | [Research question and hypotheses](docs/research-questions.md) | Decisive Qualifying Margins question, battle categories, retained earlier hypotheses |
 | [Methodology](docs/methodology.md) | Processing design, units and comparisons |
 | [Data dictionary](docs/data-dictionary.md) | Available, derived and unavailable signals |

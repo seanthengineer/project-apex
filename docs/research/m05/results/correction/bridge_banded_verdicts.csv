@@ -1,0 +1,91 @@
+bridge_band,kind,zone_id,name,verdict,direction,delta,methods_separated,zone
+"kinematic (monotone, +1.5 g / -6 g)",corner,1,approach_ref_speed_kmh,exceeds,-1,-8.21578079409295,4.0,T1
+"kinematic (monotone, +1.5 g / -6 g)",corner,1,end_speed_kmh,exceeds,1,9.916071976283291,4.0,T1
+"kinematic (monotone, +1.5 g / -6 g)",corner,1,exit_ref_speed_kmh,overlapping,0,-3.154594834819221,0.0,T1
+"kinematic (monotone, +1.5 g / -6 g)",corner,2,approach_ref_speed_kmh,exceeds,1,10.514945390173978,4.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",corner,2,end_speed_kmh,overlapping,0,-1.0057732141068527,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",corner,2,exit_ref_speed_kmh,overlapping,0,-7.607426610888808,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",corner,3,approach_ref_speed_kmh,overlapping,0,-3.177073532121142,0.0,T3
+"kinematic (monotone, +1.5 g / -6 g)",corner,3,end_speed_kmh,overlapping,0,2.757038564186246,1.0,T3
+"kinematic (monotone, +1.5 g / -6 g)",corner,3,exit_ref_speed_kmh,overlapping,0,-3.4606554402432437,0.0,T3
+"kinematic (monotone, +1.5 g / -6 g)",corner,4,approach_ref_speed_kmh,overlapping,0,3.114482816623223,0.0,T4
+"kinematic (monotone, +1.5 g / -6 g)",corner,4,end_speed_kmh,overlapping,0,2.62555577656164,0.0,T4
+"kinematic (monotone, +1.5 g / -6 g)",corner,4,exit_ref_speed_kmh,overlapping,0,-5.639839103674859,0.0,T4
+"kinematic (monotone, +1.5 g / -6 g)",corner,5,approach_ref_speed_kmh,overlapping,0,3.766775525922725,0.0,T5–T6
+"kinematic (monotone, +1.5 g / -6 g)",corner,5,end_speed_kmh,overlapping,0,8.227157783394034,0.0,T5–T6
+"kinematic (monotone, +1.5 g / -6 g)",corner,5,exit_ref_speed_kmh,overlapping,0,-4.0428401332657415,0.0,T5–T6
+"kinematic (monotone, +1.5 g / -6 g)",corner,6,approach_ref_speed_kmh,overlapping,0,7.858373505919417,0.0,T7
+"kinematic (monotone, +1.5 g / -6 g)",corner,6,end_speed_kmh,overlapping,0,3.9847504221466465,0.0,T7
+"kinematic (monotone, +1.5 g / -6 g)",corner,6,exit_ref_speed_kmh,overlapping,0,-5.456439210151757,1.0,T7
+"kinematic (monotone, +1.5 g / -6 g)",corner,7,approach_ref_speed_kmh,overlapping,0,5.009366137031975,0.0,T8–T10
+"kinematic (monotone, +1.5 g / -6 g)",corner,7,end_speed_kmh,overlapping,0,1.2744157922966224,0.0,T8–T10
+"kinematic (monotone, +1.5 g / -6 g)",corner,7,exit_ref_speed_kmh,too few laps,0,,,T8–T10
+"kinematic (monotone, +1.5 g / -6 g)",corner,8,approach_ref_speed_kmh,overlapping,0,0.38629002467502005,0.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",corner,8,end_speed_kmh,exceeds,1,7.6955189024755555,4.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",corner,8,exit_ref_speed_kmh,overlapping,0,-7.436649101873542,0.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",corner,9,approach_ref_speed_kmh,overlapping,0,8.631792226606933,0.0,T15
+"kinematic (monotone, +1.5 g / -6 g)",corner,9,end_speed_kmh,overlapping,0,2.5310973051431063,0.0,T15
+"kinematic (monotone, +1.5 g / -6 g)",corner,9,exit_ref_speed_kmh,overlapping,0,-5.699509495707133,1.0,T15
+"kinematic (monotone, +1.5 g / -6 g)",corner,10,approach_ref_speed_kmh,overlapping,0,1.1548290460413853,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",corner,10,end_speed_kmh,overlapping,0,1.3144288674960194,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",corner,10,exit_ref_speed_kmh,overlapping,0,-5.199430159791206,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,2,0.0,overlapping,0,-7.607426610888808,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",downstream,2,50.0,overlapping,0,-4.263293172426216,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",downstream,2,100.0,overlapping,0,-1.640473988857508,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",downstream,2,200.0,overlapping,0,-0.12252876244184563,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",downstream,2,400.0,overlapping,0,-0.3862753292358434,0.0,T2
+"kinematic (monotone, +1.5 g / -6 g)",downstream,8,0.0,overlapping,0,-7.436649101873542,0.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",downstream,8,50.0,too few laps,0,,,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",downstream,8,100.0,unsupported,0,1.46875604775812,0.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",downstream,8,200.0,overlapping,0,4.684859985660523,3.0,T11–T12
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,0.0,overlapping,0,-5.199430159791206,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,50.0,overlapping,0,-3.621759198105309,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,100.0,overlapping,0,-2.138392269205525,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,200.0,overlapping,0,-1.6575990324191707,0.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,400.0,exceeds,1,4.759270974986634,4.0,T16
+"kinematic (monotone, +1.5 g / -6 g)",downstream,10,800.0,overlapping,0,2.762005323751225,0.0,T16
+"hold (monotone, unlimited acceleration)",corner,1,approach_ref_speed_kmh,exceeds,-1,-8.21578079409295,4.0,T1
+"hold (monotone, unlimited acceleration)",corner,1,end_speed_kmh,exceeds,1,9.916071976286048,4.0,T1
+"hold (monotone, unlimited acceleration)",corner,1,exit_ref_speed_kmh,overlapping,0,-3.154594834813537,0.0,T1
+"hold (monotone, unlimited acceleration)",corner,2,approach_ref_speed_kmh,exceeds,1,10.514945390173182,4.0,T2
+"hold (monotone, unlimited acceleration)",corner,2,end_speed_kmh,overlapping,0,-1.0057732141068527,0.0,T2
+"hold (monotone, unlimited acceleration)",corner,2,exit_ref_speed_kmh,overlapping,0,-7.6074266108812765,0.0,T2
+"hold (monotone, unlimited acceleration)",corner,3,approach_ref_speed_kmh,overlapping,0,-3.177073532121028,0.0,T3
+"hold (monotone, unlimited acceleration)",corner,3,end_speed_kmh,overlapping,0,2.757038564186246,1.0,T3
+"hold (monotone, unlimited acceleration)",corner,3,exit_ref_speed_kmh,overlapping,0,-3.4606554402409415,0.0,T3
+"hold (monotone, unlimited acceleration)",corner,4,approach_ref_speed_kmh,overlapping,0,3.1144828166210914,0.0,T4
+"hold (monotone, unlimited acceleration)",corner,4,end_speed_kmh,overlapping,0,2.625555776563658,0.0,T4
+"hold (monotone, unlimited acceleration)",corner,4,exit_ref_speed_kmh,overlapping,0,-5.639839103670397,0.0,T4
+"hold (monotone, unlimited acceleration)",corner,5,approach_ref_speed_kmh,overlapping,0,3.7667755259202806,0.0,T5–T6
+"hold (monotone, unlimited acceleration)",corner,5,end_speed_kmh,overlapping,0,8.227157783397388,0.0,T5–T6
+"hold (monotone, unlimited acceleration)",corner,5,exit_ref_speed_kmh,overlapping,0,-4.0428401332735575,0.0,T5–T6
+"hold (monotone, unlimited acceleration)",corner,6,approach_ref_speed_kmh,overlapping,0,7.858373505919417,0.0,T7
+"hold (monotone, unlimited acceleration)",corner,6,end_speed_kmh,overlapping,0,3.9847504221403938,0.0,T7
+"hold (monotone, unlimited acceleration)",corner,6,exit_ref_speed_kmh,overlapping,0,-5.456439210142719,1.0,T7
+"hold (monotone, unlimited acceleration)",corner,7,approach_ref_speed_kmh,overlapping,0,5.009366137031975,0.0,T8–T10
+"hold (monotone, unlimited acceleration)",corner,7,end_speed_kmh,overlapping,0,1.2744157922966224,0.0,T8–T10
+"hold (monotone, unlimited acceleration)",corner,7,exit_ref_speed_kmh,too few laps,0,,,T8–T10
+"hold (monotone, unlimited acceleration)",corner,8,approach_ref_speed_kmh,overlapping,0,0.38629002467502005,0.0,T11–T12
+"hold (monotone, unlimited acceleration)",corner,8,end_speed_kmh,exceeds,1,7.695518902460378,4.0,T11–T12
+"hold (monotone, unlimited acceleration)",corner,8,exit_ref_speed_kmh,overlapping,0,-7.43618978192427,0.0,T11–T12
+"hold (monotone, unlimited acceleration)",corner,9,approach_ref_speed_kmh,overlapping,0,8.631792226604091,0.0,T15
+"hold (monotone, unlimited acceleration)",corner,9,end_speed_kmh,overlapping,0,2.5310973051431347,0.0,T15
+"hold (monotone, unlimited acceleration)",corner,9,exit_ref_speed_kmh,overlapping,0,-5.699509495694144,1.0,T15
+"hold (monotone, unlimited acceleration)",corner,10,approach_ref_speed_kmh,overlapping,0,1.1548290460413853,0.0,T16
+"hold (monotone, unlimited acceleration)",corner,10,end_speed_kmh,overlapping,0,1.3144288674960762,0.0,T16
+"hold (monotone, unlimited acceleration)",corner,10,exit_ref_speed_kmh,overlapping,0,-5.19943015979689,0.0,T16
+"hold (monotone, unlimited acceleration)",downstream,2,0.0,overlapping,0,-7.6074266108812765,0.0,T2
+"hold (monotone, unlimited acceleration)",downstream,2,50.0,overlapping,0,-4.2632931724287175,0.0,T2
+"hold (monotone, unlimited acceleration)",downstream,2,100.0,overlapping,0,-1.6404739888606343,0.0,T2
+"hold (monotone, unlimited acceleration)",downstream,2,200.0,overlapping,0,-0.12252876243331912,0.0,T2
+"hold (monotone, unlimited acceleration)",downstream,2,400.0,overlapping,0,-0.38627026105183404,0.0,T2
+"hold (monotone, unlimited acceleration)",downstream,8,0.0,overlapping,0,-7.43618978192427,0.0,T11–T12
+"hold (monotone, unlimited acceleration)",downstream,8,50.0,too few laps,0,,,T11–T12
+"hold (monotone, unlimited acceleration)",downstream,8,100.0,unsupported,0,1.4687258783807238,0.0,T11–T12
+"hold (monotone, unlimited acceleration)",downstream,8,200.0,overlapping,0,4.684860364506562,3.0,T11–T12
+"hold (monotone, unlimited acceleration)",downstream,10,0.0,overlapping,0,-5.19943015979689,0.0,T16
+"hold (monotone, unlimited acceleration)",downstream,10,50.0,overlapping,0,-3.621759198105309,0.0,T16
+"hold (monotone, unlimited acceleration)",downstream,10,100.0,overlapping,0,-2.1383922692033934,0.0,T16
+"hold (monotone, unlimited acceleration)",downstream,10,200.0,overlapping,0,-1.6575990324191707,0.0,T16
+"hold (monotone, unlimited acceleration)",downstream,10,400.0,exceeds,1,4.759270974986634,4.0,T16
+"hold (monotone, unlimited acceleration)",downstream,10,800.0,overlapping,0,2.762005323751225,0.0,T16

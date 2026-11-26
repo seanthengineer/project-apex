@@ -16,6 +16,12 @@ docs/research/m05/results/review/.
 5  pre-T3 brake samples: sample-level audit (stale flags, timing, stations, RPM, throttle)
 6  team-mate context (same cars, other drivers): gear at the T16 minimum and pre-T3 brake
    samples on their push laps; descriptive only
+7  (M05 correction, 26 Nov 2026; audit F2) run-level relabelling reference with a driver's
+   run on one soft set as the unit (descriptive: 6 runs give a smallest attainable tail
+   fraction of 2/20 unrestricted and 2/8 within segments), and paired within-segment
+   contrasts with leave-one-segment-out for every headline item
+Team-mate laps are cleaned (unreliable car samples removed) before registration, as the
+cohort is (amendment D); the pre-T3 audit still reads their raw samples.
 """
 
 from __future__ import annotations
@@ -33,7 +39,7 @@ import pandas as pd
 from apex.corners import fastf1_adapter as fa
 from apex.corners.registration import METHODS, PRIMARY_METHOD, car_stations, register
 from apex.corners.registration import DEFAULT_CONFIG as CFG
-from apex.corners.telemetry import suspect_samples
+from apex.corners.telemetry import drop_samples, suspect_samples, unreliable_samples
 from apex.repeatability.stats import relabelings, separation_under
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -48,19 +54,16 @@ PRE_T3 = (800.0, 1300.0)     # T2 reference exit + ~120 m to the T3 zone start (
 
 
 # ------------------------------------------------------------------ 1 chance calibration
-def calibration(b):
+def lap_arrays(b, *, downstream=False):
+    """Per (zone, descriptor, method): lap values, bracket lo and hi over the 15 laps in a
+    fixed order. downstream=True adds the summary downstream stations ("speed +d m")."""
     desc, elig = b["desc"], b["elig"]
     laps = elig.sort_values(["driver", "lap_number"])[["driver", "lap_number", "segment"]]
     keys = list(zip(laps.driver, laps.lap_number))
-    is_a = (laps.driver == DRIVERS[0]).to_numpy()
-    strata = laps.segment.to_numpy()
-    nulls = {"exchangeable (all 15 laps)": relabelings(is_a),
-             "within segments (Q1/Q2/Q3 counts kept)": relabelings(is_a, strata)}
-    descs = STATION_DESC | VALUE_DESC
     idx = {k: i for i, k in enumerate(keys)}
     arr = {}
     for (zid, m), g in desc.groupby(["zone_id", "method"]):
-        for name, (col, lo, hi) in descs.items():
+        for name, (col, lo, hi) in (STATION_DESC | VALUE_DESC).items():
             v = np.full(len(keys), np.nan)
             L, H = v.copy(), v.copy()
             for r in g.itertuples(index=False):
@@ -70,6 +73,22 @@ def calibration(b):
                 L[i] = rr[lo] if lo else rr[col]
                 H[i] = rr[hi] if hi else rr[col]
             arr[(zid, name, m)] = (v, L, H)
+    if downstream:
+        ds = b["downstream"]
+        ds = ds[ds.summary_station]
+        for (zid, d, m), g in ds.groupby(["zone_id", "d_m", "method"]):
+            v = np.full(len(keys), np.nan)
+            for r in g.itertuples(index=False):
+                v[idx[(r.driver, int(r.lap_number))]] = r.speed_kmh
+            arr[(zid, f"speed +{d:g} m", m)] = (v, v.copy(), v.copy())
+    is_a = (laps.driver == DRIVERS[0]).to_numpy()
+    return keys, is_a, laps.segment.to_numpy(), arr
+
+
+def calibration(b):
+    keys, is_a, strata, arr = lap_arrays(b)
+    nulls = {"exchangeable (all 15 laps)": relabelings(is_a),
+             "within segments (Q1/Q2/Q3 counts kept)": relabelings(is_a, strata)}
     contrasts = sorted({(z, n) for z, n, _ in arr})
     rows, per = [], []
     for null_name, masks in nulls.items():
@@ -209,9 +228,12 @@ def t16_table(b, tels, keys, label):
 
 
 def b_station(b, k, t):
+    """Primary-method station of every sample of lap t (cleaned or raw lap)."""
     if k in b["stations"]:
-        return b["stations"][k][PRIMARY_METHOD]
-    return b["_extra_stations"][k]
+        if len(t.car_t) == len(b["stations"][k][PRIMARY_METHOD]):
+            return b["stations"][k][PRIMARY_METHOD]
+        return b["stations_raw"][k][PRIMARY_METHOD]
+    return car_stations(b["_extra_tracks"][k], t, CFG.lag)
 
 
 # ------------------------------------------------------------------ 4 downstream by segment
@@ -228,11 +250,14 @@ def downstream_robustness(b):
                 a = x[x.driver == "RUS"].speed_kmh.dropna()
                 c = x[x.driver == "LEC"].speed_kmh.dropna()
                 if len(a) and len(c):
+                    enough = len(a) >= 2 and len(c) >= 2      # F7: never from one lap
                     rows.append(dict(zone=zname, d_m=d, method=m, segment=seg, n_rus=len(a),
                                      n_lec=len(c), delta_median=a.median() - c.median(),
                                      rus_min=a.min(), rus_max=a.max(), lec_min=c.min(),
                                      lec_max=c.max(),
-                                     separated=bool(a.min() > c.max() or a.max() < c.min())))
+                                     separated=(bool(a.min() > c.max() or a.max() < c.min())
+                                                if enough else np.nan),
+                                     status="ok" if enough else "too few laps"))
     return pd.DataFrame(rows)
 
 
@@ -270,6 +295,136 @@ def brake_audit(b, tels, keys, label, raw=False):
     return pd.DataFrame(rows)
 
 
+# ------------------------------------------------------------------ 7 F2: runs, segments
+def _all_method_sep(arr, z, n, mask_a, mask_b):
+    """+1 / -1 / 0: complete separation (brackets) in the same direction under every method,
+    using the laps selected by mask_a (driver A) and mask_b (driver B)."""
+    out = None
+    for m in METHODS:
+        if (z, n, m) not in arr:
+            return 0
+        v, L, H = arr[(z, n, m)]
+        a = np.isfinite(v) & mask_a
+        c = np.isfinite(v) & mask_b
+        if a.sum() < 2 or c.sum() < 2:
+            return np.nan                          # unsupported, not "not separated"
+        if L[a].min() > H[c].max():
+            s = 1
+        elif H[a].max() < L[c].min():
+            s = -1
+        else:
+            return 0
+        if out is None:
+            out = s
+        elif s != out:
+            return 0
+    return out or 0
+
+
+def headline_items(b):
+    """Corrected 'exceeds' contrasts and separated downstream stations, plus the published
+    (15 Nov) ones, as (zone_id, name) keys of lap_arrays(downstream=True)."""
+    items = set()
+    for name, (ver, dver, _) in b["variants"].items():
+        if "corrected" not in name and "15 Nov" not in name:
+            continue
+        items |= {(int(r.zone_id), r.descriptor) for r in ver.itertuples()
+                  if r.verdict == "exceeds"}
+        items |= {(int(r.zone_id), f"speed +{r.d_m:g} m") for r in dver.itertuples()
+                  if r.verdict == "exceeds"}
+    return sorted(items)
+
+
+def run_level(b):
+    """Exact relabelling reference with the RUN (one driver's run on one soft set in one
+    segment) as the unit. Run value = median of its laps (bracket ends: medians of lo / hi).
+    The count of all-method run-level separations is compared with every relabelling of the
+    6 runs: C(6, 3) = 20 unrestricted, 2^3 = 8 within segments. The count is direction-free,
+    so complementary labellings give the same count and the smallest attainable tail fraction
+    is 2/20 and 2/8. Descriptive: runs of two fixed car-driver combinations in one session
+    are still dependent; this shows how few comparable units the session has."""
+    keys, is_a, seg, arr = lap_arrays(b, downstream=True)
+    runs = sorted({(k[0], s) for k, s in zip(keys, seg)})
+    run_of = np.array([runs.index((k[0], s)) for k, s in zip(keys, seg)])
+    run_is_a = np.array([r[0] == DRIVERS[0] for r in runs])
+    run_seg = np.array([r[1] for r in runs])
+
+    def med(x):
+        return np.array([np.nanmedian(x[run_of == j]) if np.isfinite(x[run_of == j]).any()
+                         else np.nan for j in range(len(runs))])
+    rarr = {k: (med(v), med(L), med(H)) for k, (v, L, H) in arr.items()}
+    # support: fewest finite laps behind any run median of a contrast, over methods
+    support = {}
+    for (z, n, m), (v, _, _) in arr.items():
+        c = min(int(np.isfinite(v[run_of == j]).sum()) for j in range(len(runs)))
+        support[(z, n)] = min(c, support.get((z, n), c))
+    # any run, under any method, whose median rests on exactly one lap
+    single = {}
+    for (z, n, m), (v, _, _) in arr.items():
+        s1 = any(int(np.isfinite(v[run_of == j]).sum()) == 1 for j in range(len(runs)))
+        single[(z, n)] = single.get((z, n), False) or s1
+    contrasts = sorted({(z, n) for z, n, _ in rarr})
+    nulls = {"runs, unrestricted: C(6,3) = 20": relabelings(run_is_a),
+             "runs, within segments: 2^3 = 8": relabelings(run_is_a, run_seg)}
+    rows, obs = [], []
+    for null_name, masks in nulls.items():
+        o = int(np.flatnonzero((masks == run_is_a).all(1))[0])
+        count = np.zeros(len(masks), int)
+        for (z, n) in contrasts:
+            same = None
+            for m in METHODS:
+                s = separation_under(masks, *rarr[(z, n, m)][1:])
+                same = s if same is None else np.where(same == s, same, 0)
+            if n in MIN_ABS:
+                vD = rarr[(z, n, PRIMARY_METHOD)][0]
+                md = np.array([np.nanmedian(np.where(mk, vD, np.nan))
+                               - np.nanmedian(np.where(~mk, vD, np.nan)) for mk in masks])
+                same = np.where(np.abs(md) >= MIN_ABS[n], same, 0)
+            count += same != 0
+            if null_name.startswith("runs, unrestricted") and same[o] != 0:
+                obs.append(dict(zone_id=z, item=n, direction=int(same[o]),
+                                min_laps_behind_a_run_median=support[(z, n)]))
+        rows.append(dict(reference=null_name, units="6 runs (3 per driver)",
+                         relabellings=len(masks), contrasts=len(contrasts),
+                         items_with_an_empty_run=sum(1 for c in contrasts if support[c] == 0),
+                         items_min_support_one_lap=sum(1 for c in contrasts if support[c] == 1),
+                         items_with_any_single_lap_run=sum(1 for c in contrasts if single[c]),
+                         observed_count=int(count[o]), mean_count=float(count.mean()),
+                         max_count=int(count.max()),
+                         share_relabellings_ge_observed=float(np.mean(count >= count[o])),
+                         smallest_attainable_share=2.0 / len(masks)))
+    return pd.DataFrame(rows), pd.DataFrame(obs)
+
+
+def segment_pairs(b):
+    """For every headline item: within-segment RUS - LEC median difference (primary method),
+    lap counts, tyre lives and all-method separation inside the segment, and the pooled
+    all-method verdict with each segment left out."""
+    keys, is_a, seg, arr = lap_arrays(b, downstream=True)
+    life = b["audit"].set_index(["driver", "lap_number"])["tyre_life"]
+    rows = []
+    for z, n in headline_items(b):
+        if (z, n, PRIMARY_METHOD) not in arr:
+            continue
+        vD = arr[(z, n, PRIMARY_METHOD)][0]
+        r = dict(zone_id=z, item=n,
+                 pooled_all_methods=_all_method_sep(arr, z, n, is_a, ~is_a))
+        for s in ("Q1", "Q2", "Q3"):
+            ins = seg == s
+            a, c = ins & is_a & np.isfinite(vD), ins & ~is_a & np.isfinite(vD)
+            r[f"{s}_delta_D"] = (float(np.median(vD[a]) - np.median(vD[c]))
+                                 if a.any() and c.any() else np.nan)
+            r[f"{s}_n"] = f"{int(a.sum())}/{int(c.sum())}"
+            r[f"{s}_tyre_life"] = "/".join(
+                " ".join(str(int(life.loc[k])) for k, x in zip(keys, m) if x)
+                for m in (ins & is_a, ins & ~is_a))
+            r[f"{s}_separated_all_methods"] = _all_method_sep(arr, z, n, ins & is_a,
+                                                              ins & ~is_a)
+            r[f"without_{s}"] = _all_method_sep(arr, z, n, ~ins & is_a, ~ins & ~is_a)
+        rows.append(r)
+    return pd.DataFrame(rows)
+
+
 # ------------------------------------------------------------------ 6 team-mates
 def teammates(b, session):
     res = session.results
@@ -278,7 +433,7 @@ def teammates(b, session):
         if r.TeamName in teams and r.Abbreviation not in DRIVERS:
             teams[r.TeamName] = r.Abbreviation
     _, tels = fa.all_lap_telemetry(session)
-    keys, extra = [], {}
+    keys, extra, cleaned = [], {}, {}
     for team, drv in teams.items():
         if drv is None:
             continue
@@ -291,11 +446,13 @@ def teammates(b, session):
         best = min(t.meta["lap_time_ms"] for t in ok.values())
         for k, t in ok.items():
             if t.meta["lap_time_ms"] <= 1.03 * best and "5" not in str(t.meta["track_status"]):
-                tr = register(t, b["circuit"].ref, b["circuit"].lines, PRIMARY_METHOD, CFG)
-                extra[k] = car_stations(tr, t, CFG.lag)
+                clean = drop_samples(t, unreliable_samples(t))      # amendment D
+                extra[k] = register(clean, b["circuit"].ref, b["circuit"].lines,
+                                    PRIMARY_METHOD, CFG)
+                cleaned[k] = clean
                 keys.append(k)
-    b["_extra_stations"] = extra
-    return tels, sorted(keys), teams
+    b["_extra_tracks"] = extra
+    return tels, cleaned, sorted(keys), teams
 
 
 def main():
@@ -324,15 +481,18 @@ def main():
                .reset_index())
     session = fa.load_session(2026, "Azerbaijan Grand Prix", "Q", cache_dir=ROOT / "data/cache",
                               offline=True)
-    all_tels, mates, teams = teammates(b, session)
-    t16m = t16_table(b, all_tels, mates, "team-mate context")
-    brkm = brake_audit(b, all_tels, mates, "team-mate context")
-    ratm = ratio_table(all_tels, mates)
+    all_tels, mate_clean, mates, teams = teammates(b, session)
+    t16m = t16_table(b, mate_clean, mates, "team-mate context")
+    brkm = brake_audit(b, all_tels, mates, "team-mate context (raw laps)")
+    ratm = ratio_table(mate_clean, mates)
+    runs, runs_obs = run_level(b)
+    pairs = segment_pairs(b)
     tables = dict(chance_calibration=cal, chance_calibration_per_contrast=per,
                   lap_context=ctx, track_evolution_sen=slopes, gear_ratios=ratios,
                   gear_ratios_teammates=ratm, t16_gear_rpm=pd.concat([t16, t16m]),
                   downstream_by_segment=rob, pre_t3_brake_audit=pd.concat([brk, brkm]),
-                  unreliable_samples_by_region=unr_sum)
+                  unreliable_samples_by_region=unr_sum, run_level_reference=runs,
+                  run_level_separations=runs_obs, segment_pairs=pairs)
     for name, df in tables.items():
         df.to_csv(REV / f"{name}.csv", index=False)
     with pd.option_context("display.width", 250, "display.max_columns", 40,
