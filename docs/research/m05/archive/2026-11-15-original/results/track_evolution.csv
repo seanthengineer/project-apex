@@ -1,0 +1,9 @@
+driver,quantity,n,theil_sen_ms_per_min
+LEC,lap_time_ms,7,-23.32657360123026
+LEC,sector1_ms,7,-15.26830272080526
+LEC,sector2_ms,7,-14.680161892193942
+LEC,sector3_ms,7,-5.079842392785903
+RUS,lap_time_ms,8,-26.743195460887307
+RUS,sector1_ms,8,-10.599779452932767
+RUS,sector2_ms,8,-9.9331301344313
+RUS,sector3_ms,8,-6.568169082370944

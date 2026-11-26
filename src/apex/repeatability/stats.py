@@ -119,14 +119,17 @@ def contrast_table(long: pd.DataFrame, descriptors: dict, *, drivers, group_cols
 
 
 def verdicts(ct: pd.DataFrame, *, station_descriptors=(), method_col="method",
-             primary="D", key_cols=("zone_id", "descriptor"), min_abs: dict | None = None
-             ) -> pd.DataFrame:
+             primary="D", key_cols=("zone_id", "descriptor"), min_abs: dict | None = None,
+             required_methods: int | None = None) -> pd.DataFrame:
     """One verdict per descriptor and zone, combining methods.
 
     'exceeds'      separated in the same direction under every method present (station
                    descriptors) or under the primary method (others), LOO-stable under the
                    primary, and |delta| >= min_abs[descriptor] when given
     'overlapping'  otherwise ('too few laps' if the primary has no valid contrast)
+    'unsupported'  (only with required_methods, M05 correction 26 Nov 2026) a station
+                   descriptor for which fewer than required_methods methods have a valid
+                   contrast: an all-method statement cannot be made either way
     """
     min_abs = min_abs or {}
     rows = []
@@ -138,6 +141,18 @@ def verdicts(ct: pd.DataFrame, *, station_descriptors=(), method_col="method",
         p = prim.iloc[0]
         desc = keys[list(key_cols).index("descriptor")]
         use = g if desc in station_descriptors else prim
+        n_ok = int((use["status"] == "ok").sum())
+        if (required_methods is not None and desc in station_descriptors
+                and n_ok < required_methods):
+            rows.append(dict(zip(key_cols, keys)) | dict(
+                verdict="unsupported", direction=0, delta=p["delta"], s_w=p["s_w"],
+                ratio=p["ratio"], n_a=p["n_a"], n_b=p["n_b"],
+                p_separation=p["p_separation"], loo_stable=bool(p["loo_stable"]),
+                methods_separated=int(np.sum(use["separation"].fillna(0) != 0)),
+                methods=len(use), methods_supported=n_ok,
+                delta_min_methods=float(use["delta"].min()),
+                delta_max_methods=float(use["delta"].max())))
+            continue
         seps = use["separation"].to_numpy(float)
         same = bool(np.all(seps == seps[0]) and seps[0] != 0)
         big = abs(p["delta"]) >= min_abs.get(desc, 0.0)
@@ -147,6 +162,7 @@ def verdicts(ct: pd.DataFrame, *, station_descriptors=(), method_col="method",
             s_w=p["s_w"], ratio=p["ratio"], n_a=p["n_a"], n_b=p["n_b"],
             p_separation=p["p_separation"], loo_stable=bool(p["loo_stable"]),
             methods_separated=int(np.sum(seps != 0)), methods=len(seps),
+            **({"methods_supported": n_ok} if required_methods is not None else {}),
             delta_min_methods=float(use["delta"].min()),
             delta_max_methods=float(use["delta"].max())))
     return pd.DataFrame(rows)

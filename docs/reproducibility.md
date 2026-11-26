@@ -57,3 +57,21 @@ Outputs go to the git-ignored `outputs/generated/m02b/`. The reviewed result tab
 ## Scientific verification
 
 Code passing `pytest` and `ruff` does **not** establish the accuracy of a vehicle dynamics model. Use [validation](validation.md) and [limitations](limitations.md) before reporting findings.
+
+### Reproduce M05 (repeated-lap analysis, including the 26 Nov 2026 correction)
+
+**Prerequisites:** the local Baku 2026 Q FastF1 cache and the M04 battle A bundle (`python scripts/m04_corner_atlas.py --battle A`).
+
+**Commands** (from the repository root):
+
+```bash
+python scripts/m05_repeatability.py --stage audit     # eligibility and feasibility gate
+python scripts/m05_repeatability.py --stage analyse   # corrected analysis and sensitivity checks (~4-8 min)
+python scripts/m05_review_checks.py --publish         # relabelling references, segment pairs, audits
+python scripts/m05_figures.py --publish               # seven figures and tables -> docs/research/m05/
+```
+
+**Outputs.**
+- **Scratch:** `outputs/generated/m05/` (git-ignored).
+- **Published:** `docs/research/m05/results/` (including `correction/` and `review/`).
+- **Archived 15 Nov record:** `docs/research/m05/archive/2026-11-15-original/`. The code that produced it is in commit `2464abc`.

@@ -1,0 +1,76 @@
+{
+  "feasibility": {
+    "outcome": "A",
+    "reason": "each driver >= 5 eligible laps and 3 common segments with >= 2 laps each (Q1, Q2, Q3)",
+    "n": {
+      "RUS": 8,
+      "LEC": 7
+    },
+    "common_segments": [
+      "Q1",
+      "Q2",
+      "Q3"
+    ],
+    "criteria": {
+      "study_min_laps": 5,
+      "stratum_min_laps": 2,
+      "study_min_segments": 2,
+      "pilot_min_laps": 3
+    },
+    "drivers": [
+      "RUS",
+      "LEC"
+    ]
+  },
+  "multiplicity": {
+    "contrasts": 156,
+    "separated_primary": 13,
+    "expected_if_exchangeable": 0.049339549339549336,
+    "exceeds": 11
+  },
+  "sigma_eps_ms": 56.882869714976565,
+  "methods": [
+    "B",
+    "C",
+    "D",
+    "E-path"
+  ],
+  "primary": "D",
+  "offsets_m": [
+    0.0,
+    50.0,
+    100.0,
+    200.0,
+    400.0,
+    800.0
+  ],
+  "eligible_laps": {
+    "RUS": [
+      5,
+      8,
+      12,
+      15,
+      17,
+      21,
+      23,
+      25
+    ],
+    "LEC": [
+      3,
+      6,
+      12,
+      14,
+      16,
+      20,
+      22
+    ]
+  },
+  "unreliable_samples": {
+    "RUS": 78,
+    "LEC": 24
+  },
+  "unreliable_by_m04_rule": {
+    "RUS": 24,
+    "LEC": 0
+  }
+}
