@@ -382,7 +382,11 @@ Do not manufacture progress or automatically begin unrelated milestones.
 - **Platform:** Windows with PowerShell 5.1; the virtual environment is `.venv` (Python 3.13, FastF1 3.9.2).
 - **FastF1 cache:** `data/cache/` (git-ignored). `fastf1.Cache.offline_mode(True)` works for cached sessions.
 - **Commit messages:** write a multi-line message to a file and use `git commit -F <file>`. Piping a PowerShell here-string to `-F -` does not work.
-- **CI checks:** the GitHub repository is private and `gh` is not installed, so GitHub Actions results cannot be checked without the owner's credentials. Ask the owner to confirm CI rather than accessing credentials.
+- **CI checks:** the GitHub repository is private. The GitHub CLI (`gh`) was installed and signed in to the owner's account on the owner's machine when verified on 26 Nov 2026; availability and authentication depend on the environment, so run `gh auth status` first.
+  - If `gh` is available and authenticated, inspect Actions read-only: `gh run list --commit <sha>` (or `--branch <name>`), then `gh run view <id> --json status,conclusion,url` and `gh run view <id> --log` for the test and lint results.
+  - Report the run's commit SHA, conclusion and URL. Never claim CI passed from local tests alone.
+  - If `gh` is missing or not authenticated, report CI as unverified and ask the owner to confirm at the repository's Actions page. Never request, read or handle credentials.
+  - Verification does not authorise any push, pull request or merge.
 - **Long analyses:** the M02b Suzuka run takes about 47 minutes.
   - Run long analyses in the background and monitor progress through CPU time and the log.
   - Before launching, check for an already-running instance and never start a duplicate.
