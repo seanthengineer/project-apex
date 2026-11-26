@@ -161,13 +161,22 @@ def drop_samples(tel: LapTelemetry, mask) -> LapTelemetry:
     """A copy of the lap without the masked CAR samples (all car channels: speed, throttle,
     brake, gear, RPM). Position samples and timing anchors are unchanged. Events are then
     bracketed between the remaining reliable samples, i.e. masked samples count as unknown,
-    never as 'off' or 'not full throttle'."""
+    never as 'off' or 'not full throttle'.
+
+    The removed sample times are recorded in meta["removed_car_t"] (merged with any earlier
+    removal), so that later steps can tell two retained samples that were neighbours in the
+    feed from two that straddle removed data (apex.corners.gaps; M05 correction, 26 Nov 2026).
+    """
     from dataclasses import replace
 
-    keep = ~np.asarray(mask, dtype=bool)
+    mask = np.asarray(mask, dtype=bool)
+    keep = ~mask
     raw = replace(tel.raw, car_t=tel.raw.car_t[keep], speed_ms=tel.raw.speed_ms[keep])
+    meta = dict(tel.meta)
+    prev = np.asarray(meta.get("removed_car_t", ()), dtype=float)
+    meta["removed_car_t"] = tuple(np.sort(np.concatenate([prev, tel.raw.car_t[mask]])).tolist())
     return LapTelemetry(raw=raw, throttle_pct=tel.throttle_pct[keep], brake=tel.brake[keep],
-                        gear=tel.gear[keep], rpm=tel.rpm[keep], meta=dict(tel.meta))
+                        gear=tel.gear[keep], rpm=tel.rpm[keep], meta=meta)
 
 
 def _gaps(t, t_from, t_to):

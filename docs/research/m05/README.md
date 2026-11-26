@@ -1,8 +1,15 @@
 # M05: Corner Dynamics, Repeatability and Downstream Performance
 
-**Milestone:** M05, Project APEX, November 2026. **Status:** completed development milestone, approved after scientific review and published. Development data only, **not independently validated**.
+**Milestone:** M05, Project APEX, November 2026. **Status:** development milestone published on 15 Nov 2026. Development data only, **not independently validated**.
 
-**Navigation:** [Full research report](report.md) · [Pre-specified protocol](protocol.md) · [Results tables](results/) · [M04 corner atlas](../m04/README.md) · Code: [`src/apex/repeatability/`](../../../src/apex/repeatability/) · Tests: [`tests/repeatability/`](../../../tests/repeatability/)
+> **Corrected 26 Nov 2026, awaiting owner approval.** An independent Codex audit found two defects. Registration had integrated frozen car-feed speeds, and speeds were interpolated across removed samples. Both are corrected, and the results below are regenerated.
+> - **Unchanged:** the 11 repeated corner differences and the T16 downstream gap.
+> - **Withdrawn:** T11–T12 "RUS faster 200 m after the exit on every lap" no longer holds under all four methods.
+> - **Reworded:** the permutation calculation is now described as a descriptive reference.
+>
+> [Correction record](correction-2026-11-26.md) · [15 Nov version, archived](archive/2026-11-15-original/README.md)
+
+**Navigation:** [Full research report](report.md) · [Pre-specified protocol](protocol.md) · [Correction record (26 Nov)](correction-2026-11-26.md) · [Results tables](results/) · [M04 corner atlas](../m04/README.md) · Code: [`src/apex/repeatability/`](../../../src/apex/repeatability/) · Tests: [`tests/repeatability/`](../../../tests/repeatability/)
 
 M04 compared two qualifying laps corner by corner. **M05 asks which of those differences survive across repeated laps.**
 - It uses every eligible push lap of George Russell (Mercedes, 8 laps) and Charles Leclerc (Ferrari, 7 laps) in 2026 Azerbaijan GP qualifying.
@@ -15,36 +22,42 @@ M04 compared two qualifying laps corner by corner. **M05 asks which of those dif
 2. this holds under all four registration methods;
 3. it survives removing any single lap.
 
-All rules were fixed in a [protocol](protocol.md) before any corner data of these laps was computed. Its change record separates pre-specified rules, corrections and exploratory analyses. The scientific review of 15 Nov 2026 is summarised in [report §12](report.md#12-scientific-review-15-nov-2026-corrections-and-confirmations).
+The rules were fixed in a [protocol](protocol.md) before any corner data of these laps was computed. The exceptions are recorded in its change record, which separates pre-specified rules, corrections and exploratory analyses: the all-four-method rule (introduced after the first run) and the 26 Nov amendments D1–D8. The scientific review of 15 Nov 2026 is summarised in [report §12](report.md#12-scientific-review-15-nov-2026-corrections-and-confirmations).
 
 ## Headline results
 
 - **Feasibility: suitable for a repeatability study (outcome A).** 8 and 7 eligible laps, at least two per driver in each of Q1, Q2 and Q3.
   - Each segment is one run on one soft set, new at the stint start, so the eligible laps are the 1st to 3rd push laps on that set.
   - Lap times fall by about 25 ms per minute (an imprecise session-time trend), so the segments are not condition-equivalent and every result is also checked within each segment.
-- **What repeats.** 11 of 156 contrasts exceed within-driver variation, and all 11 keep their sign in Q1, Q2 and Q3. They reduce to four groups of observations:
+- **What repeats.** 11 of 156 contrasts exceed within-driver variation, and each keeps its sign in every segment where both drivers have ≥ 2 supported laps (Z8's zone-end speed cannot be tested in Q1). They reduce to four groups of observations:
   - **lap start:** LEC is ~10 km/h faster approaching T1 on every lap;
   - **end of the T1→T2 and T13–T14→T15 runs:** RUS is 8–11 km/h faster on every lap;
   - **T16:** RUS is in **3rd gear at the minimum on all 8 laps, LEC in 2nd on all 7**. The engine speed there is about 1,900 rpm lower for RUS (8,375–8,918 against 10,352–10,917 rpm). This is a gear choice, not a gearbox difference: Ferrari team-mate HAM also uses 2nd, and so does Mercedes team-mate ANT on his one push lap. It is consistent with several 2026 power-unit and traction explanations that the data cannot distinguish;
-  - **T15:** RUS brakes from +9 km/h higher approach speed, to the same minimum.
-- **How strong is that evidence?** It is exploratory permutation evidence.
-  - Relabelling the 15 laps as a block, so that the dependence between the 156 contrasts is kept, no labelling other than the observed one reaches 11 (p = 1/6,435 unrestricted; 1/1,200 within segments).
-  - **What it does not show:** a driver difference. Driver labels are tied to different cars and contexts, and tyre use and run plans are confounded.
-  - The all-four-method rule was introduced after the first run, when the count was 13 under method D alone.
+  - **T15:** RUS's highest sampled speed before detected deceleration is 9 km/h higher. The sampled minimum speeds overlap.
+- **How strong is that evidence?** It is descriptive: repeated in every segment, not a significance test.
+  - **Lap-level relabelling reference.** Every relabelling of the 15 laps is applied to all 156 contrasts at once. Only the observed labelling reaches 11 (tail fractions 1/6,435 and 1/1,200). But laps share runs, tyre sets and session time, so they are not exchangeable, and this does **not** rule out lap-to-lap variation.
+  - **Run-level reference.** Taking a driver's run on one soft set as the unit leaves 6 units, whose floor is 2/20 (2/8 within segments). One session cannot say more.
+  - **What it does not show:** a driver difference. Driver labels are tied to different cars and contexts.
+  - **Pre-specification.** The all-four-method rule was introduced after the first run, when the count was 13 under method D alone. The four methods are related registrations, so their agreement is a sensitivity check.
 - **What does not repeat.** M04's pole-lap minimum-speed gaps came from extreme laps.
   - **T16:** RUS +9 km/h on the pole lap, which was his highest of eight; the medians differ by +5 with overlapping laps.
   - **T5–T6:** LEC +6 km/h on the pole laps; the medians are equal.
   - **Braking and exit events:** none separate in any zone.
 - **Exit → straight:**
-  - **T11–T12:** RUS is faster 200 m after the exit on every lap (+5 km/h).
-    - An earlier "reversal" (LEC faster at 50 m) was withdrawn in review: RUS's car feed is frozen at that point on all 8 laps.
-  - **T16:** RUS is faster 400 m later on every lap, even on his slowest-exit lap, so **the downstream difference is not carried from the corner exit**.
-  - The cause (car, power unit, energy deployment, driver) is not identifiable.
+  - **T16:** RUS is faster 400 m later on every lap, even on his slowest-exit lap. The gap **emerges between the reference exit and +400 m**.
+  - **T11–T12: unresolved.**
+    - RUS's median is higher 200 m after the exit (+4.7 km/h), but after the correction the stations no longer separate under all four methods.
+    - 50–100 m after the exit RUS's car feed is frozen, so those stations are unsupported.
+    - Two earlier claims are withdrawn: the "reversal" (15 Nov) and "faster on every lap at 200 m" (26 Nov).
+  - The cause of any gap (car, power unit, energy deployment, driver) is not identifiable.
 - **Lap time:**
   - **Exact sectors:** RUS's median is faster in S2 and S3 in every segment, but no sector separates under the pre-specified rule.
   - **Zones:** all 10 zone-time allocations remain **unresolved**.
-  - **Why:** repeated laps reveal **driver-specific systematic registration differences**, up to 84 ms between methods in one zone and a 3 m station offset at the S2 line. Averaging laps does not remove these.
-- **Data quality:** the FastF1 car feed freezes at fixed track locations on most RUS laps, repeating identical speed, RPM and gear before an impossible jump. All channels of these samples are now removed as unknown: 78 RUS and 24 LEC samples, of which the M04 rules had caught only 24. This removed a false pre-T3 "brake application" and the false T11–T12 reversal.
+  - **Why:** repeated laps reveal **driver-specific systematic registration differences**, up to 112 ms between methods in one zone (B − D at T11–T12, 26 Nov) and a 3 m station offset at the S2 line. Averaging laps does not remove these.
+- **Data quality:** the FastF1 car feed freezes at fixed track locations on most RUS laps, repeating identical speed, RPM and gear before an impossible jump.
+  - All channels of these samples are removed as unknown: 78 RUS and 24 LEC samples, of which the M04 rules had caught only 24.
+  - Since 26 Nov this happens **before** registration, and nothing is interpolated across the removed samples.
+  - This removed a false pre-T3 "brake application" and the false T11–T12 reversal.
 - **No time gain is attributed to any corner, and no driver is ranked.**
 
 ## Gallery
@@ -72,7 +85,7 @@ Figures run from the dataset to the circuit, then to individual corners, the str
 
 ### Figure M05-02 · Full-circuit repeatability maps
 
-[![Three Baku maps: Russell's and Leclerc's lap-to-lap speed spread on one shared khaki scale, largest in braking zones and exits, and a third map coloured teal or red only where every lap of one driver is faster than every lap of the other under all four methods.](figures/m05_02_repeatability_maps.png)](figures/m05_02_repeatability_maps.png)
+[![Three Baku maps: Russell's and Leclerc's lap-to-lap speed spread on one shared khaki scale, largest in braking zones and exits, and a third map coloured teal or red only where every supported lap of one driver is faster than every supported lap of the other under all four methods.](figures/m05_02_repeatability_maps.png)](figures/m05_02_repeatability_maps.png)
 
 - **Shows:**
   - Left: each driver's within-driver speed spread (SD across laps) at every station.
@@ -97,7 +110,7 @@ Figures run from the dataset to the circuit, then to individual corners, the str
   - Grey × marks show car samples **removed as unreliable** (frozen feed). Speed, throttle and brake are all treated as unknown there.
     - They include four RUS laps whose raw data show brake = True at 100 % throttle on the straight before T3. Those were data artefacts, not braking, and are no longer drawn as brake applications ([report §4.2](report.md#42-braking-entry-events-overlap)).
 - **Limitation:**
-  - Thin lines join the remaining measured samples linearly, including across removed samples.
+  - Thin lines join consecutive measured samples linearly and are broken where samples were removed (corrected 26 Nov).
   - The laps are sampled at different stations.
 - **Report:** [§4.2](report.md#42-braking-entry-events-overlap)
 
@@ -107,10 +120,10 @@ Figures run from the dataset to the circuit, then to individual corners, the str
 
 - **Shows:** entry and minimum-speed descriptors for every lap and zone. Bold Δ with * means the difference exceeds within-driver variation.
 - **Observation:**
-  - Approach speeds separate at T1 (LEC), T2 and T15 (RUS).
+  - The highest sampled speed before detected deceleration separates at T1 (LEC), T2 and T15 (RUS).
   - Braking points and minimum speeds overlap everywhere.
   - Gear at the T16 minimum is 3rd for RUS and 2nd for LEC on every lap.
-- **Limitation:** event brackets are 10–30 m wide, and the four methods disagree on an event's station by a median 13.5 m.
+- **Limitation:** event brackets are typically 10–30 m wide (longer where widened across removed data), and the four methods disagree on an event's station by a median 13.3 m.
 - **Report:** [§4.1–4.3](report.md#41-contrasts-that-exceed-within-driver-variation-all-methods-loo-stable-all-segments-agree)
 
 ### Figure M05-05 · Corner exit
@@ -123,6 +136,7 @@ Figures run from the dataset to the circuit, then to individual corners, the str
   - Exit-station speeds lean to LEC in 9 of 9 zones, but separate under no zone's four methods.
   - The registration-free acceleration shows no consistent difference.
 - **Limitation:** method C places the drivers ~3 m apart at the official S2 line, which is enough to create or hide a lean of this size. **Unresolved.**
+- **Widened brackets (26 Nov correction):** the long bars are brackets widened across removed or long-gap data, for example RUS's pickup and full throttle at T11–T12, where the feed is frozen. Their midpoints and Δ are not point estimates.
 - **Report:** [§4.4](report.md#44-corner-exit-events-overlap-the-exit-speed-lean-is-unresolved)
 
 ### Figure M05-06 · From corner exit to the following straight
@@ -132,9 +146,11 @@ Figures run from the dataset to the circuit, then to individual corners, the str
 - **Shows:** the three straights that qualify on geometry, followed lap by lap from the common reference exit.
 - **Observation:**
   - **T2:** overlapping.
-  - **T11–T12 emerges:** RUS +5 km/h at 200 m on every lap. At 50 m, RUS's feed is frozen on all 8 laps (grey ticks), so the station is unresolved.
+  - **T11–T12: unresolved.**
+    - At 50 m and 100 m RUS's feed is frozen (grey ticks; grey × = unsupported).
+    - At 200 m RUS's median is +4.7 km/h. C, D and E-path separate, but B does not, so the station is not separated under all four methods (corrected 26 Nov).
   - **T16 emerges:** RUS +5 km/h at 400 m on every lap, including his slowest exit.
-  - Exit speed does not explain the downstream gap.
+  - At T16 the laps overlap at the exit and separate at +400 m (a median contrast of +4.8 km/h, every RUS lap above every LEC lap). Why is not identified.
 - **Limitation:**
   - Persistence is not causation.
   - Straight-line speed also depends on power-unit deployment and drag, which are not observed.
@@ -161,7 +177,8 @@ Figures run from the dataset to the circuit, then to individual corners, the str
 
 ## Status and limits (short form)
 
-- **15 laps, one session, development data.** Laps of one driver are not independent, and conditions evolve.
+- **15 laps, one session, development data.** Laps of one driver are not independent: they share runs, tyre sets and evolving conditions.
+- **Corrected on 26 Nov 2026 after an independent audit** ([record](correction-2026-11-26.md)). The correction awaits the owner's approval.
 - **Registration between timing lines is unvalidated**, with driver-specific systematic differences shown here.
 - **Not observed:** brake pressure, wheel torque, energy deployment, racing line and traffic.
 

@@ -60,3 +60,10 @@ CI tests code, **not** the validity of inferred behaviour-performance relationsh
 4. **A section difference is "resolved" only when** it exceeds the calibrated uncertainty and both laps pass section quality. Otherwise it is reported as unresolved.
 5. **Comparisons against baselines** (e.g. Method D and plain official sector deltas) are mandatory before any more complex method's battle-level result is preferred.
 6. **Selection integrity:** battles are chosen by pre-stated rules, and every analysed battle is reported.
+7. **Replication units (M05 correction, 26 Nov 2026).** Inferential claims about repeated laps need units that can be treated as independent:
+   - laps of one run share a tyre set and conditions;
+   - within one session, relabelling calculations are descriptive references, not tests.
+
+   Replication across sessions, under a frozen validation protocol, is required for any inferential claim.
+8. **Data gaps.** Any reported value must be traceable to supported measurements: no speed or event read may be interpolated, held or differentiated across removed samples. Values that bridge gaps are reported as unsupported.
+   - **The one exception is the registration speed integral.** It must bridge removed intervals to place samples on the reference. That bridge is a model estimate, and it is reported with its stress tests, never as a measurement.

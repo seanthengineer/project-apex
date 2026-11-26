@@ -27,10 +27,11 @@ from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import FancyBboxPatch, Patch, Rectangle  # noqa: E402
 
 import m04_figures as F4  # noqa: E402  (approved M04 helpers, constants and rcParams)
-from apex.corners.registration import METHODS, PRIMARY_METHOD, resample_on_stations  # noqa: E402
+from apex.corners.registration import METHODS, PRIMARY_METHOD  # noqa: E402
 from apex.corners.style import COLOUR_SOURCE, pair_style, tint  # noqa: E402
 from apex.corners.telemetry import suspect_samples  # noqa: E402
-from apex.repeatability.downstream import downstream_zones  # noqa: E402
+from apex.corners.gaps import removed_between  # noqa: E402
+from apex.repeatability.downstream import downstream_zones, speed_at  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[1]
 OUT = ROOT / "outputs" / "generated" / "m05"
@@ -71,19 +72,25 @@ class Ctx:
         self.laps = {d: [(int(r.lap_number), r.segment) for r in e[e.driver == d].itertuples()]
                      for d in self.drivers}
         self.n = {d: len(self.laps[d]) for d in self.drivers}
-        # speed on the station grid per lap and method (stale samples excluded)
+        # speed on the station grid per lap and method: interpolated only between
+        # time-adjacent measured samples, never across removed samples (amendment D)
         self.vg = {}
         for d in self.drivers:
             for ln, _ in self.laps[d]:
                 tel = self.tels[(d, ln)]
                 v = np.where(suspect_samples(tel), np.nan, tel.speed_kmh)
+                ra = removed_between(tel)
                 for m in METHODS:
-                    self.vg[(d, ln, m)] = resample_on_stations(self.stations[(d, ln)][m], v,
-                                                               self.grid)
+                    self.vg[(d, ln, m)] = speed_at(self.stations[(d, ln)][m], v, self.grid,
+                                                   max_dist_m=np.inf, removed_after=ra)[0]
 
     # ---- grid statistics
     def gmat(self, d, m=PRIMARY_METHOD):
-        return np.vstack([self.vg[(d, ln, m)] for ln, _ in self.laps[d]])
+        """Laps x grid speeds; stations where fewer than 2 laps are supported are blanked,
+        so no median, spread or separation is ever drawn from a single lap (amendment D)."""
+        M = np.vstack([self.vg[(d, ln, m)] for ln, _ in self.laps[d]])
+        M[:, np.isfinite(M).sum(0) < 2] = np.nan
+        return M
 
     def grid_separation(self):
         """+1 / -1 where every RUS lap is above / below every LEC lap under ALL methods."""
@@ -145,6 +152,14 @@ class Ctx:
         fig.savefig(self.fig_dir / name, dpi=F4.DPI)
         plt.close(fig)
         print("saved", self.fig_dir / name)
+
+
+def broken(s, y, ra):
+    """Station and value arrays with a NaN inserted after every sample that is followed by
+    removed data, so that plotted lines never join samples across a removed interval."""
+    s, y = np.asarray(s, float), np.asarray(y, float)
+    cut = np.flatnonzero(np.asarray(ra, bool)) + 1
+    return (np.insert(s, cut, np.nan), np.insert(y, cut, np.nan))
 
 
 def driver_handles(ctx, ms=6.5, line=True):
@@ -287,7 +302,9 @@ def fig_repeat_maps(ctx):
         "Within-driver spread = standard deviation of the interpolated speed across a "
         "driver's laps at the same station (n = 8 and 7 laps; a descriptive scale, not a "
         "population estimate). Right: median(RUS) − median(LEC); full colour only where every "
-        "RUS lap is beyond every LEC lap (or the reverse) under all four registration methods; grey track = overlapping.")
+        "supported RUS lap is beyond every supported LEC lap (or the reverse) under all four "
+        "registration methods (≥ 2 supported laps per driver; speeds never interpolated across "
+        "removed samples); grey track = overlapping or unsupported.")
     top, mh = 0.62, 3.85
     F4.group_box(fig, 0.006, 0.630, F.by(5.75), F.by(0.04),
                  "WITHIN-DRIVER VARIABILITY · speed spread across laps, one shared scale")
@@ -353,14 +370,15 @@ def fig_overlay(ctx):
         W, 12.6, "M05-03 · Multi-lap telemetry overlay: every eligible lap on one station axis",
         ctx.cohort_line() + "\nx: registered station (method D) on the shared reference, km "
         "from the finish line",
-        "Thin lines: individual laps (measured samples joined linearly); thick: driver median "
-        "at each station. Δ panel: difference of medians, with the band ± one pooled "
-        "within-driver SD; bars above it mark stretches where the laps separate under all four "
-        "methods. Brake: one row per lap, solid = between consecutive brake-on samples. "
+        "Thin lines: individual laps (consecutive measured samples joined linearly; lines are "
+        "broken where samples were removed); thick: driver median at each station. Δ panel: "
+        "difference of medians, with the band ± one pooled within-driver SD; bars above it "
+        "mark stretches where the laps separate under all four methods. Brake: one row per "
+        "lap, solid = between consecutive brake-on samples, never across removed samples. "
         "Grey × = car samples removed as unreliable (frozen feed: identical speed, RPM and gear "
-        "on consecutive samples, plus the sample after; all channels treated as unknown). They "
-        "include the brake = True readings at 100 % throttle on four RUS laps before T3, which "
-        "are data artefacts, not braking.")
+        "on consecutive samples, plus the sample after; all channels unknown). They include "
+        "the brake = True readings at 100 % throttle on four RUS laps before T3, which are data "
+        "artefacts, not braking. Corrected 26 Nov 2026: registration uses the cleaned laps.")
     hs = [3.0, 1.25, 1.5, 0.22 * nl, 1.0]
     gs = fig.add_gridspec(len(hs), 1, height_ratios=hs, left=0.07, right=0.985,
                           top=F.by(0.55), bottom=F.by(12.05), hspace=0.12)
@@ -383,8 +401,10 @@ def fig_overlay(ctx):
     F4.zone_bands(ax, ctx, labels=False)
     A, B = ctx.gmat("RUS"), ctx.gmat("LEC")
     dv = np.nanmedian(A, 0) - np.nanmedian(B, 0)
-    sw = np.sqrt(((ctx.n["RUS"] - 1) * np.nanvar(A, 0, ddof=1) + (ctx.n["LEC"] - 1)
-                  * np.nanvar(B, 0, ddof=1)) / (ctx.n["RUS"] + ctx.n["LEC"] - 2))
+    nA, nB = np.isfinite(A).sum(0), np.isfinite(B).sum(0)        # support per station
+    with np.errstate(all="ignore"):
+        sw = np.sqrt(((nA - 1) * np.nanvar(A, 0, ddof=1) + (nB - 1) * np.nanvar(B, 0, ddof=1))
+                     / (nA + nB - 2))
     ax.fill_between(g, dv - sw, dv + sw, color="#e6e5df", lw=0, label="± pooled within-driver SD")
     ax.plot(g, dv, color=INK, lw=1.2, label="median RUS − median LEC")
     ax.axhline(0, color=AXIS, lw=0.8)
@@ -402,9 +422,8 @@ def fig_overlay(ctx):
         for ln, _ in ctx.laps[d]:
             tel = ctx.tels[(d, ln)]
             s = ctx.stations[(d, ln)][PRIMARY_METHOD]
-            o = np.argsort(s)
             th = np.where(tel.throttle_valid, tel.throttle_pct, np.nan)
-            ax.plot(s[o], th[o], color=ctx.col[d], lw=0.7, alpha=0.5)
+            ax.plot(*broken(s, th, removed_between(tel)), color=ctx.col[d], lw=0.7, alpha=0.5)
     ux = ctx.unreliable
     ax.scatter(ux.station_D, np.full(len(ux), -2.5), marker="x", s=12, color=MUTED, lw=0.9,
                zorder=4)
@@ -420,12 +439,16 @@ def fig_overlay(ctx):
             labels.append(f"{d} L{ln} {seg}")
     for i, (d, ln) in enumerate(rows):
         y0 = len(rows) - 1 - i
-        for on0, on1, off0, off1 in F4.brake_runs(ctx.stations[(d, ln)][PRIMARY_METHOD],
-                                                  ctx.tels[(d, ln)].brake):
-            ax.add_patch(Rectangle((off0, y0 + 0.15), off1 - off0, 0.7, color=ctx.light[d],
-                                   lw=0))
-            ax.add_patch(Rectangle((on0, y0 + 0.15), max(on1 - on0, 3.0), 0.7,
-                                   color=ctx.col[d], lw=0))
+        st_l, tel_l = ctx.stations[(d, ln)][PRIMARY_METHOD], ctx.tels[(d, ln)]
+        cut = np.flatnonzero(removed_between(tel_l)) + 1
+        for blk in np.split(np.arange(len(st_l)), cut):     # never across removed samples
+            if blk.size < 2:
+                continue
+            for on0, on1, off0, off1 in F4.brake_runs(st_l[blk], tel_l.brake[blk]):
+                ax.add_patch(Rectangle((off0, y0 + 0.15), off1 - off0, 0.7,
+                                       color=ctx.light[d], lw=0))
+                ax.add_patch(Rectangle((on0, y0 + 0.15), max(on1 - on0, 3.0), 0.7,
+                                       color=ctx.col[d], lw=0))
         ur = ctx.unreliable[(ctx.unreliable.driver == d) & (ctx.unreliable.lap_number == ln)]
         ax.scatter(ur.station_D, np.full(len(ur), y0 + 0.5), marker="x", s=16, color=MUTED,
                    lw=1.0, zorder=5)
@@ -443,9 +466,9 @@ def fig_overlay(ctx):
     for d in ctx.drivers:
         for ln, _ in ctx.laps[d]:
             s = ctx.stations[(d, ln)][PRIMARY_METHOD]
-            o = np.argsort(s)
-            ax.step(s[o], ctx.tels[(d, ln)].gear[o], where="post", color=ctx.col[d], lw=0.7,
-                    alpha=0.5)
+            tl = ctx.tels[(d, ln)]
+            ax.step(*broken(s, tl.gear, removed_between(tl)), where="post", color=ctx.col[d],
+                    lw=0.7, alpha=0.5)
     ax.set_ylabel("Gear")
     ax.set_yticks(range(1, 9))
     ax.set_ylim(0.5, 8.5)
@@ -465,10 +488,10 @@ def zone_window_traces(ax, ctx, z, x0, x1, *, mark_min=True):
             tel = ctx.tels[(d, ln)]
             s = ctx.stations[(d, ln)][PRIMARY_METHOD]
             v = np.where(suspect_samples(tel), np.nan, tel.speed_kmh)
-            k = (s >= x0 - 40) & (s <= x1 + 40) & np.isfinite(v)
-            o = np.argsort(s[k])
-            ax.plot(s[k][o], v[k][o], color=ctx.col[d], lw=0.8, alpha=0.6, marker=ctx.mk[d],
-                    ms=2.2)
+            v = np.where((s >= x0 - 40) & (s <= x1 + 40), v, np.nan)
+            # time order, broken at removed samples (never joined across a gap)
+            ax.plot(*broken(s, v, removed_between(tel)), color=ctx.col[d], lw=0.8,
+                    alpha=0.6, marker=ctx.mk[d], ms=2.2)
     ax.set_xlim(x0, x1)
     ax.grid(axis="y")
 
@@ -592,19 +615,20 @@ def fig_entry(ctx):
     vl = verdict_lookup(ctx)
     ent = [r for r in ctx.verdicts.itertuples() if r.verdict == "exceeds"
            and r.objective in ("1 entry", "2 cornering")]
-    n_tested = sum(1 for r in ctx.verdicts.itertuples() if r.verdict != "too few laps"
+    n_tested = sum(1 for r in ctx.verdicts.itertuples()
+                   if r.verdict in ("exceeds", "overlapping")
                    and r.objective in ("1 entry", "2 cornering"))
-    msg = ("Main message: repeated across all laps, LEC carries more speed into T1 at the start "
-           "of the lap, and RUS more into T2 and T15; minimum speeds and braking points mostly "
-           f"overlap. {len(ent)} of {n_tested} entry and cornering contrasts exceed "
-           "within-driver variation; "
-           "RUS is in 3rd gear at the T16 minimum on every lap, LEC in 2nd.")
+    msg = ("Main message: on every lap the highest sampled speed before detected deceleration "
+           "is higher for LEC into T1 (lap start) and for RUS into T2 and T15; the sampled "
+           "minimum speeds overlap, as do braking points. "
+           f"{len(ent)} of {n_tested} entry and cornering contrasts exceed within-driver "
+           "variation; RUS is in 3rd gear at the T16 minimum on every lap, LEC in 2nd.")
     fig, F = ctx.figure(
         W, 13.4, "M05-04 · Corner entry, braking and minimum speed: repeatability across laps",
         ctx.cohort_line(),
         "Top: the four M04 deep-dive zones (chosen from reference properties only), every "
         "eligible lap. Bottom: all ten zones; one marker per lap (within each driver, Q1 → Q3 "
-        "from bottom to top), black tick = driver median, bars = sampling brackets. Bold Δ "
+        "from bottom to top), black tick = driver median, bars = sampling brackets (long bars: widened across removed or long-gap data, 26 Nov correction; their midpoints and Δ are not point estimates). Bold Δ "
         "with * = exceeds within-driver variation; grey Δ = overlapping. Minimum-speed "
         "location is a cornering reference, not a surveyed apex.")
     box(fig, F, 0.0, 0.55, msg, W)
@@ -648,6 +672,7 @@ def fig_exit(ctx):
     fig, F = ctx.figure(
         W, 13.4, "M05-05 · Corner exit: throttle recovery, exit speed and acceleration across "
         "laps", ctx.cohort_line(),
+        "Bars = sampling brackets; long bars are widened across removed or long-gap data (26 Nov correction), so their midpoints and Δ are not point estimates. "
         "Exit speed is interpolated at each zone's common reference exit (station-dependent). "
         "Exit acceleration = (v(t_min + 1 s) − v_min) / 1 s from measured samples in time, "
         "independent of station registration. Method C (position only) places LEC "
@@ -692,20 +717,23 @@ def fig_downstream(ctx):
     words = {"persists": "exit difference persists", "fades": "exit difference fades",
              "emerges": "difference emerges downstream", "reverses": "difference reverses",
              "unresolved": "no separated difference", "persists-intermittent":
-             "persists with gaps"}
-    msg = ("Main message: no exit-speed difference separates the drivers at the reference exit "
-           "itself. Downstream, RUS is faster on every lap 200 m after T11–T12 and 400 m after "
-           "T16 (differences that emerge on the straight); after T2 the laps overlap. 50 m after "
-           "T11–T12 RUS's car feed is frozen on all 8 laps (grey ticks), so that station is "
-           "unresolved. Emergence is observed, not explained.")
+             "persists with gaps", "exit-unsupported": "exit station unsupported",
+             "unsupported": "no supported station"}
+    msg = ("Main message (corrected 26 Nov 2026): no difference separates at the reference "
+           "exits. After T16 every RUS lap is faster at +400 m under all four methods (the gap "
+           "emerges between exit and +400 m; cause not identified). After T11–T12 RUS's feed is "
+           "frozen at +50–100 m (grey ticks; unsupported) and +200 m no longer separates under "
+           "all four methods (B overlaps). After T2 the laps overlap.")
     fig, F = ctx.figure(
         W, 14.2, "M05-06 · From corner exit to the following straight: does a speed difference "
         "persist?", ctx.cohort_line(),
         "Zones qualify only from reference geometry: straight phase (reference exit → zone end) "
         "≥ 300 m. Distance d is measured from the zone's common reference exit; speeds are "
-        "interpolated between measured samples (no sample farther than 60 m). Markers at the "
-        "pre-set stations d = 0, 50, 100, 200, 400, 800 m: filled = the laps separate under "
-        "all four methods. Bottom: exit speed against speed at a later station, one point per "
+        "interpolated only between time-adjacent measured samples, never across removed "
+        "samples, and none farther than 60 m from a sample. Markers at the pre-set stations "
+        "d = 0, 50, 100, 200, 400, 800 m: filled = the laps separate under all four methods; "
+        "hollow = overlap; grey × = unsupported (fewer than two supported laps per driver "
+        "under some method). Bottom: exit speed against speed at a later station, one point per "
         "lap. Persistence is not proof of causation; straight-line speed also depends on "
         "power-unit energy deployment and drag, which are not observed.")
     box(fig, F, 0.0, 0.55, msg, W)
@@ -735,7 +763,8 @@ def fig_downstream(ctx):
                 h = g[(g.driver == d) & (g.lap_number == ln)].sort_values("d_m")
                 ax.plot(h.d_m, h.speed_kmh, color=ctx.col[d], lw=0.8, alpha=0.55)
                 meds.append(h.speed_kmh.to_numpy())
-            dd = g[(g.driver == d)].groupby("d_m").speed_kmh.median()
+            gg = g[(g.driver == d)].groupby("d_m").speed_kmh
+            dd = gg.median().where(gg.count() >= 2)       # never a "median" of one lap
             ax.plot(dd.index, dd.values, color=ctx.col[d], lw=2.2)
         ax.set_xlim(-0.05 * dmax, 1.03 * dmax)
         ur = ctx.unreliable
@@ -757,13 +786,20 @@ def fig_downstream(ctx):
         ax2 = fig.add_subplot(gs[2, j], sharex=ax)
         A = g[g.driver == "RUS"].pivot_table(index="lap_number", columns="d_m", values="speed_kmh")
         B = g[g.driver == "LEC"].pivot_table(index="lap_number", columns="d_m", values="speed_kmh")
-        dmed = A.median() - B.median()
-        sw = np.sqrt(((len(A) - 1) * A.var() + (len(B) - 1) * B.var()) / (len(A) + len(B) - 2))
+        dmed = (A.median() - B.median()).where((A.count() >= 2) & (B.count() >= 2))
+        nA, nB = A.count(), B.count()                       # support per station
+        sw = np.sqrt(((nA - 1) * A.var() + (nB - 1) * B.var()) / (nA + nB - 2))
         ax2.fill_between(dmed.index, dmed - sw, dmed + sw, color="#e6e5df", lw=0)
         ax2.plot(dmed.index, dmed.values, color=INK, lw=1.4)
         ax2.axhline(0, color=AXIS, lw=0.8)
         v = dver[dver.zone_id == z.zone_id]
         for r in v.itertuples():
+            if r.verdict not in ("exceeds", "overlapping"):
+                ax2.scatter([r.d_m], [0.0], s=60, marker="x", color=MUTED, lw=1.4, zorder=4)
+                ax2.annotate("unsupported", (r.d_m, 0.0), xytext=(0, -10),
+                             textcoords="offset points", ha="center", va="top",
+                             fontsize=7.6, color=MUTED)
+                continue
             ex = r.verdict == "exceeds"
             colr = ctx.col["RUS"] if r.delta > 0 else ctx.col["LEC"]
             ax2.scatter([r.d_m], [r.delta], s=70, marker="o", zorder=4,
@@ -808,7 +844,8 @@ def fig_downstream(ctx):
         Patch(color="#e6e5df", label="± pooled within-driver SD"),
         Line2D([], [], ls="", marker="o", ms=8, mfc=INK2, mec=INK2,
                label="filled: separated, all methods"),
-        Line2D([], [], ls="", marker="o", ms=8, mfc=SURFACE, mec=INK2, label="hollow: overlap")],
+        Line2D([], [], ls="", marker="o", ms=8, mfc=SURFACE, mec=INK2, label="hollow: overlap"),
+        Line2D([], [], ls="", marker="x", ms=7, mew=1.4, color=MUTED, label="unsupported")],
         loc="upper left", bbox_to_anchor=(0.05, F.by(0.6)), ncol=6, fontsize=FS["note"])
     ctx.save(fig, "m05_06_exit_to_straight.png")
 
@@ -854,7 +891,7 @@ def fig_summary(ctx):
         y = len(rows) - 1 - i
         for j, z in enumerate(zs):
             r = vlk.get((z.zone_id, dsc))
-            if r is None or r.verdict == "too few laps":
+            if r is None or r.verdict in ("too few laps", "unsupported"):
                 fc, txt, tc = SURFACE, "–", MUTED
             elif r.verdict == "exceeds":
                 drv = "RUS" if r.direction > 0 else "LEC"
@@ -885,8 +922,10 @@ def fig_summary(ctx):
                  "positive = RUS higher / later)", fontsize=10.4, pad=34)
     ax.legend(handles=[Patch(color=ctx.col["RUS"], label="exceeds: RUS higher / later"),
                        Patch(color=ctx.col["LEC"], label="exceeds: LEC higher / later"),
-                       Patch(color="#efeee9", label="overlapping (Δ shown grey)")],
-              loc="upper right", bbox_to_anchor=(1.0, 1.13), ncol=3, fontsize=FS["small"])
+                       Patch(color="#efeee9", label="overlapping (Δ shown grey)"),
+                       Patch(facecolor=SURFACE, edgecolor=AXIS,
+                             label="– unsupported / too few laps")],
+              loc="upper right", bbox_to_anchor=(1.0, 1.15), ncol=4, fontsize=FS["small"])
     # B: exact sectors
     ax = fig.add_subplot(gs[1, 0])
     sec = ctx.sectors
@@ -962,13 +1001,15 @@ def fig_summary(ctx):
     ax.axis("off")
     ex = v[v.verdict == "exceeds"]
     nex = {o: int((ex.objective == o).sum()) for o, _ in order}
-    tot = {o: int(((v.objective == o) & (v.verdict != "too few laps")).sum()) for o, _ in order}
+    tot = {o: int(((v.objective == o) & v.verdict.isin(["exceeds", "overlapping"])).sum())
+           for o, _ in order}
     prof = ctx.profiles
     txt = [
         "E · The five objectives: what the repeated laps support",
         "",
         f"1 Entry: {nex['1 entry']}/{tot['1 entry']} contrasts exceed within-driver variation "
-        "— approach speeds (LEC into T1; RUS into T2 and T15). Braking points overlap.",
+        "— highest sampled speeds before detected deceleration (LEC into T1; RUS into T2 and "
+        "T15). Braking points and sampled minima overlap.",
         f"2 Cornering: {nex['2 cornering']}/{tot['2 cornering']} — only gear choice at the "
         "T16 minimum (RUS 3rd, LEC 2nd on every lap). M04's pole-lap minimum-speed gaps "
         "(T16, T5–T6) are not repeatable.",
@@ -979,6 +1020,9 @@ def fig_summary(ctx):
         + f" (zone-end speed: {nex['4 downstream']}/{tot['4 downstream']} zones separate).",
         "5 Lap time: exact sector distributions overlap; all 10 zone allocations unresolved. "
         "No time gain is attributed to any corner.",
+        "Corrected 26 Nov 2026 (independent audit): registration from cleaned laps; no "
+        "interpolation across removed samples. Agreement of the four methods is a sensitivity "
+        "check, not four confirmations.",
     ]
     ax.text(0.0, 1.0, "\n".join("\n".join(textwrap.wrap(t, 92, subsequent_indent="   "))
                                if t else "" for t in txt), va="top", fontsize=9.3,
@@ -995,6 +1039,12 @@ PUBLISH_TABLES = [
     "zone_time_contrasts.csv", "method_offsets.csv", "method_offsets_by_driver.csv",
     "line_offsets_summary.csv", "m04_lap_in_distribution.csv", "analysis_meta.json",
     "unreliable_samples.csv"]
+CORRECTION_TABLES = [   # amendment D (26 Nov 2026): audit evidence and sensitivity checks
+    "removal_audit.csv", "registration_change_f1.csv", "gap_audit.csv",
+    "bridge_band_summary.csv", "bridge_banded_verdicts.csv", "station_perturbation_sweep.csv",
+    "station_perturbation_breaks.csv", "downstream_bracket_cap_sensitivity.csv",
+    "verdicts_flagged_laps_excluded.csv", "event_support_summary.csv",
+    "original_vs_corrected_long.csv"]
 
 
 def publish(ctx):
@@ -1010,6 +1060,16 @@ def publish(ctx):
                 CHAPTER / "results" / f, index=False)
         else:
             shutil.copy2(src, CHAPTER / "results" / f)
+    corr = CHAPTER / "results" / "correction"
+    corr.mkdir(parents=True, exist_ok=True)
+    for f in CORRECTION_TABLES:
+        shutil.copy2(OUT / f, corr / f)
+    base = pd.read_csv(OUT / "gap_audit_baseline.csv")      # summary only (13k windows)
+    base["dt_bin_s"] = pd.cut(base.dt_s, [0.5, 1.0, 1.5, 2.5], right=False).astype(str)
+    (base.groupby("dt_bin_s").residual_D_m
+     .agg(n="size", median_m="median", sd_m="std",
+          p95_abs_m=lambda x: x.abs().quantile(0.95)).reset_index()
+     .to_csv(corr / "gap_audit_baseline_summary.csv", index=False))
     print("published ->", CHAPTER)
 
 

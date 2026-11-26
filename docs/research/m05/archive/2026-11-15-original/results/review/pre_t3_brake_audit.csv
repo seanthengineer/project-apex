@@ -1,0 +1,24 @@
+group,driver,lap_number,brake_samples,consecutive,station_D,station_range_all_methods,duration_lo_s,duration_hi_s,sample_gap_s,speed_before,speed_during,speed_after,throttle_during,throttle_before,gear_during,rpm_during,stale_flag,next_brake_on_station,gap_to_t3_braking_s
+M05 cohort (raw laps),LEC,3,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,6,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,12,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,14,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,16,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,20,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),LEC,22,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),RUS,5,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),RUS,8,1,True,1216–1216,1206–1216,0.0,0.44000000000005457,0.2799999999999727,314.0,314.0,319.0,100.0,100.0,8.0,11005.0,True,1365.6382407702401,1.7200000000000273
+M05 cohort (raw laps),RUS,12,1,True,1198–1198,1195–1209,0.0,0.599999999999909,0.40000000000009095,314.0,314.0,320.0,100.0,100.0,8.0,10852.0,True,1375.028495931506,2.0
+M05 cohort (raw laps),RUS,15,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),RUS,17,0,,,,,,,,,,,,,,,,
+M05 cohort (raw laps),RUS,21,2,True,1201–1230,1196–1235,0.31999999999970896,0.8389999999999418,0.31999999999970896,309.0,309.0,320.0,104.0,100.0,8.0,10799.0,True,1379.9865167368148,1.719000000000051
+M05 cohort (raw laps),RUS,23,3,True,1174–1221,1169–1225,0.5599999999994907,0.9200000000000728,0.31999999999970896,313.0,313.0,321.0,100.0,100.0,8.0,10778.0,True,1372.4554798594058,1.761000000000422
+M05 cohort (raw laps),RUS,25,0,,,,,,,,,,,,,,,,
+team-mate context,ANT,3,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,3,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,5,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,7,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,12,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,14,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,19,0,,,,,,,,,,,,,,,,
+team-mate context,HAM,21,0,,,,,,,,,,,,,,,,

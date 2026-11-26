@@ -102,3 +102,22 @@ The approved research focus applies the method above to **consequential qualifyi
 - Section differences are associations.
 - Cross-team differences mix car and driver effects.
 - Within-team battles reduce, but do not remove, machinery differences.
+
+## Data gaps and unreliable samples (M05 correction, 26 Nov 2026)
+
+**Rule.** Car samples judged unreliable (stale or frozen feed) are removed from every channel **before** registration. They stay unknown in every later step.
+
+**Gap-aware rules** (`apex.corners.gaps`, opt-in `GapPolicy`):
+- **Interpolation.** Speeds are interpolated only between time-adjacent retained samples.
+- **Events.**
+  - Transitions are found on each channel's known samples. Out-of-range throttle is unknown.
+  - A bracket is widened wherever a removed or long (> 0.6 s) interval could hide a superseding transition.
+  - An event that could be wholly hidden is reported as ambiguous.
+- **Sustained states** need verified, contiguous support.
+- **Derivatives** never span a gap.
+
+**Bridging in registration.** The speed integral bridges each removed interval linearly in time; this is a model estimate. Its effect is stress-tested with extreme monotone histories (both directions, two acceleration limits, mixed all-gap scenarios). It is also compared with the position feed: a consistency check, not independent proof, because C and D still use car speed for projection and weights.
+
+**M04.** These rules are opt-in, so published M04 results are reproduced unchanged.
+
+**Details:** [M05 correction record](research/m05/correction-2026-11-26.md).

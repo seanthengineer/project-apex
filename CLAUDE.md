@@ -184,15 +184,25 @@ Completed:
   - **Cohort:** RUS 8 and LEC 7 eligible Baku laps (Q1 2/2, Q2 3/3, Q3 3/2), feasibility outcome A. Each segment is one run on one soft set, new at stint start, so the laps are the 1st to 3rd pushes on that set.
   - **Findings:**
     - **11 of 156 contrasts exceed within-driver variation:** complete separation of lap values under all four methods, which implies leave-one-lap-out stability. The count was 13 under D alone.
-    - **Exact permutation of the count:** p = 1/6,435 unrestricted and 1/1,200 within segments. This is *exploratory*; it rules out lap-to-lap variation, not car or context differences. The all-method rule was introduced after the first run.
+    - **Lap-level relabelling reference:** tail fractions 1/6,435 unrestricted and 1/1,200 within segments. This is *descriptive only*: laps share runs, tyre sets and session time, so it does **not** rule out lap-to-lap variation, nor car or context differences.
+      - A run-level reference (6 runs) has floors of 2/20 and 2/8.
+      - The all-method rule was introduced after the first run.
+      - The four methods are related registrations; their agreement is a sensitivity check.
     - **Four repeated groups:**
       - LEC +10 km/h into T1 at the lap start;
       - RUS +8–11 km/h at the end of the runs into T2 and T15;
-      - RUS +9 km/h approach into T15;
+      - RUS's highest sampled speed before deceleration into T15, +9 km/h (the minimum speeds overlap);
       - T16 gear 3rd (RUS, 8/8) against 2nd (LEC, 7/7), about 1,900 rpm lower for RUS. HAM also uses 2nd.
     - **Not repeatable:** the M04 single-lap minimum-speed gaps (T16, T5–T6). No braking or exit event separates.
-    - **Downstream:** RUS is faster 200 m after T11–T12 and 400 m after T16 on every lap ("emerges"). The T11–T12 "reversal" was withdrawn as a frozen-data artefact.
+    - **Downstream.**
+      - **T16:** RUS is faster 400 m later on every lap; the gap emerges between the exit and +400 m.
+      - **T11–T12: unresolved.** After the 26 Nov correction, +200 m does not separate under all four methods and +50–100 m are unsupported. The earlier "reversal" was a frozen-data artefact.
     - **Timing:** all 10 zone allocations are unresolved. Registration differences are driver-specific, so averaging laps does not remove them.
+  - **Correction of 26 Nov 2026 (committed on branch `fix/m05-scientific-integrity`; the merge into `main` awaits owner approval):** an independent Codex audit (F1–F7) led to these changes, recorded in `docs/research/m05/correction-2026-11-26.md`. The 15 Nov record is archived in `docs/research/m05/archive/2026-11-15-original/`, and protocol amendments D1–D8 are appended.
+    - Registration from cleaned laps.
+    - Gap-aware descriptors (`apex.corners.gaps`, opt-in `gaps=`).
+    - Explicit unsupported states.
+    - The T11–T12 +200 m claim withdrawn.
   - **2026 regulation context, verified from FIA Section C, Issue 17:**
     - C9.6: 8 forward ratios, nominated by each team;
     - C5.2.7: ERS-K capped at 350 kW;
@@ -200,13 +210,15 @@ Completed:
     - the 7 MJ recharge figure is from an FIA announcement and is not a documented Baku value.
 
 Current phase:
-- M02b, M03, M04 and M05 are complete. Corner-level time allocation remains unresolved; registration accuracy (including driver-specific error), not the number of laps or the visualisation, is the binding constraint.
+- M02b, M03, M04 and M05 are complete. The M05 correction of 26 Nov 2026 is committed on branch `fix/m05-scientific-integrity` (independently verified by Codex, including a closure review); the merge into `main` awaits owner approval. Corner-level time allocation remains unresolved; registration accuracy (including driver-specific error), not the number of laps or the visualisation, is the binding constraint.
 - **The milestone after M05 (M06) is not authorized.** Do not begin M06, new alignment development, additional telemetry acquisition, new research datasets or expensive experiments without an explicit assignment.
 - **The five-stage corner-analysis mission remains the long-term objective:** entry, cornering, exit, downstream influence and lap-time consequences.
 
 **Permanent data-quality rule (frozen car-feed frames, from M05):** the FastF1 car feed can freeze at fixed track locations. It then repeats identical speed, RPM and gear for 2 or more samples, followed by a physically impossible jump.
 - Inside such frames **every car channel is unreliable**, including brake and throttle; brake = True has been recorded at 100 % throttle.
 - Use `apex.corners.telemetry.frozen_frames` / `unreliable_samples`, which cover the run, its first sample and the sample after it, then `drop_samples`, so removed samples count as unknown, never as "off".
+- **Remove them before registration** (since 26 Nov 2026). Registration must never integrate frozen speeds.
+- **Never bridge removed samples.** Do not interpolate, hold a state, or take a derivative across them: use the gap-aware rules in `apex.corners.gaps` (`GapPolicy`, `removed_between`, `speed_at(removed_after=…)`, `lap_zone_table(gaps=…)`). The bridge in the speed integral is a model estimate and must be stress-tested.
 - The M04 `suspect_samples` rules alone miss most frozen frames: 24 of 78 RUS samples caught at Baku.
 - Before claiming any local difference, check whether it coincides with removed samples.
 
@@ -304,6 +316,32 @@ Use Superpowers when structured planning, debugging or test-driven development i
 Keep workflows proportional to the problem.
 
 Superpowers must respect approved milestone boundaries and must not independently authorize unrelated work or publication.
+
+## 8a. Claude × Codex collaboration
+
+Permanent protocol since 26 Nov 2026; full rules in [`docs/agent-collaboration.md`](docs/agent-collaboration.md). The authority hierarchy in §2 is unchanged.
+
+**Roles.**
+- **Claude Code** is the lead engineer and integration coordinator.
+- **OpenAI Codex** is the independent code, numerical, statistical and scientific reviewer, used through the installed Codex plugin (`codex-companion.mjs task|review`, read-only sandbox).
+
+**When to delegate.** For substantial changes (new methods, changed rules, anything that changes a published result, data handling), request independent Codex review of:
+- the plan;
+- the implementation and its tests;
+- any new statistics;
+- the final interpretation and documentation.
+
+Ask Codex to challenge the work and reproduce the key numbers, not to approve it.
+
+**Handling findings.**
+- Classify every finding: verified defect, methodological concern, documentation, or disagreement.
+- Fix verified defects test-first and report original against corrected results.
+- Use **at most three substantive review cycles** per assignment.
+- Report unresolved disagreements to the owner with both agents' reasoning; never manufacture consensus.
+
+**Approvals.** A Codex approval, or a passing test suite, is **not** owner approval. Commits, pushes, merges, pull requests and publication still need explicit owner approval.
+
+**Stop-time review gate: disabled.** Its Stop hook ignores `stop_hook_active`, so a blocking verdict can repeat a full review at every stop. Enable it only on the owner's request, per workspace, with `/codex:setup --enable-review-gate`.
 
 ## 9. Git and GitHub
 

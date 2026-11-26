@@ -1,0 +1,3 @@
+null,relabellings,contrasts,observed_separated_D,observed_exceeds,mean_separated_D,mean_exceeds,p95_exceeds,max_exceeds,share_relabellings_ge_observed,sum_per_contrast_p_exceeds
+exchangeable (all 15 laps),6435,156,13,11,0.020823620823620825,0.014141414141414142,0.0,11,0.0001554001554001554,0.014141414141414142
+within segments (Q1/Q2/Q3 counts kept),1200,156,13,11,0.034166666666666665,0.025,0.0,11,0.0008333333333333334,0.025
