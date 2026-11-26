@@ -1,0 +1,16 @@
+driver,lap_number,samples,removed,first_pass,second_pass,extra_passes,usable,status
+LEC,3,406,0,0,0,0,True,ok
+LEC,6,405,6,6,0,0,True,ok
+LEC,12,398,0,0,0,0,True,ok
+LEC,14,387,9,9,0,0,True,ok
+LEC,16,401,3,3,0,0,True,ok
+LEC,20,385,3,3,0,0,True,ok
+LEC,22,400,3,3,0,0,True,ok
+RUS,5,389,18,18,0,0,True,ok
+RUS,8,394,13,13,0,0,True,ok
+RUS,12,392,8,8,0,0,True,ok
+RUS,15,385,10,10,0,0,True,ok
+RUS,17,381,3,3,0,0,True,ok
+RUS,21,378,10,10,0,0,True,ok
+RUS,23,387,9,9,0,0,True,ok
+RUS,25,396,7,7,0,0,True,ok

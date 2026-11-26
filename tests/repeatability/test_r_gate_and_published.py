@@ -83,7 +83,15 @@ def test_published_downstream_and_timing_tables():
     assert set(d.d_m) <= {0.0, 50.0, 100.0, 200.0, 400.0, 800.0}
     prof = pd.read_csv(RES / "downstream_profiles.csv")
     assert set(prof.classification) <= {"persists", "fades", "emerges", "reverses",
-                                        "unresolved", "persists-intermittent", "unsupported"}
+                                        "unresolved", "persists-intermittent", "unsupported",
+                                        "exit-unsupported"}
+    # amendment D (26 Nov 2026): exit-relative classes need a supported exit station
+    exit_rel = prof.classification.isin(["persists", "fades", "emerges", "reverses",
+                                         "persists-intermittent"])
+    if "exit_verdict" in prof:
+        assert prof.loc[exit_rel, "exit_verdict"].isin(["exceeds", "overlapping"]).all()
+    # an all-method downstream verdict needs every method supported
+    assert set(d.verdict) <= {"exceeds", "overlapping", "unsupported", "too few laps"}
     z = pd.read_csv(RES / "zone_time_summary.csv")
     supported = z.status.str.startswith("supported")
     assert (z.loc[supported, "delta_min_ms"].abs() > z.loc[supported, "threshold_ms"]).all() \
@@ -93,3 +101,31 @@ def test_published_downstream_and_timing_tables():
     c = pd.read_csv(RES / "contrasts_all_methods.csv")
     pd_g = c[(c.descriptor == "peak_decel_g") & (c.status == "ok")]
     assert (pd_g.median_a.abs() < 6).all()        # g, not m/s^2 (unit conversion)
+
+
+CORR = RES / "correction"
+
+
+@pytest.mark.skipif(not (CORR / "original_vs_corrected_long.csv").exists(),
+                    reason="M05 correction tables not published")
+def test_published_correction_record_is_consistent():
+    """Amendment D (26 Nov 2026): the attribution reproduces the archived 15 Nov verdicts,
+    nothing is read across removed samples, and the corrected verdicts are those published."""
+    comp = pd.read_csv(CORR / "original_vs_corrected_long.csv")
+    arch = pd.read_csv(RES.parent / "archive/2026-11-15-original/results/verdicts.csv")
+    v15 = comp[comp.variant.str.contains("15 Nov") & (comp.kind == "corner")]
+    m = v15.merge(arch, left_on=["zone_id", "item"], right_on=["zone_id", "descriptor"],
+                  suffixes=("", "_arch"))
+    assert len(m) == len(arch) and (m.verdict == m.verdict_arch).all()
+    cur = pd.read_csv(RES / "verdicts.csv")
+    vc = comp[comp.variant.str.startswith("corrected") & (comp.kind == "corner")]
+    m2 = vc.merge(cur, left_on=["zone_id", "item"], right_on=["zone_id", "descriptor"],
+                  suffixes=("", "_cur"))
+    assert len(m2) == len(cur) and (m2.verdict == m2.verdict_cur).all()
+    rem = pd.read_csv(CORR / "removal_audit.csv")
+    unr = pd.read_csv(RES / "unreliable_samples.csv")
+    assert rem.removed.sum() == len(unr)
+    assert (rem.second_pass >= 0).all()
+    reg = pd.read_csv(CORR / "registration_change_f1.csv")
+    # C and D register from the position feed: removing car samples barely moves them
+    assert reg[reg.method.isin(["C", "D"])].max_station_change_m.max() < 1.0

@@ -1,0 +1,35 @@
+zone_id,item,direction,min_laps_behind_a_run_median
+1,approach_ref_speed_kmh,-1,2
+1,end_speed_kmh,1,2
+1,entry_speed_max_kmh,-1,2
+1,speed_drop_kmh,-1,2
+2,approach_ref_speed_kmh,1,2
+2,entry_speed_max_kmh,1,2
+2,exit_accel_ms2,1,2
+2,exit_ref_speed_kmh,-1,2
+2,peak_decel_g,1,2
+2,speed +0 m,-1,2
+2,speed_drop_kmh,1,2
+3,peak_decel_g,1,2
+4,approach_ref_speed_kmh,1,2
+4,entry_speed_max_kmh,1,2
+4,min_speed_kmh,1,2
+5,end_speed_kmh,1,2
+5,speed_drop_kmh,1,2
+6,approach_ref_speed_kmh,1,2
+6,entry_speed_max_kmh,1,2
+6,exit_ref_speed_kmh,-1,2
+6,min_speed_kmh,1,2
+6,speed_drop_kmh,1,2
+8,end_speed_kmh,1,1
+8,exit_accel_ms2,-1,2
+8,min_speed_kmh,1,2
+8,speed +200 m,1,2
+9,approach_ref_speed_kmh,1,2
+9,end_speed_kmh,1,2
+9,entry_speed_max_kmh,1,2
+9,gear_at_min,1,2
+9,speed_drop_kmh,1,2
+10,entry_speed_max_kmh,1,2
+10,gear_at_min,1,2
+10,speed +400 m,1,2

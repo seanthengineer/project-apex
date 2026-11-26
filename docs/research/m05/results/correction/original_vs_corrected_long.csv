@@ -1,0 +1,535 @@
+variant,kind,zone_id,zone,item,verdict,direction,delta
+"published rules, raw registration (15 Nov)",corner,1,T1,approach_ref_speed_kmh,exceeds,-1.0,-8.215780794092382
+"published rules, raw registration (15 Nov)",corner,1,T1,brake_off,overlapping,0.0,2.509677519160107
+"published rules, raw registration (15 Nov)",corner,1,T1,brake_on,overlapping,0.0,-11.187493614463563
+"published rules, raw registration (15 Nov)",corner,1,T1,decel_onset,overlapping,0.0,-11.187493614463563
+"published rules, raw registration (15 Nov)",corner,1,T1,end_speed_kmh,exceeds,1.0,9.916071959717243
+"published rules, raw registration (15 Nov)",corner,1,T1,entry_speed_max_kmh,exceeds,-1.0,-10.0
+"published rules, raw registration (15 Nov)",corner,1,T1,exit_accel_ms2,overlapping,0.0,-0.46180555555674285
+"published rules, raw registration (15 Nov)",corner,1,T1,exit_ref_speed_kmh,overlapping,0.0,-3.1545948348856427
+"published rules, raw registration (15 Nov)",corner,1,T1,full_throttle,overlapping,0.0,0.11753144645149405
+"published rules, raw registration (15 Nov)",corner,1,T1,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,1,T1,lift,overlapping,0.0,-13.1865552363696
+"published rules, raw registration (15 Nov)",corner,1,T1,min_speed,overlapping,0.0,5.622168071436533
+"published rules, raw registration (15 Nov)",corner,1,T1,min_speed_kmh,overlapping,0.0,3.0
+"published rules, raw registration (15 Nov)",corner,1,T1,peak_decel_g,overlapping,0.0,0.05690847838207791
+"published rules, raw registration (15 Nov)",corner,1,T1,pickup,overlapping,0.0,3.3433611393882074
+"published rules, raw registration (15 Nov)",corner,1,T1,speed_drop_kmh,exceeds,-1.0,-16.5
+"published rules, raw registration (15 Nov)",corner,2,T2,approach_ref_speed_kmh,exceeds,1.0,10.51494537346042
+"published rules, raw registration (15 Nov)",corner,2,T2,brake_off,overlapping,0.0,1.6745934202560875
+"published rules, raw registration (15 Nov)",corner,2,T2,brake_on,overlapping,0.0,-3.718967852669607
+"published rules, raw registration (15 Nov)",corner,2,T2,decel_onset,overlapping,0.0,-4.788198314967417
+"published rules, raw registration (15 Nov)",corner,2,T2,end_speed_kmh,overlapping,0.0,-1.0058237164299726
+"published rules, raw registration (15 Nov)",corner,2,T2,entry_speed_max_kmh,exceeds,1.0,8.0
+"published rules, raw registration (15 Nov)",corner,2,T2,exit_accel_ms2,overlapping,0.0,0.6803902116404261
+"published rules, raw registration (15 Nov)",corner,2,T2,exit_ref_speed_kmh,overlapping,0.0,-7.607426580603516
+"published rules, raw registration (15 Nov)",corner,2,T2,full_throttle,overlapping,0.0,-3.175563878462526
+"published rules, raw registration (15 Nov)",corner,2,T2,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,2,T2,lift,overlapping,0.0,-5.416516237786709
+"published rules, raw registration (15 Nov)",corner,2,T2,min_speed,overlapping,0.0,6.105969872476635
+"published rules, raw registration (15 Nov)",corner,2,T2,min_speed_kmh,overlapping,0.0,0.5
+"published rules, raw registration (15 Nov)",corner,2,T2,peak_decel_g,overlapping,0.0,0.2257068935684603
+"published rules, raw registration (15 Nov)",corner,2,T2,pickup,overlapping,0.0,3.336728697401213
+"published rules, raw registration (15 Nov)",corner,2,T2,speed_drop_kmh,exceeds,1.0,8.5
+"published rules, raw registration (15 Nov)",corner,3,T3,approach_ref_speed_kmh,overlapping,0.0,-3.177131578802573
+"published rules, raw registration (15 Nov)",corner,3,T3,brake_off,overlapping,0.0,1.836320971642408
+"published rules, raw registration (15 Nov)",corner,3,T3,brake_on,overlapping,0.0,-13.341333316035161
+"published rules, raw registration (15 Nov)",corner,3,T3,decel_onset,overlapping,0.0,-16.896406773665376
+"published rules, raw registration (15 Nov)",corner,3,T3,end_speed_kmh,overlapping,0.0,2.757038564256618
+"published rules, raw registration (15 Nov)",corner,3,T3,entry_speed_max_kmh,overlapping,0.0,-1.5
+"published rules, raw registration (15 Nov)",corner,3,T3,exit_accel_ms2,overlapping,0.0,1.8833194096346126
+"published rules, raw registration (15 Nov)",corner,3,T3,exit_ref_speed_kmh,overlapping,0.0,-3.460655445392689
+"published rules, raw registration (15 Nov)",corner,3,T3,full_throttle,overlapping,0.0,3.3817639148981016
+"published rules, raw registration (15 Nov)",corner,3,T3,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,3,T3,lift,overlapping,0.0,-17.341726530242113
+"published rules, raw registration (15 Nov)",corner,3,T3,min_speed,overlapping,0.0,0.975339788210249
+"published rules, raw registration (15 Nov)",corner,3,T3,min_speed_kmh,overlapping,0.0,-1.0
+"published rules, raw registration (15 Nov)",corner,3,T3,peak_decel_g,overlapping,0.0,0.4326501197802668
+"published rules, raw registration (15 Nov)",corner,3,T3,pickup,overlapping,0.0,-2.2392825008334967
+"published rules, raw registration (15 Nov)",corner,3,T3,speed_drop_kmh,overlapping,0.0,1.0
+"published rules, raw registration (15 Nov)",corner,4,T4,approach_ref_speed_kmh,overlapping,0.0,3.114482816514311
+"published rules, raw registration (15 Nov)",corner,4,T4,brake_off,overlapping,0.0,-3.3185833808863663
+"published rules, raw registration (15 Nov)",corner,4,T4,brake_on,overlapping,0.0,2.1633532988264506
+"published rules, raw registration (15 Nov)",corner,4,T4,decel_onset,overlapping,0.0,2.1633532988264506
+"published rules, raw registration (15 Nov)",corner,4,T4,end_speed_kmh,overlapping,0.0,2.625555738880962
+"published rules, raw registration (15 Nov)",corner,4,T4,entry_speed_max_kmh,overlapping,0.0,4.0
+"published rules, raw registration (15 Nov)",corner,4,T4,exit_accel_ms2,overlapping,0.0,-0.7340718694902657
+"published rules, raw registration (15 Nov)",corner,4,T4,exit_ref_speed_kmh,overlapping,0.0,-5.639839103912948
+"published rules, raw registration (15 Nov)",corner,4,T4,full_throttle,overlapping,0.0,-1.1150121225455223
+"published rules, raw registration (15 Nov)",corner,4,T4,gear_at_min,overlapping,0.0,1.0
+"published rules, raw registration (15 Nov)",corner,4,T4,lift,overlapping,0.0,-3.7401891025101577
+"published rules, raw registration (15 Nov)",corner,4,T4,min_speed,overlapping,0.0,0.3868072472255335
+"published rules, raw registration (15 Nov)",corner,4,T4,min_speed_kmh,overlapping,0.0,3.0
+"published rules, raw registration (15 Nov)",corner,4,T4,peak_decel_g,overlapping,0.0,-0.0502385062762265
+"published rules, raw registration (15 Nov)",corner,4,T4,pickup,overlapping,0.0,-1.1045466775547084
+"published rules, raw registration (15 Nov)",corner,4,T4,speed_drop_kmh,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,approach_ref_speed_kmh,overlapping,0.0,3.7667755259001865
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,brake_off,overlapping,0.0,-1.1924207608226425
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,brake_on,overlapping,0.0,1.9117978020967712
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,decel_onset,overlapping,0.0,-6.204312687251786
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,end_speed_kmh,overlapping,0.0,8.227157783352084
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,entry_speed_max_kmh,overlapping,0.0,0.5
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,exit_accel_ms2,overlapping,0.0,-0.05588624338336334
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,exit_ref_speed_kmh,overlapping,0.0,-4.0428325711838795
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,full_throttle,overlapping,0.0,3.992190569514605
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,lift,overlapping,0.0,-6.204312687251786
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,min_speed,overlapping,0.0,0.3783215318994735
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,min_speed_kmh,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,peak_decel_g,overlapping,0.0,-0.037537191388587576
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,pickup,overlapping,0.0,3.0802030267909686
+"published rules, raw registration (15 Nov)",corner,5,T5–T6,speed_drop_kmh,overlapping,0.0,2.5
+"published rules, raw registration (15 Nov)",corner,6,T7,approach_ref_speed_kmh,overlapping,0.0,7.858373505995189
+"published rules, raw registration (15 Nov)",corner,6,T7,brake_off,overlapping,0.0,3.7367475789783384
+"published rules, raw registration (15 Nov)",corner,6,T7,brake_on,overlapping,0.0,-12.1037071112587
+"published rules, raw registration (15 Nov)",corner,6,T7,decel_onset,overlapping,0.0,-12.1037071112587
+"published rules, raw registration (15 Nov)",corner,6,T7,end_speed_kmh,overlapping,0.0,3.9847504220508085
+"published rules, raw registration (15 Nov)",corner,6,T7,entry_speed_max_kmh,overlapping,0.0,8.0
+"published rules, raw registration (15 Nov)",corner,6,T7,exit_accel_ms2,overlapping,0.0,1.126262626261635
+"published rules, raw registration (15 Nov)",corner,6,T7,exit_ref_speed_kmh,overlapping,0.0,-5.456439210169123
+"published rules, raw registration (15 Nov)",corner,6,T7,full_throttle,overlapping,0.0,1.9087199393688934
+"published rules, raw registration (15 Nov)",corner,6,T7,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,6,T7,lift,overlapping,0.0,-10.071729447397502
+"published rules, raw registration (15 Nov)",corner,6,T7,min_speed,overlapping,0.0,5.203421620690278
+"published rules, raw registration (15 Nov)",corner,6,T7,min_speed_kmh,overlapping,0.0,3.0
+"published rules, raw registration (15 Nov)",corner,6,T7,peak_decel_g,overlapping,0.0,-0.06328625693801282
+"published rules, raw registration (15 Nov)",corner,6,T7,pickup,overlapping,0.0,2.998385833620432
+"published rules, raw registration (15 Nov)",corner,6,T7,speed_drop_kmh,overlapping,0.0,3.5
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,approach_ref_speed_kmh,overlapping,0.0,5.009366136912462
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,brake_off,overlapping,0.0,2.5962543329128493
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,brake_on,overlapping,0.0,2.288708071279416
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,decel_onset,overlapping,0.0,-2.417723054596536
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,end_speed_kmh,overlapping,0.0,1.2744157901587414
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,entry_speed_max_kmh,overlapping,0.0,0.5
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,exit_accel_ms2,overlapping,0.0,-0.581349206349854
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,exit_ref_speed_kmh,too few laps,,
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,full_throttle,too few laps,,
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,gear_at_min,overlapping,0.0,-1.0
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,lift,overlapping,0.0,-2.417723054596536
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,min_speed,overlapping,0.0,-0.7735428608189068
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,min_speed_kmh,overlapping,0.0,2.5
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,peak_decel_g,overlapping,0.0,0.06243555044070992
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,pickup,too few laps,,
+"published rules, raw registration (15 Nov)",corner,7,T8–T10,speed_drop_kmh,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,approach_ref_speed_kmh,overlapping,0.0,0.38629002368512033
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,brake_off,overlapping,0.0,-12.63671486513249
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,brake_on,overlapping,0.0,0.4696878874178765
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,decel_onset,overlapping,0.0,0.4696878874178765
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,end_speed_kmh,exceeds,1.0,7.529516334997879
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,entry_speed_max_kmh,overlapping,0.0,-2.0
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,exit_accel_ms2,overlapping,0.0,-0.3646233558327161
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,exit_ref_speed_kmh,overlapping,0.0,-7.436541849236647
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,full_throttle,overlapping,0.0,9.477106532681319
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,gear_at_min,overlapping,0.0,0.0
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,lift,too few laps,,
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,min_speed,overlapping,0.0,4.482868224464255
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,min_speed_kmh,overlapping,0.0,2.0
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,peak_decel_g,overlapping,0.0,0.30606213462793086
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,pickup,overlapping,0.0,10.189257117609486
+"published rules, raw registration (15 Nov)",corner,8,T11–T12,speed_drop_kmh,overlapping,0.0,-4.5
+"published rules, raw registration (15 Nov)",corner,9,T15,approach_ref_speed_kmh,overlapping,0.0,8.631792227793994
+"published rules, raw registration (15 Nov)",corner,9,T15,brake_off,overlapping,0.0,1.6096373660288918
+"published rules, raw registration (15 Nov)",corner,9,T15,brake_on,overlapping,0.0,-5.18304178600647
+"published rules, raw registration (15 Nov)",corner,9,T15,decel_onset,overlapping,0.0,-5.18304178600647
+"published rules, raw registration (15 Nov)",corner,9,T15,end_speed_kmh,overlapping,0.0,2.5310973051791166
+"published rules, raw registration (15 Nov)",corner,9,T15,entry_speed_max_kmh,exceeds,1.0,9.0
+"published rules, raw registration (15 Nov)",corner,9,T15,exit_accel_ms2,overlapping,0.0,0.668209876546161
+"published rules, raw registration (15 Nov)",corner,9,T15,exit_ref_speed_kmh,overlapping,0.0,-5.699509494921983
+"published rules, raw registration (15 Nov)",corner,9,T15,full_throttle,overlapping,0.0,1.3871345637253398
+"published rules, raw registration (15 Nov)",corner,9,T15,gear_at_min,overlapping,0.0,1.0
+"published rules, raw registration (15 Nov)",corner,9,T15,lift,overlapping,0.0,-7.667488789680647
+"published rules, raw registration (15 Nov)",corner,9,T15,min_speed,overlapping,0.0,4.032572375690052
+"published rules, raw registration (15 Nov)",corner,9,T15,min_speed_kmh,overlapping,0.0,-1.0
+"published rules, raw registration (15 Nov)",corner,9,T15,peak_decel_g,overlapping,0.0,0.023709571453186307
+"published rules, raw registration (15 Nov)",corner,9,T15,pickup,overlapping,0.0,7.049948233175201
+"published rules, raw registration (15 Nov)",corner,9,T15,speed_drop_kmh,exceeds,1.0,9.0
+"published rules, raw registration (15 Nov)",corner,10,T16,approach_ref_speed_kmh,overlapping,0.0,1.1548290460505086
+"published rules, raw registration (15 Nov)",corner,10,T16,brake_off,overlapping,0.0,-0.7528253988562028
+"published rules, raw registration (15 Nov)",corner,10,T16,brake_on,overlapping,0.0,-2.486711801873298
+"published rules, raw registration (15 Nov)",corner,10,T16,decel_onset,overlapping,0.0,-10.986410504659489
+"published rules, raw registration (15 Nov)",corner,10,T16,end_speed_kmh,overlapping,0.0,1.314428876138379
+"published rules, raw registration (15 Nov)",corner,10,T16,entry_speed_max_kmh,overlapping,0.0,2.0
+"published rules, raw registration (15 Nov)",corner,10,T16,exit_accel_ms2,overlapping,0.0,-1.2524975024954763
+"published rules, raw registration (15 Nov)",corner,10,T16,exit_ref_speed_kmh,overlapping,0.0,-5.1994301602047415
+"published rules, raw registration (15 Nov)",corner,10,T16,full_throttle,overlapping,0.0,4.4759537763357
+"published rules, raw registration (15 Nov)",corner,10,T16,gear_at_min,exceeds,1.0,1.0
+"published rules, raw registration (15 Nov)",corner,10,T16,lift,overlapping,0.0,-8.860122589020648
+"published rules, raw registration (15 Nov)",corner,10,T16,min_speed,overlapping,0.0,-0.38147173450533955
+"published rules, raw registration (15 Nov)",corner,10,T16,min_speed_kmh,overlapping,0.0,5.0
+"published rules, raw registration (15 Nov)",corner,10,T16,peak_decel_g,overlapping,0.0,-0.07566749175078291
+"published rules, raw registration (15 Nov)",corner,10,T16,pickup,overlapping,0.0,3.3787169339830143
+"published rules, raw registration (15 Nov)",corner,10,T16,speed_drop_kmh,overlapping,0.0,-5.0
+"published rules, raw registration (15 Nov)",downstream,2,T2,0 m,overlapping,0.0,-7.607426580603516
+"published rules, raw registration (15 Nov)",downstream,2,T2,50 m,overlapping,0.0,-4.263293497025444
+"published rules, raw registration (15 Nov)",downstream,2,T2,100 m,overlapping,0.0,-1.6404739439980176
+"published rules, raw registration (15 Nov)",downstream,2,T2,200 m,overlapping,0.0,-0.12253047840698628
+"published rules, raw registration (15 Nov)",downstream,2,T2,400 m,overlapping,0.0,-0.5904626667439743
+"published rules, raw registration (15 Nov)",downstream,8,T11–T12,0 m,overlapping,0.0,-7.436541849236647
+"published rules, raw registration (15 Nov)",downstream,8,T11–T12,50 m,overlapping,0.0,-6.12137327954963
+"published rules, raw registration (15 Nov)",downstream,8,T11–T12,100 m,overlapping,0.0,0.9655450611061553
+"published rules, raw registration (15 Nov)",downstream,8,T11–T12,200 m,exceeds,1.0,4.6849721455846804
+"published rules, raw registration (15 Nov)",downstream,10,T16,0 m,overlapping,0.0,-5.1994301602047415
+"published rules, raw registration (15 Nov)",downstream,10,T16,50 m,overlapping,0.0,-3.621759199217223
+"published rules, raw registration (15 Nov)",downstream,10,T16,100 m,overlapping,0.0,-2.138392465047474
+"published rules, raw registration (15 Nov)",downstream,10,T16,200 m,overlapping,0.0,-1.6575990321397285
+"published rules, raw registration (15 Nov)",downstream,10,T16,400 m,exceeds,1.0,4.759270974624371
+"published rules, raw registration (15 Nov)",downstream,10,T16,800 m,overlapping,0.0,2.762008370664944
+"published rules, raw registration (15 Nov)",profile,2,T2,class,unresolved,0.0,
+"published rules, raw registration (15 Nov)",profile,8,T11–T12,class,emerges,0.0,
+"published rules, raw registration (15 Nov)",profile,10,T16,class,emerges,0.0,
+"published rules, cleaned registration (F1 only)",corner,1,T1,approach_ref_speed_kmh,exceeds,-1.0,-8.21578079409295
+"published rules, cleaned registration (F1 only)",corner,1,T1,brake_off,overlapping,0.0,2.509677481450808
+"published rules, cleaned registration (F1 only)",corner,1,T1,brake_on,overlapping,0.0,-11.18749361448269
+"published rules, cleaned registration (F1 only)",corner,1,T1,decel_onset,overlapping,0.0,-11.18749361448269
+"published rules, cleaned registration (F1 only)",corner,1,T1,end_speed_kmh,exceeds,1.0,9.91607197628548
+"published rules, cleaned registration (F1 only)",corner,1,T1,entry_speed_max_kmh,exceeds,-1.0,-10.0
+"published rules, cleaned registration (F1 only)",corner,1,T1,exit_accel_ms2,overlapping,0.0,-0.46180555555674285
+"published rules, cleaned registration (F1 only)",corner,1,T1,exit_ref_speed_kmh,overlapping,0.0,-3.1545948348182264
+"published rules, cleaned registration (F1 only)",corner,1,T1,full_throttle,overlapping,0.0,0.11753144642966618
+"published rules, cleaned registration (F1 only)",corner,1,T1,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,1,T1,lift,overlapping,0.0,-13.186555236355673
+"published rules, cleaned registration (F1 only)",corner,1,T1,min_speed,overlapping,0.0,5.622168071419708
+"published rules, cleaned registration (F1 only)",corner,1,T1,min_speed_kmh,overlapping,0.0,3.0
+"published rules, cleaned registration (F1 only)",corner,1,T1,peak_decel_g,overlapping,0.0,0.05690847838207791
+"published rules, cleaned registration (F1 only)",corner,1,T1,pickup,overlapping,0.0,3.343361139421063
+"published rules, cleaned registration (F1 only)",corner,1,T1,speed_drop_kmh,exceeds,-1.0,-16.5
+"published rules, cleaned registration (F1 only)",corner,2,T2,approach_ref_speed_kmh,exceeds,1.0,10.514945390173295
+"published rules, cleaned registration (F1 only)",corner,2,T2,brake_off,overlapping,0.0,1.6745933231773051
+"published rules, cleaned registration (F1 only)",corner,2,T2,brake_on,overlapping,0.0,-3.7189678526916623
+"published rules, cleaned registration (F1 only)",corner,2,T2,decel_onset,overlapping,0.0,-4.78819831508315
+"published rules, cleaned registration (F1 only)",corner,2,T2,end_speed_kmh,overlapping,0.0,-1.0057732061028446
+"published rules, cleaned registration (F1 only)",corner,2,T2,entry_speed_max_kmh,exceeds,1.0,8.0
+"published rules, cleaned registration (F1 only)",corner,2,T2,exit_accel_ms2,overlapping,0.0,0.6803902116404261
+"published rules, cleaned registration (F1 only)",corner,2,T2,exit_ref_speed_kmh,overlapping,0.0,-7.607426610893299
+"published rules, cleaned registration (F1 only)",corner,2,T2,full_throttle,overlapping,0.0,-3.1755639418131523
+"published rules, cleaned registration (F1 only)",corner,2,T2,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,2,T2,lift,overlapping,0.0,-5.416516294787925
+"published rules, cleaned registration (F1 only)",corner,2,T2,min_speed,overlapping,0.0,6.105969869950286
+"published rules, cleaned registration (F1 only)",corner,2,T2,min_speed_kmh,overlapping,0.0,0.5
+"published rules, cleaned registration (F1 only)",corner,2,T2,peak_decel_g,overlapping,0.0,0.2257068935684603
+"published rules, cleaned registration (F1 only)",corner,2,T2,pickup,overlapping,0.0,3.33672869739371
+"published rules, cleaned registration (F1 only)",corner,2,T2,speed_drop_kmh,exceeds,1.0,8.5
+"published rules, cleaned registration (F1 only)",corner,3,T3,approach_ref_speed_kmh,overlapping,0.0,-3.1770735333632842
+"published rules, cleaned registration (F1 only)",corner,3,T3,brake_off,overlapping,0.0,1.8363208463738374
+"published rules, cleaned registration (F1 only)",corner,3,T3,brake_on,overlapping,0.0,-13.341806184814232
+"published rules, cleaned registration (F1 only)",corner,3,T3,decel_onset,overlapping,0.0,-16.896157031274015
+"published rules, cleaned registration (F1 only)",corner,3,T3,end_speed_kmh,overlapping,0.0,2.7570385641841995
+"published rules, cleaned registration (F1 only)",corner,3,T3,entry_speed_max_kmh,overlapping,0.0,-1.5
+"published rules, cleaned registration (F1 only)",corner,3,T3,exit_accel_ms2,overlapping,0.0,1.8833194096346126
+"published rules, cleaned registration (F1 only)",corner,3,T3,exit_ref_speed_kmh,overlapping,0.0,-3.460655440240174
+"published rules, cleaned registration (F1 only)",corner,3,T3,full_throttle,overlapping,0.0,3.3817639142816915
+"published rules, cleaned registration (F1 only)",corner,3,T3,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,3,T3,lift,overlapping,0.0,-17.342242879683
+"published rules, cleaned registration (F1 only)",corner,3,T3,min_speed,overlapping,0.0,0.9753394244830815
+"published rules, cleaned registration (F1 only)",corner,3,T3,min_speed_kmh,overlapping,0.0,-1.0
+"published rules, cleaned registration (F1 only)",corner,3,T3,peak_decel_g,overlapping,0.0,0.4326501197802668
+"published rules, cleaned registration (F1 only)",corner,3,T3,pickup,overlapping,0.0,-2.239283123284622
+"published rules, cleaned registration (F1 only)",corner,3,T3,speed_drop_kmh,overlapping,0.0,1.0
+"published rules, cleaned registration (F1 only)",corner,4,T4,approach_ref_speed_kmh,overlapping,0.0,3.114482816625383
+"published rules, cleaned registration (F1 only)",corner,4,T4,brake_off,overlapping,0.0,-3.3185833810689473
+"published rules, cleaned registration (F1 only)",corner,4,T4,brake_on,overlapping,0.0,2.1633530555777725
+"published rules, cleaned registration (F1 only)",corner,4,T4,decel_onset,overlapping,0.0,2.1633530555777725
+"published rules, cleaned registration (F1 only)",corner,4,T4,end_speed_kmh,overlapping,0.0,2.625555776563459
+"published rules, cleaned registration (F1 only)",corner,4,T4,entry_speed_max_kmh,overlapping,0.0,4.0
+"published rules, cleaned registration (F1 only)",corner,4,T4,exit_accel_ms2,overlapping,0.0,-0.7340718694902657
+"published rules, cleaned registration (F1 only)",corner,4,T4,exit_ref_speed_kmh,overlapping,0.0,-5.639839103670312
+"published rules, cleaned registration (F1 only)",corner,4,T4,full_throttle,overlapping,0.0,-1.1150121229843535
+"published rules, cleaned registration (F1 only)",corner,4,T4,gear_at_min,overlapping,0.0,1.0
+"published rules, cleaned registration (F1 only)",corner,4,T4,lift,overlapping,0.0,-3.7401893457652022
+"published rules, cleaned registration (F1 only)",corner,4,T4,min_speed,overlapping,0.0,0.3868072473160282
+"published rules, cleaned registration (F1 only)",corner,4,T4,min_speed_kmh,overlapping,0.0,3.0
+"published rules, cleaned registration (F1 only)",corner,4,T4,peak_decel_g,overlapping,0.0,-0.0502385062762265
+"published rules, cleaned registration (F1 only)",corner,4,T4,pickup,overlapping,0.0,-1.1045469414752915
+"published rules, cleaned registration (F1 only)",corner,4,T4,speed_drop_kmh,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,approach_ref_speed_kmh,overlapping,0.0,3.7667755259231797
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,brake_off,overlapping,0.0,-1.1924207609522455
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,brake_on,overlapping,0.0,1.9117978020381088
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,decel_onset,overlapping,0.0,-6.20431298068911
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,end_speed_kmh,overlapping,0.0,8.227157783393665
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,entry_speed_max_kmh,overlapping,0.0,0.5
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,exit_accel_ms2,overlapping,0.0,-0.05588624338336334
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,exit_ref_speed_kmh,overlapping,0.0,-4.0428401338446065
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,full_throttle,overlapping,0.0,3.9921905695337045
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,lift,overlapping,0.0,-6.20431298068911
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,min_speed,overlapping,0.0,0.37832153189447126
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,min_speed_kmh,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,peak_decel_g,overlapping,0.0,-0.037537191388587576
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,pickup,overlapping,0.0,3.080203026518575
+"published rules, cleaned registration (F1 only)",corner,5,T5–T6,speed_drop_kmh,overlapping,0.0,2.5
+"published rules, cleaned registration (F1 only)",corner,6,T7,approach_ref_speed_kmh,overlapping,0.0,7.85837350592044
+"published rules, cleaned registration (F1 only)",corner,6,T7,brake_off,overlapping,0.0,3.736747579155235
+"published rules, cleaned registration (F1 only)",corner,6,T7,brake_on,overlapping,0.0,-12.103707277044577
+"published rules, cleaned registration (F1 only)",corner,6,T7,decel_onset,overlapping,0.0,-12.103707277044577
+"published rules, cleaned registration (F1 only)",corner,6,T7,end_speed_kmh,overlapping,0.0,3.9847504221434917
+"published rules, cleaned registration (F1 only)",corner,6,T7,entry_speed_max_kmh,overlapping,0.0,8.0
+"published rules, cleaned registration (F1 only)",corner,6,T7,exit_accel_ms2,overlapping,0.0,1.126262626261635
+"published rules, cleaned registration (F1 only)",corner,6,T7,exit_ref_speed_kmh,overlapping,0.0,-5.456439210147025
+"published rules, cleaned registration (F1 only)",corner,6,T7,full_throttle,overlapping,0.0,1.9087197322523934
+"published rules, cleaned registration (F1 only)",corner,6,T7,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,6,T7,lift,overlapping,0.0,-10.071729447116923
+"published rules, cleaned registration (F1 only)",corner,6,T7,min_speed,overlapping,0.0,5.203421620316021
+"published rules, cleaned registration (F1 only)",corner,6,T7,min_speed_kmh,overlapping,0.0,3.0
+"published rules, cleaned registration (F1 only)",corner,6,T7,peak_decel_g,overlapping,0.0,-0.06328625693801282
+"published rules, cleaned registration (F1 only)",corner,6,T7,pickup,overlapping,0.0,2.998385612594575
+"published rules, cleaned registration (F1 only)",corner,6,T7,speed_drop_kmh,overlapping,0.0,3.5
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,approach_ref_speed_kmh,overlapping,0.0,5.009366137034846
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,brake_off,overlapping,0.0,2.596254148556909
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,brake_on,overlapping,0.0,2.2887080717591743
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,decel_onset,overlapping,0.0,-2.4177230549912565
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,end_speed_kmh,overlapping,0.0,1.274415792297873
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,entry_speed_max_kmh,overlapping,0.0,0.5
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,exit_accel_ms2,overlapping,0.0,-0.581349206349854
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,exit_ref_speed_kmh,too few laps,,
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,full_throttle,too few laps,,
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,gear_at_min,overlapping,0.0,-1.0
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,lift,overlapping,0.0,-2.4177230549912565
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,min_speed,overlapping,0.0,-0.7735428608589245
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,min_speed_kmh,overlapping,0.0,2.5
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,peak_decel_g,overlapping,0.0,0.06243555044070992
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,pickup,too few laps,,
+"published rules, cleaned registration (F1 only)",corner,7,T8–T10,speed_drop_kmh,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,approach_ref_speed_kmh,overlapping,0.0,0.3862900246753327
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,brake_off,overlapping,0.0,-12.63671497580117
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,brake_on,overlapping,0.0,0.4696878925092278
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,decel_onset,overlapping,0.0,0.4696878925092278
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,end_speed_kmh,exceeds,1.0,7.529467927590531
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,entry_speed_max_kmh,overlapping,0.0,-2.0
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,exit_accel_ms2,overlapping,0.0,-0.3646233558327161
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,exit_ref_speed_kmh,overlapping,0.0,-7.436663875840935
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,full_throttle,overlapping,0.0,9.473380437048036
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,gear_at_min,overlapping,0.0,0.0
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,lift,too few laps,,
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,min_speed,overlapping,0.0,4.482867986102974
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,min_speed_kmh,overlapping,0.0,2.0
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,peak_decel_g,overlapping,0.0,0.30606213462793086
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,pickup,overlapping,0.0,10.18927716136568
+"published rules, cleaned registration (F1 only)",corner,8,T11–T12,speed_drop_kmh,overlapping,0.0,-4.5
+"published rules, cleaned registration (F1 only)",corner,9,T15,approach_ref_speed_kmh,overlapping,0.0,8.63179222660844
+"published rules, cleaned registration (F1 only)",corner,9,T15,brake_off,overlapping,0.0,1.6096373261125336
+"published rules, cleaned registration (F1 only)",corner,9,T15,brake_on,overlapping,0.0,-5.183043342977271
+"published rules, cleaned registration (F1 only)",corner,9,T15,decel_onset,overlapping,0.0,-5.183043342977271
+"published rules, cleaned registration (F1 only)",corner,9,T15,end_speed_kmh,overlapping,0.0,2.531097305143362
+"published rules, cleaned registration (F1 only)",corner,9,T15,entry_speed_max_kmh,exceeds,1.0,9.0
+"published rules, cleaned registration (F1 only)",corner,9,T15,exit_accel_ms2,overlapping,0.0,0.668209876546161
+"published rules, cleaned registration (F1 only)",corner,9,T15,exit_ref_speed_kmh,overlapping,0.0,-5.699509495700738
+"published rules, cleaned registration (F1 only)",corner,9,T15,full_throttle,overlapping,0.0,1.38713456548885
+"published rules, cleaned registration (F1 only)",corner,9,T15,gear_at_min,overlapping,0.0,1.0
+"published rules, cleaned registration (F1 only)",corner,9,T15,lift,overlapping,0.0,-7.667490342882502
+"published rules, cleaned registration (F1 only)",corner,9,T15,min_speed,overlapping,0.0,4.032572374367646
+"published rules, cleaned registration (F1 only)",corner,9,T15,min_speed_kmh,overlapping,0.0,-1.0
+"published rules, cleaned registration (F1 only)",corner,9,T15,peak_decel_g,overlapping,0.0,0.023709571453186307
+"published rules, cleaned registration (F1 only)",corner,9,T15,pickup,overlapping,0.0,7.049948201707593
+"published rules, cleaned registration (F1 only)",corner,9,T15,speed_drop_kmh,exceeds,1.0,9.0
+"published rules, cleaned registration (F1 only)",corner,10,T16,approach_ref_speed_kmh,overlapping,0.0,1.1548290460432327
+"published rules, cleaned registration (F1 only)",corner,10,T16,brake_off,overlapping,0.0,-0.7528253989821678
+"published rules, cleaned registration (F1 only)",corner,10,T16,brake_on,overlapping,0.0,-2.4867118047200165
+"published rules, cleaned registration (F1 only)",corner,10,T16,decel_onset,overlapping,0.0,-10.986410504998275
+"published rules, cleaned registration (F1 only)",corner,10,T16,end_speed_kmh,overlapping,0.0,1.314428867495792
+"published rules, cleaned registration (F1 only)",corner,10,T16,entry_speed_max_kmh,overlapping,0.0,2.0
+"published rules, cleaned registration (F1 only)",corner,10,T16,exit_accel_ms2,overlapping,0.0,-1.2524975024954763
+"published rules, cleaned registration (F1 only)",corner,10,T16,exit_ref_speed_kmh,overlapping,0.0,-5.199430159795384
+"published rules, cleaned registration (F1 only)",corner,10,T16,full_throttle,overlapping,0.0,4.475953776398455
+"published rules, cleaned registration (F1 only)",corner,10,T16,gear_at_min,exceeds,1.0,1.0
+"published rules, cleaned registration (F1 only)",corner,10,T16,lift,overlapping,0.0,-8.860122592908738
+"published rules, cleaned registration (F1 only)",corner,10,T16,min_speed,overlapping,0.0,-0.3814717338759692
+"published rules, cleaned registration (F1 only)",corner,10,T16,min_speed_kmh,overlapping,0.0,5.0
+"published rules, cleaned registration (F1 only)",corner,10,T16,peak_decel_g,overlapping,0.0,-0.07566749175078291
+"published rules, cleaned registration (F1 only)",corner,10,T16,pickup,overlapping,0.0,3.378716933666965
+"published rules, cleaned registration (F1 only)",corner,10,T16,speed_drop_kmh,overlapping,0.0,-5.0
+"published rules, cleaned registration (F1 only)",downstream,2,T2,0 m,overlapping,0.0,-7.607426610893299
+"published rules, cleaned registration (F1 only)",downstream,2,T2,50 m,overlapping,0.0,-4.263293172426472
+"published rules, cleaned registration (F1 only)",downstream,2,T2,100 m,overlapping,0.0,-1.6404739888561721
+"published rules, cleaned registration (F1 only)",downstream,2,T2,200 m,overlapping,0.0,-0.12252876243923083
+"published rules, cleaned registration (F1 only)",downstream,2,T2,400 m,overlapping,0.0,-0.590782169334318
+"published rules, cleaned registration (F1 only)",downstream,8,T11–T12,0 m,overlapping,0.0,-7.436663875840935
+"published rules, cleaned registration (F1 only)",downstream,8,T11–T12,50 m,overlapping,0.0,-6.134652232354796
+"published rules, cleaned registration (F1 only)",downstream,8,T11–T12,100 m,overlapping,0.0,0.9542641587598837
+"published rules, cleaned registration (F1 only)",downstream,8,T11–T12,200 m,overlapping,0.0,4.6848599481792235
+"published rules, cleaned registration (F1 only)",downstream,10,T16,0 m,overlapping,0.0,-5.199430159795384
+"published rules, cleaned registration (F1 only)",downstream,10,T16,50 m,overlapping,0.0,-3.6217591980988857
+"published rules, cleaned registration (F1 only)",downstream,10,T16,100 m,overlapping,0.0,-2.1383922692072304
+"published rules, cleaned registration (F1 only)",downstream,10,T16,200 m,overlapping,0.0,-1.6575990324191139
+"published rules, cleaned registration (F1 only)",downstream,10,T16,400 m,exceeds,1.0,4.759270974986521
+"published rules, cleaned registration (F1 only)",downstream,10,T16,800 m,overlapping,0.0,2.762005323748838
+"published rules, cleaned registration (F1 only)",profile,2,T2,class,unresolved,0.0,
+"published rules, cleaned registration (F1 only)",profile,8,T11–T12,class,unresolved,0.0,
+"published rules, cleaned registration (F1 only)",profile,10,T16,class,emerges,0.0,
+corrected (amendment D),corner,1,T1,approach_ref_speed_kmh,exceeds,-1.0,-8.21578079409295
+corrected (amendment D),corner,1,T1,brake_off,overlapping,0.0,2.509677481450808
+corrected (amendment D),corner,1,T1,brake_on,overlapping,0.0,-6.052433425385885
+corrected (amendment D),corner,1,T1,decel_onset,overlapping,0.0,-6.052433425385885
+corrected (amendment D),corner,1,T1,end_speed_kmh,exceeds,1.0,9.91607197628548
+corrected (amendment D),corner,1,T1,entry_speed_max_kmh,exceeds,-1.0,-10.0
+corrected (amendment D),corner,1,T1,exit_accel_ms2,overlapping,0.0,-0.46180555555674285
+corrected (amendment D),corner,1,T1,exit_ref_speed_kmh,overlapping,0.0,-3.1545948348182264
+corrected (amendment D),corner,1,T1,full_throttle,overlapping,0.0,1.8892837826300592
+corrected (amendment D),corner,1,T1,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,1,T1,lift,overlapping,0.0,-8.051495047258868
+corrected (amendment D),corner,1,T1,min_speed,overlapping,0.0,5.622168071419708
+corrected (amendment D),corner,1,T1,min_speed_kmh,overlapping,0.0,3.0
+corrected (amendment D),corner,1,T1,peak_decel_g,overlapping,0.0,0.05690847838207791
+corrected (amendment D),corner,1,T1,pickup,overlapping,0.0,3.8090558134773573
+corrected (amendment D),corner,1,T1,speed_drop_kmh,exceeds,-1.0,-16.5
+corrected (amendment D),corner,2,T2,approach_ref_speed_kmh,exceeds,1.0,10.514945390173295
+corrected (amendment D),corner,2,T2,brake_off,overlapping,0.0,1.6745933231773051
+corrected (amendment D),corner,2,T2,brake_on,overlapping,0.0,-3.616679846606644
+corrected (amendment D),corner,2,T2,decel_onset,overlapping,0.0,-3.9665846609692608
+corrected (amendment D),corner,2,T2,end_speed_kmh,overlapping,0.0,-1.0057732061028446
+corrected (amendment D),corner,2,T2,entry_speed_max_kmh,exceeds,1.0,8.0
+corrected (amendment D),corner,2,T2,exit_accel_ms2,overlapping,0.0,0.6803902116404261
+corrected (amendment D),corner,2,T2,exit_ref_speed_kmh,overlapping,0.0,-7.607426610893299
+corrected (amendment D),corner,2,T2,full_throttle,overlapping,0.0,1.5784915251063012
+corrected (amendment D),corner,2,T2,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,2,T2,lift,overlapping,0.0,-4.010014776126809
+corrected (amendment D),corner,2,T2,min_speed,overlapping,0.0,6.105969869950286
+corrected (amendment D),corner,2,T2,min_speed_kmh,overlapping,0.0,0.5
+corrected (amendment D),corner,2,T2,peak_decel_g,overlapping,0.0,0.2257068935684603
+corrected (amendment D),corner,2,T2,pickup,overlapping,0.0,1.356554794107069
+corrected (amendment D),corner,2,T2,speed_drop_kmh,exceeds,1.0,8.5
+corrected (amendment D),corner,3,T3,approach_ref_speed_kmh,overlapping,0.0,-3.1770735333632842
+corrected (amendment D),corner,3,T3,brake_off,overlapping,0.0,1.8363208463738374
+corrected (amendment D),corner,3,T3,brake_on,overlapping,0.0,-13.69106911924473
+corrected (amendment D),corner,3,T3,decel_onset,overlapping,0.0,-17.245419965704514
+corrected (amendment D),corner,3,T3,end_speed_kmh,overlapping,0.0,2.7570385641841995
+corrected (amendment D),corner,3,T3,entry_speed_max_kmh,overlapping,0.0,-1.5
+corrected (amendment D),corner,3,T3,exit_accel_ms2,overlapping,0.0,1.8833194096346126
+corrected (amendment D),corner,3,T3,exit_ref_speed_kmh,overlapping,0.0,-3.460655440240174
+corrected (amendment D),corner,3,T3,full_throttle,overlapping,0.0,5.861657826982537
+corrected (amendment D),corner,3,T3,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,3,T3,lift,overlapping,0.0,-22.459829537992846
+corrected (amendment D),corner,3,T3,min_speed,overlapping,0.0,0.9753394244830815
+corrected (amendment D),corner,3,T3,min_speed_kmh,overlapping,0.0,-1.0
+corrected (amendment D),corner,3,T3,peak_decel_g,overlapping,0.0,0.4326501197802668
+corrected (amendment D),corner,3,T3,pickup,overlapping,0.0,0.022380264392040772
+corrected (amendment D),corner,3,T3,speed_drop_kmh,overlapping,0.0,1.0
+corrected (amendment D),corner,4,T4,approach_ref_speed_kmh,overlapping,0.0,3.114482816625383
+corrected (amendment D),corner,4,T4,brake_off,overlapping,0.0,-3.3185833810689473
+corrected (amendment D),corner,4,T4,brake_on,overlapping,0.0,2.1633530555777725
+corrected (amendment D),corner,4,T4,decel_onset,overlapping,0.0,2.1633530555777725
+corrected (amendment D),corner,4,T4,end_speed_kmh,overlapping,0.0,2.625555776563459
+corrected (amendment D),corner,4,T4,entry_speed_max_kmh,overlapping,0.0,4.0
+corrected (amendment D),corner,4,T4,exit_accel_ms2,overlapping,0.0,-0.7340718694902657
+corrected (amendment D),corner,4,T4,exit_ref_speed_kmh,overlapping,0.0,-5.639839103670312
+corrected (amendment D),corner,4,T4,full_throttle,overlapping,0.0,-1.228079366825341
+corrected (amendment D),corner,4,T4,gear_at_min,overlapping,0.0,1.0
+corrected (amendment D),corner,4,T4,lift,overlapping,0.0,-3.7401893457652022
+corrected (amendment D),corner,4,T4,min_speed,overlapping,0.0,0.3868072473160282
+corrected (amendment D),corner,4,T4,min_speed_kmh,overlapping,0.0,3.0
+corrected (amendment D),corner,4,T4,peak_decel_g,overlapping,0.0,-0.0502385062762265
+corrected (amendment D),corner,4,T4,pickup,overlapping,0.0,0.7384369321152917
+corrected (amendment D),corner,4,T4,speed_drop_kmh,overlapping,0.0,0.0
+corrected (amendment D),corner,5,T5–T6,approach_ref_speed_kmh,overlapping,0.0,3.7667755259231797
+corrected (amendment D),corner,5,T5–T6,brake_off,overlapping,0.0,-1.1924207609522455
+corrected (amendment D),corner,5,T5–T6,brake_on,overlapping,0.0,1.8777202486530769
+corrected (amendment D),corner,5,T5–T6,decel_onset,overlapping,0.0,-11.455899352796678
+corrected (amendment D),corner,5,T5–T6,end_speed_kmh,overlapping,0.0,8.227157783393665
+corrected (amendment D),corner,5,T5–T6,entry_speed_max_kmh,overlapping,0.0,0.5
+corrected (amendment D),corner,5,T5–T6,exit_accel_ms2,overlapping,0.0,0.3842592592609586
+corrected (amendment D),corner,5,T5–T6,exit_ref_speed_kmh,overlapping,0.0,-4.0428401338446065
+corrected (amendment D),corner,5,T5–T6,full_throttle,overlapping,0.0,4.542366901734113
+corrected (amendment D),corner,5,T5–T6,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,5,T5–T6,lift,overlapping,0.0,-11.455899352796678
+corrected (amendment D),corner,5,T5–T6,min_speed,overlapping,0.0,0.37832153189447126
+corrected (amendment D),corner,5,T5–T6,min_speed_kmh,overlapping,0.0,0.0
+corrected (amendment D),corner,5,T5–T6,peak_decel_g,overlapping,0.0,-0.037537191388587576
+corrected (amendment D),corner,5,T5–T6,pickup,overlapping,0.0,2.3818202448387638
+corrected (amendment D),corner,5,T5–T6,speed_drop_kmh,overlapping,0.0,2.5
+corrected (amendment D),corner,6,T7,approach_ref_speed_kmh,overlapping,0.0,7.85837350592044
+corrected (amendment D),corner,6,T7,brake_off,overlapping,0.0,3.736747579155235
+corrected (amendment D),corner,6,T7,brake_on,overlapping,0.0,-3.8915340844800994
+corrected (amendment D),corner,6,T7,decel_onset,overlapping,0.0,-3.8915340844800994
+corrected (amendment D),corner,6,T7,end_speed_kmh,overlapping,0.0,3.9847504221434917
+corrected (amendment D),corner,6,T7,entry_speed_max_kmh,overlapping,0.0,8.0
+corrected (amendment D),corner,6,T7,exit_accel_ms2,overlapping,0.0,1.126262626261635
+corrected (amendment D),corner,6,T7,exit_ref_speed_kmh,overlapping,0.0,-5.456439210147025
+corrected (amendment D),corner,6,T7,full_throttle,overlapping,0.0,1.9087197322523934
+corrected (amendment D),corner,6,T7,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,6,T7,lift,overlapping,0.0,-5.237605033234104
+corrected (amendment D),corner,6,T7,min_speed,overlapping,0.0,5.203421620316021
+corrected (amendment D),corner,6,T7,min_speed_kmh,overlapping,0.0,3.0
+corrected (amendment D),corner,6,T7,peak_decel_g,overlapping,0.0,-0.06328625693801282
+corrected (amendment D),corner,6,T7,pickup,overlapping,0.0,2.2898031705180983
+corrected (amendment D),corner,6,T7,speed_drop_kmh,overlapping,0.0,3.5
+corrected (amendment D),corner,7,T8–T10,approach_ref_speed_kmh,overlapping,0.0,5.009366137034846
+corrected (amendment D),corner,7,T8–T10,brake_off,overlapping,0.0,2.596254148556909
+corrected (amendment D),corner,7,T8–T10,brake_on,overlapping,0.0,-0.5145241079635525
+corrected (amendment D),corner,7,T8–T10,decel_onset,overlapping,0.0,-5.220955234713983
+corrected (amendment D),corner,7,T8–T10,end_speed_kmh,overlapping,0.0,1.274415792297873
+corrected (amendment D),corner,7,T8–T10,entry_speed_max_kmh,overlapping,0.0,0.5
+corrected (amendment D),corner,7,T8–T10,exit_accel_ms2,overlapping,0.0,-0.581349206349854
+corrected (amendment D),corner,7,T8–T10,exit_ref_speed_kmh,too few laps,,
+corrected (amendment D),corner,7,T8–T10,full_throttle,too few laps,,
+corrected (amendment D),corner,7,T8–T10,gear_at_min,overlapping,0.0,-1.0
+corrected (amendment D),corner,7,T8–T10,lift,overlapping,0.0,-5.220955234713983
+corrected (amendment D),corner,7,T8–T10,min_speed,overlapping,0.0,-0.7735428608589245
+corrected (amendment D),corner,7,T8–T10,min_speed_kmh,overlapping,0.0,2.5
+corrected (amendment D),corner,7,T8–T10,peak_decel_g,overlapping,0.0,0.06243555044070992
+corrected (amendment D),corner,7,T8–T10,pickup,too few laps,,
+corrected (amendment D),corner,7,T8–T10,speed_drop_kmh,overlapping,0.0,0.0
+corrected (amendment D),corner,8,T11–T12,approach_ref_speed_kmh,overlapping,0.0,0.3862900246753327
+corrected (amendment D),corner,8,T11–T12,brake_off,overlapping,0.0,-12.63671497580117
+corrected (amendment D),corner,8,T11–T12,brake_on,overlapping,0.0,0.4696878925092278
+corrected (amendment D),corner,8,T11–T12,decel_onset,overlapping,0.0,0.6049929631890336
+corrected (amendment D),corner,8,T11–T12,end_speed_kmh,exceeds,1.0,7.695518902477602
+corrected (amendment D),corner,8,T11–T12,entry_speed_max_kmh,overlapping,0.0,-1.0
+corrected (amendment D),corner,8,T11–T12,exit_accel_ms2,overlapping,0.0,-0.3646233558327161
+corrected (amendment D),corner,8,T11–T12,exit_ref_speed_kmh,overlapping,0.0,-7.436663875840935
+corrected (amendment D),corner,8,T11–T12,full_throttle,overlapping,0.0,50.58333360417055
+corrected (amendment D),corner,8,T11–T12,gear_at_min,overlapping,0.0,0.0
+corrected (amendment D),corner,8,T11–T12,lift,too few laps,,
+corrected (amendment D),corner,8,T11–T12,min_speed,overlapping,0.0,4.482867986102974
+corrected (amendment D),corner,8,T11–T12,min_speed_kmh,overlapping,0.0,2.0
+corrected (amendment D),corner,8,T11–T12,peak_decel_g,overlapping,0.0,0.32406726711201395
+corrected (amendment D),corner,8,T11–T12,pickup,overlapping,0.0,84.05737432488104
+corrected (amendment D),corner,8,T11–T12,speed_drop_kmh,overlapping,0.0,-4.5
+corrected (amendment D),corner,9,T15,approach_ref_speed_kmh,overlapping,0.0,8.63179222660844
+corrected (amendment D),corner,9,T15,brake_off,overlapping,0.0,1.6096373261125336
+corrected (amendment D),corner,9,T15,brake_on,overlapping,0.0,-5.183043342977271
+corrected (amendment D),corner,9,T15,decel_onset,overlapping,0.0,-5.183043342977271
+corrected (amendment D),corner,9,T15,end_speed_kmh,overlapping,0.0,2.531097305143362
+corrected (amendment D),corner,9,T15,entry_speed_max_kmh,exceeds,1.0,9.0
+corrected (amendment D),corner,9,T15,exit_accel_ms2,overlapping,0.0,0.668209876546161
+corrected (amendment D),corner,9,T15,exit_ref_speed_kmh,overlapping,0.0,-5.699509495700738
+corrected (amendment D),corner,9,T15,full_throttle,overlapping,0.0,1.38713456548885
+corrected (amendment D),corner,9,T15,gear_at_min,overlapping,0.0,1.0
+corrected (amendment D),corner,9,T15,lift,overlapping,0.0,-7.667490342882502
+corrected (amendment D),corner,9,T15,min_speed,overlapping,0.0,4.032572374367646
+corrected (amendment D),corner,9,T15,min_speed_kmh,overlapping,0.0,-1.0
+corrected (amendment D),corner,9,T15,peak_decel_g,overlapping,0.0,0.023709571453186307
+corrected (amendment D),corner,9,T15,pickup,overlapping,0.0,7.37764104413327
+corrected (amendment D),corner,9,T15,speed_drop_kmh,exceeds,1.0,9.0
+corrected (amendment D),corner,10,T16,approach_ref_speed_kmh,overlapping,0.0,1.1548290460432327
+corrected (amendment D),corner,10,T16,brake_off,overlapping,0.0,-0.7528253989821678
+corrected (amendment D),corner,10,T16,brake_on,overlapping,0.0,-2.4867118047200165
+corrected (amendment D),corner,10,T16,decel_onset,overlapping,0.0,-10.986410504998275
+corrected (amendment D),corner,10,T16,end_speed_kmh,overlapping,0.0,1.314428867495792
+corrected (amendment D),corner,10,T16,entry_speed_max_kmh,overlapping,0.0,2.0
+corrected (amendment D),corner,10,T16,exit_accel_ms2,overlapping,0.0,-1.2524975024954763
+corrected (amendment D),corner,10,T16,exit_ref_speed_kmh,overlapping,0.0,-5.199430159795384
+corrected (amendment D),corner,10,T16,full_throttle,overlapping,0.0,4.475953776398455
+corrected (amendment D),corner,10,T16,gear_at_min,exceeds,1.0,1.0
+corrected (amendment D),corner,10,T16,lift,overlapping,0.0,-8.860122592908738
+corrected (amendment D),corner,10,T16,min_speed,overlapping,0.0,-0.3814717338759692
+corrected (amendment D),corner,10,T16,min_speed_kmh,overlapping,0.0,5.0
+corrected (amendment D),corner,10,T16,peak_decel_g,overlapping,0.0,-0.07566749175078291
+corrected (amendment D),corner,10,T16,pickup,overlapping,0.0,6.863626858570569
+corrected (amendment D),corner,10,T16,speed_drop_kmh,overlapping,0.0,-5.0
+corrected (amendment D),downstream,2,T2,0 m,overlapping,0.0,-7.607426610893299
+corrected (amendment D),downstream,2,T2,50 m,overlapping,0.0,-4.263293172426472
+corrected (amendment D),downstream,2,T2,100 m,overlapping,0.0,-1.6404739888561721
+corrected (amendment D),downstream,2,T2,200 m,overlapping,0.0,-0.12252876243923083
+corrected (amendment D),downstream,2,T2,400 m,overlapping,0.0,-0.38627553928921543
+corrected (amendment D),downstream,8,T11–T12,0 m,overlapping,0.0,-7.436663875840935
+corrected (amendment D),downstream,8,T11–T12,50 m,too few laps,,
+corrected (amendment D),downstream,8,T11–T12,100 m,unsupported,0.0,1.4687656367904083
+corrected (amendment D),downstream,8,T11–T12,200 m,overlapping,0.0,4.6848599481792235
+corrected (amendment D),downstream,10,T16,0 m,overlapping,0.0,-5.199430159795384
+corrected (amendment D),downstream,10,T16,50 m,overlapping,0.0,-3.6217591980988857
+corrected (amendment D),downstream,10,T16,100 m,overlapping,0.0,-2.1383922692072304
+corrected (amendment D),downstream,10,T16,200 m,overlapping,0.0,-1.6575990324191139
+corrected (amendment D),downstream,10,T16,400 m,exceeds,1.0,4.759270974986521
+corrected (amendment D),downstream,10,T16,800 m,overlapping,0.0,2.762005323748838
+corrected (amendment D),profile,2,T2,class,unresolved,0.0,
+corrected (amendment D),profile,8,T11–T12,class,unresolved,0.0,
+corrected (amendment D),profile,10,T16,class,emerges,0.0,

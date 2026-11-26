@@ -1,0 +1,31 @@
+max_bracket_m,zone_id,zone,d_m,verdict,direction
+60.0,2,T2,0.0,overlapping,0.0
+60.0,2,T2,50.0,overlapping,0.0
+60.0,2,T2,100.0,overlapping,0.0
+60.0,2,T2,200.0,overlapping,0.0
+60.0,2,T2,400.0,overlapping,0.0
+60.0,8,T11–T12,0.0,overlapping,0.0
+60.0,8,T11–T12,50.0,too few laps,
+60.0,8,T11–T12,100.0,unsupported,0.0
+60.0,8,T11–T12,200.0,overlapping,0.0
+60.0,10,T16,0.0,overlapping,0.0
+60.0,10,T16,50.0,overlapping,0.0
+60.0,10,T16,100.0,overlapping,0.0
+60.0,10,T16,200.0,overlapping,0.0
+60.0,10,T16,400.0,exceeds,1.0
+60.0,10,T16,800.0,overlapping,0.0
+40.0,2,T2,0.0,overlapping,0.0
+40.0,2,T2,50.0,overlapping,0.0
+40.0,2,T2,100.0,overlapping,0.0
+40.0,2,T2,200.0,overlapping,0.0
+40.0,2,T2,400.0,overlapping,0.0
+40.0,8,T11–T12,0.0,overlapping,0.0
+40.0,8,T11–T12,50.0,too few laps,
+40.0,8,T11–T12,100.0,unsupported,0.0
+40.0,8,T11–T12,200.0,overlapping,0.0
+40.0,10,T16,0.0,overlapping,0.0
+40.0,10,T16,50.0,overlapping,0.0
+40.0,10,T16,100.0,overlapping,0.0
+40.0,10,T16,200.0,overlapping,0.0
+40.0,10,T16,400.0,exceeds,1.0
+40.0,10,T16,800.0,overlapping,0.0

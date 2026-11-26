@@ -5,6 +5,7 @@
 **Status:**
 - Completed development milestone, approved by the owner after ChatGPT review and published on GitHub (November 2026).
 - **Scientific review, 15 Nov 2026:** corrections and confirmations are listed in [§12](#12-scientific-review-15-nov-2026-corrections-and-confirmations).
+- **Independent audit and correction, 26 Nov 2026 (awaiting owner approval):** an independent Codex audit found that registration integrated frozen speeds and that removed samples were bridged by interpolation. Corrected results are below; the [correction record](correction-2026-11-26.md) lists every change, and the 15 Nov version is [archived unchanged](archive/2026-11-15-original/README.md). Summary in [§13](#13-independent-audit-and-correction-26-nov-2026).
 - Development data only: 2026 Azerbaijan GP qualifying (Baku), the M03/M04 session.
 - **No independent validation has been performed. No driver ranking and no causal claim is made.**
 
@@ -34,6 +35,7 @@
 10. [Implementation, tests and reproducibility](#10-implementation-tests-and-reproducibility)
 11. [Recommended next steps](#11-recommended-next-steps)
 12. [Scientific review (15 Nov 2026): corrections and confirmations](#12-scientific-review-15-nov-2026-corrections-and-confirmations)
+13. [Independent audit and correction (26 Nov 2026)](#13-independent-audit-and-correction-26-nov-2026)
 
 **Figures** (real FastF1 telemetry, repeated laps of one development session):
 
@@ -141,8 +143,10 @@ Section 7 answers each one.
 - **Registration:** every eligible lap is registered with methods B, C, D and E-path. **D is primary.**
 - **Unreliable car samples are removed from every car channel:** speed, throttle, brake, gear and RPM.
   - They are the M04 stale-sample rules A and B plus the broader **frozen-frame rule** of the scientific review: any run of ≥ 2 samples with identical speed, RPM and gear, including its first sample and the sample after it (`apex.corners.telemetry.frozen_frames`).
-  - Removed samples count as **unknown**, never as "brake off" or "throttle closed": events are bracketed between the remaining samples.
-  - Registration (zone times) still uses the raw lap.
+  - Removed samples count as **unknown**, never as "brake off" or "throttle closed".
+  - **Corrected 26 Nov 2026 (amendments D1–D3).** Samples are removed **before** registration. The speed integral bridges each removed interval linearly in time, which is a model estimate whose effect is stress-tested in §8. The 15 Nov version registered the raw lap.
+  - Nothing is interpolated across removed samples.
+  - Events are found on each channel's known samples. A bracket is **widened** where removed data, unknown throttle or a sampling interval longer than 0.6 s could hide a later transition. An event that could be wholly hidden is "ambiguous".
   - Removed: 78 RUS samples (24 caught by the M04 rules) and 24 LEC samples (none caught) ([`unreliable_samples.csv`](results/unreliable_samples.csv), [`unreliable_samples_by_region.csv`](results/review/unreliable_samples_by_region.csv)).
 
 **Descriptors** (per lap, zone and method; M04 definitions; brackets [lo, hi] are the last sample before and the first after a transition):
@@ -169,12 +173,14 @@ Section 7 answers each one.
   3. a sign of Δ that survives removing any single lap.
 - **Minimum speed:** differences under 2 km/h are never interpreted (1 km/h quantisation).
 - **Leave-one-lap-out adds no evidence once laps separate.** Complete separation implies it: if every A value lies above every B value, the two medians keep their order whatever lap is removed. It matters only as a stand-alone check.
-- **Chance calibration (§4).** The separation rule is deterministic. Its behaviour under chance is calibrated by exact permutation: every relabelling of the 15 laps is applied to all 156 contrasts and all four methods at once, so the dependence between zones and descriptors is kept.
+- **Relabelling reference (§4).** The separation rule is deterministic. As an exploratory reference, every relabelling of the 15 laps is applied to all 156 contrasts and all four methods at once, so the dependence between zones and descriptors is kept. It is not a test of a driver difference (§4, §13).
+- **All four methods** are related registrations: D is C with timing-anchor corrections, and B and E-path share the speed integral. Their agreement is a sensitivity check, not four confirmations. A station-dependent verdict needs every method to be supported.
 
 **Downstream** ([`downstream.py`](../../../src/apex/repeatability/downstream.py)):
 - **Zones** qualify if their straight phase (reference exit → zone end) is ≥ 300 m. This depends on geometry only and selects Z2 · T2, Z8 · T11–T12 and Z10 · T16.
 - **Stations:** exit + d for d = 0, 50, 100, 200, 400 and 800 m, each ≥ 50 m before the zone end.
-- **Speed at a station** is interpolated between neighbouring measured samples, and is unsupported if the nearest sample is > 60 m away.
+- **Speed at a station** is interpolated between neighbouring measured samples. It is unsupported if the nearest sample is > 60 m away, or (amendment D2) if the two bracketing samples straddle removed data.
+- **Profiles** relative to the exit need a supported exit station.
 - **Profile classes:** persists, fades, emerges, reverses, persists-intermittent, unresolved.
 
 **Timing** ([`timing.py`](../../../src/apex/repeatability/timing.py)):
@@ -182,7 +188,7 @@ Section 7 answers each one.
 - **Bounded section-time statement.** It requires:
   - separation under all four methods;
   - agreement in sign between methods;
-  - min |Δ| > 2·√((π/2)·2σε²/n_A + (π/2)·2σε²/n_B) = **104 ms**, with σε = 56.9 ms (Baku held-out SD of D) and n = 8 and 7.
+  - min |Δ| > 2·√((π/2)·2σε²/n_A + (π/2)·2σε²/n_B) = **104 ms**, with σε = 56.9 ms (Baku held-out SD of D) and n = 8 and 7. This is a **model-based resolution screen** that assumes independent crossing errors. Driver-specific systematic error is not in it.
 
 ## 4. Phases B–C: repeated corner measurements, within vs between drivers
 
@@ -190,17 +196,20 @@ Section 7 answers each one.
 - **13** separate under D alone;
 - **11** meet the full "exceeds" rule ([`verdicts.csv`](results/verdicts.csv)).
 
-**What the 11 means statistically** ([`chance_calibration.csv`](results/review/chance_calibration.csv)):
-- **Null hypothesis.** The driver labels are exchangeable among the 15 laps: the two car–driver combinations would give the same distribution of lap values. This is tested two ways:
-  - across all laps: 6,435 relabellings;
-  - within Q1, Q2 and Q3: 1,200 relabellings, keeping each segment's lap counts.
-- **Unit and dependence.** The unit is the lap. Applying each relabelling to all contrasts at once keeps the dependence between zones, descriptors and methods.
-- **Result.** The exact mean number of "exceeds" under the null is **0.014** across all laps and **0.025** within segments. No relabelling other than the observed one reaches 11. The exact permutation p-value for the observed separation count is therefore 1/6,435 ≈ 1.6 × 10⁻⁴ (unrestricted) and 1/1,200 ≈ 8.3 × 10⁻⁴ (within segments).
-- **Status: exploratory permutation evidence.**
-  - It tests the observed count under the stated label-exchangeability assumption only.
-  - The all-four-method condition for every descriptor was introduced after the first run (protocol correction B1), so this is not fully pre-specified confirmatory evidence. The count was 13 under D alone, and 11 under all four methods.
-  - Driver labels are tied to different cars, teams and operating contexts, and permuting them does not remove those confounders.
-- **What this establishes.** The 11 separations are not explained by lap-to-lap variation if the two car–driver combinations were interchangeable. **It does not establish a driver difference.** Different cars make the null implausible to begin with. Laps within a segment are also not truly exchangeable: their run position and tyre use differ.
+**What the 11 means statistically** ([`chance_calibration.csv`](results/review/chance_calibration.csv); corrected wording, 26 Nov 2026):
+- **Relabelling reference.** Every assignment of the driver labels to the 15 laps is applied to all 156 contrasts and all four methods at once, which keeps the dependence between zones, descriptors and methods. This is done two ways:
+  - 6,435 relabellings across all laps;
+  - 1,200 within Q1, Q2 and Q3, keeping each segment's lap counts.
+- **Result**, unchanged on the corrected outputs. The mean number of "exceeds" over the relabellings is **0.015** across all laps and **0.025** within segments. No relabelling other than the observed one reaches 11, so the tail fractions are 1/6,435 and 1/1,200.
+- **Why this is a descriptive reference, not a test of lap-to-lap variation.** The calculation treats laps as exchangeable units, but they are not:
+  - laps of one run share a tyre set, a run plan and conditions;
+  - laps in different runs differ in session time.
+
+  The tail fractions say how unusual the observed count is under artificial label assignments. They do **not** rule out lap-to-lap variation.
+- **The comparable unit is closer to the run.** Taking one driver's run on one soft set as the unit leaves 6 units. Their exact relabelling floor is **2/20** (unrestricted) or **2/8** (within segments), and the observed run-level count reaches that floor ([`run_level_reference.csv`](results/review/run_level_reference.csv)). One session cannot provide stronger inferential evidence than that.
+- **Paired segment contrasts** carry the replication evidence ([`segment_pairs.csv`](results/review/segment_pairs.csv)): every one of the 11 keeps its sign in each segment where both drivers have ≥ 2 supported laps (Z8's zone-end speed cannot be tested in Q1).
+- **Pre-specification.** The all-four-method condition was introduced after the first run (protocol correction B1). The count was 13 under D alone and is 11 under all four methods.
+- **What this does not establish:** a driver difference. Driver labels are tied to different cars, teams and operating contexts.
 - **Correction.** The first version reported "0.05 expected". That was the pre-specified Σp reference: 156 × 2/C(15, 7), an upper bound for **D-only** separation of tie-free data. It was not the expected number of "exceeds", and it is withdrawn.
 - **Why the nominal 5 % expectation does not apply.** At a nominal 5 % per contrast, 7.8 of 156 would be expected by chance, but the separation rule is not a 5 % test. Its probability per contrast under the null is at most 3.1 × 10⁻⁴ and, empirically, about 10⁻⁴.
 
@@ -217,7 +226,7 @@ Section 7 answers each one.
 | Z2 · T2 | speed at reference entry | +10.5 km/h | +9.3 to +10.5 | 1.4 | +10.7 / +9.0 / +12.2 |
 | Z2 · T2 | approach speed (max) | +8 km/h | +8 | 2.5 | +8.5 / +6.0 / +12.0 |
 | Z2 · T2 | speed drop to minimum | +8.5 km/h | +8.5 | 2.4 | +11 / +4 / +9.5 |
-| Z8 · T11–T12 | speed at zone end (= run to T15) | **+7.5 km/h** | +7.4 to +7.7 | 1.2 | +7.5 / +7.0 / +8.3 |
+| Z8 · T11–T12 | speed at zone end (= run to T15) | **+7.7 km/h** (7 / 7 laps; RUS lap 8 bridged there) | +7.4 to +7.9 | 1.2 | – (1 RUS lap) / +7.0 / +8.3 |
 | Z9 · T15 | approach speed (max) | **+9 km/h** | +9 | 1.2 | +8.5 / +8.0 / +11.0 |
 | Z9 · T15 | speed drop to minimum | +9 km/h | +9 | 1.8 | +9 / +8 / +13 |
 | Z10 · T16 | gear at the lowest-speed sample | **+1 gear** | +1 | 0 | +1 / +1 / +1 |
@@ -227,15 +236,21 @@ Section 7 answers each one.
 1. **Lap start.** LEC is about 10 km/h faster over the first ~170 m on every lap. RUS's median approach is 299 km/h against 309, and M04 had found RUS in 7th gear here where LEC was in 8th. This part of the lap is shaped by the preparation lap and energy use, which are not observed.
 2. **The ends of the T1→T2 and T13–T14→T15 runs.** RUS is 8–11 km/h faster on every lap.
 3. **T16 gear choice and engine speed.** RUS is in **3rd gear at the minimum on all 8 laps; LEC is in 2nd on all 7**. The engine speed there differs by about 1,900 rpm (§4.5).
-4. **Braking at T15 starts from a higher speed for RUS:** +9 km/h approach, and the same minimum speed.
+4. **T15: RUS's highest sampled speed before detected deceleration is 9 km/h higher** (median).
+   - This is not the speed at the moment of brake application.
+   - The fixed-station approach speed (+6 to +9 km/h by method) overlaps under every method.
+   - The sampled minimum speeds overlap (medians 89 and 90 km/h).
+
+   *(Corrected 26 Nov 2026; the first version said "brakes from +9 km/h higher … to the same minimum".)*
 
 These are **observable behaviours of these two car–driver combinations in this session.** They are not shown to cause any time difference, and they cannot be split into car, power-unit and driver contributions.
 
 ### 4.2 Braking: entry events overlap
 
 **No lift, brake-on or deceleration-onset station separates the drivers in any zone.**
-- RUS's median final brake-on is earlier in 6 of 10 zones: −11 m at T1, −13 m at T3, −12 m at T7. The lap ranges overlap in every zone.
-- **Registration sensitivity is comparable to these differences.** The per-lap spread of an event station across the four methods is a median of 13.5 m (p90 19.6 m) ([`event_method_spread.csv`](results/event_method_spread.csv)).
+- RUS's median final brake-on bracket midpoint is earlier in 7 of 10 zones (−6 m at T1, −14 m at T3), with the lap ranges overlapping in every zone.
+  - *Corrected 26 Nov 2026:* where removed data or a long sampling interval could hide a later transition, brackets are now widened (§3). Midpoints of widened brackets are not point estimates; the first version quoted −11 m (T1) and −12 m (T7).
+- **Registration sensitivity is comparable to these differences.** The per-lap spread of an event station across the four methods is a median of 13.3 m (p90 18.9 m) ([`event_method_spread.csv`](results/event_method_spread.csv)).
 - Peak derived deceleration differs by at most 0.43 g, with every contrast overlapping.
 
 **Withdrawn observation (data artefact).**
@@ -274,7 +289,9 @@ Single-lap comparisons can therefore mislead in both directions. **A lap pair sh
 
 ### 4.4 Corner exit: events overlap; the exit-speed lean is unresolved
 
-- **Brake release, throttle pickup and full-throttle stations separate in no zone.** The largest median difference is at Z8 · T11–T12: RUS's pickup is 10 m later and full throttle 9 m later, which echoes M04, but the lap ranges overlap.
+- **Brake release, throttle pickup and full-throttle stations separate in no zone.**
+  - At Z8 · T11–T12, RUS's pickup and full-throttle brackets span the frozen car-feed frame at the exit on 7 of 8 laps (method D), so they are widened and their midpoints are not comparable.
+  - The first version's "pickup 10 m later, full throttle 9 m later" read them across the frozen frame and is withdrawn (26 Nov 2026).
 - **Speed at the reference exit station is lower for RUS in 9 of 9 zones** (Δ −3 to −8 km/h).
   - Two zones (T7, T15) separate under D, **none under all four methods**.
   - **The registration-free check does not corroborate it.** Exit acceleration, measured in time from the minimum-speed sample, has mixed signs (Δ −1.3 to +1.9 m/s²) and separates nowhere.
@@ -337,11 +354,17 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 
 | Zone → straight | At the exit (d = 0) | Downstream | Class |
 |---|---|---|---|
-| Z2 · T2 → T3 straight (613 m) | −7.6 km/h, overlapping | ≤ ±4 km/h to 400 m, overlapping | **unresolved** |
-| Z8 · T11–T12 → T13–T14 (403 m) | −7.4 km/h, overlapping | −6.1 km/h at 50 m, overlapping (RUS's feed frozen there on all 8 laps); **+4.7 km/h at 200 m** (RUS faster, separated) | **emerges** |
+| Z2 · T2 → T3 straight (613 m) | −7.6 km/h, overlapping | at most 4.3 km/h (median contrast) to 400 m, overlapping | **unresolved** |
+| Z8 · T11–T12 → T13–T14 (403 m) | −7.4 km/h, overlapping | 50 m and 100 m **unsupported** (RUS's feed frozen; under method D bridged on 7 and 5 of 8 laps); +4.7 km/h at 200 m, **not separated under all four methods** (C, D, E-path separate; B overlaps by 0.2 km/h) | **unresolved** (was "emerges"; corrected 26 Nov 2026) |
 | Z10 · T16 → final straight (1,824 m) | −5.2 km/h, overlapping | **+4.8 km/h at 400 m** (separated); +2.8 at 800 m, overlapping | **emerges** |
 
-**Robustness** ([`downstream_by_segment.csv`](results/review/downstream_by_segment.csv)). The two separated stations, T11–T12 at 200 m and T16 at 400 m, separate within **every** segment (Q1, Q2, Q3) under **every** method.
+**Robustness** ([`downstream_by_segment.csv`](results/review/downstream_by_segment.csv), [`segment_pairs.csv`](results/review/segment_pairs.csv)).
+- **T16 at 400 m** separates within **every** segment under **every** method, and survives:
+  - the bridge stress bands;
+  - spacing caps;
+  - station shifts of up to 8 m of either driver.
+- **T11–T12 at 200 m** separates within each segment under all four methods. Pooled, B fails only on the Q1-against-Q3 comparison of RUS lap 5 (253.4 km/h) with LEC lap 22 (253.6 km/h).
+- **Correction (26 Nov 2026, independent audit).** With samples removed before registration, B no longer separates T11–T12 at 200 m, and +50 m and +100 m read across the frozen frame. The station is therefore not classed as separated, and T11–T12 is **unresolved**.
 - **Correction (15 Nov 2026, final review).** The first version classed T11–T12 as "reverses", with LEC 11.3 km/h faster at 50 m, separated. That station lies in a **frozen car-feed region on all 8 RUS laps**:
   - RUS's speed and RPM repeat for 2–4 samples at about 2,960–3,030 m;
   - the frame ends in jumps of up to +40 km/h in about 0.25 s, which is physically impossible;
@@ -353,19 +376,26 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 - **The T16 exit itself (d = 0) is segment-dependent:** LEC is faster in Q1 and Q2, but not in Q3.
 
 **What the repeated laps show:**
-- **T11–T12.** RUS is faster on every lap 200 m after the reference exit (+4.7 km/h) and at the zone end (+7.5 km/h), in every segment and under every method. Closer to the exit, at 0–100 m, the drivers are not separated, and at 50 m RUS's data are frozen.
-- **T16.** At 400 m every RUS lap is faster (293.0–294.9 km/h) than every LEC lap (288.0–290.4 km/h). That includes RUS lap 15, the **slowest exit of all 15 laps** (141.4 km/h; LEC's slowest was 157.7 km/h). **This downstream difference is not carried from the corner exit.**
+- **T11–T12.**
+  - At the zone end, RUS is faster on every supported lap (+7.7 km/h; 7 RUS laps) under every method.
+  - At 200 m, RUS's median is higher (+4.7 km/h). Every RUS lap is faster under C, D and E-path and within each segment, but not under B, so the station does not separate under all four methods.
+  - At 50–100 m RUS's data are frozen (unsupported); at the exit the laps overlap.
+- **T16.** At 400 m every RUS lap is faster (293.0–294.9 km/h) than every LEC lap (288.0–290.4 km/h). That includes RUS lap 15, the **slowest exit of all 15 laps** (141.4 km/h; LEC's slowest was 157.7 km/h).
+  - The difference **emerges between the reference exit and +400 m**.
+  - Its cause is not identified. *(Corrected wording; the first version said "not carried from the corner exit".)*
 - **Association, within driver** (exit speed against speed at d; Spearman, exploratory):
   - after T16, at 400 m: RUS ρ = +0.67 (n = 8), LEC ρ = +0.15 (n = 7);
   - after T2, at 200 m: RUS ρ = −0.02, LEC ρ = +0.82;
   - after T11–T12, at 200 m: RUS ρ = +0.26, LEC ρ = +0.11.
 
   With 7–8 laps, |ρ| < 0.74 is compatible with no association. **Across the two drivers the relation runs the other way:** LEC exits T16 faster but is slower 400 m later.
-- **Negative methodological finding.** The pre-specified association with the speed *gain* is mathematically coupled to the exit-speed error. It gives a median ρ = −0.89 across the 24 cases, range −1.00 to +0.19 (protocol correction B2).
+- **Negative methodological finding.** The pre-specified association with the speed *gain* is mathematically coupled to the exit-speed error (protocol correction B2).
+  - It gives a median ρ = −0.93 across the 23 cases with data, range −1.00 to −0.02. These are corrected 26 Nov values; the first version gave −0.89 over 24 cases, range −1.00 to +0.19.
+  - It is not used.
 
 **Interpretation, kept explicit.**
-- **Observed:** RUS carries higher speed later on the straights on every lap: 200 m after T11–T12, 400 m after T16, and at the ends of the runs into T2 and T15.
-- **Unresolved:** whether LEC accelerates harder immediately after the exits. The exit-station speed lean is not corroborated by the time-based acceleration (§4.4), and RUS's data are frozen 50 m after T11–T12.
+- **Observed:** RUS carries higher speed later on the straights on every lap: 400 m after T16, and at the ends of the runs into T2 and T15. Its median is also higher 200 m after T11–T12, but not under all four methods.
+- **Unresolved:** whether LEC accelerates harder immediately after the exits. The exit-station speed lean is not corroborated by the time-based acceleration (§4.4), and RUS's data are frozen 50–100 m after T11–T12.
 - **Consistent with,** but not shown to be caused by, differences in power delivery, energy deployment or drag between the cars, which are not observed.
 - **Emergence on the straight is observed; its cause is not identified.** No corner exit is shown to produce a downstream time gain.
 
@@ -394,16 +424,16 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 
 [`zone_time_summary.csv`](results/zone_time_summary.csv):
 - **Within-driver ranges** of a zone's time under D are 145–500 ms.
-- **The per-lap spread across the four methods** is a median of 94 ms (p90 210 ms) ([`zone_time_contrasts.csv`](results/zone_time_contrasts.csv)).
+- **The per-lap spread across the four methods** is a median of 95 ms (p90 202 ms; registration from cleaned laps) ([`zone_time_contrasts.csv`](results/zone_time_contrasts.csv)).
 - **No zone meets the bounded section-time rule.** The closest are:
-  - **Z9 · T15:** Δ −131 ms with D, −167 to −122 ms across methods, all above the 104 ms bound, but the laps do not separate (s_w 61 ms);
-  - **Z5 · T5–T6:** Δ −130 ms with D, −130 to −84 ms across methods.
+  - **Z9 · T15:** Δ −131 ms with D, −165 to −122 ms across methods, all above the 104 ms bound, but the laps do not separate (s_w 61 ms);
+  - **Z5 · T5–T6:** Δ −130 ms with D, −130 to −83 ms across methods.
 
 **Result: repeated laps do not resolve any corner-level time difference in this session.**
 
 ### 6.3 Repeated laps reveal systematic, driver-specific registration differences
 
-**Systematic method offsets.** Across laps, the offset of each method's zone time from D has a repeatable mean ([`method_offsets.csv`](results/method_offsets.csv)). For example, E-path − D is +84 ms at T1 and −55 ms at T8–T10, with SDs of 35–40 ms.
+**Systematic method offsets.** Across laps, the offset of each method's zone time from D has a repeatable mean ([`method_offsets.csv`](results/method_offsets.csv)). For example, E-path − D is +84 ms at T1 and −56.5 ms at T8–T10, with SDs of 35–40 ms.
 
 **These offsets differ between drivers** ([`method_offsets_by_driver.csv`](results/method_offsets_by_driver.csv)):
 
@@ -412,7 +442,7 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 | Z4 · T4 | E-path − D | −59 ms | +25 ms | −84 ms |
 | Z10 · T16 | C − D | +3 ms | +38 ms | −35 ms |
 | Z10 · T16 | E-path − D | −28 ms | +6 ms | −34 ms |
-| Z8 · T11–T12 | B − D | +379 ms | +218 ms | +161 ms |
+| Z8 · T11–T12 | B − D | +329 ms | +217 ms | +112 ms |
 
 **Consequences:**
 - **Averaging laps does not remove systematic error.** Where the methods disagree differently for each driver, the disagreement does not cancel in a between-driver difference.
@@ -425,10 +455,10 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 
 | Objective | What the repeated laps support | What remains unresolved |
 |---|---|---|
-| **1. Corner entry** | Approach speeds repeat: LEC +10 km/h at the lap start (T1); RUS +8–11 km/h into T2 and +9 km/h into T15. | Braking points overlap in every zone; registration spread is 13.5 m (median). |
+| **1. Corner entry** | Highest sampled speeds before detected deceleration repeat: LEC +10 km/h at the lap start (T1); RUS +8 km/h into T2 and +9 km/h into T15. | Braking points and sampled minima overlap; registration spread is 13.3 m (median). Fixed-station entry speeds at T1 and T2 break under 2–5 m driver-specific station shifts. |
 | **2. Cornering** | RUS 3rd gear at the T16 minimum on all 8 laps, LEC 2nd on all 7. | No minimum speed separates. M04's pole-lap gaps at T16 and T5–T6 came from extreme laps. |
 | **3. Corner exit** | Exit events overlap everywhere. | The exit-speed lean towards LEC is not corroborated by time-based acceleration and is within the size of driver-specific registration offsets. |
-| **4. Downstream** | Differences emerge on the straight: RUS +5 km/h 200 m after T11–T12 and 400 m after T16 on every lap, including his slowest T16 exit. The earlier "reversal" at T11–T12 was a frozen-data artefact. | The cause (car, power unit, deployment, driver) is not identifiable. Persistence is not causation. |
+| **4. Downstream** | After T16 the gap emerges between the reference exit and +400 m: RUS +5 km/h on every lap, including his slowest exit. | T11–T12 is unresolved after the 26 Nov correction (+200 m does not separate under method B; +50–100 m unsupported). The cause of any gap (car, power unit, deployment, driver) is not identifiable. |
 | **5. Lap time** | Exact sector medians favour RUS in S2 and S3 in every segment. | No sector difference separates under the pre-specified rule. All 10 zone-time allocations are unresolved, and systematic registration differences are driver-specific. **No time gain is attributed to any corner.** |
 
 **Overall.** M05 establishes **which corner behaviours repeat** across laps, and shows that several single-lap (M04) differences were within lap-to-lap variation. It confirms, now with repeated-lap evidence, that **local time gains cannot yet be measured** in this data. The binding constraint is registration accuracy, including errors that differ between drivers, not the number of laps.
@@ -441,7 +471,12 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 | Registration method (B, C, D, E-path) | Required for every "exceeds"; it removed 2 of 13 D-only separations |
 | Leave-one-lap-out | Required; every "exceeds" passes |
 | Segment stratification | All 11 "exceeds" keep their sign in Q1, Q2 and Q3 |
-| Chance calibration | Exact permutation null of the count of "exceeds" (dependence kept): mean 0.014 (all laps) / 0.025 (within segments); observed 11; p = 1/6,435 / 1/1,200. The earlier "0.05 expected" is withdrawn (§4) |
+| Relabelling reference (lap level) | Count of "exceeds" over every relabelling (dependence kept): mean 0.015 (all laps) / 0.025 (within segments); observed 11; tail fractions 1/6,435 / 1/1,200. Descriptive: laps are not exchangeable (§4). The earlier "0.05 expected" is withdrawn |
+| Relabelling reference (run level, 26 Nov) | 6 runs: the observed count reaches the floor 2/20 (unrestricted) / 2/8 (within segments); descriptive |
+| Registration from cleaned laps (26 Nov) | The 11 "exceeds" are unchanged; T11–T12 +200 m loses its all-method separation (B); T11–T12 changes from "emerges" to "unresolved" |
+| Bridge stress envelopes (26 Nov) | Every station-read separation survives both envelopes. Each gap is re-bridged both ways. The largest half-width is 6.5 m (B, hold) and 2.5 m (B, kinematic). Mixed all-gap scenarios exceed the envelope by ≤ 0.03 m, so it is a scenario sensitivity |
+| Driver-specific station shifts (26 Nov) | T1 entry-reference speed breaks at 2 m (LEC, constant), T2 at 5 m (RUS); all others survive 8 m |
+| Spacing caps 60 / 40 m; flagged-lap exclusion (26 Nov) | No verdict changes |
 | Track evolution (post hoc) | No timing verdict changes |
 | Frozen-frame removal (final review) | The 11 "exceeds" are unchanged and the chance calibration is unchanged. One downstream station (T11–T12, 50 m) loses its separation; T11–T12 changes from "reverses" to "emerges" |
 | Minimum-speed quantisation | Differences < 2 km/h never interpreted (none reached "exceeds") |
@@ -462,13 +497,13 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
    - Run plans and preparation laps are not observed.
    - Traffic is not observed.
 3. **Laps of one driver are not independent.** They share car, set-up, tyre set within a segment, and session.
-   - The exact permutation calibration (§4) shows the separations are not explained by lap-to-lap variation under exchangeability. It cannot remove confounding by car, tyre use or run plan.
+   - The lap-level relabelling calculation (§4) assumes exchangeable laps, which shared runs and tyre sets make implausible. It is a descriptive reference, and it cannot remove confounding by car, tyre use or run plan.
    - Eligible laps are the 1st to 3rd push laps on a single soft set per segment.
 4. **n = 8 and 7.** This is enough for complete-separation statements at a conservative level, but not for reliable variance estimates or formal intervals for every contrast. Ranges are reported instead.
 5. **Registration is unvalidated between timing lines.**
    - Driver-specific systematic offsets are shown here at the lines (§4.4, §6.3).
    - Station-dependent quantities, such as exit and zone-end speeds and event stations, carry these uncertainties.
-6. **Sampling.** At ~4 Hz, event brackets are 10–30 m wide, and minimum speed is quantised to 1 km/h.
+6. **Sampling.** At ~4 Hz, event brackets are typically 10–30 m wide (longer where widened across removed data), and minimum speed is quantised to 1 km/h.
 7. **Signals that are not measured:** brake status is binary, throttle is not torque, acceleration is derived, and the racing line is not observed.
 8. **Negative findings:**
    - the pre-T3 "brake application" was a stale-frame artefact and is withdrawn (§4.2);
@@ -509,9 +544,9 @@ Three zones qualify on reference geometry alone. Summary stations and verdicts: 
 - exact relabelling enumeration (6,435 and 1,200), and the vectorised separation rule against the scalar one;
 - the proof that complete separation implies leave-one-lap-out stability.
 
-**Results.** Locally, `python -m pytest -q` reports 261 passed (222 earlier plus 39 new; 49 warnings from inside pandas and FastF1) and `python -m ruff check .` is clean.
+**Results.** Locally, `python -m pytest -q` reports 261 passed (222 earlier plus 39 new; 49 warnings from inside pandas and FastF1) and `python -m ruff check .` is clean. After the 26 Nov correction: **303 passed** (42 new tests: gap-aware descriptors, supported interpolation, unsupported states, the correction pipeline and the published correction record).
 
-**Commands** (repository root; the Baku cache and the M04 battle-A bundle are required, and the whole run takes about 1 minute):
+**Commands** (repository root; the Baku cache and the M04 battle-A bundle are required; the corrected analysis, including the stress tests and the station sweep, takes about 4–8 minutes):
 
 ```bash
 python scripts/m04_corner_atlas.py                   # M04 reference model (if not present)
@@ -535,6 +570,13 @@ None of these is authorised; each requires an explicit assignment.
 4. **Independent sessions,** once the validation protocol is frozen and authorised.
 
 ## 12. Scientific review (15 Nov 2026): corrections and confirmations
+
+> **Superseded in part on 26 Nov 2026 ([§13](#13-independent-audit-and-correction-26-nov-2026)):**
+> - the T11–T12 downstream separation confirmed below is withdrawn;
+> - "rules out lap-to-lap variation" is withdrawn;
+> - registration now uses the cleaned laps.
+>
+> The rest of this section is kept as the 15 Nov record.
 
 **Corrected or withdrawn:**
 1. **Chance calibration.** "0.05 expected" is withdrawn. It was the pre-specified Σp upper bound for D-only separation, not an expected count of "exceeds". It is replaced by the exact permutation null of the count: mean 0.014 or 0.025, observed 11, p = 1/6,435 or 1/1,200 (§4).
@@ -561,3 +603,33 @@ None of these is authorised; each requires an explicit assignment.
 **References:**
 - [FIA 2026 F1 Regulations, Section C (Technical), Issue 17, 28 April 2026](https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_17_-_2026-04-28.pdf): Articles C5.2.7, C5.2.8 and C9.6;
 - [FIA, *Refinements to the 2026 FIA Formula 1 regulations agreed by all stakeholders*, 20 April 2026](https://www.fia.com/news/refinements-2026-fia-formula-1-regulations-agreed-all-stakeholders).
+
+## 13. Independent audit and correction (26 Nov 2026)
+
+**What happened.**
+- An independent, read-only Codex audit of this chapter (commit `2464abc`) reported seven findings.
+- The owner reopened M05 for a controlled correction. It was carried out under the [Claude × Codex protocol](../../agent-collaboration.md), with three bounded review cycles.
+- The full record is in [`correction-2026-11-26.md`](correction-2026-11-26.md). The rule changes are [protocol amendments D1–D8](protocol.md#d-amendments-after-the-independent-audit-26-nov-2026). The 15 Nov chapter is [archived unchanged](archive/2026-11-15-original/README.md).
+
+**Corrected:**
+1. **F1 · Registration.** Registration now uses the cleaned laps. Frozen speeds had moved B zone times by up to 118 ms. C and D, which use the position feed, moved by ≤ 0.13 ms.
+2. **F3 · Interpolation.** No speed is interpolated across removed samples.
+3. **F4 · Events.** Events, sustain, acceleration and time shares respect gaps. Out-of-range throttle is unknown.
+4. **F7 · Unsupported states.** These are now explicit.
+
+**Reinterpreted:**
+- **F2:** the relabelling calculation is a descriptive reference.
+- **F5:** method agreement is a sensitivity check.
+- **F6:** the T15 wording.
+
+**Effect:**
+- **The 11 corner contrasts stand.** They hold in every segment and through the stress tests. Two fixed-station entry speeds are sensitive to driver-specific shifts of 2–5 m.
+- **T16 +400 m stands.**
+- **T11–T12 +200 m no longer separates under all four methods,** and T11–T12 is unresolved.
+- **The statistical language is narrowed.**
+- **No timing verdict changes.**
+- **M04 is unaffected:** regenerating it reproduces its published tables.
+
+**Outside this correction.** The published M04 battle C `corner_markers.csv` carries provider marker coordinates that the current M04 script deliberately does not redistribute (station values identical). By owner decision (26 Nov 2026) the original file is kept unchanged.
+
+**Status:** awaiting the owner's approval. Not independently validated.

@@ -20,6 +20,8 @@ This log is the permanent, chronological record of how Project APEX's research d
 | [M03](#m03-decisive-qualifying-battle-discovery-milestone-record) | 12 Nov 2026 | Battle discovery implemented; Baku 2026 development session; segment-independent ranking corrects the expected Q2-cut pair |
 | [M04](#m04-two-driver-corner-atlas-milestone-record) | 14 Nov 2026 | Two-driver corner atlas (approved and published); corner-level timing mostly unresolved; D's Suzuka advantage does not replicate at Baku |
 | [M05](#m05-corner-dynamics-repeatability-and-downstream-performance-milestone-record) | 15 Nov 2026 | Multi-lap repeatability (approved and published): pre-specified protocol, lap as the unit, all-method separation, exact permutation; registration error is driver-specific; frozen car-feed frames removed |
+| [Claude × Codex protocol](#claude--codex-engineering-protocol-26-november-2026) | 26 Nov 2026 | Permanent collaboration protocol: Claude Code implements, OpenAI Codex independently reviews (read-only, at most three cycles), the owner approves; review gate left disabled |
+| [M05 correction](#m05-scientific-integrity-correction-26-november-2026-awaiting-owner-approval) | 26 Nov 2026 | M05 reopened after an independent audit: registration from cleaned laps, gap-aware descriptors, relabelling calculation reinterpreted; T11–T12 +200 m withdrawn; 11 contrasts and T16 stand (awaiting owner approval) |
 
 ---
 
@@ -329,4 +331,105 @@ Nor does it assume that the most complicated algorithm is the most accurate: rig
 
 **Implications.**
 - The next timing advance needs driver-specific registration correction (for example, per-lap position-bias terms estimated at the official lines), not only more laps.
+- **This record does not authorise the next milestone.**
+
+---
+
+## Claude × Codex engineering protocol (26 November 2026)
+
+**Problem.**
+- The M05 publication passed the project's own review, yet an independent read-only audit found implementation defects in it. The defects did not change the main corner results, but they did change one published downstream claim and the statistical language.
+- A single implementing agent reviewing its own work is not enough for research that must withstand serious scrutiny.
+
+**Evidence.** The first Codex audit (26 Nov 2026):
+- job `task-mwxa8ai7-cmwox7`, Codex session `01a216f0-e7f3-73a1-a4f0-375baee95313`, read-only, at commit `2464abc`;
+- it reproduced the 11 published contrasts and both relabelling counts, and found seven issues (F1–F7);
+- Claude reproduced every implementation defect independently.
+
+**Alternatives.**
+1. **Ad hoc external reviews when the owner asks.** Rejected: too late and inconsistent.
+2. **The plugin's automatic stop-time review gate.**
+   - **What it offers:** it is read-only and scoped to this workspace.
+   - **Why rejected:** its Stop hook does not honour `stop_hook_active`, so a blocking verdict can trigger a full review at every stop, with no cycle limit.
+3. **Explicit, staged, bounded delegation.** Chosen.
+
+**Decision (owner authorization, 26 Nov 2026).** The [Claude × Codex protocol](agent-collaboration.md):
+- **Roles.**
+  - Claude Code is the lead engineer and coordinator.
+  - OpenAI Codex is the independent reviewer, working through the installed plugin in a read-only sandbox.
+  - ChatGPT keeps research direction and publication recommendations.
+  - The owner keeps final authority.
+- **Review stages.** For substantial changes, Codex reviews:
+  - the plan;
+  - the implementation;
+  - any new statistics;
+  - the final documentation.
+- **Handling findings.**
+  - Findings are classified: verified defect, methodological concern, documentation, or disagreement.
+  - Defects are fixed test-first.
+  - At most three substantive cycles.
+  - Unresolved disagreements go to the owner, without manufactured consensus.
+- **Approval.** No Codex approval or passing test suite authorizes a commit, push, merge or publication.
+- **Review gate.** It stays disabled; it can be enabled per workspace only on the owner's request.
+
+**Implications.**
+- `CLAUDE.md` §8a.
+- The protocol's first application is the M05 correction below.
+
+## M05 scientific-integrity correction (26 November 2026, awaiting owner approval)
+
+**Why M05 was reopened.** The independent audit found:
+- **F1, F3, F4, F7: implementation defects.**
+  - Registration integrated frozen car speeds before they were removed.
+  - Speeds and events were read across removed samples.
+  - Several failure paths were unsafe.
+- **F2, F5, F6: methodological concerns.**
+  - The lap-level permutation numbers were described as "ruling out lap-to-lap variation", although laps share runs and tyre sets.
+  - Four related registration methods were treated as independent confirmations.
+  - The T15 wording conflated two speed measurements.
+
+The owner authorized a controlled local correction (no commit or push, no M06).
+
+**Reproduced evidence.**
+- **F1:** re-registration from the retained samples moved zone times by up to 117.6 ms (B) and 8.0 ms (E-path). C and D moved by ≤ 0.13 ms; the position feed is not frozen.
+- **F3, F4, F7:** minimal hand-built laps reproduced each defect, and each now has a regression test that fails on the 15 Nov code.
+
+**Alternatives and trade-offs.**
+- **F1: three options for handling frozen speeds in registration.**
+  1. Delete samples and bridge linearly. Chosen, as a model estimate.
+  2. Reconstruct speed from the position feed. Rejected: it would make B and E-path depend on the method they are compared with.
+  3. Drop the affected laps. Rejected: it would discard most RUS laps for a local problem.
+
+  The linear bridge is checked in two ways. A position-feed audit finds the residuals within the gap-free spread. Monotone stress bands (kinematic and hold) leave every station-read separation intact.
+- **F4: widened brackets rather than discarding events.** Brackets are widened where hidden data could supersede a transition, which keeps the information. An event is "ambiguous" only when a whole transition could be hidden.
+- **F2: no "more favourable" test was sought.** The lap-level numbers are kept as a descriptive reference. A run-level reference shows the floor that one session allows (2/20; 2/8). Paired segment contrasts carry the replication evidence.
+- **M04 isolation: the gap-aware rules are an explicit opt-in.** M04 regeneration reproduces its published tables.
+
+**Corrections and impact.**
+- The published rules re-run on the raw registration reproduce the 15 Nov verdicts exactly, so every change is attributed.
+- **Unchanged:**
+  - the same 11 corner contrasts exceed within-driver variation (Z8 zone-end speed now with 7 RUS laps);
+  - T16 +400 m separates, and its gap emerges between the exit and +400 m;
+  - all 10 zone times are unresolved.
+- **Withdrawn: T11–T12 +200 m "faster on every lap".** It no longer separates under all four methods (B overlaps by 0.2 km/h; C, D and E-path and every segment separate). +50 m and +100 m are unsupported, and T11–T12 becomes "unresolved".
+- **Sensitive:** two fixed-station entry speeds (T1, T2) are sensitive to driver-specific station shifts of 2–5 m.
+- **Statistical language:** narrowed throughout.
+- Original records are archived. Protocol amendments D1–D8 are appended, with the original text unchanged. Details: [correction record](research/m05/correction-2026-11-26.md).
+
+**Unresolved.**
+- The bridge is a model estimate.
+- The cadence and kinematic limits are engineering choices.
+- Driver-specific systematic registration error remains the binding constraint.
+- Car and driver remain confounded.
+- **Pre-existing, outside scope:** the published M04 battle C `corner_markers.csv` carries provider marker coordinates that the current M04 script does not redistribute. By owner decision (26 Nov 2026) it is kept unchanged.
+- **Inherited rule:** "truncated" full throttle has no minimum duration (Codex closure review; did not occur at Baku). Changing it would need a protocol amendment.
+
+**Where results challenged earlier assumptions.**
+1. Removing unreliable samples is not complete until **every** consumer of those samples respects the removal: registration, interpolation, events and figures.
+2. A relabelling calculation with laps as units cannot carry inferential weight when laps share runs and tyre sets.
+
+**Independent closure.** The three edge-case fixes made after the bounded verification were verified by one owner-authorized Codex closure review (`task-mwxrmnpe-ifxukz`, "CLOSURE: VERIFIED"); see the [correction record §9b](research/m05/correction-2026-11-26.md#9b-cycle-3-final-review-and-the-bounded-verification).
+
+**Status.** Committed on the feature branch `fix/m05-scientific-integrity` under the owner's conditional publication authorization of 26 Nov 2026. The merge into `main` awaits the owner's approval.
+- **M06 remains unauthorized.**
 - **This record does not authorise the next milestone.**

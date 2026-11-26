@@ -62,3 +62,16 @@ The research outcome remains **lap-time performance**; observable cornering beha
   - The rest is consistent with a centreline-versus-driven-line difference, but this is not proven; a shared sensor calibration bias cannot be excluded.
   - Relative comparisons are unaffected ([M04 report §3.1](research/m04/report.md#31-reference-length-versus-the-published-6003-m)).
 - **The supplemental LAW vs BOR comparison is not condition-equivalent.** LAW's Q1 lap passed yellow-flagged marshal sectors 4–5. Those figures carry a warning, and no difference there is attributed to the drivers.
+
+## M05 findings that limit current claims (repeated laps, Baku 2026; corrected 26 Nov 2026)
+
+- **Laps of one driver are not exchangeable units.** They share runs, tyre sets and session time.
+  - Lap-level relabelling calculations are descriptive references only; they do not rule out lap-to-lap variation.
+  - With one run per driver per segment, a session has about 6 comparable units. The smallest attainable relabelling tail fraction is then 2/20 (2/8 within segments).
+- **Removed car samples must stay unknown everywhere.** That covers registration, interpolation, event detection, derivatives and figures.
+  - The 15 Nov M05 version integrated frozen speeds and interpolated across removed frames. The correction withdrew one downstream claim (T11–T12 +200 m).
+  - The speed integral across a removed interval is a linear model estimate, checked against the position feed and by stress bands.
+- **Registration methods are related.** D is C with anchors, and B and E-path share the speed integral, so agreement between them is a sensitivity check, not independent confirmation.
+- **Driver-specific station error limits station-read speeds.** Two separated entry speeds (T1, T2) break under 2–5 m shifts of one driver's stations. Method C shows a 3 m between-driver offset at S2.
+- **The 104 ms zone-time screen assumes independent crossing errors.** A driver-specific bias is not in it.
+- **Car, power unit, tyre use, run plan and driver are confounded** in every M05 comparison.

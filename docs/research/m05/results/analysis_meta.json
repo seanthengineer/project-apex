@@ -25,8 +25,9 @@
   "multiplicity": {
     "contrasts": 156,
     "separated_primary": 13,
-    "expected_if_exchangeable": 0.049339549339549336,
-    "exceeds": 11
+    "expected_if_exchangeable": 0.0513042513042513,
+    "exceeds": 11,
+    "unsupported": 0
   },
   "sigma_eps_ms": 56.882869714976565,
   "methods": [
@@ -72,5 +73,14 @@
   "unreliable_by_m04_rule": {
     "RUS": 24,
     "LEC": 0
-  }
+  },
+  "second_pass_samples": 0,
+  "gap_policy": {
+    "max_dt_s": 0.6
+  },
+  "bridge_limits_ms2": {
+    "up": 14.709975,
+    "down": 58.8399
+  },
+  "registration": "cleaned laps (amendment D, 26 Nov 2026)"
 }
