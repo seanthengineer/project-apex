@@ -1,0 +1,335 @@
+driver,lap_number,label_available,label_reason,pred_eligible,pred_reason,removed_samples,team,cohort,part,compound,lap_time
+BOT,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,MEDIUM,
+BOT,2,True,,True,,0,Mercedes,True,Q1,MEDIUM,54.607
+BOT,3,True,,True,,0,Mercedes,True,Q1,MEDIUM,75.845
+BOT,4,True,,True,,6,Mercedes,True,Q1,MEDIUM,75.298
+BOT,5,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,MEDIUM,71.883
+BOT,6,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+BOT,7,True,,True,,0,Mercedes,True,Q1,SOFT,53.904
+BOT,8,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,74.402
+BOT,9,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,MEDIUM,
+BOT,10,True,,True,,0,Mercedes,True,Q2,MEDIUM,53.803
+BOT,11,True,,True,,0,Mercedes,True,Q2,MEDIUM,76.661
+BOT,12,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,MEDIUM,74.373
+BOT,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,MEDIUM,
+BOT,14,True,,True,,0,Mercedes,True,Q2,MEDIUM,55.889
+BOT,15,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,MEDIUM,69.861
+BOT,16,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+BOT,17,True,,True,,0,Mercedes,True,Q3,SOFT,53.76
+BOT,18,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,68.323
+BOT,19,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+BOT,20,True,,True,,0,Mercedes,True,Q3,SOFT,53.377
+BOT,21,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,65.549
+BOT,22,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+BOT,23,True,,True,,0,Mercedes,True,Q3,SOFT,53.411
+BOT,24,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,73.576
+RUS,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,MEDIUM,
+RUS,2,True,,True,,3,Mercedes,True,Q1,MEDIUM,54.777
+RUS,3,True,,True,,6,Mercedes,True,Q1,MEDIUM,76.706
+RUS,4,True,,True,,0,Mercedes,True,Q1,MEDIUM,75.02
+RUS,5,True,,True,,0,Mercedes,True,Q1,MEDIUM,54.872
+RUS,6,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,MEDIUM,72.398
+RUS,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+RUS,8,True,,True,,0,Mercedes,True,Q1,SOFT,54.16
+RUS,9,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,78.892
+RUS,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,MEDIUM,
+RUS,11,True,,True,,0,Mercedes,True,Q2,MEDIUM,53.819
+RUS,12,True,,True,,6,Mercedes,True,Q2,MEDIUM,74.919
+RUS,13,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,MEDIUM,72.219
+RUS,14,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,MEDIUM,
+RUS,15,True,,True,,0,Mercedes,True,Q2,MEDIUM,53.893
+RUS,16,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,MEDIUM,69.814
+RUS,17,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+RUS,18,True,,True,,3,Mercedes,True,Q3,SOFT,53.972
+RUS,19,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,64.952
+RUS,20,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+RUS,21,True,,True,,0,Mercedes,True,Q3,SOFT,53.519
+RUS,22,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,63.449
+RUS,23,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+RUS,24,True,,True,,1,Mercedes,True,Q3,SOFT,53.403
+RUS,25,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,74.82
+VER,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,
+VER,2,True,,True,,3,Red Bull Racing,True,Q1,SOFT,54.037
+VER,3,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,92.896
+VER,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,MEDIUM,
+VER,5,True,,True,,3,Red Bull Racing,True,Q2,MEDIUM,54.006
+VER,6,True,,True,,0,Red Bull Racing,True,Q2,MEDIUM,87.514
+VER,7,True,,True,,0,Red Bull Racing,True,Q2,MEDIUM,54.149
+VER,8,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,MEDIUM,71.228
+VER,9,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+VER,10,True,,True,,4,Red Bull Racing,True,Q2,SOFT,53.647
+VER,11,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,73.479
+VER,12,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q3,SOFT,
+VER,13,True,,True,,0,Red Bull Racing,True,Q3,SOFT,53.591
+VER,14,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,71.737
+VER,15,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q3,SOFT,
+VER,16,True,,True,,0,Red Bull Racing,True,Q3,SOFT,53.433
+VER,17,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,73.181
+LEC,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,
+LEC,2,True,,True,,0,Ferrari,True,Q1,SOFT,54.917
+LEC,3,True,,True,,0,Ferrari,True,Q1,SOFT,83.902
+LEC,4,True,,True,,0,Ferrari,True,Q1,SOFT,76.247
+LEC,5,True,,True,,0,Ferrari,True,Q1,SOFT,54.966
+LEC,6,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,75.292
+LEC,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q1,SOFT,
+LEC,8,True,,True,,0,Ferrari,True,Q1,SOFT,54.249
+LEC,9,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,73.567
+LEC,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,MEDIUM,
+LEC,11,True,,True,,3,Ferrari,True,Q2,MEDIUM,54.474
+LEC,12,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,MEDIUM,69.738
+LEC,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,MEDIUM,
+LEC,14,True,,True,,0,Ferrari,True,Q2,MEDIUM,54.004
+LEC,15,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,MEDIUM,68.945
+LEC,16,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,SOFT,
+LEC,17,True,,True,,0,Ferrari,True,Q2,SOFT,53.825
+LEC,18,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,SOFT,73.971
+LEC,19,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q3,SOFT,
+LEC,20,True,,True,,0,Ferrari,True,Q3,SOFT,53.613
+LEC,21,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,77.111
+PER,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q1,SOFT,
+PER,2,True,,True,,3,Racing Point,True,Q1,SOFT,54.267
+PER,3,True,,True,,3,Racing Point,True,Q1,SOFT,77.013
+PER,4,True,,True,,0,Racing Point,True,Q1,SOFT,107.345
+PER,5,True,,True,,0,Racing Point,True,Q1,SOFT,54.236
+PER,6,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q1,SOFT,66.408
+PER,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q2,SOFT,
+PER,8,True,,True,,0,Racing Point,True,Q2,SOFT,53.787
+PER,9,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q2,SOFT,71.492
+PER,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q2,SOFT,
+PER,11,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q2,SOFT,62.35
+PER,12,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q3,SOFT,
+PER,13,True,,True,,0,Racing Point,True,Q3,SOFT,53.798
+PER,14,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q3,SOFT,71.882
+PER,15,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q3,SOFT,
+PER,16,True,,True,,0,Racing Point,True,Q3,SOFT,53.79
+PER,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q3,SOFT,
+KVY,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,MEDIUM,
+KVY,2,True,,True,,3,AlphaTauri,True,Q1,MEDIUM,54.785
+KVY,3,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,78.357
+KVY,4,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,78.203
+KVY,5,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,65.752
+KVY,6,True,,True,,3,AlphaTauri,True,Q1,MEDIUM,55.114
+KVY,7,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,MEDIUM,76.302
+KVY,8,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q1,SOFT,
+KVY,9,True,,True,,0,AlphaTauri,True,Q1,SOFT,54.346
+KVY,10,True,,True,,0,AlphaTauri,True,Q1,SOFT,69.322
+KVY,11,True,,True,,0,AlphaTauri,True,Q1,SOFT,54.581
+KVY,12,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,64.33
+KVY,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+KVY,14,True,,True,,3,AlphaTauri,True,Q2,SOFT,54.102
+KVY,15,True,,True,,0,AlphaTauri,True,Q2,SOFT,75.411
+KVY,16,True,,True,,3,AlphaTauri,True,Q2,SOFT,73.685
+KVY,17,True,,True,,0,AlphaTauri,True,Q2,SOFT,54.393
+KVY,18,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,64.523
+KVY,19,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+KVY,20,True,,True,,0,AlphaTauri,True,Q2,SOFT,53.856
+KVY,21,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,74.557
+KVY,22,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q3,MEDIUM,
+KVY,23,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,MEDIUM,61.672
+KVY,24,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q3,SOFT,
+KVY,25,True,,True,,0,AlphaTauri,True,Q3,SOFT,53.906
+KVY,26,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,SOFT,
+RIC,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Renault,False,Q1,SOFT,
+RIC,2,True,,True,,0,Renault,True,Q1,SOFT,54.388
+RIC,3,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q1,SOFT,77.019
+RIC,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q2,MEDIUM,
+RIC,5,True,,True,,0,Renault,True,Q2,MEDIUM,54.117
+RIC,6,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q2,MEDIUM,72.782
+RIC,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q2,SOFT,
+RIC,8,True,,True,,3,Renault,True,Q2,SOFT,53.871
+RIC,9,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q2,SOFT,74.196
+RIC,10,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q3,SOFT,
+RIC,11,True,,True,,3,Renault,True,Q3,SOFT,53.98
+RIC,12,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q3,SOFT,71.617
+RIC,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q3,SOFT,
+RIC,14,True,,True,,0,Renault,True,Q3,SOFT,53.957
+RIC,15,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Renault,False,Q3,SOFT,
+SAI,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,HARD,
+SAI,2,True,,True,,0,McLaren,True,Q1,HARD,55.334
+SAI,3,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,HARD,75.781
+SAI,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q1,SOFT,
+SAI,5,True,,True,,0,McLaren,True,Q1,SOFT,54.45
+SAI,6,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,70.533
+SAI,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+SAI,8,True,,True,,0,McLaren,True,Q2,SOFT,54.514
+SAI,9,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,67.015
+SAI,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+SAI,11,True,,True,,3,McLaren,True,Q2,SOFT,53.818
+SAI,12,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,70.17
+SAI,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+SAI,14,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,68.62
+SAI,15,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q3,SOFT,
+SAI,16,True,,True,,3,McLaren,True,Q3,SOFT,54.142
+SAI,17,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q3,SOFT,69.5
+SAI,18,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q3,SOFT,
+SAI,19,True,,True,,3,McLaren,True,Q3,SOFT,54.01
+SAI,20,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q3,SOFT,
+GAS,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,MEDIUM,
+GAS,2,True,,True,,3,AlphaTauri,True,Q1,MEDIUM,55.311
+GAS,3,True,,True,,3,AlphaTauri,True,Q1,MEDIUM,84.639
+GAS,4,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,74.368
+GAS,5,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,55.315
+GAS,6,True,,True,,0,AlphaTauri,True,Q1,MEDIUM,86.495
+GAS,7,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,MEDIUM,69.062
+GAS,8,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q1,SOFT,
+GAS,9,True,,True,,0,AlphaTauri,True,Q1,SOFT,54.207
+GAS,10,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,90.454
+GAS,11,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+GAS,12,True,,False,deleted,0,AlphaTauri,False,Q2,SOFT,54.13
+GAS,13,True,,True,,6,AlphaTauri,True,Q2,SOFT,89.712
+GAS,14,True,,True,,0,AlphaTauri,True,Q2,SOFT,78.617
+GAS,15,True,,True,,0,AlphaTauri,True,Q2,SOFT,54.298
+GAS,16,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,68.929
+GAS,17,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+GAS,18,True,,True,,0,AlphaTauri,True,Q2,SOFT,53.941
+GAS,19,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,85.636
+GAS,20,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q3,MEDIUM,
+GAS,21,True,,True,,0,AlphaTauri,True,Q3,MEDIUM,54.714
+GAS,22,True,,True,,0,AlphaTauri,True,Q3,MEDIUM,82.677
+GAS,23,True,,True,,0,AlphaTauri,True,Q3,MEDIUM,73.869
+GAS,24,True,,True,,0,AlphaTauri,True,Q3,MEDIUM,54.819
+GAS,25,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,MEDIUM,70.362
+GAS,26,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q3,SOFT,
+GAS,27,True,,True,,0,AlphaTauri,True,Q3,SOFT,54.154
+GAS,28,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,SOFT,
+STR,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q1,SOFT,
+STR,2,True,,True,,0,Racing Point,True,Q1,SOFT,54.716
+STR,3,True,,True,,0,Racing Point,True,Q1,SOFT,83.329
+STR,4,True,,True,,0,Racing Point,True,Q1,SOFT,82.213
+STR,5,True,,True,,6,Racing Point,True,Q1,SOFT,54.595
+STR,6,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q1,SOFT,70.489
+STR,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q1,SOFT,
+STR,8,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q2,SOFT,
+STR,9,True,,True,,0,Racing Point,True,Q2,SOFT,53.84
+STR,10,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q2,SOFT,68.544
+STR,11,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q2,SOFT,
+STR,12,True,,True,,6,Racing Point,True,Q2,SOFT,54.044
+STR,13,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q2,SOFT,70.962
+STR,14,False,missing interior time,False,not IsAccurate; track status not green throughout; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q3,SOFT,
+STR,15,True,,True,,3,Racing Point,True,Q3,SOFT,54.271
+STR,16,True,,False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q3,SOFT,71.532
+STR,17,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Racing Point,False,Q3,SOFT,
+STR,18,True,,True,,2,Racing Point,True,Q3,SOFT,54.2
+STR,19,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Racing Point,False,Q3,SOFT,
+OCO,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Renault,False,Q1,SOFT,
+OCO,2,True,,True,,0,Renault,True,Q1,SOFT,82.797
+OCO,3,True,,True,,0,Renault,True,Q1,SOFT,55.026
+OCO,4,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q1,SOFT,89.031
+OCO,5,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q1,SOFT,
+OCO,6,True,,True,,3,Renault,True,Q1,SOFT,54.309
+OCO,7,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q1,SOFT,74.478
+OCO,8,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q2,MEDIUM,
+OCO,9,True,,True,,3,Renault,True,Q2,MEDIUM,54.247
+OCO,10,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q2,MEDIUM,71.74
+OCO,11,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Renault,False,Q2,SOFT,
+OCO,12,True,,True,,0,Renault,True,Q2,SOFT,53.995
+OCO,13,True,,False,not IsAccurate; pit in/out lap,0,Renault,False,Q2,SOFT,75.221
+ALB,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,
+ALB,2,True,,True,,5,Red Bull Racing,True,Q1,SOFT,54.664
+ALB,3,True,,True,,0,Red Bull Racing,True,Q1,SOFT,105.087
+ALB,4,True,,True,,0,Red Bull Racing,True,Q1,SOFT,80.481
+ALB,5,True,,True,,0,Red Bull Racing,True,Q1,SOFT,54.62
+ALB,6,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,72.992
+ALB,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+ALB,8,True,,True,,0,Red Bull Racing,True,Q2,SOFT,54.026
+ALB,9,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,78.389
+ALB,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+ALB,11,True,,True,,3,Red Bull Racing,True,Q2,SOFT,54.11
+ALB,12,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,76.456
+VET,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,
+VET,2,True,,True,,0,Ferrari,True,Q1,SOFT,54.934
+VET,3,True,,True,,3,Ferrari,True,Q1,SOFT,80.963
+VET,4,True,,True,,0,Ferrari,True,Q1,SOFT,77.168
+VET,5,True,,True,,0,Ferrari,True,Q1,SOFT,55.213
+VET,6,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,72.817
+VET,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q1,SOFT,
+VET,8,True,,True,,0,Ferrari,True,Q1,SOFT,54.301
+VET,9,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,71.618
+VET,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,MEDIUM,
+VET,11,True,,True,,3,Ferrari,True,Q2,MEDIUM,54.505
+VET,12,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,MEDIUM,70.664
+VET,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,MEDIUM,
+VET,14,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,MEDIUM,58.382
+VET,15,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,SOFT,
+VET,16,True,,True,,0,Ferrari,True,Q2,SOFT,54.175
+VET,17,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,SOFT,74.994
+GIO,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,
+GIO,2,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,55.537
+GIO,3,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,80.385
+GIO,4,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,76.892
+GIO,5,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,67.006
+GIO,6,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo Racing,False,Q1,SOFT,
+GIO,7,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,54.523
+GIO,8,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,69.382
+GIO,9,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo Racing,False,Q2,SOFT,
+GIO,10,True,,True,,0,Alfa Romeo Racing,True,Q2,SOFT,54.929
+GIO,11,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q2,SOFT,64.651
+GIO,12,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo Racing,False,Q2,SOFT,
+GIO,13,True,,True,,0,Alfa Romeo Racing,True,Q2,SOFT,54.377
+GIO,14,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q2,SOFT,70.13
+NOR,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,
+NOR,2,True,,False,deleted,0,McLaren,False,Q1,SOFT,54.87
+NOR,3,True,,True,,3,McLaren,True,Q1,SOFT,78.445
+NOR,4,True,,True,,3,McLaren,True,Q1,SOFT,73.322
+NOR,5,True,,True,,0,McLaren,True,Q1,SOFT,54.884
+NOR,6,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,75.233
+NOR,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q1,SOFT,
+NOR,8,True,,True,,0,McLaren,True,Q1,SOFT,54.194
+NOR,9,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,72.277
+NOR,10,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+NOR,11,True,,True,,2,McLaren,True,Q2,SOFT,54.693
+NOR,12,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,70.571
+NOR,13,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+NOR,14,True,,True,,0,McLaren,True,Q2,SOFT,67.804
+NOR,15,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,61.02
+MAG,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,
+MAG,2,True,,True,,0,Haas F1 Team,True,Q1,SOFT,55.464
+MAG,3,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,65.841
+MAG,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+MAG,5,True,,True,,0,Haas F1 Team,True,Q1,SOFT,55.03
+MAG,6,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,66.872
+MAG,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+MAG,8,True,,True,,3,Haas F1 Team,True,Q1,SOFT,54.705
+MAG,9,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,74.618
+LAT,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,
+LAT,2,True,,True,,0,Williams,True,Q1,SOFT,55.608
+LAT,3,True,,True,,0,Williams,True,Q1,SOFT,75.441
+LAT,4,True,,True,,0,Williams,True,Q1,SOFT,76.413
+LAT,5,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,67.541
+LAT,6,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+LAT,7,True,,True,,3,Williams,True,Q1,SOFT,55.165
+LAT,8,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,70.797
+LAT,9,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+LAT,10,True,,True,,0,Williams,True,Q1,SOFT,54.796
+LAT,11,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,72.253
+AIT,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,
+AIT,2,True,,True,,0,Williams,True,Q1,SOFT,55.58
+AIT,3,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,68.435
+AIT,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+AIT,5,True,,True,,0,Williams,True,Q1,SOFT,55.113
+AIT,6,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,68.209
+AIT,7,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+AIT,8,True,,True,,0,Williams,True,Q1,SOFT,54.892
+AIT,9,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,75.766
+RAI,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,
+RAI,2,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,81.988
+RAI,3,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,55.492
+RAI,4,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,89.418
+RAI,5,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,66.602
+RAI,6,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo Racing,False,Q1,SOFT,
+RAI,7,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,54.963
+RAI,8,True,,True,,3,Alfa Romeo Racing,True,Q1,SOFT,90.252
+RAI,9,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,89.924
+RAI,10,True,,True,,0,Alfa Romeo Racing,True,Q1,SOFT,55.257
+RAI,11,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo Racing,False,Q1,SOFT,63.851
+FIT,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,
+FIT,2,True,,True,,0,Haas F1 Team,True,Q1,SOFT,55.884
+FIT,3,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,68.148
+FIT,4,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+FIT,5,True,,True,,0,Haas F1 Team,True,Q1,SOFT,79.334
+FIT,6,True,,True,,0,Haas F1 Team,True,Q1,SOFT,55.558
+FIT,7,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,74.942
+FIT,8,False,missing interior time,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+FIT,9,True,,True,,0,Haas F1 Team,True,Q1,SOFT,70.185
+FIT,10,True,,True,,2,Haas F1 Team,True,Q1,SOFT,55.426
+FIT,11,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,74.688

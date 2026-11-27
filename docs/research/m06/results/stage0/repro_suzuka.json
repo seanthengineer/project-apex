@@ -1,0 +1,23 @@
+{
+ "session": "suzuka",
+ "rows_published": 1400,
+ "rows_new": 1400,
+ "rows_unmatched": 0,
+ "nan_mismatch": 0,
+ "max_abs_diff_ms": 1.1724296200554818e-05,
+ "n_over_tol": 0,
+ "passed": true,
+ "runtime_s": 835,
+ "meta": {
+  "year": 2025,
+  "event": "Japanese Grand Prix",
+  "location": "Suzuka",
+  "country": "Japan",
+  "round": 3,
+  "date": "2025-04-06",
+  "format": "conventional",
+  "role": "development",
+  "session": "Q",
+  "fastf1_version": "3.9.2"
+ }
+}

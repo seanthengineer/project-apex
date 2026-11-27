@@ -1,0 +1,33 @@
+circuit_id,event_name_hint,configuration,first_season_config,length_km,street,corners,slow_corners,longest_full_throttle_km,status
+albert_park,Australian Grand Prix,2022 layout,2022,5.278,1,14,3,0.9,eligible
+sakhir,Bahrain Grand Prix,GP layout,2018,5.412,0,15,4,1.1,eligible
+sakhir_outer,Sakhir Grand Prix,Outer layout,2020,3.543,0,11,2,0.9,eligible-single-season
+shanghai,Chinese Grand Prix,GP layout,2018,5.451,0,16,3,1.2,eligible
+baku,Azerbaijan Grand Prix,GP layout,2018,6.003,1,20,8,2.2,development-existing
+barcelona,Spanish Grand Prix,2023 layout (no T14 chicane),2023,4.657,0,14,2,1.0,eligible
+montreal,Canadian Grand Prix,GP layout,2018,4.361,1,14,5,1.1,eligible
+paul_ricard,French Grand Prix,GP layout,2018,5.842,0,15,3,1.8,eligible
+red_bull_ring,Austrian Grand Prix,GP layout,2018,4.318,0,10,3,0.9,eligible
+silverstone,British Grand Prix,GP layout,2018,5.891,0,18,2,0.8,eligible
+hockenheim,German Grand Prix,GP layout,2018,4.574,0,17,4,1.0,eligible
+marina_bay,Singapore Grand Prix,2023 layout,2023,4.940,1,19,10,0.8,eligible
+sochi,Russian Grand Prix,GP layout,2018,5.848,1,18,6,1.2,eligible
+suzuka,Japanese Grand Prix,GP layout,2018,5.807,0,18,3,1.0,development-existing
+cota,United States Grand Prix,GP layout,2018,5.513,0,20,5,1.2,eligible
+mexico_city,Mexico City Grand Prix,GP layout,2018,4.304,0,17,6,1.3,eligible
+yas_marina,Abu Dhabi Grand Prix,2021 layout,2021,5.281,0,16,4,1.2,eligible
+mugello,Tuscan Grand Prix,GP layout,2020,5.245,0,15,1,1.1,eligible-single-season
+nurburgring,Eifel Grand Prix,GP layout,2020,5.148,0,15,4,0.9,eligible-single-season
+portimao,Portuguese Grand Prix,GP layout,2020,4.653,0,15,3,0.9,eligible
+imola,Emilia Romagna Grand Prix,GP layout,2020,4.909,0,19,4,0.9,eligible
+istanbul,Turkish Grand Prix,GP layout,2020,5.338,0,14,3,1.1,eligible
+zandvoort,Dutch Grand Prix,2021 layout,2021,4.259,0,14,3,0.7,eligible
+jeddah,Saudi Arabian Grand Prix,GP layout,2021,6.174,1,27,2,1.0,eligible
+losail,Qatar Grand Prix,GP layout,2021,5.419,0,16,1,1.0,eligible
+miami,Miami Grand Prix,GP layout,2022,5.412,1,19,5,1.3,eligible
+las_vegas,Las Vegas Grand Prix,GP layout,2023,6.201,1,17,4,1.9,eligible
+monza,Italian Grand Prix,GP layout,2018,5.793,0,11,3,1.1,reserved-D1
+hungaroring,Hungarian Grand Prix,GP layout,2018,4.381,0,14,5,0.8,reserved-D1
+spa,Belgian Grand Prix,GP layout,2018,7.004,0,19,3,2.0,reserved-D1
+monaco,Monaco Grand Prix,GP layout,2018,3.337,1,19,9,0.5,reserved-D1
+interlagos,Sao Paulo Grand Prix,GP layout,2018,4.309,0,15,3,1.2,reserved-D1

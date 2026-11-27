@@ -1,0 +1,18 @@
+{
+ "median_d_end_ms": -85.50000000013824,
+ "standard": {
+  "cohort": 80,
+  "lost": [],
+  "gained": []
+ },
+ "line_only": {
+  "cohort": 80,
+  "lost": [],
+  "gained": []
+ },
+ "line_only_centred": {
+  "cohort": 80,
+  "lost": [],
+  "gained": []
+ }
+}

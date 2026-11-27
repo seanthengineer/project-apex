@@ -1,0 +1,1611 @@
+{
+ "2020_Russian_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 86.98,
+    "E-dist": 39.5,
+    "E-path": 38.33,
+    "K0": 45.27,
+    "K1b": 82.29,
+    "K1c": 49.21
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 45.27442854408654,
+    "rms_D": 86.98420383834926,
+    "gain_ms": 41.70977529426272,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 35.88,
+    "K1c": 2.42,
+    "D": 38.26,
+    "E-path": 0.03,
+    "E-dist": 0.0
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 71.39,
+    "E-dist": 39.5,
+    "E-path": 38.31,
+    "K0": 45.28,
+    "K1b": 66.95,
+    "K1c": 48.92
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 45.27825750133809,
+    "rms_D": 71.39327694098613,
+    "gain_ms": 26.115019439648037,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.01,
+    "K1b": 20.54,
+    "K1c": 2.13,
+    "D": 22.67,
+    "E-path": 0.01,
+    "E-dist": 0.0
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 48.72,
+    "E-dist": 39.5,
+    "E-path": 38.3,
+    "K0": 45.27,
+    "K1b": 46.41,
+    "K1c": 46.79
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 45.27469335877794,
+    "rms_D": 48.72458560840834,
+    "gain_ms": 3.449892249630402,
+    "failures_ok": true,
+    "passed": false
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 22.67,
+   "r_adopt_unchanged": false,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 80,
+  "boundaries": {
+   "cohort_laps": 80,
+   "d_end_zero_frac": 0.2125,
+   "d_end_q": {
+    "q05": -270.0,
+    "q50": -85.5,
+    "q95": 0.0,
+    "min": -292.0
+   },
+   "start_end_equal_frac": 0.9625,
+   "corr_d_end_vs_D_error_standard": 0.129685680076717,
+   "corr_d_end_vs_D_error_change": 0.6595838141199245,
+   "median_d_end_used_for_centring": -85.50000000013824,
+   "cohort_info": {
+    "standard": {
+     "cohort": 80,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 80,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 80,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2020_Sakhir_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 86.9,
+    "E-dist": 45.03,
+    "E-path": 41.32,
+    "K0": 45.04,
+    "K1b": 78.57,
+    "K1c": 49.82
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 45.039741066993464,
+    "rms_D": 86.8974729587793,
+    "gain_ms": 41.85773189178584,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 37.81,
+    "K1c": 0.06,
+    "D": 42.08,
+    "E-path": 0.31,
+    "E-dist": 0.29
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 68.69,
+    "E-dist": 44.73,
+    "E-path": 40.96,
+    "K0": 45.04,
+    "K1b": 61.58,
+    "K1c": 49.8
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 45.03957578284112,
+    "rms_D": 68.69146887675474,
+    "gain_ms": 23.65189309391362,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 20.82,
+    "K1c": 0.04,
+    "D": 23.87,
+    "E-path": -0.05,
+    "E-dist": -0.01
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 44.82,
+    "E-dist": 44.74,
+    "E-path": 41.01,
+    "K0": 45.04,
+    "K1b": 40.76,
+    "K1c": 49.76
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K1b",
+    "rms_choice": 40.75689315506708,
+    "rms_D": 44.81814466968741,
+    "gain_ms": 4.061251514620331,
+    "failures_ok": true,
+    "passed": false
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 23.87,
+   "r_adopt_unchanged": false,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 145,
+  "boundaries": {
+   "cohort_laps": 145,
+   "d_end_zero_frac": 0.10344827586206896,
+   "d_end_q": {
+    "q05": -263.0,
+    "q50": -85.0,
+    "q95": 0.0,
+    "min": -310.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": 0.00038124733364679837,
+   "corr_d_end_vs_D_error_change": -0.020681251998056628,
+   "median_d_end_used_for_centring": -85.00000000003638,
+   "cohort_info": {
+    "standard": {
+     "cohort": 145,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 145,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 145,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2021_Portuguese_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 180.69,
+    "E-dist": 110.88,
+    "E-path": 94.75,
+    "K0": 134.33,
+    "K1b": 179.31,
+    "K1c": 134.83
+   },
+   "failures": {
+    "D": 1,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 1,
+    "K1b": 1,
+    "K1c": 1
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 134.3263951360599,
+    "rms_D": 180.69093963042556,
+    "gain_ms": 46.364544494365674,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 52.6,
+    "K1b": 94.81,
+    "K1c": 52.27,
+    "D": 95.17,
+    "E-path": -0.45,
+    "E-dist": 0.12
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 164.07,
+    "E-dist": 110.79,
+    "E-path": 95.06,
+    "K0": 111.16,
+    "K1b": 163.46,
+    "K1c": 143.11
+   },
+   "failures": {
+    "D": 2,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 1,
+    "K1b": 2,
+    "K1c": 2
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 111.15912113019799,
+    "rms_D": 164.07370403372607,
+    "gain_ms": 52.914582903528085,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 29.43,
+    "K1b": 78.96,
+    "K1c": 60.55,
+    "D": 78.55,
+    "E-path": -0.14,
+    "E-dist": 0.03
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 85.52,
+    "E-dist": 110.76,
+    "E-path": 95.2,
+    "K0": 81.73,
+    "K1b": 84.5,
+    "K1c": 82.56
+   },
+   "failures": {
+    "D": 1,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 1,
+    "K1b": 1,
+    "K1c": 1
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 81.72927902994658,
+    "rms_D": 85.51758473405711,
+    "gain_ms": 3.7883057041105275,
+    "failures_ok": true,
+    "passed": false
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 78.96,
+   "r_adopt_unchanged": false,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 180,
+  "boundaries": {
+   "cohort_laps": 180,
+   "d_end_zero_frac": 0.07777777777777778,
+   "d_end_q": {
+    "q05": -280.0,
+    "q50": -94.0,
+    "q95": 0.0,
+    "min": -320.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": 0.012725063800260197,
+   "corr_d_end_vs_D_error_change": -0.5790032411509192,
+   "median_d_end_used_for_centring": -93.99999999993724,
+   "cohort_info": {
+    "standard": {
+     "cohort": 180,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 180,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 180,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2022_French_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 119.12,
+    "E-dist": 54.48,
+    "E-path": 64.25,
+    "K0": 48.4,
+    "K1b": 113.09,
+    "K1c": 103.11
+   },
+   "failures": {
+    "D": 3,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 3,
+    "K1c": 3
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 48.40486263572193,
+    "rms_D": 119.1227472299619,
+    "gain_ms": 70.71788459423996,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": -0.01,
+    "K1b": 29.11,
+    "K1c": 22.84,
+    "D": 28.54,
+    "E-path": 0.0,
+    "E-dist": 0.02
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 116.88,
+    "E-dist": 54.48,
+    "E-path": 64.25,
+    "K0": 48.41,
+    "K1b": 110.85,
+    "K1c": 101.91
+   },
+   "failures": {
+    "D": 3,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 3,
+    "K1c": 3
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 48.40518497349117,
+    "rms_D": 116.87815853609531,
+    "gain_ms": 68.47297356260415,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 26.87,
+    "K1c": 21.64,
+    "D": 26.3,
+    "E-path": 0.0,
+    "E-dist": 0.02
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 90.58,
+    "E-dist": 54.46,
+    "E-path": 64.25,
+    "K0": 48.41,
+    "K1b": 83.98,
+    "K1c": 80.27
+   },
+   "failures": {
+    "D": 2,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 2,
+    "K1c": 2
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 48.40668835922665,
+    "rms_D": 90.57982342798843,
+    "gain_ms": 42.17313506876178,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 26.87,
+   "r_adopt_unchanged": true,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 84,
+  "boundaries": {
+   "cohort_laps": 84,
+   "d_end_zero_frac": 0.4523809523809524,
+   "d_end_q": {
+    "q05": -60.9,
+    "q50": -4.0,
+    "q95": 0.0,
+    "min": -81.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": 0.08535631272538728,
+   "corr_d_end_vs_D_error_change": 0.9808463857873922,
+   "median_d_end_used_for_centring": -3.9999999997917257,
+   "cohort_info": {
+    "standard": {
+     "cohort": 84,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 84,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 84,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2025_Japanese_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 43.63,
+    "E-dist": 46.07,
+    "E-path": 32.92,
+    "K0": 34.93,
+    "K1b": 34.44,
+    "K1c": 48.94
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 34.926359477996336,
+    "rms_D": 43.628726876628356,
+    "gain_ms": 8.70236739863202,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.99,
+    "K1c": -0.04,
+    "D": 0.8,
+    "E-path": 0.21,
+    "E-dist": 0.27
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 43.63,
+    "E-dist": 46.07,
+    "E-path": 32.92,
+    "K0": 34.93,
+    "K1b": 34.44,
+    "K1c": 48.94
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 34.926359477996336,
+    "rms_D": 43.628726876628356,
+    "gain_ms": 8.70236739863202,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.99,
+    "K1c": -0.04,
+    "D": 0.8,
+    "E-path": 0.21,
+    "E-dist": 0.27
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 42.83,
+    "E-dist": 45.8,
+    "E-path": 32.71,
+    "K0": 34.93,
+    "K1b": 33.45,
+    "K1c": 48.98
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K1b",
+    "rms_choice": 33.445783942357416,
+    "rms_D": 42.8264348801642,
+    "gain_ms": 9.380650937806784,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 0.99,
+   "r_adopt_unchanged": false,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 100,
+  "boundaries": {
+   "cohort_laps": 100,
+   "d_end_zero_frac": 0.54,
+   "d_end_q": {
+    "q05": -87.1,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -162.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.019225216103309267,
+   "corr_d_end_vs_D_error_change": 0.4170476031274218,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 100,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 100,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 100,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2025_Saudi_Arabian_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 61.16,
+    "E-dist": 46.56,
+    "E-path": 40.5,
+    "K0": 54.61,
+    "K1b": 57.12,
+    "K1c": 59.66
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 54.60681835350432,
+    "rms_D": 61.16296441700541,
+    "gain_ms": 6.556146063501089,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.72,
+    "K1c": -0.01,
+    "D": 1.76,
+    "E-path": 0.01,
+    "E-dist": 0.0
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 60.18,
+    "E-dist": 46.56,
+    "E-path": 40.49,
+    "K0": 54.61,
+    "K1b": 56.46,
+    "K1c": 59.71
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 54.60694291070284,
+    "rms_D": 60.18490019628056,
+    "gain_ms": 5.5779572855777175,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.06,
+    "K1c": 0.04,
+    "D": 0.78,
+    "E-path": 0.0,
+    "E-dist": 0.0
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 59.4,
+    "E-dist": 46.56,
+    "E-path": 40.49,
+    "K0": 54.61,
+    "K1b": 56.4,
+    "K1c": 59.67
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 54.60679826566724,
+    "rms_D": 59.39590859604877,
+    "gain_ms": 4.789110330381533,
+    "failures_ok": true,
+    "passed": false
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 0.78,
+   "r_adopt_unchanged": false,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 86,
+  "boundaries": {
+   "cohort_laps": 86,
+   "d_end_zero_frac": 0.3953488372093023,
+   "d_end_q": {
+    "q05": -88.5,
+    "q50": -16.5,
+    "q95": 0.0,
+    "min": -176.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.007309650564621122,
+   "corr_d_end_vs_D_error_change": 0.6437385061878408,
+   "median_d_end_used_for_centring": -16.499999999950887,
+   "cohort_info": {
+    "standard": {
+     "cohort": 86,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 86,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 86,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Australian_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 127.98,
+    "E-dist": 53.25,
+    "E-path": 54.87,
+    "K0": 69.29,
+    "K1b": 127.34,
+    "K1c": 127.72
+   },
+   "failures": {
+    "D": 9,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 9,
+    "K1c": 9
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 69.28924165877773,
+    "rms_D": 127.98041890743309,
+    "gain_ms": 58.691177248655364,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 6.16,
+    "K1c": 5.13,
+    "D": 6.89,
+    "E-path": 0.0,
+    "E-dist": -0.01
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 127.98,
+    "E-dist": 53.25,
+    "E-path": 54.87,
+    "K0": 69.29,
+    "K1b": 127.34,
+    "K1c": 127.72
+   },
+   "failures": {
+    "D": 9,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 9,
+    "K1c": 9
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 69.28924165877773,
+    "rms_D": 127.98041890743309,
+    "gain_ms": 58.691177248655364,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 6.16,
+    "K1c": 5.13,
+    "D": 6.89,
+    "E-path": 0.0,
+    "E-dist": -0.01
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 121.09,
+    "E-dist": 53.26,
+    "E-path": 54.87,
+    "K0": 69.29,
+    "K1b": 121.18,
+    "K1c": 122.59
+   },
+   "failures": {
+    "D": 8,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 8,
+    "K1c": 8
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 69.28956347163772,
+    "rms_D": 121.09475872661436,
+    "gain_ms": 51.80519525497664,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 6.89,
+   "r_adopt_unchanged": true,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 163,
+  "boundaries": {
+   "cohort_laps": 163,
+   "d_end_zero_frac": 0.5153374233128835,
+   "d_end_q": {
+    "q05": -85.7,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -153.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.023655110308395535,
+   "corr_d_end_vs_D_error_change": 0.4136224743331738,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 163,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 163,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 163,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Azerbaijan_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 66.88,
+    "E-dist": 56.03,
+    "E-path": 62.85,
+    "K0": 55.12,
+    "K1b": 62.0,
+    "K1c": 61.03
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 55.12018777899208,
+    "rms_D": 66.87701465405208,
+    "gain_ms": 11.756826875059993,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 2.77,
+    "K1c": 0.01,
+    "D": 2.68,
+    "E-path": 0.0,
+    "E-dist": 0.0
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 66.88,
+    "E-dist": 56.03,
+    "E-path": 62.85,
+    "K0": 55.12,
+    "K1b": 62.0,
+    "K1c": 61.03
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 55.12018777899208,
+    "rms_D": 66.87701465405208,
+    "gain_ms": 11.756826875059993,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 2.77,
+    "K1c": 0.01,
+    "D": 2.68,
+    "E-path": 0.0,
+    "E-dist": 0.0
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 64.2,
+    "E-dist": 56.03,
+    "E-path": 62.85,
+    "K0": 55.12,
+    "K1b": 59.23,
+    "K1c": 61.02
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 55.120212340266484,
+    "rms_D": 64.20372561098702,
+    "gain_ms": 9.083513270720537,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 2.77,
+   "r_adopt_unchanged": true,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 169,
+  "boundaries": {
+   "cohort_laps": 169,
+   "d_end_zero_frac": 0.6804733727810651,
+   "d_end_q": {
+    "q05": -55.6,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -106.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.05528418390486316,
+   "corr_d_end_vs_D_error_change": 0.11424811900986662,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 169,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 169,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 169,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Canadian_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 113.67,
+    "E-dist": 52.9,
+    "E-path": 50.22,
+    "K0": 58.23,
+    "K1b": 93.43,
+    "K1c": 139.37
+   },
+   "failures": {
+    "D": 3,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 3,
+    "K1c": 5
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 58.23450539514699,
+    "rms_D": 113.67270487182195,
+    "gain_ms": 55.43819947667496,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.34,
+    "K1c": -0.01,
+    "D": 0.58,
+    "E-path": 0.0,
+    "E-dist": 0.01
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 113.67,
+    "E-dist": 52.9,
+    "E-path": 50.22,
+    "K0": 58.23,
+    "K1b": 93.43,
+    "K1c": 139.37
+   },
+   "failures": {
+    "D": 3,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 3,
+    "K1c": 5
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 58.23450539514699,
+    "rms_D": 113.67270487182195,
+    "gain_ms": 55.43819947667496,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.34,
+    "K1c": -0.01,
+    "D": 0.58,
+    "E-path": 0.0,
+    "E-dist": 0.01
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 113.09,
+    "E-dist": 52.89,
+    "E-path": 50.22,
+    "K0": 58.23,
+    "K1b": 93.09,
+    "K1c": 139.38
+   },
+   "failures": {
+    "D": 3,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 3,
+    "K1c": 5
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 58.234614352612205,
+    "rms_D": 113.08642193251647,
+    "gain_ms": 54.85180757990427,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 0.58,
+   "r_adopt_unchanged": true,
+   "passed": true
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 263,
+  "boundaries": {
+   "cohort_laps": 263,
+   "d_end_zero_frac": 0.7566539923954373,
+   "d_end_q": {
+    "q05": -51.2,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -296.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.04483678976397175,
+   "corr_d_end_vs_D_error_change": -0.010834623346741247,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 263,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 263,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 263,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Las_Vegas_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 207.95,
+    "E-dist": 98.99,
+    "E-path": 100.93,
+    "K0": 83.42,
+    "K1b": 205.17,
+    "K1c": 206.32
+   },
+   "failures": {
+    "D": 29,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 3,
+    "K1b": 29,
+    "K1c": 29
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 83.42336034286589,
+    "rms_D": 207.94785746210746,
+    "gain_ms": 124.52449711924157,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 10.63,
+    "K1c": 9.96,
+    "D": 10.53,
+    "E-path": 0.01,
+    "E-dist": 0.0
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 207.95,
+    "E-dist": 98.99,
+    "E-path": 100.93,
+    "K0": 83.42,
+    "K1b": 205.17,
+    "K1c": 206.32
+   },
+   "failures": {
+    "D": 29,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 3,
+    "K1b": 29,
+    "K1c": 29
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 83.42336034286589,
+    "rms_D": 207.94785746210746,
+    "gain_ms": 124.52449711924157,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 10.63,
+    "K1c": 9.96,
+    "D": 10.53,
+    "E-path": 0.01,
+    "E-dist": 0.0
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 197.42,
+    "E-dist": 98.99,
+    "E-path": 100.92,
+    "K0": 83.42,
+    "K1b": 194.54,
+    "K1c": 196.36
+   },
+   "failures": {
+    "D": 26,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 3,
+    "K1b": 26,
+    "K1c": 26
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 83.42333257448759,
+    "rms_D": 197.4164797479563,
+    "gain_ms": 113.9931471734687,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 10.63,
+   "r_adopt_unchanged": true,
+   "passed": false
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 215,
+  "boundaries": {
+   "cohort_laps": 215,
+   "d_end_zero_frac": 0.5255813953488372,
+   "d_end_q": {
+    "q05": -69.0,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -150.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": 0.10490052570148513,
+   "corr_d_end_vs_D_error_change": 0.7832484097951372,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 215,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 215,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 215,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Mexico_City_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 157.41,
+    "E-dist": 74.63,
+    "E-path": 73.21,
+    "K0": 85.84,
+    "K1b": 153.25,
+    "K1c": 149.98
+   },
+   "failures": {
+    "D": 1,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 1,
+    "K1c": 1
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 85.83620435206772,
+    "rms_D": 157.41077177105717,
+    "gain_ms": 71.57456741898945,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 2.73,
+    "K1c": 0.0,
+    "D": 3.14,
+    "E-path": 0.11,
+    "E-dist": 0.1
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 154.23,
+    "E-dist": 74.6,
+    "E-path": 73.17,
+    "K0": 85.84,
+    "K1b": 150.13,
+    "K1c": 148.17
+   },
+   "failures": {
+    "D": 1,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 1,
+    "K1c": 1
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 85.83639649964869,
+    "rms_D": 154.2275000659785,
+    "gain_ms": 68.3911035663298,
+    "failures_ok": true,
+    "passed": true
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": -0.39,
+    "K1c": -1.81,
+    "D": -0.04,
+    "E-path": 0.07,
+    "E-dist": 0.07
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 154.27,
+    "E-dist": 74.53,
+    "E-path": 73.1,
+    "K0": 85.84,
+    "K1b": 150.52,
+    "K1c": 149.98
+   },
+   "failures": {
+    "D": 1,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 1,
+    "K1c": 1
+   },
+   "r_adopt": {
+    "choice": "K0",
+    "rms_choice": 85.83586699835463,
+    "rms_D": 154.2740484244143,
+    "gain_ms": 68.43818142605967,
+    "failures_ok": true,
+    "passed": true
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 1.81,
+   "r_adopt_unchanged": true,
+   "passed": true
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 134,
+  "boundaries": {
+   "cohort_laps": 134,
+   "d_end_zero_frac": 0.3805970149253731,
+   "d_end_q": {
+    "q05": -142.1,
+    "q50": -9.0,
+    "q95": 0.0,
+    "min": -170.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": 0.011101310524285372,
+   "corr_d_end_vs_D_error_change": 0.6065789708714346,
+   "median_d_end_used_for_centring": -9.000000000014552,
+   "cohort_info": {
+    "standard": {
+     "cohort": 134,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 134,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 134,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "2026_Singapore_Grand_Prix_Q": {
+  "line_only": {
+   "rms": {
+    "D": 72.07,
+    "E-dist": 71.44,
+    "E-path": 66.71,
+    "K0": 76.56,
+    "K1b": 73.14,
+    "K1c": 75.87
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K1b",
+    "rms_choice": 73.14484292544002,
+    "rms_D": 72.07240871152216,
+    "gain_ms": -1.0724342139178589,
+    "failures_ok": true,
+    "passed": false
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.62,
+    "K1c": -0.02,
+    "D": 0.33,
+    "E-path": 0.01,
+    "E-dist": -0.01
+   }
+  },
+  "line_only_centred": {
+   "rms": {
+    "D": 72.07,
+    "E-dist": 71.44,
+    "E-path": 66.71,
+    "K0": 76.56,
+    "K1b": 73.14,
+    "K1c": 75.87
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K1b",
+    "rms_choice": 73.14484292544002,
+    "rms_D": 72.07240871152216,
+    "gain_ms": -1.0724342139178589,
+    "failures_ok": true,
+    "passed": false
+   },
+   "rms_change_vs_standard": {
+    "K0": 0.0,
+    "K1b": 0.62,
+    "K1c": -0.02,
+    "D": 0.33,
+    "E-path": 0.01,
+    "E-dist": -0.01
+   }
+  },
+  "standard": {
+   "rms": {
+    "D": 71.74,
+    "E-dist": 71.45,
+    "E-path": 66.7,
+    "K0": 76.56,
+    "K1b": 72.52,
+    "K1c": 75.89
+   },
+   "failures": {
+    "D": 0,
+    "E-dist": 0,
+    "E-path": 0,
+    "K0": 0,
+    "K1b": 0,
+    "K1c": 0
+   },
+   "r_adopt": {
+    "choice": "K1b",
+    "rms_choice": 72.51570977504512,
+    "rms_D": 71.74116968829867,
+    "gain_ms": -0.7745400867464554,
+    "failures_ok": true,
+    "passed": false
+   }
+  },
+  "no_material_leakage_rule": {
+   "max_abs_rms_change_centred": 0.62,
+   "r_adopt_unchanged": true,
+   "passed": true
+  },
+  "standard_reproduces_published_max_abs_ms": 0.0,
+  "paired_laps": 127,
+  "boundaries": {
+   "cohort_laps": 127,
+   "d_end_zero_frac": 0.7165354330708661,
+   "d_end_q": {
+    "q05": -71.0,
+    "q50": 0.0,
+    "q95": 0.0,
+    "min": -115.0
+   },
+   "start_end_equal_frac": 1.0,
+   "corr_d_end_vs_D_error_standard": -0.008948608204261481,
+   "corr_d_end_vs_D_error_change": -0.6720297454276639,
+   "median_d_end_used_for_centring": 0.0,
+   "cohort_info": {
+    "standard": {
+     "cohort": 127,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only": {
+     "cohort": 127,
+     "lost": 0,
+     "gained": 0
+    },
+    "line_only_centred": {
+     "cohort": 127,
+     "lost": 0,
+     "gained": 0
+    }
+   }
+  }
+ },
+ "no_material_leakage_all_sessions": false
+}
