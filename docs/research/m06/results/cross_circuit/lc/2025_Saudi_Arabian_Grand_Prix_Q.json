@@ -1,0 +1,49 @@
+{
+ "tag": "2025_Saudi_Arabian_Grand_Prix_Q",
+ "laps": 289,
+ "cohort": 86,
+ "shifts": {
+  "+0.150": {
+   "same_lap_index": true,
+   "fields_identical": {
+    "LapStartTime": true,
+    "Time": true,
+    "IsAccurate": true,
+    "Deleted": true,
+    "TrackStatus": true,
+    "PitInTime": true,
+    "PitOutTime": true,
+    "LapTime": true
+   },
+   "eligibility_identical": true,
+   "raw_inputs_identical": true,
+   "lc_pass": true,
+   "label_moved_frac": 1.0,
+   "label_control_ok": true,
+   "negative_control_detects": true,
+   "label_available_laps": 186
+  },
+  "-0.150": {
+   "same_lap_index": true,
+   "fields_identical": {
+    "LapStartTime": true,
+    "Time": true,
+    "IsAccurate": true,
+    "Deleted": true,
+    "TrackStatus": true,
+    "PitInTime": true,
+    "PitOutTime": true,
+    "LapTime": true
+   },
+   "eligibility_identical": true,
+   "raw_inputs_identical": true,
+   "lc_pass": true,
+   "label_moved_frac": 1.0,
+   "label_control_ok": true,
+   "negative_control_detects": true,
+   "label_available_laps": 186
+  }
+ },
+ "lc_pass_all": true,
+ "controls_ok": true
+}

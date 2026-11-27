@@ -1,0 +1,60 @@
+{
+ "session": "baku",
+ "checks": [
+  {
+   "method": "B",
+   "n_pub": 338,
+   "n_new": 338,
+   "d_mean_ms": 6.73594513500575e-12,
+   "d_sd_ms": 2.3732127374387346e-12,
+   "d_p90_abs_ms": 6.821210263296962e-11,
+   "d_max_abs_ms": 0.0,
+   "ok": true
+  },
+  {
+   "method": "C",
+   "n_pub": 338,
+   "n_new": 338,
+   "d_mean_ms": 1.5001244690893145e-10,
+   "d_sd_ms": 1.3935164133727085e-10,
+   "d_p90_abs_ms": 2.5011104298755527e-10,
+   "d_max_abs_ms": 1.4551915228366852e-08,
+   "ok": true
+  },
+  {
+   "method": "D",
+   "n_pub": 338,
+   "n_new": 338,
+   "d_mean_ms": 2.8320812361926073e-10,
+   "d_sd_ms": 4.966551614415948e-10,
+   "d_p90_abs_ms": 3.4560940775918425e-09,
+   "d_max_abs_ms": 5.9117155615240335e-09,
+   "ok": true
+  },
+  {
+   "method": "E-path",
+   "n_pub": 338,
+   "n_new": 338,
+   "d_mean_ms": 2.1402051686436607e-08,
+   "d_sd_ms": 1.56312367494138e-08,
+   "d_p90_abs_ms": 3.589775587897748e-07,
+   "d_max_abs_ms": 4.7975845518521965e-08,
+   "ok": true
+  }
+ ],
+ "passed": true,
+ "runtime_s": 1599,
+ "meta": {
+  "year": 2026,
+  "event": "Azerbaijan Grand Prix",
+  "location": "Baku",
+  "country": "Azerbaijan",
+  "round": 15,
+  "date": "2026-09-26",
+  "format": "conventional",
+  "role": "development",
+  "session": "Q",
+  "fastf1_version": "3.9.2",
+  "messages_loaded": true
+ }
+}
