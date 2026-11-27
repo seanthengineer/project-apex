@@ -42,6 +42,13 @@ Historical qualifying data across sessions, drivers, teams and circuits is used 
 
 **The focus is narrower; the engineering ambition is unchanged** ([D-009 clarification](decision-log.md#d-009-clarification-focus-is-narrower-ambition-is-unchanged)).
 
+### Delivery sequence approved 27 November 2026 (D-010)
+
+This research question continues to govern the backend and any eventual application. **M07** will first test one repeatable, non-interactive path from season and Grand Prix qualifying session to the three official cutoff battles, their exact deciding laps, corner-based observable descriptors and reproducible figures. The system must work across a documented range of seasons and circuits, and explain unsupported formats or missing data. Extra pole comparisons (such as P2 vs P3) remain supplemental under an explicit selection rule; they do not replace the three main categories.
+
+**M08** addresses timing integrity and independent validation as new research, without reopening M06. **M09** refines corner performance and any scientifically supportable local timing estimates. **M10**, the interactive front end, follows only after the backend is reliable. Keep the existing data-driven figures, explanatory captions, original research history and measurement limitations. This sequence changes delivery priorities, not the primary question or the meaning of previous findings. See [D-010](decision-log.md#d-010-backend-first-qualifying-roadmap-27-november-2026).
+
+
 ## Hypotheses for decisive qualifying battles (proposals)
 
 - **Q1 (where margins accumulate).** In narrowly decided battles, the cumulative time difference may accumulate unevenly, concentrating in a few sections rather than spreading uniformly.
