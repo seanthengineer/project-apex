@@ -44,7 +44,7 @@ I used 12 circuits (one qualifying session each), chosen by a frozen, outcome-in
   - Circuit-weighted RMS error: 61.5 ms against 91.1 ms. K0 is better on 10 of 12 circuits.
   - The frozen G2 gate passes: a 29.6 ms improvement, 95 % CI [−50.3, −11.5].
 - **Much of that margin is D failing outright.** When frozen telemetry frames are removed near the finish line, D's anchor sits outside the data and D cannot run (26 of 215 laps at Las Vegas). On laps where both methods work, K0 is still better, by 7.8 ms (CI [−13.2, −2.6]).
-- **Nothing here is accurate enough for 50 ms corner claims.** Errors are 33–197 ms RMS per circuit, 2–11 × the project's 50 ms benchmark level. A correct sector time also says nothing about individual corners ([M06-18](#m06-18-why-a-correct-sector-time-does-not-prove-correct-corner-times-synthetic)).
+- **The formal 50 ms benchmark was not evaluated.** On development circuits, sector-duration errors are 33–197 ms RMS per circuit, roughly 2–11 × the benchmark's implied 17.68 ms RMS reference. The formal R-B50 decision requires the protected validation panel, which was not opened. A correct sector time also says nothing about individual corners ([M06-18](#m06-18-why-a-correct-sector-time-does-not-prove-correct-corner-times-synthetic)).
 - **K0's advantage depends on an unmeasured timing quantity.** If the official start/finish times were about 30 ms earlier relative to the calibration fleet, K0's margin at Baku would fall below the adoption threshold ([M06-07](#m06-07-anchor-clock-offset-sensitivity)).
 - **Validation is blocked, honestly.** FastF1 builds each lap's start and finish from messages that also carry the sector times. A test I designed showed that a *consistent* change of the sector split never reaches the predictor. An independent review then found an untested route: if the provider's sector times are themselves *wrong*, that error could reach both the label and the prediction. I therefore did **not** open the reserved validation sessions ([M06-16](#m06-16-falsification-checks-gate-0b-and-r0)).
 
@@ -175,7 +175,7 @@ No figure uses validation or sealed-test data.
 
 #### M06-19 The 50 ms benchmark in context
 [![M06-19 B50](figures/m06_19_b50_context.png)](figures/m06_19_b50_context.png)
-1. **Shows:** each circuit's K0 and D error against the B50 level of 17.68 ms. B50 is 50 / (2√2): the per-lap level at which the difference between two laps would have a 2σ error of 50 ms.
+1. **Shows:** each development circuit's K0 and D sector-duration error against the implied 17.68 ms RMS reference for B50. This reference is 50 / (2√2), the per-lap error level corresponding to a 50 ms 2σ difference between two laps under the benchmark assumptions. Formal R-B50 evaluation was not performed because the protected validation panel remained blocked.
 2. **Data:** real telemetry, development. B50 is formally defined only on the (unopened) validation panel.
 3. **Why it matters:** it puts the errors on the project's own accuracy yardstick.
 4. **Notice:** every point is 2–11 × the B50 level.
