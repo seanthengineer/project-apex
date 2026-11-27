@@ -523,3 +523,30 @@ The owner authorized a controlled local correction (no commit or push, no M06).
 - 19 figures and a reader-facing gallery are published on `feat/m06-cross-circuit`.
 - No merge, and no PR.
 - Future work: a label-error counterfactual, then validation under a re-frozen F2.
+
+## D-010: Backend-first qualifying roadmap (27 November 2026)
+
+**Owner decision.** Approve the direction of M07 as a **Multi-Season Qualifying Comparison Backend**, with execution order M07, M08, M09, M10. M07 planning is authorized; implementation has not started. M08–M10 are planned, not authorized for execution. M06 remains closed as a development-only milestone. Do not revise completed M01–M06 results to implement this roadmap.
+
+**Goal.** APEX must eventually allow a reader to choose a year and Grand Prix qualifying session, select one of the consequential comparisons, and inspect generated corner-by-corner data, graphs and explanations. The user interface comes last. The project is limited to **Grand Prix qualifying** and to its most consequential classification boundaries under D-009:
+- Q3 pole: first versus second, with a clearly approved supplementary P3 comparison when warranted by an explicit selection rule.
+- Q2 to Q3: last driver advancing and first eliminated, using their **Q2** deciding laps.
+- Q1 to Q2: last driver advancing and first eliminated, using their **Q1** deciding laps.
+
+These are segment ranks, not starting-grid ranks. The advancement count changes with the format and field size. No full-grid comparison product, race analytics, or sprint-qualifying support is required by this decision. Historical exceptions must be rejected transparently rather than silently approximated.
+
+**Existing evidence.** M03 implements qualifying battle discovery and exact deciding-lap matching for Baku 2026. M04 implements a reusable two-lap corner atlas and a supplemental advancement battle. M05 examines repeatability and downstream behavior. M06 compares sector-duration reconstruction across twelve development circuits but does not validate corner-level timing. FastF1 session loading already accepts a year, event and session; this does **not** demonstrate that the combined battle-to-figure workflow functions across years and events.
+
+**Sequence and acceptance focus.**
+
+| Milestone | Scope | State |
+| --- | --- | --- |
+| M07 Multi-Season Qualifying Comparison Backend | Combine existing modules into a callable, tested, non-interactive pipeline that accepts supported year/event inputs; discovers decisive battles; analyzes their verified deciding laps; generates evidence-labelled figures and tables; and handles unsupported sessions explicitly. Verify operation on different seasons, tracks, drivers and qualifying formats. | Direction approved, design not frozen, implementation not started |
+| M08 Timing Integrity and Independent Validation | Investigate provider timing-label error pathways left unresolved in M06; establish separate preregistered checks and independent validation if justified. Do not retroactively reopen M06 or use protected data without a legitimate release. | Planned |
+| M09 Advanced Corner Performance Analysis | Improve entry, apex, exit and following-straight measurements, and resolve time differences only where scientific evidence permits. A Corner Influence Model is conditional, not a mandatory complexity target. | Planned |
+| M10 Interactive APEX Application | Build the simple reader-facing session and battle selection interface, synchronized figures, circuit map navigation and exports **only after** the backend meets its acceptance standard. | Planned, last |
+
+**Engineering principles.** Reuse established packages. Do not build speculative layers, unnecessary services, or a UI before the backend. Continue to distinguish measured channels, derived station, model-dependent timing, and unsupported causal inference. Include readable graphics with engineering-level detail and plain-English captions. Retain all history, CI checks, audit corrections and scientific limits. New work must not rewrite the closed milestones.
+
+**Next action.** Plan M07: inspect actual code boundaries, specify a minimal callable request/result contract, pick representative supported qualifying sessions, define clear failure responses and acceptance tests, then seek approval for the scoped implementation. No M07 downloads, new analysis or coding were authorized by this decision alone.
+
