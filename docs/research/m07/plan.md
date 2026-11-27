@@ -1,10 +1,10 @@
 # M07 planning proposal: Multi-Season Qualifying Comparison Backend
 
-**Status:** planning draft, 27 November 2026. Owner approved the M07 direction under [D-010](../decision-log.md#d-010-backend-first-qualifying-roadmap-27-november-2026). This document does not authorize new data downloads, experiments, implementation, publication, or changes to the completed M01–M06 research.
+**Status:** comprehensive M07 implementation direction approved, planning revision dated 27 November 2026. Owner approved the backend-first direction under [D-010](../decision-log.md#d-010-backend-first-qualifying-roadmap-27-november-2026) and subsequently requested a single coordinated, comprehensive implementation rather than a succession of narrow prototypes. This document specifies the full M07 deliverable. The plan does not certify completed work, authorize access to protected sessions, or change M01–M06 research.
 
 ## 1. Purpose and boundaries
 
-Deliver one repeatable **non-interactive** path from a year and Grand Prix qualifying session to the consequential qualifying battles and defensible corner-by-corner descriptive comparisons. No dashboard, website, user accounts, general full-grid comparisons, sprint or race analyses, machine learning, or new timing model is required.
+Deliver one **comprehensive, reusable, non-interactive qualifying comparison engine**. Given a supported year and Grand Prix qualifying session, one coordinated backend run discovers the consequential battles, verifies their deciding laps, processes real telemetry, builds session-specific circuit references and corner zones, produces rigorous corner-by-corner and downstream-straight comparisons, and generates detailed figures, numerical data and a readable scientific report. No dashboard, website, user accounts, general full-grid comparisons, sprint or race analyses, machine learning, or new timing model is required.
 
 The three **primary** comparisons remain those established in D-009:
 - **A, pole:** Q3 first versus second, using their official **Q3 deciding laps**.
@@ -28,38 +28,43 @@ Compute segment rankings separately, using the actual season/field knockout form
 
 A reusable function is not proof of general behavior. No end-to-end cross-season qualifying-to-corner run has yet been verified.
 
-## 3. Proposed minimal public Python contract
+## 3. Proposed coherent Python backend contract
 
-A single orchestrator should be callable from a Python script or CLI without editing the source. The example below is a **proposal**, not implemented code:
+The completed M07 engine should offer one clear orchestrator that a Python script or CLI can call without changing source code. The example below shows its proposed interface, not implemented code. An all-primary-battles run should be supported, while the caller may select A, B or C for an individual comparison:
 
 ```python
 request = QualifyingComparisonRequest(
     year=2026,
     event="Azerbaijan Grand Prix",
-    battle="A",     # A pole, B Q3 cut, C Q2 cut
+    battle="all",   # all primary A/B/C battles, or one of A, B, C
     offline=True,
 )
 result = run_qualifying_comparison(request)
 ```
 
-**Inputs:** year (integer), event (round number or canonical event name), battle (A/B/C or a separately approved supplemental request), cache policy, output directory. Grand Prix qualifying is always `Q`. Default to cache-only during development; online acquisition needs explicit project authorization and a recorded data ledger.
+**Inputs:** year (integer), event (round number or canonical event name), battle (`all`, A, B, C or a separately approved supplemental request), cache policy, output directory. Grand Prix qualifying is always `Q`. Default to cache-only during development; online acquisition needs explicit project authorization and a recorded data ledger.
 
-**Outputs:** an inspectable structured result with (1) event/session and sporting-format provenance, (2) battle category, ranked drivers, official segment times and exact deciding lap evidence, (3) eligibility and calibration diagnostics, (4) labeled corner-zone/phase descriptors and official sector gaps, (5) uncertainty/status labels and unresolved local-time estimates, (6) a small set of figures and tables, and (7) manifest and run status. Write CSV/JSON and PNG outputs to `outputs/generated/m07/<year>/<event>/<battle>/` or an equally clear git-ignored equivalent. Avoid opaque pickled objects as the only reproducible output.
+**Outputs:** an inspectable structured result with (1) event/session and sporting-format provenance, (2) battle category, ranked drivers, official segment times and exact deciding lap evidence, (3) eligibility and calibration diagnostics, (4) labeled corner-zone/phase descriptors and official sector gaps, (5) uncertainty/status labels and unresolved local-time estimates, (6) a complete useful evidence set of full-circuit maps, synchronized speed/throttle/brake/gear traces, individual corner entry/minimum/exit profiles, downstream straight comparisons, data-quality and measurement diagnostics, plus concise comparison summaries, and (7) a reproducible manifest and run status. Write CSV/JSON and PNG outputs to `outputs/generated/m07/<year>/<event>/<battle>/` or an equally clear git-ignored equivalent. Avoid opaque pickled objects as the only reproducible output.
 
 **Status taxonomy:** `complete` (supported session, valid matched laps, usable observations); `limited` (correct battle, but a quality/interpretation limitation is explicit); `rejected` (unsupported session/format, missing/ambiguous official data, invalid deciding lap, insufficient calibration or missing telemetry). An application-facing structured reason and human-readable explanation are mandatory. Do not silently replace deciding laps with fastest overall laps or Q3 averages.
 
 **Scientific rules:** observed speed/throttle/brake-on-off/gear are separate from registration-dependent positions, derived acceleration and modeled timing. Exact official sector differences may be shown. Local sector-internal time differences stay unresolved unless an already approved method legitimately resolves them. M06 remains closed and K0 is **not** assumed adopted. Never present a derived speed-profile minimum as a surveyed geometric apex.
 
-## 4. Work packages in order
+## 4. One comprehensive implementation, with modular internals
 
-1. **Contract and pure tests.** Specify request/result and failure types. Create unit tests with synthetic provider metadata and telemetry objects before integration work.
-2. **M03 adapter.** Select A/B/C from the actual classified Q segment and map exact deciding-lap IDs and evidence into the request. Preserve ties, deletions, no-time and FIA-reference availability handling.
-3. **M04 adapter.** Load only the chosen pair and the independent calibration laps from the selected session. Preserve team exclusion, frozen sample treatment and source-matched corner markers. Reuse `analyse_pair` rather than duplicating the math.
-4. **Results and figures.** Export a reproducible manifest, a descriptive whole-lap overlay and readable corner/exit comparisons, using the existing plotting style. Every figure identifies its event, laps, units, data origin and limitations. Do not force 19 M06-style figures on every run; prioritize a few distinct useful graphs.
-5. **Cross-season tests.** Exercise representative qualifying sessions, formats and expected failure cases. Test reproducible results, missing channels, cache-only behavior, invalid selections, lack of calibration teams, segment interruptions, and no-time/tie situations.
-6. **Independent review and report.** Check original M03–M06 outputs and full regression suite; audit the numerical and scientific claims; document the supported domain, performance, limitations and reproducibility.
+Deliver the full M07 engine as **one coordinated engineering milestone**, not as a series of independently approved small prototypes. The team can implement and test modules in sequence, but each step contributes to the same final integrated backend. Baku is the regression baseline, **not** the final deliverable.
 
-Keep M07 implementation in a separate feature branch after the owner approves this plan. No changes to historical research files, saved figures or frozen protocols.
+1. **Orchestration and dependable contracts.** Create lean typed request/result structures and a callable engine plus CLI. A run may cover all three primary cutoff battles or one selected battle. Avoid unnecessary framework layers.
+2. **Multi-season classification and deciding-lap verification.** Reuse M03's rule-aware qualifying selection, including exact counted laps, deletions, ties, interruptions, unavailable data and status evidence. Use authoritative FIA checks where legitimately available and label incomplete corroboration. Support a documented range of years and formats, not every F1 season by assumption.
+3. **Complete telemetry pipeline.** Reuse M04's session acquisition, independently built calibration reference, source-matched corner markers, shared station, frozen-sample exclusions and zone definitions. Each battle's compared teams must be excluded from its reference. Reuse existing math rather than creating parallel estimators.
+4. **Full corner-by-corner analytical outputs.** For every supported battle, calculate observable entry approach and braking behavior; minimum speed and its derived location; throttle pickup and gearing; corner exit and the following straight. Include +50 m, +100 m and +200 m downstream summaries only when the following straight and sample coverage actually allow them. Mark missing or ambiguous events rather than interpolate unsupported facts. Preserve official sector gaps and scientifically unresolved local time allocations.
+5. **Research-quality figure and report generation.** Produce a useful consistent set of circuit-speed maps, a full-lap synchronized driver overlay, per-corner annotated panels, downstream speed traces, an overall comparison table, data quality/uncertainty diagnostics, and a plain-English scientific report. Figures need titles, labels, units, provenance, measured-versus-derived distinctions and limitations. Provide sufficiently many figures to cover every meaningful corner, without generating redundant graphs merely to reach a figure count. Export CSV, JSON and PNG, with a manifest and reproducibility metadata.
+6. **Cross-season generalization and failures.** Run the **whole** discovery-to-figures pipeline against deliberately different years, circuits, grids and drivers. Verify all three boundaries where data support them. Include synthetic failure cases for missing laps, missing telemetry, no valid calibration, unusual knockout formats, time ties, deleted laps and track-status concerns. Never silently downgrade to other laps.
+7. **Independent review and scientific closure package.** Apply the established Claude/Codex bounded review process to architecture, implementation, numerical claims and presentation. Run Ruff and full pytest; inspect every new public-facing research figure; check generated links and provenance; document differences from existing Baku outputs and reasons. Finish with a complete technical report, supported-domain statement and reproducibility instructions.
+
+**Implementation principle:** substantial, comprehensive code is welcome when each component serves the complete analysis. Keep packages cohesive and small enough to test. No monolithic script, speculative classes, duplicate mathematical algorithms, server infrastructure or frontend framework.
+
+Implement in a separate M07 feature branch only after reviewing the scoped plan and preserving the completed research history. The owner has approved comprehensive M07 direction, not uncontrolled changes to prior milestones. No changes to historical research files, saved figures or frozen protocols.
 
 ## 5. Proposed verification panel, not yet executed
 
@@ -74,18 +79,23 @@ Keep M07 implementation in a separate feature branch after the owner approves th
 
 Use the existing cache first. The proposed panel is not a claim that all sessions are already locally cached, fully supported, or scientifically comparable. The availability of season-specific regulations and FIA independent classifications must be reported rather than fabricated.
 
-## 6. M07 acceptance conditions
+## 6. M07 completion and acceptance conditions
 
-- For each accepted verification case, the same program entry point identifies the three real qualifying battles from the correct Q1/Q2/Q3 ranks and verifies both counted lap identities. It does not use Baku-specific saved CSVs as inputs.
-- For supported comparable battles with usable telemetry and calibration, it runs the existing corner descriptor pipeline and exports readable, correctly labeled figures/tables and run provenance without per-event code edits.
-- For unsupported or questionable battles it rejects the request or marks the limitation explicitly, with a test of that behavior.
-- Checks hold for the 20- and 22-car verification cases and at least two seasons. Keep 24-car support only where the sporting rule and actual session have been verified; do not promise all F1 history.
-- Both runner and analysis modules stay independently testable. Keep file outputs git-ignored, publish only reviewed derived artifacts if subsequently approved.
-- Existing M03, M04, M05 and M06 research outputs remain unchanged; full pytest and Ruff pass. Reproduce the known Baku case before and after integration and compare any numerical changes.
-- The final report defines what is genuinely supported, what was excluded, and what remains for M08/M09. A successful software run is not independent validation of precise local corner times.
+M07 closes only when the integrated backend, not merely its component functions, meets these conditions:
+
+- **Full primary-battle execution:** for each accepted supported session, one call can discover and analyze pole, Q3-cut and Q2-cut battles from the correct independent Q3/Q2/Q1 segment ranks, with exact counted-lap evidence. Per-battle execution also works. No Baku-specific saved CSV input is needed.
+- **Full corner coverage:** for each supported battle with adequate telemetry and calibration, produce an evidence-labelled circuit atlas and corner-by-corner entry, speed minimum, exit and following-straight comparisons. Automatically report excluded/ambiguous zones. Do not imply precise sector-internal time gain from merely plotting curves.
+- **Comprehensive visual deliverable:** produce readable full-lap overlays, actual circuit-based maps, corner-level views and downstream traces, quality diagnostics, structured summary tables and a human-readable report. Each figure has source, units, explanation and caveats. All data originate from the specified qualifying session, except clearly identified synthetic diagnostic tests.
+- **Cross-season reproducibility:** verify the full program on at least two seasons and different circuits, including 20- and 22-entrant formats, with Baku 2026 as the fixed regression baseline and other sessions as genuine generalization tests. Additional cases may be used when safely available. Record actual support rather than promising arbitrary historical coverage.
+- **Explicit unsupported-data outcomes:** return machine-readable `complete`, `limited`, or `rejected` statuses with precise reasons. Unit and integration tests cover format variants, missing/deleted deciding laps, red flags and segment interruptions, missing feeds, ties, calibration failures, and invalid selections.
+- **No historical regression:** reproduce Baku's previously accepted results or give a reviewed, test-supported reason for any difference. Preserve M03–M06 published results, methods and corrected records. Full pytest and Ruff pass.
+- **Documented engineering standard:** a coherent reusable codebase, CLI/API usage instructions, saved analysis tables, figure gallery, manifests, reproducibility notes and scientific limitations, independently reviewed and ready for future M08/M09 use.
+- **No premature UI or claims:** the engine runs without Streamlit or a website. M06's R0 remains unresolved, reserved validation remains sealed, and no exact corner-time or causal skill claims appear without defensible evidence.
+
+A single Baku demonstration, a working CLI alone, or a handful of example plots **does not count as M07 completion**. The multi-season integrated analysis and its verification package are the deliverable.
 
 ## 7. Explicit non-goals
 
 No web dashboard or public deployment (M10), no newly adopted timing model or release of protected validation (M08), no promise of exact corner-time allocation or causal driver skill (M09), no automatic P3 threshold without a separate decision, no unrestricted user-selected driver pairs, no general race/sprint sessions, and no unnecessary extra frameworks.
 
-**Planning checkpoint:** review this contract and panel, then authorize implementation as a separately scoped task. Keep the project small, readable and scientific.
+**Implementation checkpoint:** this revised scope is the owner's approved comprehensive engineering direction. Before coding, confirm the exact session/cache permissions and reviewed acceptance panel. Then implement the entire M07 backend as one coordinated milestone, with internal tests and independent review. Keep the architecture simple, the output comprehensive, and the science honest.
