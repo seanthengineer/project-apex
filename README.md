@@ -343,4 +343,22 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 
 *M06 measured cross-circuit reconstruction accuracy on 12 development circuits (item 5, development part); the independent part of item 5 remains open because M06 validation is blocked.* *M03 single-session battle discovery, the M04 corner atlas (item 7, first version) and the M05 repeated-lap analysis are complete. Cross-session ranking and items 5 and 8–10 remain planned and need separate authorization.*
 
+### Approved execution order after M06 (27 November 2026)
+
+This is a qualifying-only project about **decisive boundaries**, not unrestricted comparisons across the full grid. The three primary battles remain pole (Q3 P1 vs P2), Q3 advancement (last advancing vs first eliminated in Q2), and Q2 advancement (last advancing vs first eliminated in Q1). Positions must follow the regulations and classified field size for the session, not fixed P15/P16 assumptions. Additional near-pole comparisons such as P2 vs P3 require an explicit, documented supplemental selection rule. D-009 and the completed M01–M06 studies remain unchanged.
+
+| Milestone | Goal | Status |
+| --- | --- | --- |
+| **M07: Multi-Season Qualifying Comparison Backend** | Run battle discovery, exact deciding-lap identification, corner descriptors, data-quality checks and reproducible graphs/reports across supported years, events and qualifying sessions without modifying source code for each case. Keep interface work out of scope. | **Direction approved; design and implementation not yet started** |
+| **M08: Timing Integrity and Independent Validation** | Investigate the unresolved provider-label and timing-boundary issues raised by M06, then validate under a newly reviewed, pre-frozen protocol only if release conditions are met. M06 stays closed. | Planned, not authorized |
+| **M09: Advanced Corner Performance Analysis** | Refine corner entry, minimum speed, exit and following-straight comparisons. Investigate local time allocation or a Corner Influence Model only where accuracy supports the claim. | Planned, not authorized |
+| **M10: Interactive APEX Application** | After the backend is reliable, let a reader select season, Grand Prix qualifying session and a consequential battle, inspect corner maps and synchronized telemetry, and export the evidence-labelled comparison. | Planned, built last |
+
+**M07 scope and finish line.** Start with standard Grand Prix qualifying, not sprint or race sessions. Reuse `apex.qualifying`, `apex.corners`, and existing report/figure tools. Support only sporting formats and session data that can be verified, and return a clear reason when a session is unavailable or not comparable. Successful execution must identify the **actual decisive laps**, not silently swap in arbitrary fastest laps or full-session averages. Exercise several different years, circuits, entrants and drivers, with regression tests for earlier milestones. Produce real, clearly labelled graphs and tables without a UI. Separate observed telemetry, estimated station, unresolved timing and explanations. Do not assume that M06's development winner K0 has been adopted.
+
+**Engineering approach.** Complete and verify the backend before creating a public-facing or interactive interface. Prefer the smallest reusable code and tests that solve the problem. Preserve the source, figures, protocols, results, and corrections of M01–M06. Document unsupported historical qualifying formats and missing provider data; do not invent substitutes.
+
+The milestone numbering above follows execution order. The numbered checklist earlier in this section tracks broad research capabilities, not milestone IDs. This plan is recorded in [the decision log](docs/decision-log.md#d-010-backend-first-qualifying-roadmap-27-november-2026).
+
+
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**
