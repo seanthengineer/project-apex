@@ -46,9 +46,23 @@ TEAM_COLOURS: dict[int, dict[str, str]] = {
         "Aston Martin": "#229971",
         "Cadillac": "#909090",
     },
+    2025: {                         # see COLOUR_SOURCE_2025 (added for the M06 gallery)
+        "Red Bull Racing": "#3671C6",
+        "McLaren": "#FF8000",
+        "Ferrari": "#E80020",
+        "Mercedes": "#27F4D2",
+        "Racing Bulls": "#6692FF",
+        "Williams": "#64C4FF",
+        "Haas F1 Team": "#B6BABD",
+        "Alpine": "#0093CC",
+        "Aston Martin": "#229971",
+        "Kick Sauber": "#52E252",
+    },
 }
 COLOUR_SOURCE = ("Formula 1 live-timing TeamColour, 2026 Azerbaijan GP qualifying "
                  "(FastF1 session.results)")
+COLOUR_SOURCE_2025 = ("Formula 1 live-timing TeamColour, 2025 Japanese GP qualifying "
+                      "(FastF1 session.results)")
 
 MIN_DE_NORMAL = 15.0   # OKLab x100: below this, full-colour readers cannot separate the pair
 MIN_DE_CVD = 8.0       # OKLab x100 under each CVD simulation

@@ -1,0 +1,331 @@
+{
+ "primary_circuit_weighted_rms_ms": {
+  "A": 186.86,
+  "B": 160.19,
+  "D": 53.52,
+  "E-dist": 50.92,
+  "E-path": 47.78,
+  "E-time": 57.73,
+  "K0": 45.02,
+  "K1a": 45.02,
+  "K1b": 46.34,
+  "K1c": 55.0
+ },
+ "rfail": {
+  "laps_removed_all_failed": 0,
+  "circuits_all_failed": [],
+  "penalty_ms": {
+   "Baku": 624.5284034421275,
+   "Suzuka": 238.7784477032255
+  },
+  "circuits_removed": [],
+  "failures": {}
+ },
+ "paired_vs_D": {
+  "A": {
+   "diff": 133.34694491775977,
+   "lo": 107.54004122310833,
+   "hi": 159.15384861241122,
+   "k": 2,
+   "per_circuit": {
+    "Baku": 159.15,
+    "Suzuka": 107.54
+   },
+   "loco_mean_without": {
+    "Baku": 107.54004122310833,
+    "Suzuka": 159.15384861241122
+   }
+  },
+  "B": {
+   "diff": 106.67390332149748,
+   "lo": 86.2009632745929,
+   "hi": 127.14684336840205,
+   "k": 2,
+   "per_circuit": {
+    "Baku": 127.15,
+    "Suzuka": 86.2
+   },
+   "loco_mean_without": {
+    "Baku": 86.2009632745929,
+    "Suzuka": 127.14684336840205
+   }
+  },
+  "E-dist": {
+   "diff": -2.598486504740414,
+   "lo": -8.174703402532401,
+   "hi": 2.977730393051573,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -8.17,
+    "Suzuka": 2.98
+   },
+   "loco_mean_without": {
+    "Baku": 2.977730393051573,
+    "Suzuka": -8.174703402532401
+   }
+  },
+  "E-path": {
+   "diff": -5.735729372553607,
+   "lo": -10.117354928145538,
+   "hi": -1.3541038169616755,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -1.35,
+    "Suzuka": -10.12
+   },
+   "loco_mean_without": {
+    "Baku": -10.117354928145538,
+    "Suzuka": -1.3541038169616755
+   }
+  },
+  "E-time": {
+   "diff": 4.215241219816441,
+   "lo": 2.815751306632876,
+   "hi": 5.6147311330000065,
+   "k": 2,
+   "per_circuit": {
+    "Baku": 5.61,
+    "Suzuka": 2.82
+   },
+   "loco_mean_without": {
+    "Baku": 2.815751306632876,
+    "Suzuka": 5.6147311330000065
+   }
+  },
+  "K0": {
+   "diff": -8.491653227826475,
+   "lo": -9.083513270720537,
+   "hi": -7.899793184932413,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -9.08,
+    "Suzuka": -7.9
+   },
+   "loco_mean_without": {
+    "Baku": -7.899793184932413,
+    "Suzuka": -9.083513270720537
+   }
+  },
+  "K1a": {
+   "diff": -8.49165322782579,
+   "lo": -9.083513270720537,
+   "hi": -7.899793184931042,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -9.08,
+    "Suzuka": -7.9
+   },
+   "loco_mean_without": {
+    "Baku": -7.899793184931042,
+    "Suzuka": -9.083513270720537
+   }
+  },
+  "K1b": {
+   "diff": -7.1768883950300975,
+   "lo": -9.380650937806791,
+   "hi": -4.973125852253403,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -4.97,
+    "Suzuka": -9.38
+   },
+   "loco_mean_without": {
+    "Baku": -9.380650937806791,
+    "Suzuka": -4.973125852253403
+   }
+  },
+  "K1c": {
+   "diff": 1.4876435059885509,
+   "lo": -3.183220867432567,
+   "hi": 6.158507879409669,
+   "k": 2,
+   "per_circuit": {
+    "Baku": -3.18,
+    "Suzuka": 6.16
+   },
+   "loco_mean_without": {
+    "Baku": 6.158507879409669,
+    "Suzuka": -3.183220867432567
+   }
+  }
+ },
+ "within_session_driver_boot": {
+  "2025_Japanese_Grand_Prix_Q|K0-D": {
+   "diff": -7.899793184932406,
+   "lo": -13.863044584743253,
+   "hi": -2.8144787642686646
+  },
+  "2025_Japanese_Grand_Prix_Q|K1b-D": {
+   "diff": -9.380650937806784,
+   "lo": -14.205131093451604,
+   "hi": -4.795905365798174
+  },
+  "2025_Japanese_Grand_Prix_Q|K1c-D": {
+   "diff": 6.158507879409662,
+   "lo": -0.23843273636767143,
+   "hi": 12.243290267986339
+  },
+  "2025_Japanese_Grand_Prix_Q|E-path-D": {
+   "diff": -10.117354928145545,
+   "lo": -14.481384144652699,
+   "hi": -5.73627285926629
+  },
+  "2025_Japanese_Grand_Prix_Q|E-dist-D": {
+   "diff": 2.97773039305158,
+   "lo": -1.7615047071095145,
+   "hi": 7.73122135094581
+  },
+  "2025_Japanese_Grand_Prix_Q|B-D": {
+   "diff": 86.20096327459287,
+   "lo": 75.6112497417913,
+   "hi": 97.02304230836009
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K0-D": {
+   "diff": -9.083513270720537,
+   "lo": -13.539277924598395,
+   "hi": -5.657947627766271
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K1b-D": {
+   "diff": -4.973125852253396,
+   "lo": -7.5144047623340064,
+   "hi": -2.454835152331
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K1c-D": {
+   "diff": -3.183220867432574,
+   "lo": -8.34928446321583,
+   "hi": 1.0362255529312872
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-path-D": {
+   "diff": -1.3541038169616755,
+   "lo": -27.9580118978725,
+   "hi": 34.76721572474105
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-dist-D": {
+   "diff": -8.174703402532408,
+   "lo": -30.774324842751035,
+   "hi": 24.42648635713149
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|B-D": {
+   "diff": 127.14684336840205,
+   "lo": 113.58825564409317,
+   "hi": 140.5142319656831
+  }
+ },
+ "r_adopt": {
+  "2025_Japanese_Grand_Prix_Q": {
+   "choice": "K1b",
+   "rms_choice": 33.44578394235741,
+   "rms_D": 42.8264348801642,
+   "gain_ms": 9.380650937806791,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 55.120212340266484,
+   "rms_D": 64.20372561098702,
+   "gain_ms": 9.083513270720537,
+   "failures_ok": true,
+   "passed": true
+  }
+ },
+ "r_canary": {
+  "2025_Japanese_Grand_Prix_Q|D": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2025_Japanese_Grand_Prix_Q|E-dist": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 0.67,
+   "passed": false
+  },
+  "2025_Japanese_Grand_Prix_Q|E-path": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 0.845,
+   "passed": false
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|D": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-dist": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 0.5384615384615384,
+   "passed": false
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-path": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 0.9822485207100592,
+   "passed": false
+  }
+ },
+ "r_mech": {
+  "2025_Japanese_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.21871654571601673,
+   "M1_pass": false,
+   "M2_slope": 0.5743269068541506,
+   "M2_lo": 0.467012218882732,
+   "M2_hi": 0.8316026370341277,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 8,
+   "M3_slope": -2.2031058658330323,
+   "M3_lo": -5.657587705542833,
+   "M3_hi": 0.2188651981110593,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 100,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.022511730884311465,
+   "M1_pass": false,
+   "M2_slope": 0.6073132933145602,
+   "M2_lo": 0.39594199196184315,
+   "M2_hi": 0.8273649533810393,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 338,
+   "M3_slope": 1.53420987234823,
+   "M3_lo": 1.1652723851077031,
+   "M3_hi": 1.9333723681042934,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 169,
+   "n_drivers": 22,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  }
+ },
+ "r_mech_overall": "not supported",
+ "cohort": {
+  "2025_Japanese_Grand_Prix_Q": {
+   "laps": 292,
+   "label_available": 186,
+   "pred_eligible": 100,
+   "cohort": 100,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "laps": 373,
+   "label_available": 304,
+   "pred_eligible": 169,
+   "cohort": 169,
+   "drivers": 22,
+   "teams": 11
+  }
+ }
+}

@@ -1,0 +1,61 @@
+{
+ "tag": "2020_Sakhir_Grand_Prix_Q",
+ "meta": {
+  "year": 2020,
+  "event": "Sakhir Grand Prix",
+  "location": "Sakhir",
+  "country": "Bahrain",
+  "round": 16,
+  "date": "2020-12-06",
+  "format": "conventional",
+  "role": "development",
+  "session": "Q",
+  "fastf1_version": "3.9.2",
+  "messages_loaded": true
+ },
+ "git": {
+  "commit": "e50398b84134df96f7bb9e62261144852ae26de1",
+  "branch": "feat/m06-cross-circuit",
+  "dirty_files": 19
+ },
+ "python": "3.13.17",
+ "numpy": "2.5.4",
+ "pandas": "2.3.3",
+ "config": "MethodEConfig(lam_c=10000000.0, lam_t=1000.0, lam_pos=0.01, s_g=1.0, s_tau=0.033, s_anchor=0.001, lag=0.09, u_step=5.0, t_step=0.05, dt=0.01, window=100.0, domain='distance', compute_cov=False, path_model=True, s_n=3.0, ell_n=50.0, lam_n=10000.0)",
+ "config_sha256": "4a794e064d5c65400a0c0dfed3fc5c8599ef95b46b0f85ae9dc3996c8e19856d",
+ "configuration_id": "Sakhir|Sakhir Grand Prix|2020",
+ "fold_reference_defaults": "build_session_reference(n_iter=2, step=2.5, lam=200)",
+ "cleaning": "M05 amendment D1 (unreliable_samples + suspect fixed point)",
+ "banded_solver": true,
+ "masks": [
+  "sf",
+  "s1w",
+  "s2w",
+  "all"
+ ],
+ "seeds": [
+  20261126,
+  7
+ ],
+ "cohort": 145,
+ "folds_file": "folds_ffb313c8ea9a.pkl",
+ "quality_gates": {
+  "cohort_laps": 145,
+  "cohort_teams": 10,
+  "interior_times_frac": 1.0,
+  "median_pos_cadence_s": 0.22000000000002728,
+  "wet_frac": 0.0,
+  "removed_samples_total": 139,
+  "passed": true
+ },
+ "checks": {
+  "banded_max_station_diff_m": 3.9217411540448666e-09,
+  "banded_max_duration_diff_ms_C_D": 2.8421709430404007e-08,
+  "banded_laps_checked": 10,
+  "perturb_same_cohort": true,
+  "perturb_same_raw": true,
+  "perturb_same_scores": true,
+  "perturb_laps_scored": 15
+ },
+ "runtime_s": 638
+}

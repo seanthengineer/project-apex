@@ -1,0 +1,139 @@
+{
+ "2025_Japanese_Grand_Prix_Q|E-path": {
+  "frozen": {
+   "events": 200,
+   "within_1ms": 0.845,
+   "median_abs": 0.45285673240869073,
+   "max_abs": 1.801650529159815,
+   "failures": 0
+  },
+  "s1e4": {
+   "events": 200,
+   "within_1ms": 1.0,
+   "median_abs": 0.004637336758150923,
+   "max_abs": 0.018375477338850033,
+   "failures": 0
+  },
+  "s1e5": {
+   "events": 200,
+   "within_1ms": 1.0,
+   "median_abs": 5.306048933562124e-05,
+   "max_abs": 0.0013387516446528025,
+   "failures": 0
+  },
+  "negative_control": {
+   "events": 200,
+   "within_1ms": 0.0,
+   "median_abs": 4.999971398774505,
+   "max_abs": 5.001926693694259,
+   "failures": 0
+  },
+  "stiff_pass": true,
+  "monotone": true,
+  "control_fails": true,
+  "verified": true
+ },
+ "2025_Japanese_Grand_Prix_Q|E-dist": {
+  "frozen": {
+   "events": 200,
+   "within_1ms": 0.67,
+   "median_abs": 0.7497175827211322,
+   "max_abs": 4.90916147509779,
+   "failures": 0
+  },
+  "s1e4": {
+   "events": 200,
+   "within_1ms": 1.0,
+   "median_abs": 0.007811809041413653,
+   "max_abs": 0.05078940171188151,
+   "failures": 0
+  },
+  "s1e5": {
+   "events": 200,
+   "within_1ms": 1.0,
+   "median_abs": 8.542428986402228e-05,
+   "max_abs": 0.001300550593441585,
+   "failures": 0
+  },
+  "negative_control": {
+   "events": 200,
+   "within_1ms": 0.0,
+   "median_abs": 4.999988851068338,
+   "max_abs": 5.001690795324976,
+   "failures": 0
+  },
+  "stiff_pass": true,
+  "monotone": true,
+  "control_fails": true,
+  "verified": true
+ },
+ "2026_Azerbaijan_Grand_Prix_Q|E-path": {
+  "frozen": {
+   "events": 338,
+   "within_1ms": 0.9822485207100592,
+   "median_abs": 0.24592987529103993,
+   "max_abs": 4.807212620789869,
+   "failures": 0
+  },
+  "s1e4": {
+   "events": 338,
+   "within_1ms": 1.0,
+   "median_abs": 0.002528825461922679,
+   "max_abs": 0.04849329957323789,
+   "failures": 0
+  },
+  "s1e5": {
+   "events": 338,
+   "within_1ms": 1.0,
+   "median_abs": 2.7111127565149218e-05,
+   "max_abs": 0.011542714673851151,
+   "failures": 0
+  },
+  "negative_control": {
+   "events": 338,
+   "within_1ms": 0.0,
+   "median_abs": 5.000007339958756,
+   "max_abs": 5.019623487214631,
+   "failures": 0
+  },
+  "stiff_pass": true,
+  "monotone": true,
+  "control_fails": true,
+  "verified": true
+ },
+ "2026_Azerbaijan_Grand_Prix_Q|E-dist": {
+  "frozen": {
+   "events": 338,
+   "within_1ms": 0.5384615384615384,
+   "median_abs": 0.9151538479272858,
+   "max_abs": 11.359827822161606,
+   "failures": 0
+  },
+  "s1e4": {
+   "events": 338,
+   "within_1ms": 1.0,
+   "median_abs": 0.009363818890051334,
+   "max_abs": 0.11621459088928532,
+   "failures": 0
+  },
+  "s1e5": {
+   "events": 338,
+   "within_1ms": 1.0,
+   "median_abs": 0.00010057351573777851,
+   "max_abs": 0.002331471478100866,
+   "failures": 0
+  },
+  "negative_control": {
+   "events": 338,
+   "within_1ms": 0.0,
+   "median_abs": 5.00008273070307,
+   "max_abs": 5.002460274226905,
+   "failures": 0
+  },
+  "stiff_pass": true,
+  "monotone": true,
+  "control_fails": true,
+  "verified": true
+ },
+ "harness_verified_all": true
+}

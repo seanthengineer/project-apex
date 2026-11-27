@@ -1,0 +1,241 @@
+{
+ "2025_Japanese_Grand_Prix_Q": {
+  "fail_rows": 0,
+  "rows": 24000,
+  "incomplete_sessions": 0,
+  "missing_settings": [],
+  "recovery": {
+   "-50": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 8.0328529492133,
+    "frac_correct_sign": 1.0,
+    "passed": true
+   },
+   "-25": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 7.515882520339003,
+    "frac_correct_sign": 0.99,
+    "passed": true
+   },
+   "+25": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 8.652013890322266,
+    "frac_correct_sign": 0.965,
+    "passed": true
+   },
+   "+50": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 8.729638350800286,
+    "frac_correct_sign": 1.0,
+    "passed": true
+   }
+  },
+  "stress_mixed_sign": {
+   "median_abs_err_ms": 25.352442062921654,
+   "frac_correct_sign": 0.985,
+   "median_abs_err_after_session_median_ms": 31.12348572789081
+  },
+  "mech_by_setting": {
+   "G-lag 0.05": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.6162596003827174,
+    "median_slope": -0.043102950990635415
+   },
+   "G-line 1": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.5184522082401167,
+    "median_slope": 0.030784118082734284
+   },
+   "G-metre 1": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.27526388394127177,
+    "median_slope": 0.282326368213382
+   },
+   "G-metre 2": {
+    "supported": 1,
+    "of": 20,
+    "median_M1": 0.15125589184495802,
+    "median_slope": 0.6058704538668334
+   },
+   "G-mix 1": {
+    "supported": 10,
+    "of": 20,
+    "median_M1": 0.332009135319316,
+    "median_slope": 0.6859650152260108
+   },
+   "G-path 3": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.5199696926159862,
+    "median_slope": 0.02710636569468611
+   },
+   "G-shift -50": {
+    "supported": 20,
+    "of": 20,
+    "median_M1": 0.6192914495442432,
+    "median_slope": 0.8710947535853268
+   },
+   "G-shift -25": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": 0.14630758610685524,
+    "median_slope": 0.6167523255146121
+   },
+   "G-shift 0": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.5698203162626471,
+    "median_slope": -0.021071911003496705
+   },
+   "G-shift 25": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": 0.06782915953634089,
+    "median_slope": 0.5449088455355935
+   },
+   "G-shift 50": {
+    "supported": 20,
+    "of": 20,
+    "median_M1": 0.6055714494484064,
+    "median_slope": 0.8354141856885002
+   },
+   "G-shift-mixed 50": {
+    "supported": 20,
+    "of": 20,
+    "median_M1": 0.8728354660941138,
+    "median_slope": 0.9614014832479401
+   }
+  },
+  "false_positive_pass": true,
+  "recovery_missing_amplitudes": [],
+  "recovery_complete": true,
+  "recovery_pass": true
+ },
+ "2026_Azerbaijan_Grand_Prix_Q": {
+  "fail_rows": 0,
+  "rows": 24000,
+  "incomplete_sessions": 0,
+  "missing_settings": [],
+  "recovery": {
+   "-50": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 7.960291380520342,
+    "frac_correct_sign": 1.0,
+    "passed": true
+   },
+   "-25": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 7.327460833332438,
+    "frac_correct_sign": 0.9733333333333334,
+    "passed": true
+   },
+   "+25": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 7.855923550488592,
+    "frac_correct_sign": 0.97,
+    "passed": true
+   },
+   "+50": {
+    "n": 600,
+    "n_affected_all": 600,
+    "median_abs_err_ms": 8.7432048902342,
+    "frac_correct_sign": 1.0,
+    "passed": true
+   }
+  },
+  "stress_mixed_sign": {
+   "median_abs_err_ms": 24.476328541282935,
+   "frac_correct_sign": 0.985,
+   "median_abs_err_after_session_median_ms": 30.050199169305095
+  },
+  "mech_by_setting": {
+   "G-lag 0.05": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.7970458186722976,
+    "median_slope": 0.0326908615201474
+   },
+   "G-line 1": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.8817347715792393,
+    "median_slope": -0.053786855269033124
+   },
+   "G-metre 1": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.36088782619533233,
+    "median_slope": 0.34157252330329096
+   },
+   "G-metre 2": {
+    "supported": 4,
+    "of": 20,
+    "median_M1": 0.11738649576443211,
+    "median_slope": 0.9640936672564979
+   },
+   "G-mix 1": {
+    "supported": 10,
+    "of": 20,
+    "median_M1": 0.22036342479886656,
+    "median_slope": 0.7909694520731493
+   },
+   "G-path 3": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.8957488822082739,
+    "median_slope": -0.051136597387343705
+   },
+   "G-shift -50": {
+    "supported": 19,
+    "of": 20,
+    "median_M1": 0.4511483498741337,
+    "median_slope": 0.8179016953178863
+   },
+   "G-shift -25": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.19620088625656595,
+    "median_slope": 0.5492298938297777
+   },
+   "G-shift 0": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.8566128920085705,
+    "median_slope": -0.014780178813099247
+   },
+   "G-shift 25": {
+    "supported": 0,
+    "of": 20,
+    "median_M1": -0.17419794426472246,
+    "median_slope": 0.6002496728354372
+   },
+   "G-shift 50": {
+    "supported": 19,
+    "of": 20,
+    "median_M1": 0.4128577818150482,
+    "median_slope": 0.8077652788637844
+   },
+   "G-shift-mixed 50": {
+    "supported": 20,
+    "of": 20,
+    "median_M1": 0.8073118113951645,
+    "median_slope": 0.9503100268301987
+   }
+  },
+  "false_positive_pass": false,
+  "recovery_missing_amplitudes": [],
+  "recovery_complete": true,
+  "recovery_pass": true
+ },
+ "R_E2_passed": false
+}

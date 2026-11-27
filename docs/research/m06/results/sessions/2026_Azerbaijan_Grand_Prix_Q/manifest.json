@@ -1,0 +1,117 @@
+{
+ "tag": "2026_Azerbaijan_Grand_Prix_Q",
+ "meta": {
+  "year": 2026,
+  "event": "Azerbaijan Grand Prix",
+  "location": "Baku",
+  "country": "Azerbaijan",
+  "round": 15,
+  "date": "2026-09-26",
+  "format": "conventional",
+  "role": "development",
+  "session": "Q",
+  "fastf1_version": "3.9.2",
+  "messages_loaded": true
+ },
+ "git": {
+  "commit": "e50398b84134df96f7bb9e62261144852ae26de1",
+  "branch": "feat/m06-cross-circuit",
+  "dirty_files": 16
+ },
+ "python": "3.13.17",
+ "numpy": "2.5.4",
+ "pandas": "2.3.3",
+ "config": "MethodEConfig(lam_c=10000000.0, lam_t=1000.0, lam_pos=0.01, s_g=1.0, s_tau=0.033, s_anchor=0.001, lag=0.09, u_step=5.0, t_step=0.05, dt=0.01, window=100.0, domain='distance', compute_cov=False, path_model=True, s_n=3.0, ell_n=50.0, lam_n=10000.0)",
+ "config_sha256": "4a794e064d5c65400a0c0dfed3fc5c8599ef95b46b0f85ae9dc3996c8e19856d",
+ "configuration_id": "Baku|Azerbaijan Grand Prix|2026",
+ "fold_reference_defaults": "build_session_reference(n_iter=2, step=2.5, lam=200)",
+ "cleaning": "M05 amendment D1 (unreliable_samples + suspect fixed point)",
+ "banded_solver": true,
+ "masks": [
+  "sf",
+  "s1w",
+  "s2w",
+  "all"
+ ],
+ "seeds": [
+  20261126,
+  7
+ ],
+ "cohort": 169,
+ "folds_file": "folds_0f973b5cb5e5.pkl",
+ "quality_gates": {
+  "cohort_laps": 169,
+  "cohort_teams": 11,
+  "interior_times_frac": 1.0,
+  "median_pos_cadence_s": 0.24000000000023647,
+  "wet_frac": 0.0,
+  "removed_samples_total": 958,
+  "passed": true
+ },
+ "checks": {
+  "banded_max_station_diff_m": 8.591996447648853e-09,
+  "banded_max_duration_diff_ms_C_D": 8.185452315956354e-08,
+  "banded_laps_checked": 10,
+  "perturb_same_cohort": true,
+  "perturb_same_raw": true,
+  "perturb_same_scores": true,
+  "perturb_laps_scored": 15,
+  "offset_test_rms_duration_change_ms": {
+   "D|-50": 14.583,
+   "D|-20": 5.801,
+   "D|+20": 5.749,
+   "D|+50": 14.234,
+   "E-path|-20": 0.014,
+   "E-path|+20": 0.014,
+   "K0|-50": 0.0,
+   "K0|-20": 0.0,
+   "K0|+20": 0.0,
+   "K0|+50": 0.0,
+   "K1b|-50": 14.357,
+   "K1b|-20": 5.717,
+   "K1b|+20": 5.63,
+   "K1b|+50": 13.922,
+   "K1c|-50": 0.057,
+   "K1c|-20": 0.015,
+   "K1c|+20": 0.028,
+   "K1c|+50": 0.067
+  },
+  "boundary_test": {
+   "cohort": {
+    "-20": {
+     "cohort": 169,
+     "lost": 0,
+     "gained": 0
+    },
+    "+20": {
+     "cohort": 169,
+     "lost": 0,
+     "gained": 0
+    }
+   },
+   "rms_duration_change_ms": {
+    "D|-20": 5.861,
+    "D|+20": 5.807,
+    "K0|-20": 0.026,
+    "K0|+20": 0.022,
+    "K1b|-20": 5.703,
+    "K1b|+20": 5.627
+   },
+   "rms_by_version": {
+    "-20|base|D": 64.2,
+    "-20|base|K0": 55.12,
+    "-20|base|K1b": 59.23,
+    "-20|shifted|D": 61.25,
+    "-20|shifted|K0": 55.12,
+    "-20|shifted|K1b": 56.23,
+    "+20|base|D": 64.2,
+    "+20|base|K0": 55.12,
+    "+20|base|K1b": 59.23,
+    "+20|shifted|D": 67.38,
+    "+20|shifted|K0": 55.12,
+    "+20|shifted|K1b": 62.38
+   }
+  }
+ },
+ "runtime_s": 1802
+}

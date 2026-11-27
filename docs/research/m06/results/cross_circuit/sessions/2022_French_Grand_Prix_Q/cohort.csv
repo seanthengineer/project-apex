@@ -1,0 +1,263 @@
+driver,lap_number,label_available,label_reason,pred_eligible,pred_reason,removed_samples,team,cohort,part,compound,lap_time
+LEC,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,174.808
+LEC,2,True,,True,,0,Ferrari,True,Q1,SOFT,91.727
+LEC,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Ferrari,False,Q1,SOFT,
+LEC,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Ferrari,False,Q1,SOFT,
+LEC,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q1,SOFT,
+LEC,6,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,SOFT,155.89
+LEC,7,True,,True,,12,Ferrari,True,Q2,SOFT,92.587
+LEC,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,SOFT,
+LEC,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,SOFT,
+LEC,10,True,,True,,6,Ferrari,True,Q2,SOFT,91.216
+LEC,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,SOFT,
+LEC,12,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,196.141
+LEC,13,True,,True,,6,Ferrari,True,Q3,SOFT,91.209
+LEC,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q3,SOFT,
+LEC,15,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,
+LEC,16,True,,True,,3,Ferrari,True,Q3,SOFT,90.872
+LEC,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q3,SOFT,
+VER,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,142.755
+VER,2,True,,True,,6,Red Bull Racing,True,Q1,SOFT,91.891
+VER,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q1,SOFT,
+VER,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,
+VER,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q1,SOFT,
+VER,6,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,158.737
+VER,7,True,,True,,0,Red Bull Racing,True,Q2,SOFT,91.99
+VER,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+VER,9,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,200.092
+VER,10,True,,True,,3,Red Bull Racing,True,Q3,SOFT,91.217
+VER,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q3,SOFT,
+VER,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,
+VER,13,True,,True,,6,Red Bull Racing,True,Q3,SOFT,91.176
+VER,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q3,SOFT,
+PER,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,173.35
+PER,2,True,,True,,3,Red Bull Racing,True,Q1,SOFT,92.354
+PER,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Red Bull Racing,False,Q1,SOFT,
+PER,4,False,missing interior time,False,not IsAccurate,0,Red Bull Racing,False,Q1,SOFT,149.814
+PER,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q1,SOFT,
+PER,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q1,SOFT,
+PER,7,True,,True,,13,Red Bull Racing,True,Q1,SOFT,92.887
+PER,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q1,SOFT,
+PER,9,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,155.957
+PER,10,True,,True,,6,Red Bull Racing,True,Q2,SOFT,92.12
+PER,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+PER,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q2,SOFT,
+PER,13,True,,True,,2,Red Bull Racing,True,Q2,SOFT,92.245
+PER,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q2,SOFT,
+PER,15,True,,False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,179.45
+PER,16,True,,True,,4,Red Bull Racing,True,Q3,SOFT,91.64
+PER,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Red Bull Racing,False,Q3,SOFT,
+PER,18,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,
+PER,19,True,,True,,6,Red Bull Racing,True,Q3,SOFT,91.335
+PER,20,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Red Bull Racing,False,Q3,SOFT,
+HAM,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,149.668
+HAM,2,True,,True,,10,Mercedes,True,Q1,SOFT,93.041
+HAM,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+HAM,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,
+HAM,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+HAM,6,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,SOFT,143.659
+HAM,7,True,,True,,14,Mercedes,True,Q2,SOFT,93.329
+HAM,8,True,,True,,3,Mercedes,True,Q2,SOFT,140.096
+HAM,9,True,,True,,11,Mercedes,True,Q2,SOFT,93.245
+HAM,10,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,SOFT,
+HAM,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,SOFT,
+HAM,12,True,,True,,10,Mercedes,True,Q2,SOFT,92.274
+HAM,13,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,SOFT,
+HAM,14,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,152.323
+HAM,15,True,,True,,11,Mercedes,True,Q3,SOFT,92.44
+HAM,16,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+HAM,17,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,139.752
+HAM,18,True,,True,,15,Mercedes,True,Q3,SOFT,91.765
+HAM,19,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,
+NOR,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,139.806
+NOR,2,True,,True,,0,McLaren,True,Q1,SOFT,92.672
+NOR,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q1,SOFT,
+NOR,4,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,138.975
+NOR,5,True,,True,,0,McLaren,True,Q2,SOFT,92.777
+NOR,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+NOR,7,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,140.772
+NOR,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+NOR,9,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q3,SOFT,146.782
+NOR,10,True,,True,,9,McLaren,True,Q3,SOFT,92.669
+NOR,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q3,SOFT,
+NOR,12,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q3,SOFT,138.724
+NOR,13,True,,True,,3,McLaren,True,Q3,SOFT,92.032
+NOR,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,McLaren,False,Q3,SOFT,
+RUS,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,153.54
+RUS,2,True,,True,,6,Mercedes,True,Q1,SOFT,93.178
+RUS,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+RUS,4,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q1,SOFT,
+RUS,5,True,,True,,12,Mercedes,True,Q1,SOFT,93.109
+RUS,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q1,SOFT,
+RUS,7,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,SOFT,143.874
+RUS,8,True,,True,,9,Mercedes,True,Q2,SOFT,93.652
+RUS,9,True,,True,,6,Mercedes,True,Q2,SOFT,141.757
+RUS,10,True,,True,,10,Mercedes,True,Q2,SOFT,93.619
+RUS,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,SOFT,
+RUS,12,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q2,SOFT,141.572
+RUS,13,True,,True,,21,Mercedes,True,Q2,SOFT,92.633
+RUS,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q2,SOFT,
+RUS,15,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,157.237
+RUS,16,True,,True,,13,Mercedes,True,Q3,SOFT,92.416
+RUS,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Mercedes,False,Q3,SOFT,
+RUS,18,True,,False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,143.291
+RUS,19,True,,True,,23,Mercedes,True,Q3,SOFT,92.131
+RUS,20,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Mercedes,False,Q3,SOFT,
+ALO,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q1,SOFT,147.199
+ALO,2,True,,True,,6,Alpine,True,Q1,SOFT,92.819
+ALO,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q1,SOFT,
+ALO,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q1,SOFT,
+ALO,5,True,,False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q1,SOFT,
+ALO,6,True,,False,not IsAccurate; pit in/out lap,0,Alpine,False,Q2,SOFT,146.953
+ALO,7,True,,True,,3,Alpine,True,Q2,SOFT,93.156
+ALO,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q2,SOFT,
+ALO,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q2,SOFT,
+ALO,10,True,,True,,3,Alpine,True,Q2,SOFT,92.631
+ALO,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q2,SOFT,
+ALO,12,True,,False,not IsAccurate; pit in/out lap,0,Alpine,False,Q3,SOFT,169.063
+ALO,13,True,,True,,6,Alpine,True,Q3,SOFT,93.447
+ALO,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q3,SOFT,
+ALO,15,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q3,SOFT,
+ALO,16,True,,True,,3,Alpine,True,Q3,SOFT,92.552
+ALO,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q3,SOFT,
+TSU,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,178.19
+TSU,2,True,,True,,15,AlphaTauri,True,Q1,SOFT,93.472
+TSU,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,AlphaTauri,False,Q1,SOFT,
+TSU,4,True,,True,,3,AlphaTauri,True,Q1,SOFT,93.394
+TSU,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q1,SOFT,
+TSU,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,
+TSU,7,True,,False,deleted,0,AlphaTauri,False,Q1,SOFT,93.739
+TSU,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q1,SOFT,
+TSU,9,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,147.55
+TSU,10,True,,True,,6,AlphaTauri,True,Q2,SOFT,94.038
+TSU,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+TSU,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q2,SOFT,
+TSU,13,True,,True,,4,AlphaTauri,True,Q2,SOFT,92.836
+TSU,14,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q2,SOFT,
+TSU,15,True,,False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,SOFT,169.551
+TSU,16,True,,True,,3,AlphaTauri,True,Q3,SOFT,93.639
+TSU,17,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q3,SOFT,
+TSU,18,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,SOFT,
+TSU,19,True,,True,,4,AlphaTauri,True,Q3,SOFT,92.78
+TSU,20,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q3,SOFT,
+SAI,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q1,SOFT,
+SAI,2,True,,True,,5,Ferrari,True,Q1,SOFT,92.297
+SAI,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q1,SOFT,
+SAI,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q2,SOFT,
+SAI,5,True,,True,,6,Ferrari,True,Q2,SOFT,91.081
+SAI,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q2,SOFT,
+SAI,7,True,,False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,194.874
+SAI,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Ferrari,False,Q3,SOFT,
+SAI,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,
+SAI,10,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Ferrari,False,Q3,SOFT,
+MAG,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap; no position sample within 0.75 s of start/finish,0,Haas F1 Team,False,Q1,SOFT,
+MAG,2,True,,True,,6,Haas F1 Team,True,Q1,SOFT,92.756
+MAG,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+MAG,4,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q2,SOFT,154.041
+MAG,5,True,,True,,5,Haas F1 Team,True,Q2,SOFT,93.111
+MAG,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q2,SOFT,
+MAG,7,True,,False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q2,SOFT,144.235
+MAG,8,True,,True,,15,Haas F1 Team,True,Q2,SOFT,92.649
+MAG,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q2,SOFT,
+RIC,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,132.814
+RIC,2,True,,True,,3,McLaren,True,Q1,SOFT,93.404
+RIC,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q1,SOFT,
+RIC,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,McLaren,False,Q1,SOFT,
+RIC,5,True,,False,deleted,0,McLaren,False,Q1,SOFT,93.41
+RIC,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q1,SOFT,
+RIC,7,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,143.233
+RIC,8,True,,True,,6,McLaren,True,Q2,SOFT,93.133
+RIC,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,McLaren,False,Q2,SOFT,
+RIC,10,True,,False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,145.328
+RIC,11,True,,True,,3,McLaren,True,Q2,SOFT,92.922
+RIC,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,McLaren,False,Q2,SOFT,
+OCO,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q1,SOFT,154.437
+OCO,2,True,,True,,12,Alpine,True,Q1,SOFT,93.346
+OCO,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q1,SOFT,
+OCO,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q1,SOFT,
+OCO,5,True,,True,,7,Alpine,True,Q1,SOFT,93.469
+OCO,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q1,SOFT,
+OCO,7,True,,False,not IsAccurate; pit in/out lap,0,Alpine,False,Q2,SOFT,143.854
+OCO,8,True,,True,,5,Alpine,True,Q2,SOFT,93.705
+OCO,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alpine,False,Q2,SOFT,
+OCO,10,True,,False,not IsAccurate; pit in/out lap,0,Alpine,False,Q2,SOFT,144.477
+OCO,11,True,,True,,0,Alpine,True,Q2,SOFT,93.048
+OCO,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alpine,False,Q2,SOFT,
+BOT,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q1,SOFT,149.392
+BOT,2,True,,True,,3,Alfa Romeo,True,Q1,SOFT,93.034
+BOT,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Alfa Romeo,False,Q1,SOFT,
+BOT,4,True,,True,,3,Alfa Romeo,True,Q1,SOFT,93.77
+BOT,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo,False,Q1,SOFT,
+BOT,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q1,SOFT,
+BOT,7,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo,False,Q1,SOFT,
+BOT,8,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q2,SOFT,155.34
+BOT,9,True,,True,,9,Alfa Romeo,True,Q2,SOFT,93.531
+BOT,10,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo,False,Q2,SOFT,
+BOT,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q2,SOFT,
+BOT,12,True,,True,,0,Alfa Romeo,True,Q2,SOFT,93.052
+BOT,13,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q2,SOFT,
+VET,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q1,SOFT,169.532
+VET,2,True,,True,,3,Aston Martin,True,Q1,SOFT,94.068
+VET,3,True,,True,,9,Aston Martin,True,Q1,SOFT,147.079
+VET,4,True,,True,,12,Aston Martin,True,Q1,SOFT,140.665
+VET,5,True,,True,,17,Aston Martin,True,Q1,SOFT,93.898
+VET,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Aston Martin,False,Q1,SOFT,
+VET,7,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q1,SOFT,
+VET,8,True,,True,,12,Aston Martin,True,Q1,SOFT,93.285
+VET,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Aston Martin,False,Q1,SOFT,
+VET,10,True,,False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q2,SOFT,164.257
+VET,11,True,,True,,3,Aston Martin,True,Q2,SOFT,93.568
+VET,12,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Aston Martin,False,Q2,SOFT,
+VET,13,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q2,SOFT,
+VET,14,True,,True,,3,Aston Martin,True,Q2,SOFT,93.276
+VET,15,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q2,SOFT,
+ALB,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,136.25
+ALB,2,True,,True,,0,Williams,True,Q1,SOFT,93.423
+ALB,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+ALB,4,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,132.085
+ALB,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+ALB,6,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q2,SOFT,145.525
+ALB,7,True,,True,,0,Williams,True,Q2,SOFT,94.023
+ALB,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q2,SOFT,
+ALB,9,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q2,SOFT,125.194
+ALB,10,True,,True,,12,Williams,True,Q2,SOFT,93.307
+ALB,11,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Williams,False,Q2,SOFT,
+GAS,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,170.595
+GAS,2,True,,True,,6,AlphaTauri,True,Q1,SOFT,93.696
+GAS,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,AlphaTauri,False,Q1,SOFT,
+GAS,4,True,,True,,15,AlphaTauri,True,Q1,SOFT,93.439
+GAS,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,AlphaTauri,False,Q1,SOFT,
+GAS,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,
+GAS,7,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,AlphaTauri,False,Q1,SOFT,
+STR,1,False,missing interior time,False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q1,SOFT,
+STR,2,True,,True,,9,Aston Martin,True,Q1,SOFT,93.844
+STR,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Aston Martin,False,Q1,SOFT,
+STR,4,True,,True,,12,Aston Martin,True,Q1,SOFT,144.264
+STR,5,True,,True,,6,Aston Martin,True,Q1,SOFT,93.609
+STR,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Aston Martin,False,Q1,SOFT,
+STR,7,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q1,SOFT,
+STR,8,True,,True,,6,Aston Martin,True,Q1,SOFT,93.439
+STR,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Aston Martin,False,Q1,SOFT,
+ZHO,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q1,SOFT,148.171
+ZHO,2,True,,True,,6,Alfa Romeo,True,Q1,SOFT,93.674
+ZHO,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Alfa Romeo,False,Q1,SOFT,
+ZHO,4,True,,True,,3,Alfa Romeo,True,Q1,SOFT,94.162
+ZHO,5,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Alfa Romeo,False,Q1,SOFT,
+ZHO,6,True,,False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q1,SOFT,142.662
+ZHO,7,True,,True,,6,Alfa Romeo,True,Q1,SOFT,94.036
+ZHO,8,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Alfa Romeo,False,Q1,SOFT,
+MSC,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,159.569
+MSC,2,True,,True,,15,Haas F1 Team,True,Q1,SOFT,93.858
+MSC,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Haas F1 Team,False,Q1,SOFT,
+MSC,4,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate,0,Haas F1 Team,False,Q1,SOFT,
+MSC,5,True,,True,,3,Haas F1 Team,True,Q1,SOFT,93.701
+MSC,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Haas F1 Team,False,Q1,SOFT,
+MSC,7,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,
+MSC,8,True,,False,deleted,0,Haas F1 Team,False,Q1,SOFT,93.114
+MSC,9,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Haas F1 Team,False,Q1,SOFT,
+LAT,1,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,142.146
+LAT,2,True,,True,,6,Williams,True,Q1,SOFT,93.857
+LAT,3,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap; zero-filled samples inside lap,0,Williams,False,Q1,SOFT,
+LAT,4,True,,False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,144.917
+LAT,5,True,,True,,9,Williams,True,Q1,SOFT,93.794
+LAT,6,False,S2ST-S1ST inconsistent with Sector2Time (> 1 ms),False,not IsAccurate; pit in/out lap,0,Williams,False,Q1,SOFT,

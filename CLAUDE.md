@@ -210,8 +210,16 @@ Completed:
     - the 7 MJ recharge figure is from an FIA announcement and is not a documented Baku value.
 
 Current phase:
-- M02b, M03, M04 and M05 are complete. The M05 correction of 26 Nov 2026 is committed on branch `fix/m05-scientific-integrity` (independently verified by Codex, including a closure review); the merge into `main` awaits owner approval. Corner-level time allocation remains unresolved; registration accuracy (including driver-specific error), not the number of laps or the visualisation, is the binding constraint.
-- **The milestone after M05 (M06) is not authorized.** Do not begin M06, new alignment development, additional telemetry acquisition, new research datasets or expensive experiments without an explicit assignment.
+- M02b, M03, M04 and M05 are complete. The M05 correction of 26 Nov 2026 was merged into `main` as PR #1 (merge commit `37ed04a`). Corner-level time allocation remains unresolved; registration accuracy (including driver-specific error), not the number of laps or the visualisation, is the binding constraint.
+- **M06 (Cross-Circuit Registration Accuracy and Resolving Power)** was completed on 27 Nov 2026 as a **development-only milestone on 12 circuits** (one Q session each) and pushed to `feat/m06-cross-circuit` for owner review (not merged). Record: `docs/research/m06/` (`README.md` with a 19-figure gallery, `report.md`, `progress.md`, `dataset-ledger.md`, `F2-validation-amendment.md`).
+  - **Findings:**
+    - Gate 0b passes under amendment A1.
+    - G2 passes: K0 beats frozen D, 61.5 vs 91.1 ms circuit-weighted RMS; 7.8 ms on common-success laps.
+    - The advantage is not robust to anchor-clock offsets.
+    - The band is calibrated on average, not per circuit.
+    - No corner claims.
+  - **Validation BLOCKED:** the R0 leakage question was reviewed by Codex (owner-authorised exception) and is **not resolved**: an untested provider label-error pathway remains. F2 is frozen but unused, and `harness.py` has changed since F2, so any future release needs a re-freeze. No reserved or sealed session was ever downloaded.
+  - Do not open reserved sessions, acquire more data or start M07 without a new explicit assignment.
 - **The five-stage corner-analysis mission remains the long-term objective:** entry, cornering, exit, downstream influence and lap-time consequences.
 
 **Permanent data-quality rule (frozen car-feed frames, from M05):** the FastF1 car feed can freeze at fixed track locations. It then repeats identical speed, RPM and gear for 2 or more samples, followed by a physically impossible jump.
