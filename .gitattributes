@@ -1,0 +1,11 @@
+# Frozen M06 protocol files are verified by SHA-256 of their exact bytes (F0, F1, F2).
+# They must be checked out byte-identical on every platform.
+# F0 (proposal) was hashed on its CRLF bytes: store it byte-for-byte.
+docs/research/m06/proposal.md -text
+# F1 and F2 were hashed on LF bytes.
+docs/research/m06/F2-validation-amendment.md text eol=lf
+docs/research/m06/F2.sha256 text eol=lf
+docs/research/m06/selection/F1.md text eol=lf
+docs/research/m06/selection/F1.sha256 text eol=lf
+docs/research/m06/selection/descriptors.csv text eol=lf
+scripts/m06_select.py text eol=lf
