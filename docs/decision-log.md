@@ -433,3 +433,93 @@ The owner authorized a controlled local correction (no commit or push, no M06).
 **Status.** Committed on the feature branch `fix/m05-scientific-integrity` under the owner's conditional publication authorization of 26 Nov 2026. The merge into `main` awaits the owner's approval.
 - **M06 remains unauthorized.**
 - **This record does not authorise the next milestone.**
+
+## M06: Cross-circuit registration accuracy (execution record, 26 November 2026, awaiting owner review)
+
+**Problem.** Can APEX reconstruct elapsed time between official timing lines across circuits, measure and reduce systematic registration error, and state defensible resolving-power limits? (Proposal: `research/m06/proposal.md`; owner approved D1–D12 on 26 Nov 2026, including B50 = 50 ms.)
+
+**Note on the earlier record.** The M05 correction entry above says "M06 remains unauthorized"; that was true when written. The owner authorised M06 execution on 26 Nov 2026 (D11: stale operative lines in CLAUDE.md updated).
+
+**Decisions taken during execution (all recorded before the results they affect, in `research/m06/progress.md`).**
+- **F1 circuit selection frozen** before any download: greedy k-centre on public descriptors from {Suzuka, Baku}, reserved circuits excluded in every season.
+- **Primary metric** as frozen (F0): start/finish-only fit, withheld S1→S2 duration, paired against frozen D, circuit-weighted.
+- **Banded solver** (numpy only, opt-in, equivalence-tested) for the M06 path; scipy not needed (D6 not exercised).
+- **E2 design**: fold geometry fixed to the generating reference (compute); injection into 3 of 10 teams with a signed amplitude, adopted after a synthetic smoke test showed a bimodal-median artefact; the original mixed-sign design kept as a reported stress case.
+- **Guarded loading must include race-control messages**, or FastF1 does not flag track-limit deletions (found when the Baku reproduction first failed).
+
+**Evidence.** Two development sessions (Suzuka 2025 Q, Baku 2026 Q). K0 (plain C) duration RMS 34.9/55.1 ms against frozen D 42.8/64.2 ms; H1 (per-lap time shift) not supported, and the semi-synthetic test of the mechanism gate (R-E2) failed its false-positive limit (Baku, 2 m metre offset, 4 of 20), so the mechanism tests are non-diagnostic and the mechanism is not identified; the adoption margin is sensitive to the anchor clock offset that FastF1 builds into lap start/finish times. Details: `research/m06/report.md`.
+
+**Outcome and blockers.**
+- Gate 0b **failed as specified** (R-canary for E-path and E-dist); G1 adoption is reported only as conditional.
+- Stage 1 acquisition **blocked**: the F1 live-timing API returns HTTP 401 without the owner's account login (Claude must not handle credentials). The attempt itself was premature (relied on G1 while 0b had failed); it obtained no data.
+- G2, F2 and independent validation **not reached**; no reserved session downloaded or opened; sealed test untouched.
+
+**Where results challenged earlier assumptions.**
+1. Anchoring a smooth trajectory to official times (Method D) **degrades** elapsed-time accuracy relative to the unanchored C trajectory on both circuits, and imports anchor clock offsets into durations.
+2. FastF1's official start/finish times are themselves **derived** from the earliest-received sector message, so "masking interior fields" after FastF1 does not fully isolate them.
+3. An anchor-free car/position lag estimate (≈ −0.1 s) **contradicts the sign** of the configured +0.09 s (unresolved).
+
+**Independent review.** Codex closure check (sign conventions: verified) and implementation cycles 1–3 (`research/m06/progress.md`, report §11–12). Unresolved disagreements are documented with both positions.
+
+**Status.** Local branch `feat/m06-cross-circuit`, uncommitted; awaiting owner review. **This record does not authorise M07, further acquisition, or access to reserved sessions.**
+
+## M06 continuation (27 November 2026, awaiting owner review)
+
+**Problem.** The owner's "M06 Recovery and Continuation" instruction (FastF1 authentication renewed) asked for five things:
+- resolve gate 0b;
+- test whether K0's advantage survives plausible anchor-clock offsets;
+- settle the Claude/Codex disagreement over FastF1's interior-message-derived lap boundaries;
+- resume the frozen acquisition rules;
+- continue the remaining stages.
+
+**Decisions (each decision rule pre-registered in `research/m06/progress.md` before its experiment):**
+- **A1 (canary amendment, post hoc, owner-requested).**
+  - Evidence: a dose-response shows that frozen E's canary failure is a finite-anchor-weight property, and a 5 ms negative control fails as required.
+  - Decision: R-canary's E clause is evaluated at s_anchor = 10⁻⁵ s. Gate 0b passes under A1; the original "failed as specified" verdict is preserved.
+- **P2 offset framework.**
+  - Rule: a common shift of both target anchors, with a plausible range of ±65 ms fixed from line-only differences before any offset result.
+  - Outcome: the survival criterion **failed** (Baku, −30 ms). Pre-registered as reported, not blocking.
+- **P3 line-only anchors.**
+  - Method: FastF1's parser re-run without S1/S2 sector messages.
+  - Outcome: the pre-registered "no material leakage" rule **failed as written** on 9 of 12 sessions. The diagnostics show no label leakage.
+- **Stage 1 and Stage 2 acquisition.** Ten development sessions were acquired by the frozen F1 order and season rule, each recorded before download. One was replaced under the wet rule (Sochi 2021 → 2020).
+- **Fold seed rule and `FoldError`** (verified defect). A divergent LOTO reference at Albert Park 2026 (35.9 km) had produced a false G2 FAIL. The fix changed exactly one seed across 12 sessions; the original result is kept.
+- **F2 frozen** (`research/m06/F2-validation-amendment.md`, SHA-256 `a4e653a8…`).
+  - Candidate K0 against frozen D; R-V and R-B50 unchanged; speed-only band frozen (σ_m = 2.4283 m).
+  - **Release not granted.**
+
+**Evidence (twelve circuits, one Q session each).**
+- G2 passes: improvement 29.6 ms, CI [−50.3, −11.5]; K0 better on 10 of 12 circuits.
+- Laps where both methods succeed: 7.8 ms, CI [−13.2, −2.6].
+- D fails when a target anchor falls outside the cleaned telemetry coverage, and depends strongly on the anchor derivation (up to +95 ms) and clock offset. K0 does neither.
+- The band is calibrated on average (0.948), but not per circuit (6 of 12 outside).
+
+**Where results challenged earlier assumptions.**
+1. The E canary failure was a method property, not a harness defect. My 26 Nov reading was right in substance but untested; now it is tested.
+2. Codex's boundary concern is **substantiated in magnitude**: interior messages reach the anchors and move D's held-out errors materially. My position that this is "anchor noise" holds only in the narrower sense that no label leakage is detected.
+3. G2 on six circuits rested on one circuit; the 12-circuit result does not.
+4. The speed-only band, calibrated on two circuits, does not transfer per circuit.
+
+**Outcome.** Stage 5 is **blocked pending owner decision R0** (F2 §9). No reserved or sealed session was accessed. No Codex cycle was run in the continuation (budget exhausted); the continuation's results are not independently reviewed.
+
+**Status.** Local branch `feat/m06-cross-circuit`, uncommitted. **This record does not authorise validation access, M07, or publication.**
+
+## M06 final completion (27 November 2026): R0 review, development-only closure, publication
+
+**Problem.** The owner authorised one read-only Codex review of the R0 leakage question, validation if R0 could be legitimately resolved, a figure gallery, and a commit and push of the feature branch.
+
+**Decisions:**
+- **LC label-counterfactual test.** The decision rule was pre-registered before implementation (`research/m06/progress.md`). It passes on all 12 development sessions.
+- **R0 rule.** R0 is resolved only if the independent review finds no unresolved pathway. **Codex: "R0: NOT RESOLVED".** A shared provider label-error pathway is untested by LC, LC has verified pairing and control defects, and the "could only favour D" claim is unsupported. **The validation panel was not accessed.**
+- **Fold-seed median per fold** (verified defect, fixed test-first). No seed changed on any session, so no result changed.
+- **2025 live-timing team colours** were added to `apex.corners.style` (`COLOUR_SOURCE` unchanged, so the M04 and M05 figures are unaffected).
+
+**Where results challenged earlier assumptions.**
+1. My second leakage test (LC) was correctly specified for consistent labels but blind to provider label errors.
+2. The claim that leakage could only favour the baseline was wrong, because K0 also uses boundary-dependent slicing.
+
+**Outcome.**
+- M06 is completed as a **development-only milestone on 12 circuits**, with validation blocked for a documented scientific reason.
+- 19 figures and a reader-facing gallery are published on `feat/m06-cross-circuit`.
+- No merge, and no PR.
+- Future work: a label-error counterfactual, then validation under a re-frozen F2.

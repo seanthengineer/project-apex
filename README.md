@@ -8,9 +8,31 @@
 > - **Completed (M04):** a two-driver corner atlas for the Baku 2026 pole laps, with a reusable corner-analysis package and a supplemental second battle ([M04](docs/research/m04/README.md)). Development data only; not independently validated.
 > - **Completed (M05):** repeated-lap corner analysis for the Baku 2026 pole pair: 8 Russell and 7 Leclerc laps, a pre-specified protocol, within- against between-driver variation, exit-to-straight profiles, and a scientific review with documented corrections ([M05](docs/research/m05/README.md)). Development data only; not independently validated.
 >   - **Corrected 26 Nov 2026 after an independent audit; the correction awaits owner approval** ([record](docs/research/m05/correction-2026-11-26.md)).
+> - **Completed (M06, latest):** cross-circuit registration accuracy on 12 circuits: how well APEX can rebuild elapsed time between official timing lines ([M06](docs/research/m06/README.md)). Development-only; **independent validation blocked for a documented scientific reason** (an unresolved data-leakage question).
 > - **Engineering process:** a permanent [Claude × Codex protocol](docs/agent-collaboration.md). Claude Code implements; OpenAI Codex independently reviews plans, code, statistics and documentation; the owner approves.
 > - **Not yet validated:** spatially aligned corner-time estimates and the proposed Corner Influence Model.
 > - **Claimed:** no performance findings.
+
+## Featured research · M06: Cross-Circuit Registration Accuracy
+
+M06 asks how accurately APEX can rebuild **elapsed time between official timing lines** from FastF1 telemetry, on 12 different circuits. I hide the official S1 and S2 times, predict the S1→S2 sector duration from telemetry plus the lap's start and finish times, and score the prediction against the official sector time.
+- **The plain trajectory (K0) beats the project's published Method D:** 61.5 against 91.1 ms circuit-weighted RMS, better on 10 of 12 circuits. Much of the gap comes from D failing when its timing anchor falls outside the cleaned telemetry; on laps where both work, the difference is 7.8 ms.
+- **No method is close to the 50 ms benchmark level, and none supports corner-level timing claims.**
+- **Independent validation was not opened.** An independent review found an untested way in which the provider's sector timing could reach the prediction.
+
+[![M06-08 cross-circuit result: per-circuit S1-to-S2 duration RMS for K0 and frozen D on 12 circuits with D's failures marked, the circuit-weighted difference with a circuit-bootstrap confidence interval, and uncertainty-band coverage per circuit.](docs/research/m06/figures/m06_08_cross_circuit.png)](docs/research/m06/figures/m06_08_cross_circuit.png)
+
+*Figure M06-08. Real FastF1 telemetry, development data, 12 qualifying sessions, 1,746 laps. K0 is better than D on 10 of 12 circuits. The largest gaps are where D fails operationally (marked), and K0 is worse at Marina Bay. Not independently validated.*
+
+[![M06-11 Suzuka 2025 deciding laps, Verstappen lap 16 against Norris lap 14: speed, throttle, brake and gear against reconstructed station with the S1-to-S2 sector shaded, and the official and reconstructed sector times with their uncertainty.](docs/research/m06/figures/m06_11_driver_comparison.png)](docs/research/m06/figures/m06_11_driver_comparison.png)
+
+*Figure M06-11. The 2025 Suzuka pole laps. The official S1→S2 difference is 54 ms; the reconstruction's uncertainty for a two-lap difference is about ±116 ms, so the sector difference is not resolved. Real telemetry, development data.*
+
+[![M06-18 synthetic demonstration on a real Suzuka speed profile: a one-metre position error that is zero at both timing lines produces minus 24 and plus 49 millisecond errors at two corners but zero error over the whole sector.](docs/research/m06/figures/m06_18_sector_vs_corner.png)](docs/research/m06/figures/m06_18_sector_vs_corner.png)
+
+*Figure M06-18 (synthetic). Why a correct sector time cannot prove correct corner times: an error that cancels between two timing lines is invisible to every sector-based test.*
+
+**[M06 overview and 19-figure gallery](docs/research/m06/README.md)** · **[Technical report](docs/research/m06/report.md)** · **[Approved proposal](docs/research/m06/proposal.md)** · Code: [`src/apex/validation/`](src/apex/validation/)
 
 ## Featured research · M05: Corner Dynamics and Repeatability
 
@@ -207,6 +229,12 @@ M05 is the featured research chapter at the [top of this page](#featured-researc
 
 **[M05 gallery and overview](docs/research/m05/README.md)** · **[Full research report](docs/research/m05/report.md)**
 
+## Research chapter M06: cross-circuit registration accuracy
+
+M06 is the featured research chapter at the [top of this page](#featured-research--m06-cross-circuit-registration-accuracy). It measures how well telemetry reconstructs official sector durations on 12 circuits. It records D's failure modes, anchor-clock sensitivity and uncertainty calibration, and documents why independent validation remains blocked.
+
+**[M06 gallery and overview](docs/research/m06/README.md)** · **[Full research report](docs/research/m06/report.md)**
+
 ## System architecture
 
 ```mermaid
@@ -244,6 +272,7 @@ flowchart TD
 | M03 battle discovery | **Completed, published and CI passed (12 Nov 2026):** [`src/apex/qualifying/`](src/apex/qualifying/) with 90 M03 tests; Baku 2026 battle selection and six figures [preserved](docs/research/m03/README.md). Three real-session tests require the local FastF1 cache and skip in CI. **No corner-level timing findings claimed** |
 | M04 corner atlas | **Completed development milestone (14 Nov 2026):** [`src/apex/corners/`](src/apex/corners/) with 55 M04 tests (222 total, passing locally); seven figures for RUS vs LEC, Baku 2026 [documented](docs/research/m04/README.md), plus a supplemental LAW vs BOR set with yellow-flag context. Two session tests require the local telemetry cache. **Corner-level time allocation mostly unresolved; no causal or ranking claims** |
 | M05 repeatability | **Completed development milestone (15 Nov 2026):** [`src/apex/repeatability/`](src/apex/repeatability/) with a pre-specified protocol and 39 new tests; seven figures [documented](docs/research/m05/README.md). Frozen car-feed frames removed by an explicit rule. **Corrected on 26 Nov 2026 after an independent Codex audit; merge awaiting owner approval** ([record](docs/research/m05/correction-2026-11-26.md)): registration from cleaned laps, gap-aware descriptors, a descriptive relabelling reference, and 42 new tests. **Corner-level time allocation unresolved; no causal or ranking claims** |
+| M06 cross-circuit accuracy | **Completed development milestone (27 Nov 2026), 12 circuits:** [`src/apex/validation/`](src/apex/validation/) with a leakage-aware scoring harness, nested leave-one-circuit-out G2 (passed), and 19 figures [documented](docs/research/m06/README.md). K0 beats frozen D (61.5 vs 91.1 ms RMS) but is sensitive to anchor-clock offsets. **Independent validation blocked** (leakage question R0 unresolved after independent review); **no corner-level claims** |
 | Corner Influence Model | **Proposed, not implemented/validated** |
 | Cross-driver findings | **None claimed** |
 
@@ -277,6 +306,7 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 | [**M03 research chapter**](docs/research/m03/README.md) | Battle discovery: independent segment ranking, lap validity evidence, Baku 2026 battles |
 | [**M04 research chapter**](docs/research/m04/README.md) | Two-driver corner atlas: shared circuit reference, corner zones, bracketed braking/throttle events, official vs model timing; supplemental Lawson vs Bortoleto |
 | [**M05 research chapter**](docs/research/m05/README.md) | Repeated-lap corner analysis: eligibility protocol, within- vs between-driver variation, exit-to-straight profiles, T16 gear and RPM, data-quality corrections |
+| [**M06 research chapter**](docs/research/m06/README.md) | Cross-circuit registration accuracy: 12 circuits, sector-duration benchmark, failure accounting, offset and leakage tests, uncertainty calibration, 19-figure gallery |
 | [M02 validation protocol (draft)](docs/m02-validation-protocol.md) | Development/validation split, quality rules, timing tests |
 | [M02 history](docs/research/m02-history/README.md) | M02a geometry study, M02a.1 OpenF1 audit, M02b.0 dataset selection |
 | [Research limitations](docs/limitations.md) | Identifiability, sampling and causal caveats |
@@ -311,6 +341,6 @@ These commands assume Windows PowerShell and an existing local clone. See [full 
 9. [ ] Benchmark, implement and test a distinct Corner Influence Model if supported
 10. [ ] Publish repeatable analyses, visualisations and an evidence-backed technical report
 
-*M03 single-session battle discovery, the M04 corner atlas (item 7, first version) and the M05 repeated-lap analysis are complete. Cross-session ranking and items 5 and 8–10 remain planned and need separate authorization.*
+*M06 measured cross-circuit reconstruction accuracy on 12 development circuits (item 5, development part); the independent part of item 5 remains open because M06 validation is blocked.* *M03 single-session battle discovery, the M04 corner atlas (item 7, first version) and the M05 repeated-lap analysis are complete. Cross-session ranking and items 5 and 8–10 remain planned and need separate authorization.*
 
 **Project APEX is independent educational research and is not affiliated with Formula 1, its teams or data providers.**

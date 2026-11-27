@@ -1,0 +1,1388 @@
+{
+ "primary_circuit_weighted_rms_ms": {
+  "A": 179.29,
+  "B": 124.75,
+  "D": 91.14,
+  "E-dist": 62.41,
+  "E-path": 60.05,
+  "E-time": 59.71,
+  "K0": 61.54,
+  "K1a": 85.61,
+  "K1b": 86.38,
+  "K1c": 92.77
+ },
+ "rfail": {
+  "laps_removed_all_failed": 0,
+  "circuits_all_failed": [],
+  "penalty_ms": {
+   "Baku": 624.5284034421275,
+   "Jeddah": 720.1266378260698,
+   "Las Vegas": 536.1693625100088,
+   "Le Castellet": 368.2042087170885,
+   "Marina Bay": 514.4582913662816,
+   "Melbourne": 463.8633998054047,
+   "Mexico City": 1391.8454606246087,
+   "Montr\u00e9al": 698.3234968292891,
+   "Portim\u00e3o": 696.5004776811838,
+   "Sakhir": 531.520847824595,
+   "Sochi": 421.0381662273904,
+   "Suzuka": 238.7784477032255
+  },
+  "circuits_removed": [],
+  "failures": {
+   "('2021_Portuguese_Grand_Prix_Q', 'D')": 1,
+   "('2021_Portuguese_Grand_Prix_Q', 'K0')": 1,
+   "('2021_Portuguese_Grand_Prix_Q', 'K1a')": 1,
+   "('2021_Portuguese_Grand_Prix_Q', 'K1b')": 1,
+   "('2021_Portuguese_Grand_Prix_Q', 'K1c')": 1,
+   "('2022_French_Grand_Prix_Q', 'D')": 2,
+   "('2022_French_Grand_Prix_Q', 'K1a')": 2,
+   "('2022_French_Grand_Prix_Q', 'K1b')": 2,
+   "('2022_French_Grand_Prix_Q', 'K1c')": 2,
+   "('2026_Australian_Grand_Prix_Q', 'D')": 8,
+   "('2026_Australian_Grand_Prix_Q', 'K1a')": 8,
+   "('2026_Australian_Grand_Prix_Q', 'K1b')": 8,
+   "('2026_Australian_Grand_Prix_Q', 'K1c')": 8,
+   "('2026_Canadian_Grand_Prix_Q', 'D')": 3,
+   "('2026_Canadian_Grand_Prix_Q', 'K1a')": 3,
+   "('2026_Canadian_Grand_Prix_Q', 'K1b')": 3,
+   "('2026_Canadian_Grand_Prix_Q', 'K1c')": 5,
+   "('2026_Las_Vegas_Grand_Prix_Q', 'D')": 26,
+   "('2026_Las_Vegas_Grand_Prix_Q', 'K0')": 3,
+   "('2026_Las_Vegas_Grand_Prix_Q', 'K1a')": 26,
+   "('2026_Las_Vegas_Grand_Prix_Q', 'K1b')": 26,
+   "('2026_Las_Vegas_Grand_Prix_Q', 'K1c')": 26,
+   "('2026_Mexico_City_Grand_Prix_Q', 'D')": 1,
+   "('2026_Mexico_City_Grand_Prix_Q', 'K1a')": 1,
+   "('2026_Mexico_City_Grand_Prix_Q', 'K1b')": 1,
+   "('2026_Mexico_City_Grand_Prix_Q', 'K1c')": 1
+  }
+ },
+ "paired_vs_D": {
+  "A": {
+   "diff": 88.14712139344816,
+   "lo": 41.6085066923864,
+   "hi": 146.53933825933987,
+   "k": 12,
+   "per_circuit": {
+    "Baku": 159.15,
+    "Jeddah": 9.73,
+    "Las Vegas": 35.65,
+    "Le Castellet": 11.71,
+    "Marina Bay": 122.56,
+    "Melbourne": 37.42,
+    "Mexico City": 155.25,
+    "Montr\u00e9al": 27.48,
+    "Portim\u00e3o": 337.35,
+    "Sakhir": 54.71,
+    "Sochi": -0.78,
+    "Suzuka": 107.54
+   },
+   "loco_mean_without": {
+    "Baku": 81.69196437354243,
+    "Jeddah": 95.27590832306122,
+    "Las Vegas": 92.91993659228545,
+    "Le Castellet": 95.09569680268082,
+    "Marina Bay": 85.01859986965263,
+    "Melbourne": 92.75885704086683,
+    "Mexico City": 82.04721230660529,
+    "Montr\u00e9al": 93.66272270050918,
+    "Portim\u00e3o": 65.49221797459174,
+    "Sakhir": 91.18655325273589,
+    "Sochi": 96.23165880318551,
+    "Suzuka": 86.38412868166087
+   }
+  },
+  "B": {
+   "diff": 33.60969028213365,
+   "lo": 10.81834688680112,
+   "hi": 60.33841883250716,
+   "k": 12,
+   "per_circuit": {
+    "Baku": 127.15,
+    "Jeddah": -13.25,
+    "Las Vegas": -13.02,
+    "Le Castellet": 26.91,
+    "Marina Bay": 9.44,
+    "Melbourne": 14.3,
+    "Mexico City": 25.37,
+    "Montr\u00e9al": 33.1,
+    "Portim\u00e3o": 97.96,
+    "Sakhir": -1.36,
+    "Sochi": 10.52,
+    "Suzuka": 86.2
+   },
+   "loco_mean_without": {
+    "Baku": 25.10631272883652,
+    "Jeddah": 37.869525768932654,
+    "Las Vegas": 37.8491289996972,
+    "Le Castellet": 34.219196189017275,
+    "Marina Bay": 35.80669833446347,
+    "Melbourne": 35.36553160803532,
+    "Mexico City": 34.35877259807242,
+    "Montr\u00e9al": 33.65591705449081,
+    "Portim\u00e3o": 27.759272183415035,
+    "Sakhir": 36.78881250144911,
+    "Sochi": 35.70844995455661,
+    "Suzuka": 28.828665464637353
+   }
+  },
+  "E-dist": {
+   "diff": -28.725523000004284,
+   "lo": -50.530641763422516,
+   "hi": -8.371631720789463,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -8.17,
+    "Jeddah": -12.84,
+    "Las Vegas": -98.42,
+    "Le Castellet": -36.12,
+    "Marina Bay": -0.3,
+    "Melbourne": -67.84,
+    "Mexico City": -79.74,
+    "Montr\u00e9al": -60.19,
+    "Portim\u00e3o": 25.24,
+    "Sakhir": -0.08,
+    "Sochi": -9.23,
+    "Suzuka": 2.98
+   },
+   "loco_mean_without": {
+    "Baku": -30.593779327047187,
+    "Jeddah": -30.16988095874957,
+    "Las Vegas": -22.38933334814845,
+    "Le Castellet": -28.053304260270327,
+    "Marina Bay": -31.310084847393306,
+    "Melbourne": -25.169925394648875,
+    "Mexico City": -24.087914824620828,
+    "Montr\u00e9al": -25.864980554650387,
+    "Portim\u00e3o": -33.63137746051849,
+    "Sakhir": -31.330030258833936,
+    "Sochi": -30.49802782034252,
+    "Suzuka": -31.60763694482754
+   }
+  },
+  "E-path": {
+   "diff": -31.088129825996678,
+   "lo": -51.347399383461685,
+   "hi": -12.534852433629135,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -1.35,
+    "Jeddah": -18.91,
+    "Las Vegas": -96.49,
+    "Le Castellet": -26.33,
+    "Marina Bay": -5.04,
+    "Melbourne": -66.22,
+    "Mexico City": -81.17,
+    "Montr\u00e9al": -62.87,
+    "Portim\u00e3o": 9.68,
+    "Sakhir": -3.81,
+    "Sochi": -10.42,
+    "Suzuka": -10.12
+   },
+   "loco_mean_without": {
+    "Baku": -33.79122309954531,
+    "Jeddah": -32.195221879865386,
+    "Las Vegas": -25.14213167899742,
+    "Le Castellet": -31.520655441002,
+    "Marina Bay": -33.45620835834462,
+    "Melbourne": -27.894011594193138,
+    "Mexico City": -26.535166967124574,
+    "Montr\u00e9al": -28.198983473476982,
+    "Portim\u00e3o": -34.79444319808231,
+    "Sakhir": -33.56793716521621,
+    "Sochi": -32.96701114849269,
+    "Suzuka": -32.994563907619515
+   }
+  },
+  "E-time": {
+   "diff": -31.43121434525759,
+   "lo": -53.53424142425762,
+   "hi": -10.5224459782031,
+   "k": 12,
+   "per_circuit": {
+    "Baku": 5.61,
+    "Jeddah": -22.79,
+    "Las Vegas": -97.57,
+    "Le Castellet": -46.92,
+    "Marina Bay": -10.39,
+    "Melbourne": -72.13,
+    "Mexico City": -85.52,
+    "Montr\u00e9al": -61.13,
+    "Portim\u00e3o": 14.08,
+    "Sakhir": 7.48,
+    "Sochi": -10.71,
+    "Suzuka": 2.82
+   },
+   "loco_mean_without": {
+    "Baku": -34.79902757055374,
+    "Jeddah": -32.21637422986621,
+    "Las Vegas": -25.418470311395662,
+    "Le Castellet": -30.023135082311317,
+    "Marina Bay": -33.34384969964813,
+    "Melbourne": -27.731583298864347,
+    "Mexico City": -26.513703286948033,
+    "Montr\u00e9al": -28.731137582274663,
+    "Portim\u00e3o": -35.56884075403435,
+    "Sakhir": -34.96862295138065,
+    "Sochi": -33.31525251674819,
+    "Suzuka": -34.54457485906582
+   }
+  },
+  "K0": {
+   "diff": -29.602510429280013,
+   "lo": -50.267985870217174,
+   "hi": -11.473926312135411,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -9.08,
+    "Jeddah": -4.79,
+    "Las Vegas": -113.99,
+    "Le Castellet": -42.17,
+    "Marina Bay": 4.82,
+    "Melbourne": -51.81,
+    "Mexico City": -68.44,
+    "Montr\u00e9al": -54.85,
+    "Portim\u00e3o": -3.79,
+    "Sakhir": 0.22,
+    "Sochi": -3.45,
+    "Suzuka": -7.9
+   },
+   "loco_mean_without": {
+    "Baku": -31.467873807330864,
+    "Jeddah": -31.858274074634416,
+    "Las Vegas": -21.93063436162649,
+    "Le Castellet": -28.4597263711453,
+    "Marina Bay": -32.731857404629864,
+    "Melbourne": -27.584084536034858,
+    "Mexico City": -26.071994884118222,
+    "Montr\u00e9al": -27.30711977922326,
+    "Portim\u00e3o": -31.94925631338633,
+    "Sakhir": -32.31379772212528,
+    "Sochi": -31.98002117288452,
+    "Suzuka": -31.5754847242207
+   }
+  },
+  "K1a": {
+   "diff": -5.532815535503307,
+   "lo": -9.378359797914532,
+   "hi": -1.9107122500559361,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -9.08,
+    "Jeddah": -4.79,
+    "Las Vegas": -3.7,
+    "Le Castellet": -16.32,
+    "Marina Bay": 4.82,
+    "Melbourne": 2.64,
+    "Mexico City": -6.56,
+    "Montr\u00e9al": -18.48,
+    "Portim\u00e3o": -3.79,
+    "Sakhir": 0.22,
+    "Sochi": -3.45,
+    "Suzuka": -7.9
+   },
+   "loco_mean_without": {
+    "Baku": -5.21002483230174,
+    "Jeddah": -5.600425099605411,
+    "Las Vegas": -5.699181938167815,
+    "Le Castellet": -4.55209379497185,
+    "Marina Bay": -6.474008429600738,
+    "Melbourne": -6.275573967883068,
+    "Mexico City": -5.439548014235683,
+    "Montr\u00e9al": -4.355766316772968,
+    "Portim\u00e3o": -5.691407338357177,
+    "Sakhir": -6.055948747096149,
+    "Sochi": -5.722172197855389,
+    "Suzuka": -5.317635749191695
+   }
+  },
+  "K1b": {
+   "diff": -4.7586008436818465,
+   "lo": -8.22930528849933,
+   "hi": -2.197535613437133,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -4.97,
+    "Jeddah": -2.99,
+    "Las Vegas": -2.88,
+    "Le Castellet": -6.6,
+    "Marina Bay": 0.77,
+    "Melbourne": 0.08,
+    "Mexico City": -3.75,
+    "Montr\u00e9al": -20.0,
+    "Portim\u00e3o": -1.01,
+    "Sakhir": -4.06,
+    "Sochi": -2.31,
+    "Suzuka": -9.38
+   },
+   "loco_mean_without": {
+    "Baku": -4.739098570175341,
+    "Jeddah": -4.91913102036207,
+    "Las Vegas": -4.929657120200719,
+    "Le Castellet": -4.59101890955879,
+    "Marina Bay": -5.261613655538965,
+    "Melbourne": -5.198895222137682,
+    "Mexico City": -4.850332503027484,
+    "Montr\u00e9al": -3.3732758473517377,
+    "Portim\u00e3o": -5.098994080665076,
+    "Sakhir": -4.821996237232893,
+    "Sochi": -4.9807824864427275,
+    "Suzuka": -4.33841447148867
+   }
+  },
+  "K1c": {
+   "diff": 1.6311749395656043,
+   "lo": -2.567299306847629,
+   "hi": 7.148971628708335,
+   "k": 12,
+   "per_circuit": {
+    "Baku": -3.18,
+    "Jeddah": 0.27,
+    "Las Vegas": -1.06,
+    "Le Castellet": -10.31,
+    "Marina Bay": 4.15,
+    "Melbourne": 1.5,
+    "Mexico City": -4.29,
+    "Montr\u00e9al": 26.29,
+    "Portim\u00e3o": -2.96,
+    "Sakhir": 4.94,
+    "Sochi": -1.94,
+    "Suzuka": 6.16
+   },
+   "loco_mean_without": {
+    "Baku": 2.068847285656347,
+    "Jeddah": 1.754669186926853,
+    "Las Vegas": 1.875722036138712,
+    "Le Castellet": 2.7170589701336296,
+    "Marina Bay": 1.4021969056927004,
+    "Melbourne": 1.6433135678077384,
+    "Mexico City": 2.1694324070463185,
+    "Montr\u00e9al": -0.6109832700127611,
+    "Portim\u00e3o": 2.0484607464740137,
+    "Sakhir": 1.33014237365988,
+    "Sochi": 1.9556398475022212,
+    "Suzuka": 1.2195992177615984
+   }
+  }
+ },
+ "within_session_driver_boot": {
+  "2020_Russian_Grand_Prix_Q|K0-D": {
+   "diff": -3.449892249630402,
+   "lo": -10.058517370567941,
+   "hi": 1.174381842215476
+  },
+  "2020_Russian_Grand_Prix_Q|K1b-D": {
+   "diff": -2.314602773312153,
+   "lo": -4.892005141095864,
+   "hi": -0.29891021693768693
+  },
+  "2020_Russian_Grand_Prix_Q|K1c-D": {
+   "diff": -1.9379390477371885,
+   "lo": -6.7987579808145595,
+   "hi": 1.6714527715309166
+  },
+  "2020_Russian_Grand_Prix_Q|E-path-D": {
+   "diff": -10.420435278540594,
+   "lo": -18.886478871691118,
+   "hi": -2.973223741788513
+  },
+  "2020_Russian_Grand_Prix_Q|E-dist-D": {
+   "diff": -9.227969976283674,
+   "lo": -16.537589310797365,
+   "hi": -1.8574653736743358
+  },
+  "2020_Russian_Grand_Prix_Q|B-D": {
+   "diff": 10.523333885481016,
+   "lo": -5.121435640235866,
+   "hi": 26.960876398400433
+  },
+  "2020_Sakhir_Grand_Prix_Q|K0-D": {
+   "diff": 0.22164979201795632,
+   "lo": -4.904009667280256,
+   "hi": 6.033939842341161
+  },
+  "2020_Sakhir_Grand_Prix_Q|K1b-D": {
+   "diff": -4.061251514620331,
+   "lo": -8.811706831173149,
+   "hi": 0.5313936374096563
+  },
+  "2020_Sakhir_Grand_Prix_Q|K1c-D": {
+   "diff": 4.9425331645285695,
+   "lo": 1.9189737222997303,
+   "hi": 7.257206006576269
+  },
+  "2020_Sakhir_Grand_Prix_Q|E-path-D": {
+   "diff": -3.8102490945819056,
+   "lo": -13.432598284552368,
+   "hi": 6.3619112228752375
+  },
+  "2020_Sakhir_Grand_Prix_Q|E-dist-D": {
+   "diff": -0.07594315287811781,
+   "lo": -11.754128556280072,
+   "hi": 12.252466755995355
+  },
+  "2020_Sakhir_Grand_Prix_Q|B-D": {
+   "diff": -1.3606541303364637,
+   "lo": -12.568429009848435,
+   "hi": 13.786145963244426
+  },
+  "2021_Portuguese_Grand_Prix_Q|K0-D": {
+   "diff": -3.7883057041105275,
+   "lo": -9.352247174969008,
+   "hi": 0.1591134808556031
+  },
+  "2021_Portuguese_Grand_Prix_Q|K1b-D": {
+   "diff": -1.0142752368663253,
+   "lo": -2.7766566402648913,
+   "hi": 0.49301890055918085
+  },
+  "2021_Portuguese_Grand_Prix_Q|K1c-D": {
+   "diff": -2.958968936426899,
+   "lo": -8.833925455841058,
+   "hi": 0.8823412904567467
+  },
+  "2021_Portuguese_Grand_Prix_Q|E-path-D": {
+   "diff": 9.681317266945271,
+   "lo": -25.323101611825635,
+   "hi": 40.572511208638986
+  },
+  "2021_Portuguese_Grand_Prix_Q|E-dist-D": {
+   "diff": 25.238876065652036,
+   "lo": -11.183376309716241,
+   "hi": 57.6568166202242
+  },
+  "2021_Portuguese_Grand_Prix_Q|B-D": {
+   "diff": 97.96428936803837,
+   "lo": 85.03503208161696,
+   "hi": 114.94083717423061
+  },
+  "2022_French_Grand_Prix_Q|K0-D": {
+   "diff": -42.17313506876178,
+   "lo": -65.31681343112551,
+   "hi": -18.324333075746445
+  },
+  "2022_French_Grand_Prix_Q|K1b-D": {
+   "diff": -6.602002119035461,
+   "lo": -12.21920296819854,
+   "hi": -1.6409216430204239
+  },
+  "2022_French_Grand_Prix_Q|K1c-D": {
+   "diff": -10.313549396682674,
+   "lo": -19.398379870835566,
+   "hi": -4.07175122235989
+  },
+  "2022_French_Grand_Prix_Q|E-path-D": {
+   "diff": -26.33034806093815,
+   "lo": -46.86461937985808,
+   "hi": -5.63587767768895
+  },
+  "2022_French_Grand_Prix_Q|E-dist-D": {
+   "diff": -36.11992913707783,
+   "lo": -54.614766826854996,
+   "hi": -17.008210031622593
+  },
+  "2022_French_Grand_Prix_Q|B-D": {
+   "diff": 26.905125306413808,
+   "lo": -5.646489448718139,
+   "hi": 53.255924041391076
+  },
+  "2025_Japanese_Grand_Prix_Q|K0-D": {
+   "diff": -7.899793184932406,
+   "lo": -13.863044584743253,
+   "hi": -2.8144787642686646
+  },
+  "2025_Japanese_Grand_Prix_Q|K1b-D": {
+   "diff": -9.380650937806784,
+   "lo": -14.205131093451604,
+   "hi": -4.795905365798174
+  },
+  "2025_Japanese_Grand_Prix_Q|K1c-D": {
+   "diff": 6.158507879409662,
+   "lo": -0.23843273636767143,
+   "hi": 12.243290267986339
+  },
+  "2025_Japanese_Grand_Prix_Q|E-path-D": {
+   "diff": -10.117354928145545,
+   "lo": -14.481384144652699,
+   "hi": -5.73627285926629
+  },
+  "2025_Japanese_Grand_Prix_Q|E-dist-D": {
+   "diff": 2.97773039305158,
+   "lo": -1.7615047071095145,
+   "hi": 7.73122135094581
+  },
+  "2025_Japanese_Grand_Prix_Q|B-D": {
+   "diff": 86.20096327459287,
+   "lo": 75.6112497417913,
+   "hi": 97.02304230836009
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|K0-D": {
+   "diff": -4.789110330381533,
+   "lo": -9.747782387004056,
+   "hi": 1.7430156300540471
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|K1b-D": {
+   "diff": -2.992768900199394,
+   "lo": -7.12760540585631,
+   "hi": -0.32890727840657524
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|K1c-D": {
+   "diff": 0.27273821859186853,
+   "lo": -4.899211690903263,
+   "hi": 6.66838627561768
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|E-path-D": {
+   "diff": -18.910117233440943,
+   "lo": -39.808377374055894,
+   "hi": -0.5341126657028287
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|E-dist-D": {
+   "diff": -12.837585453806192,
+   "lo": -38.81761985758146,
+   "hi": 8.422326545042088
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|B-D": {
+   "diff": -13.248500072655403,
+   "lo": -41.75081678394651,
+   "hi": 9.328681893674327
+  },
+  "2026_Australian_Grand_Prix_Q|K0-D": {
+   "diff": -51.80519525497664,
+   "lo": -86.77434874222703,
+   "hi": -19.483818456603792
+  },
+  "2026_Australian_Grand_Prix_Q|K1b-D": {
+   "diff": 0.08463731933234442,
+   "lo": -2.5750806856914172,
+   "hi": 2.8382064052112894
+  },
+  "2026_Australian_Grand_Prix_Q|K1c-D": {
+   "diff": 1.4976500289021146,
+   "lo": -0.46450169944198977,
+   "hi": 4.439666174109014
+  },
+  "2026_Australian_Grand_Prix_Q|E-path-D": {
+   "diff": -66.2234303758356,
+   "lo": -100.2425456523761,
+   "hi": -34.79488375251779
+  },
+  "2026_Australian_Grand_Prix_Q|E-dist-D": {
+   "diff": -67.8370966589138,
+   "lo": -101.75882784548654,
+   "hi": -35.78677016054301
+  },
+  "2026_Australian_Grand_Prix_Q|B-D": {
+   "diff": 14.295435697215296,
+   "lo": -17.474421550575176,
+   "hi": 46.89298260868351
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K0-D": {
+   "diff": -9.083513270720537,
+   "lo": -13.539277924598395,
+   "hi": -5.657947627766271
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K1b-D": {
+   "diff": -4.973125852253396,
+   "lo": -7.5144047623340064,
+   "hi": -2.454835152331
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|K1c-D": {
+   "diff": -3.183220867432574,
+   "lo": -8.34928446321583,
+   "hi": 1.0362255529312872
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-path-D": {
+   "diff": -1.3541038169616755,
+   "lo": -27.9580118978725,
+   "hi": 34.76721572474105
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-dist-D": {
+   "diff": -8.174703402532408,
+   "lo": -30.774324842751035,
+   "hi": 24.42648635713149
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|B-D": {
+   "diff": 127.14684336840205,
+   "lo": 113.58825564409317,
+   "hi": 140.5142319656831
+  },
+  "2026_Canadian_Grand_Prix_Q|K0-D": {
+   "diff": -54.85180757990427,
+   "lo": -88.77902121675291,
+   "hi": -19.009444695466275
+  },
+  "2026_Canadian_Grand_Prix_Q|K1b-D": {
+   "diff": -19.99717580331304,
+   "lo": -36.47276175947,
+   "hi": -9.971662434687097
+  },
+  "2026_Canadian_Grand_Prix_Q|K1c-D": {
+   "diff": 26.294915244927594,
+   "lo": 11.462712016619825,
+   "hi": 37.7112427407579
+  },
+  "2026_Canadian_Grand_Prix_Q|E-path-D": {
+   "diff": -62.868739703713345,
+   "lo": -90.39940399291683,
+   "hi": -30.31376843637167
+  },
+  "2026_Canadian_Grand_Prix_Q|E-dist-D": {
+   "diff": -60.191489898897174,
+   "lo": -85.38353781051215,
+   "hi": -30.16756510345034
+  },
+  "2026_Canadian_Grand_Prix_Q|B-D": {
+   "diff": 33.10119578620491,
+   "lo": -1.3696366492122103,
+   "hi": 70.99411486783005
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|K0-D": {
+   "diff": -113.9931471734687,
+   "lo": -170.29992478331482,
+   "hi": -58.90963233019046
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|K1b-D": {
+   "diff": -2.876981801974239,
+   "lo": -4.4914401325283295,
+   "hi": -1.4214050470751904
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|K1c-D": {
+   "diff": -1.0588431227385797,
+   "lo": -2.297882243857873,
+   "hi": -0.2244484766952019
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|E-path-D": {
+   "diff": -96.49410944298856,
+   "lo": -156.25443002399984,
+   "hi": -33.76915340576919
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|E-dist-D": {
+   "diff": -98.42360917041853,
+   "lo": -155.22539271008674,
+   "hi": -36.83289010016175
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|B-D": {
+   "diff": -13.024135611065446,
+   "lo": -69.99284184604275,
+   "hi": 45.83515849467443
+  },
+  "2026_Mexico_City_Grand_Prix_Q|K0-D": {
+   "diff": -68.43818142605967,
+   "lo": -161.07051307515292,
+   "hi": 1.592175442280937
+  },
+  "2026_Mexico_City_Grand_Prix_Q|K1b-D": {
+   "diff": -3.74955259087983,
+   "lo": -10.73173937995019,
+   "hi": 1.1549394645374518
+  },
+  "2026_Mexico_City_Grand_Prix_Q|K1c-D": {
+   "diff": -4.289657202722282,
+   "lo": -15.213889579809244,
+   "hi": 2.523436559258455
+  },
+  "2026_Mexico_City_Grand_Prix_Q|E-path-D": {
+   "diff": -81.17072127358983,
+   "lo": -173.8796261663242,
+   "hi": -12.289493034725409
+  },
+  "2026_Mexico_City_Grand_Prix_Q|E-dist-D": {
+   "diff": -79.73921292922229,
+   "lo": -170.2904864317475,
+   "hi": -7.413904225456634
+  },
+  "2026_Mexico_City_Grand_Prix_Q|B-D": {
+   "diff": 25.369784806807075,
+   "lo": -24.31231454449843,
+   "hi": 65.92909325928407
+  },
+  "2026_Singapore_Grand_Prix_Q|K0-D": {
+   "diff": 4.820306299568415,
+   "lo": -3.4032212040606815,
+   "hi": 12.67327505931306
+  },
+  "2026_Singapore_Grand_Prix_Q|K1b-D": {
+   "diff": 0.7745400867464554,
+   "lo": -5.299263206860607,
+   "hi": 5.049121796057114
+  },
+  "2026_Singapore_Grand_Prix_Q|K1c-D": {
+   "diff": 4.1499333121675335,
+   "lo": -2.899554963956189,
+   "hi": 11.259294244430395
+  },
+  "2026_Singapore_Grand_Prix_Q|E-path-D": {
+   "diff": -5.039265970169353,
+   "lo": -18.716863739238217,
+   "hi": 7.686436071436889
+  },
+  "2026_Singapore_Grand_Prix_Q|E-dist-D": {
+   "diff": -0.2953426787250777,
+   "lo": -15.143200226368156,
+   "hi": 14.306108887941443
+  },
+  "2026_Singapore_Grand_Prix_Q|B-D": {
+   "diff": 9.44260170650567,
+   "lo": -6.38051497341428,
+   "hi": 27.403828612730084
+  }
+ },
+ "r_adopt": {
+  "2020_Russian_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 45.27469335877794,
+   "rms_D": 48.72458560840834,
+   "gain_ms": 3.449892249630402,
+   "failures_ok": true,
+   "passed": false
+  },
+  "2020_Sakhir_Grand_Prix_Q": {
+   "choice": "K1b",
+   "rms_choice": 40.75689315506708,
+   "rms_D": 44.81814466968741,
+   "gain_ms": 4.061251514620331,
+   "failures_ok": true,
+   "passed": false
+  },
+  "2021_Portuguese_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 81.72927902994658,
+   "rms_D": 85.51758473405711,
+   "gain_ms": 3.7883057041105275,
+   "failures_ok": true,
+   "passed": false
+  },
+  "2022_French_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 48.40668835922665,
+   "rms_D": 90.57982342798843,
+   "gain_ms": 42.17313506876178,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2025_Japanese_Grand_Prix_Q": {
+   "choice": "K1b",
+   "rms_choice": 33.44578394235741,
+   "rms_D": 42.8264348801642,
+   "gain_ms": 9.380650937806791,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 54.60679826566724,
+   "rms_D": 59.39590859604876,
+   "gain_ms": 4.789110330381526,
+   "failures_ok": true,
+   "passed": false
+  },
+  "2026_Australian_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 69.28956347163772,
+   "rms_D": 121.09475872661436,
+   "gain_ms": 51.80519525497664,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 55.120212340266484,
+   "rms_D": 64.20372561098702,
+   "gain_ms": 9.083513270720537,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Canadian_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 58.23461435261221,
+   "rms_D": 113.08642193251647,
+   "gain_ms": 54.85180757990426,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Las_Vegas_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 83.42333257448759,
+   "rms_D": 197.4164797479563,
+   "gain_ms": 113.9931471734687,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Mexico_City_Grand_Prix_Q": {
+   "choice": "K0",
+   "rms_choice": 85.83586699835463,
+   "rms_D": 154.2740484244143,
+   "gain_ms": 68.43818142605967,
+   "failures_ok": true,
+   "passed": true
+  },
+  "2026_Singapore_Grand_Prix_Q": {
+   "choice": "K1b",
+   "rms_choice": 72.51570977504511,
+   "rms_D": 71.74116968829865,
+   "gain_ms": -0.7745400867464554,
+   "failures_ok": true,
+   "passed": false
+  }
+ },
+ "r_canary": {
+  "2020_Russian_Grand_Prix_Q|D": {
+   "events": 160,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2020_Russian_Grand_Prix_Q|E-dist": {
+   "events": 160,
+   "failures": 0,
+   "frac_le_1ms": 0.3625,
+   "passed": false
+  },
+  "2020_Russian_Grand_Prix_Q|E-path": {
+   "events": 160,
+   "failures": 0,
+   "frac_le_1ms": 0.85625,
+   "passed": false
+  },
+  "2020_Sakhir_Grand_Prix_Q|D": {
+   "events": 290,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2020_Sakhir_Grand_Prix_Q|E-dist": {
+   "events": 290,
+   "failures": 0,
+   "frac_le_1ms": 0.47586206896551725,
+   "passed": false
+  },
+  "2020_Sakhir_Grand_Prix_Q|E-path": {
+   "events": 290,
+   "failures": 0,
+   "frac_le_1ms": 0.7275862068965517,
+   "passed": false
+  },
+  "2021_Portuguese_Grand_Prix_Q|D": {
+   "events": 360,
+   "failures": 2,
+   "frac_le_1ms": 0.9944444444444445,
+   "passed": true
+  },
+  "2021_Portuguese_Grand_Prix_Q|E-dist": {
+   "events": 360,
+   "failures": 0,
+   "frac_le_1ms": 0.2722222222222222,
+   "passed": false
+  },
+  "2021_Portuguese_Grand_Prix_Q|E-path": {
+   "events": 360,
+   "failures": 0,
+   "frac_le_1ms": 0.5527777777777778,
+   "passed": false
+  },
+  "2022_French_Grand_Prix_Q|D": {
+   "events": 168,
+   "failures": 4,
+   "frac_le_1ms": 0.9761904761904762,
+   "passed": false
+  },
+  "2022_French_Grand_Prix_Q|E-dist": {
+   "events": 168,
+   "failures": 0,
+   "frac_le_1ms": 0.7440476190476191,
+   "passed": false
+  },
+  "2022_French_Grand_Prix_Q|E-path": {
+   "events": 168,
+   "failures": 0,
+   "frac_le_1ms": 0.9345238095238095,
+   "passed": false
+  },
+  "2025_Japanese_Grand_Prix_Q|D": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2025_Japanese_Grand_Prix_Q|E-dist": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 0.67,
+   "passed": false
+  },
+  "2025_Japanese_Grand_Prix_Q|E-path": {
+   "events": 200,
+   "failures": 0,
+   "frac_le_1ms": 0.845,
+   "passed": false
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|D": {
+   "events": 172,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|E-dist": {
+   "events": 172,
+   "failures": 0,
+   "frac_le_1ms": 0.5465116279069767,
+   "passed": false
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q|E-path": {
+   "events": 172,
+   "failures": 0,
+   "frac_le_1ms": 0.7965116279069767,
+   "passed": false
+  },
+  "2026_Australian_Grand_Prix_Q|D": {
+   "events": 326,
+   "failures": 16,
+   "frac_le_1ms": 0.950920245398773,
+   "passed": false
+  },
+  "2026_Australian_Grand_Prix_Q|E-dist": {
+   "events": 326,
+   "failures": 0,
+   "frac_le_1ms": 0.5153374233128835,
+   "passed": false
+  },
+  "2026_Australian_Grand_Prix_Q|E-path": {
+   "events": 326,
+   "failures": 0,
+   "frac_le_1ms": 0.7269938650306749,
+   "passed": false
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|D": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-dist": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 0.5384615384615384,
+   "passed": false
+  },
+  "2026_Azerbaijan_Grand_Prix_Q|E-path": {
+   "events": 338,
+   "failures": 0,
+   "frac_le_1ms": 0.9822485207100592,
+   "passed": false
+  },
+  "2026_Canadian_Grand_Prix_Q|D": {
+   "events": 526,
+   "failures": 6,
+   "frac_le_1ms": 0.9885931558935361,
+   "passed": false
+  },
+  "2026_Canadian_Grand_Prix_Q|E-dist": {
+   "events": 526,
+   "failures": 0,
+   "frac_le_1ms": 0.24524714828897337,
+   "passed": false
+  },
+  "2026_Canadian_Grand_Prix_Q|E-path": {
+   "events": 526,
+   "failures": 0,
+   "frac_le_1ms": 0.6520912547528517,
+   "passed": false
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|D": {
+   "events": 430,
+   "failures": 52,
+   "frac_le_1ms": 0.8790697674418605,
+   "passed": false
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|E-dist": {
+   "events": 430,
+   "failures": 0,
+   "frac_le_1ms": 0.41627906976744183,
+   "passed": false
+  },
+  "2026_Las_Vegas_Grand_Prix_Q|E-path": {
+   "events": 430,
+   "failures": 0,
+   "frac_le_1ms": 0.5976744186046512,
+   "passed": false
+  },
+  "2026_Mexico_City_Grand_Prix_Q|D": {
+   "events": 268,
+   "failures": 2,
+   "frac_le_1ms": 0.9925373134328358,
+   "passed": true
+  },
+  "2026_Mexico_City_Grand_Prix_Q|E-dist": {
+   "events": 268,
+   "failures": 0,
+   "frac_le_1ms": 0.23880597014925373,
+   "passed": false
+  },
+  "2026_Mexico_City_Grand_Prix_Q|E-path": {
+   "events": 268,
+   "failures": 0,
+   "frac_le_1ms": 0.5410447761194029,
+   "passed": false
+  },
+  "2026_Singapore_Grand_Prix_Q|D": {
+   "events": 254,
+   "failures": 0,
+   "frac_le_1ms": 1.0,
+   "passed": true
+  },
+  "2026_Singapore_Grand_Prix_Q|E-dist": {
+   "events": 254,
+   "failures": 0,
+   "frac_le_1ms": 0.28346456692913385,
+   "passed": false
+  },
+  "2026_Singapore_Grand_Prix_Q|E-path": {
+   "events": 254,
+   "failures": 0,
+   "frac_le_1ms": 0.5,
+   "passed": false
+  }
+ },
+ "r_mech": {
+  "2020_Russian_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": -0.32558293156365203,
+   "M1_pass": false,
+   "M2_slope": 0.42636010127094875,
+   "M2_lo": 0.16628724452243218,
+   "M2_hi": 0.7604916782034206,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 82,
+   "M3_slope": -0.666322297574884,
+   "M3_lo": -1.9030714576218775,
+   "M3_hi": 0.6067175864188507,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 80,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2020_Sakhir_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.24955135266194617,
+   "M1_pass": false,
+   "M2_slope": 1.3791589503442254,
+   "M2_lo": 1.1463399853704148,
+   "M2_hi": 1.6603636721478343,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 48,
+   "M3_slope": -2.125904120219498,
+   "M3_lo": -3.583006919934767,
+   "M3_hi": -1.141211569613623,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 145,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2021_Portuguese_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": -0.046228417973835034,
+   "M1_pass": false,
+   "M2_slope": 0.43931908045690954,
+   "M2_lo": 0.11198105181119343,
+   "M2_hi": 0.7796423750569234,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 265,
+   "M3_slope": 1.2255895374168089,
+   "M3_lo": 0.07461942080102965,
+   "M3_hi": 2.368938206783643,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 179,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 1
+  },
+  "2022_French_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.12778483644900074,
+   "M1_pass": false,
+   "M2_slope": 0.637149400551512,
+   "M2_lo": 0.23842034941639406,
+   "M2_hi": 1.0136626654738543,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 164,
+   "M3_slope": 1.0686988111136675,
+   "M3_lo": 0.7650754187592101,
+   "M3_hi": 1.5086664951794297,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 82,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 2
+  },
+  "2025_Japanese_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.21871654571601673,
+   "M1_pass": false,
+   "M2_slope": 0.5743269068541506,
+   "M2_lo": 0.467012218882732,
+   "M2_hi": 0.8316026370341277,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 8,
+   "M3_slope": -2.2031058658330323,
+   "M3_lo": -5.657587705542833,
+   "M3_hi": 0.2188651981110593,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 100,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.04935862811459579,
+   "M1_pass": false,
+   "M2_slope": 0.5247088389881854,
+   "M2_lo": 0.29624016843108825,
+   "M2_hi": 0.7543298279388393,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 11,
+   "M3_slope": 0.7472077841482766,
+   "M3_lo": -4.836334853678801,
+   "M3_hi": 8.434156301842652,
+   "M3_discarded": 0.00025,
+   "M3_pass": false,
+   "n_laps": 86,
+   "n_drivers": 20,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2026_Australian_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.029499976933332173,
+   "M1_pass": false,
+   "M2_slope": 0.522918896331146,
+   "M2_lo": 0.3330392140259065,
+   "M2_hi": 0.7225931043183261,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 71,
+   "M3_slope": -0.10324268365159855,
+   "M3_lo": -0.9030959068433171,
+   "M3_hi": 0.5409877317862897,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 155,
+   "n_drivers": 19,
+   "outcome": "not supported",
+   "excluded_laps": 8
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.022511730884311465,
+   "M1_pass": false,
+   "M2_slope": 0.6073132933145602,
+   "M2_lo": 0.39594199196184315,
+   "M2_hi": 0.8273649533810393,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 338,
+   "M3_slope": 1.53420987234823,
+   "M3_lo": 1.1652723851077031,
+   "M3_hi": 1.9333723681042934,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 169,
+   "n_drivers": 22,
+   "outcome": "not supported",
+   "excluded_laps": 0
+  },
+  "2026_Canadian_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": -8.630541956847003,
+   "M1_pass": false,
+   "M2_slope": 0.07867131106388016,
+   "M2_lo": 0.044864135322792494,
+   "M2_hi": 0.19643445966256048,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 218,
+   "M3_slope": -1.3951497151381191,
+   "M3_lo": -2.0256295323806266,
+   "M3_hi": -0.8657399367127147,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 260,
+   "n_drivers": 22,
+   "outcome": "not supported",
+   "excluded_laps": 3
+  },
+  "2026_Las_Vegas_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": -0.16878173431247223,
+   "M1_pass": false,
+   "M2_slope": 0.38763233158860605,
+   "M2_lo": 0.19559832800408913,
+   "M2_hi": 0.6016464518919789,
+   "M2_discarded": 0.0,
+   "M2_pass": false,
+   "M3_n": 205,
+   "M3_slope": 1.563925448621338,
+   "M3_lo": 0.9926792005934889,
+   "M3_hi": 2.251221938677103,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 189,
+   "n_drivers": 22,
+   "outcome": "not supported",
+   "excluded_laps": 26
+  },
+  "2026_Mexico_City_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.1739931436287956,
+   "M1_pass": false,
+   "M2_slope": 0.8081857279899158,
+   "M2_lo": 0.6161424437692657,
+   "M2_hi": 1.0353115174929148,
+   "M2_discarded": 0.0,
+   "M2_pass": true,
+   "M3_n": 106,
+   "M3_slope": 3.023295013305033,
+   "M3_lo": -3.062350121510338,
+   "M3_hi": 5.2504966815216925,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 133,
+   "n_drivers": 22,
+   "outcome": "not supported",
+   "excluded_laps": 1
+  },
+  "2026_Singapore_Grand_Prix_Q": {
+   "M1_rows_dropped_missing": 0,
+   "M1_stat": 0.3789598189081771,
+   "M1_pass": true,
+   "M2_slope": 1.0212675327089258,
+   "M2_lo": 0.9024026729549649,
+   "M2_hi": 1.1377999397064762,
+   "M2_discarded": 0.0,
+   "M2_pass": true,
+   "M3_n": 56,
+   "M3_slope": -1.0506246882776185,
+   "M3_lo": -2.2242816969089954,
+   "M3_hi": 2.9144891167335225,
+   "M3_discarded": 0.0,
+   "M3_pass": false,
+   "n_laps": 127,
+   "n_drivers": 21,
+   "outcome": "supported",
+   "excluded_laps": 0
+  }
+ },
+ "r_mech_overall": "not supported",
+ "cohort": {
+  "2020_Russian_Grand_Prix_Q": {
+   "laps": 273,
+   "label_available": 157,
+   "pred_eligible": 80,
+   "cohort": 80,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2020_Sakhir_Grand_Prix_Q": {
+   "laps": 334,
+   "label_available": 235,
+   "pred_eligible": 145,
+   "cohort": 145,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2021_Portuguese_Grand_Prix_Q": {
+   "laps": 364,
+   "label_available": 268,
+   "pred_eligible": 180,
+   "cohort": 180,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2022_French_Grand_Prix_Q": {
+   "laps": 262,
+   "label_available": 124,
+   "pred_eligible": 84,
+   "cohort": 84,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2025_Japanese_Grand_Prix_Q": {
+   "laps": 292,
+   "label_available": 186,
+   "pred_eligible": 100,
+   "cohort": 100,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2025_Saudi_Arabian_Grand_Prix_Q": {
+   "laps": 289,
+   "label_available": 186,
+   "pred_eligible": 86,
+   "cohort": 86,
+   "drivers": 20,
+   "teams": 10
+  },
+  "2026_Australian_Grand_Prix_Q": {
+   "laps": 353,
+   "label_available": 233,
+   "pred_eligible": 163,
+   "cohort": 163,
+   "drivers": 19,
+   "teams": 11
+  },
+  "2026_Azerbaijan_Grand_Prix_Q": {
+   "laps": 373,
+   "label_available": 304,
+   "pred_eligible": 169,
+   "cohort": 169,
+   "drivers": 22,
+   "teams": 11
+  },
+  "2026_Canadian_Grand_Prix_Q": {
+   "laps": 456,
+   "label_available": 346,
+   "pred_eligible": 263,
+   "cohort": 263,
+   "drivers": 22,
+   "teams": 11
+  },
+  "2026_Las_Vegas_Grand_Prix_Q": {
+   "laps": 395,
+   "label_available": 317,
+   "pred_eligible": 215,
+   "cohort": 215,
+   "drivers": 22,
+   "teams": 11
+  },
+  "2026_Mexico_City_Grand_Prix_Q": {
+   "laps": 366,
+   "label_available": 240,
+   "pred_eligible": 134,
+   "cohort": 134,
+   "drivers": 22,
+   "teams": 11
+  },
+  "2026_Singapore_Grand_Prix_Q": {
+   "laps": 363,
+   "label_available": 258,
+   "pred_eligible": 127,
+   "cohort": 127,
+   "drivers": 21,
+   "teams": 11
+  }
+ }
+}
