@@ -131,3 +131,29 @@ Read the local docs/research/m07/review.md and quote the exact remaining Codex b
 ### Final owner review evidence
 
 Publish on the approved review branch a 13-session, 39-battle evidence matrix with official-source provenance, deciding-lap evidence, circuit/layout/marker version, telemetry coverage, warnings, status and reason. Show before-and-after counts, a broad circuit sample, Baku regression parity, full Ruff and pytest, visual review of figure families, and a targeted independent closure verdict. Keep M01–M06 frozen, respect all protected datasets and obtain owner approval before merging. No M10 frontend work in M07.
+
+## 9. Owner-approved final closure interpretation and standing acquisition permission (28 November 2026)
+
+**This section supersedes earlier M07 recommendations to request per-development-session download approval. It is a dated prospective revision, not a claim of already finished software or a retroactive alteration of the 13-session acceptance result.**
+
+### Environmental evidence is contextual unless material to a specific conclusion
+
+The owner clarified that flag interruptions, wet tyres and other on-track conditions **must be reported**, but must not automatically make a valid qualifying comparison limited. The official cutoff result remains authoritative. Compare the *actual deciding laps* and available attempts, with evidence of timing and exposure. A red flag can materially affect cutoff opportunity when it ends qualifying or leaves too little time for another attempt; record the sequence without claiming to know the hypothetical time of an uncompleted lap. When a red flag is elsewhere in the segment and no impact is demonstrated, annotate it only.
+
+Likewise, wet compounds do not make telemetry unusable. Record conditions and tyre selection; qualify only affected comparisons or interpretations when evidence warrants. A local yellow on a compared lap can affect speed and braking in the exposed section; mark the exact section, flag state and evidence rather than pretending all full-lap observations are invalid or every corner is condition-equivalent.
+
+Implement separate evidence dimensions for (a) executed analysis, (b) official result and deciding-lap validity, (c) sample and registration coverage, (d) local comparison/interpretation limits, (e) observed qualifying context. Never suppress true warnings, guess causal effects, or promote unresolved corner-time estimates. Retain the frozen original protocol and result **16/22 = 72.7%**. Record an explicit, dated protocol amendment before a new prospective rerun; label new success numbers as a distinct protocol version.
+
+### Standing authority for new development data
+
+The owner authorizes Claude Code to acquire **any further qualifying development sessions reasonably necessary** for a representative, multi-season, multi-circuit M07 completion test, without repeatedly asking for individual download permission. This includes FIA final classification documents, circuit metadata and FastF1 qualifying telemetry. Make ledger entries **before** each acquisition, use the existing permitted FastF1 source and owner-controlled authentication, and keep raw caches, credentials and nonredistributable files out of Git. Prefer diverse circuits and years to repeated Baku/Suzuka-only cases.
+
+**Do not use M06 reserved validation or sealed sessions as development data:** Monza 2025, Hungaroring 2025, Spa 2025, or any Monaco/Interlagos circuit sessions. Their independent-test role remains protected. Their release is not necessary for M07 when other valid development sessions are available.
+
+### Exact official car numbers
+
+Canonicalize parsed race-control and provider car identifiers as the same numeric race number: `CAR 04` and car `4` identify **car 4**. Preserve raw inputs for provenance when necessary, but every finished user-facing table, figure, manifest, report and exported API field must show the **official car number without leading zeros** (`4`, not `04`). Do not alter lap numbers or driver codes. The branch already has initial normalization in M03 parsing and M07 evidence gating; verify that all inputs and outputs are consistent. Add targeted regression tests for leading-zero deletion evidence, reinstatement, tie candidates and serialized outputs.
+
+### Owner-requested closure path
+
+Complete fixes and tests in the M07 implementation branch, perform a **narrow independent review** of the last car-number correction and material changes to the scientific status logic, verify cross-circuit FIA-sourced results, full tests, Ruff, published figures and successful CI. The owner has requested closure after the actual gates pass and does not want further routine download authorization prompts. A verified blocker still prevents claiming closure. Preserve M01–M06 and the published frozen-protocol historical figures, and document the new protocol revision and prospective results before merging.
