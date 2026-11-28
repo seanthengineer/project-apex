@@ -43,7 +43,7 @@ I first determine **which laps actually decided advancement or elimination**. At
 
 *Qualifying classification by segment. The highlighted boundaries follow the applicable sporting format, not final-grid order.*
 
-[Explore M03: Decisive qualifying battles](docs/research/m03/README.md)
+[Explore M03: Decisive qualifying battles](research/m03/README.md)
 
 ### Corner entry, apex region and exit
 
@@ -53,7 +53,7 @@ I align the two selected laps to a shared circuit reference before comparing bra
 
 *Observed speed on a common spatial reference, with differences shown around the circuit. Colors identify the compared drivers; they do not establish cause.*
 
-[Explore M04: Corner-by-corner analysis](docs/research/m04/README.md)
+[Explore M04: Corner-by-corner analysis](research/m04/README.md)
 
 ### What persists across laps?
 
@@ -63,7 +63,7 @@ A fast or slow corner on one lap may not represent a recurring difference. I com
 
 *Repeated-lap speed evidence. The shared scale exposes both driver-to-driver differences and variation within each driver's laps.*
 
-[Explore M05: Repeatability and downstream performance](docs/research/m05/README.md)
+[Explore M05: Repeatability and downstream performance](research/m05/README.md)
 
 ### How accurately can I locate a time difference?
 
@@ -73,7 +73,7 @@ Telemetry samples do not directly reveal the exact time each car passed every po
 
 *Cross-circuit reconstruction errors. Agreement at official timing lines is necessary, but it cannot independently validate the time spent in every corner.*
 
-[Explore M06: Registration accuracy and resolving power](docs/research/m06/README.md)
+[Explore M06: Registration accuracy and resolving power](research/m06/README.md)
 
 ## Scientific foundations
 
