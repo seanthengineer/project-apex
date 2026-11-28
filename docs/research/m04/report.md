@@ -1,25 +1,8 @@
-# M04 Research Report: Two-Driver Corner Atlas
+# M04: Two-driver corner atlas, technical report
 
-**Milestone:** M04 (Project APEX, November 2026).
+I compare the exact pole-deciding laps of Russell and Leclerc at the **2026 Azerbaijan Grand Prix** on a reconstructed shared circuit reference. This report defines corner regions, event descriptors, registration procedures, observable results and uncertainty. Official sector times are factual; local corner-time allocations remain model dependent and unresolved.
 
-**Status:**
-- Completed development milestone, published on GitHub (November 2026).
-- Development data only: 2026 Azerbaijan GP qualifying (Baku), the M03 development session.
-- **No independent validation has been performed.**
-- **No cause and no driver ranking is claimed.**
-
-**Authors:** implementation and analysis by an AI coding assistant. Research direction, reviews and decisions by the project owner and ChatGPT.
-
-**Navigation:**
-- [Gallery](README.md)
-- [Results tables](results/)
-- [M03 report](../m03/report.md)
-- [M02b report](../m02b/report.md)
-- [Decision log](../../decision-log.md)
-- Code: [`src/apex/corners/`](../../../src/apex/corners/)
-- Tests: [`tests/corners/`](../../../tests/corners/)
-
----
+**Navigate:** [research overview](../../../research/m04/README.md) · [figure gallery](README.md) · [results tables](results/) · [corner tests](../../../tests/corners/README.md)
 
 ## Contents
 
