@@ -1,5 +1,5 @@
-# Figures and results
+# Generated analysis outputs
 
-This directory is for local, reproducible analysis outputs and temporary exports. Most generated outputs are ignored by Git.
+I store temporary plots, tables and intermediate analysis files here while running experiments. Most generated files are excluded from Git because they can be recreated from the documented data and code.
 
-Every plotted result needs a source session, a script or notebook, and stated assumptions. Move reviewed reports, summary tables and significant figures into tracked research documentation when they are ready for preservation. For example, the [M02b research chapter](../docs/research/m02b/README.md) contains its published outputs. Keep large intermediates and raw exports local.
+A figure that supports a published finding must identify its session, source laps, units, plotting method and scientific limitations. I preserve reviewed, shareable evidence with the relevant [research chapter](../research/README.md), not in a miscellaneous download folder.
