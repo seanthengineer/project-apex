@@ -6,10 +6,10 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 |---|---|---|---|
 | **M01** | What can I measure from a qualifying lap? | FastF1 acquisition, exploratory speed/throttle/brake/gear plots, provenance | [First telemetry comparison](../research/m01/README.md) |
 | **M02** | How do I compare the same section of circuit between laps? | Track registration methods, synthetic tests, error and uncertainty analysis | [Spatial and timing alignment](../research/m02/README.md) |
-| **M03** | Which laps actually determined pole or progression? | Rules-aware identification of the pole and knockout-boundary battles | [Qualifying battle discovery](../docs/research/m03/README.md) |
-| **M04** | What differs at entry, minimum speed, exit and the following straight? | Shared-reference corner atlas and telemetry comparisons | [Two-driver corner atlas](../docs/research/m04/README.md) |
-| **M05** | Which differences persist across repeated qualifying laps? | Repeatability, cleaning checks, downstream profiles and counterexamples | [Corner dynamics and repeatability](../docs/research/m05/README.md) |
-| **M06** | How reliable are timing and registration estimates across circuits? | Cross-circuit scoring, sensitivity tests and unresolved timing limits | [Registration accuracy](../docs/research/m06/README.md) |
+| **M03** | Which laps actually determined pole or progression? | Rules-aware identification of the pole and knockout-boundary battles | [Qualifying battle discovery](../../research/m03/README.md) |
+| **M04** | What differs at entry, minimum speed, exit and the following straight? | Shared-reference corner atlas and telemetry comparisons | [Two-driver corner atlas](../../research/m04/README.md) |
+| **M05** | Which differences persist across repeated qualifying laps? | Repeatability, cleaning checks, downstream profiles and counterexamples | [Corner dynamics and repeatability](../../research/m05/README.md) |
+| **M06** | How reliable are timing and registration estimates across circuits? | Cross-circuit scoring, sensitivity tests and unresolved timing limits | [Registration accuracy](../../research/m06/README.md) |
 | **M07** | Can one backend combine official battles with full corner analysis across seasons? | Qualifying comparison API, official-source verification and structured reports | [Integrated backend research](../research/README.md) |
 
 M07's documentation is maintained on its separate implementation branch until the research and integration review is complete. I do not treat planned or unverified analytical capabilities as established findings.
