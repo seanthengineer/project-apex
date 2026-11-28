@@ -1,0 +1,3 @@
+role,driver,lap_number,team,compound,tyre_life,track_status,is_accurate,alignment_eligible,eligibility_reasons,in_lap_car_samples,removed_in_lap,removed_fraction,max_in_lap_gap_s,raw_median_dt_s,pos_median_dt_s,throttle_out_of_range,official_ms,official_segment,official_set_time_check,official_selection_status
+A,COL,14,Alpine,SOFT,5.0,12,True,True,,386,5,0.012953367875647668,1.3589999999999236,0.24000000000023647,0.25999999999976353,0,104683,Q2,confirmed,matched
+B,BEA,15,Haas F1 Team,SOFT,5.0,1,True,True,,381,5,0.013123359580052493,1.6399999999998727,0.27999999999974534,0.24000000000023647,0,104775,Q2,confirmed,matched

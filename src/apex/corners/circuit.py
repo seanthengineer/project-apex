@@ -76,19 +76,22 @@ def locate_markers(ref: ReferenceLine, markers: pd.DataFrame,
 
 
 def reference_profile(stations_list, speeds_list, grid, *, min_laps: int = 3,
-                      max_gap_m: float = 60.0):
+                      max_gap_m: float = 60.0, removed_list=None):
     """Median speed (km/h) on the grid over laps, with the per-point lap count.
 
     stations_list[i], speeds_list[i]: registered car-sample stations (m) and measured speeds
     (km/h) of calibration lap i. Each lap is linearly interpolated onto the grid; points in
     a sampling gap longer than max_gap_m are excluded for that lap.
+    removed_list (opt-in, M07): per lap, apex.corners.gaps.removed_between flags; grid points
+    across removed samples are then excluded for that lap (never bridged).
     """
     from apex.corners.registration import resample_on_stations
 
     if len(stations_list) == 0:
         raise ValueError("no calibration laps for the reference profile")
-    M = np.vstack([resample_on_stations(s, v, grid, max_gap_m=max_gap_m)
-                   for s, v in zip(stations_list, speeds_list)])
+    removed_list = removed_list or [None] * len(stations_list)
+    M = np.vstack([resample_on_stations(s, v, grid, max_gap_m=max_gap_m, removed_after=ra)
+                   for s, v, ra in zip(stations_list, speeds_list, removed_list)])
     n = np.sum(np.isfinite(M), axis=0)
     with np.errstate(all="ignore"):
         med = np.nanmedian(np.where(n[None, :] > 0, M, 0.0), axis=0)

@@ -1,0 +1,11 @@
+check,passed,detail,evaluable
+official sectors sum to the official lap difference,True,"{'S1': 121, 'S2': -189, 'S3': 29, 'lap': -39}",True
+"zones partition [0, L]",True,6 zones,True
+zone deltas sum to the lap model delta (B),True,-39.000 vs -39.000 ms,True
+zone deltas sum to the lap model delta (C),True,-34.042 vs -34.042 ms,True
+zone deltas sum to the lap model delta (D),True,-39.009 vs -39.009 ms,True
+zone deltas sum to the lap model delta (E-path),True,-38.743 vs -38.743 ms,True
+D reproduces official S1/S2/finish gaps within 1.0 ms,True,"{'S1': -0.007, 'S2': 0.01, 'finish': -0.009}",True
+every zone has descriptors for both laps,True,{'ok': 12},True
+D registration monotone (ALB lap 8),True,,True
+D registration monotone (GAS lap 11),True,,True

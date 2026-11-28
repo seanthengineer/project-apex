@@ -1,0 +1,33 @@
+battle,item,published,m07,max_abs_change,n_changed,n_changed_material
+A,zones (count),10,10,0,,
+A,zone start_m (m),,,135.0,2.0,2.0
+A,zone apex_ref_m (m),,,0.0,0.0,0.0
+A,zone entry_ref_m (m),,,3.703,10.0,8.0
+A,zone exit_ref_m (m),,,2.597,8.0,3.0
+A,descriptor min_speed_kmh (method D),20,20,0.0,0.0,0.0
+A,descriptor min_speed_m (method D),20,20,0.065,18.0,0.0
+A,descriptor brake_on_m (method D),20,20,33.833,20.0,2.0
+A,descriptor decel_onset_m (method D),20,20,33.833,20.0,2.0
+A,descriptor full_throttle_m (method D),18,18,41.227,16.0,2.0
+A,descriptor pickup_m (method D),18,18,80.07,16.0,3.0
+A,descriptor exit_ref_speed_kmh (method D),18,18,2.445,16.0,7.0
+A,descriptor entry_speed_max_kmh (method D),20,20,1.0,2.0,2.0
+A,"zone time delta, method D (ms)",,,75.123,9.0,4.0
+A,zones 'indicative' (M04 heuristic),1,0,,,
+A,official sector deltas (ms),,,0,,
+C,zones (count),10,10,0,,
+C,zone start_m (m),,,0.0,0.0,0.0
+C,zone apex_ref_m (m),,,5.0,1.0,1.0
+C,zone entry_ref_m (m),,,4.455,10.0,9.0
+C,zone exit_ref_m (m),,,1.063,8.0,6.0
+C,descriptor min_speed_kmh (method D),20,20,0.0,0.0,0.0
+C,descriptor min_speed_m (method D),20,20,0.063,18.0,0.0
+C,descriptor brake_on_m (method D),20,20,47.14,20.0,3.0
+C,descriptor decel_onset_m (method D),20,19,47.14,19.0,3.0
+C,descriptor full_throttle_m (method D),18,18,36.331,16.0,2.0
+C,descriptor pickup_m (method D),18,18,67.701,16.0,1.0
+C,descriptor exit_ref_speed_kmh (method D),18,18,1.152,17.0,12.0
+C,descriptor entry_speed_max_kmh (method D),20,19,0.0,0.0,0.0
+C,"zone time delta, method D (ms)",,,0.09,6.0,0.0
+C,zones 'indicative' (M04 heuristic),0,0,,,
+C,official sector deltas (ms),,,0,,

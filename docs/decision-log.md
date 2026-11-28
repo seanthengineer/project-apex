@@ -550,3 +550,48 @@ These are segment ranks, not starting-grid ranks. The advancement count changes 
 
 **Next action.** Plan M07: inspect actual code boundaries, specify a minimal callable request/result contract, pick representative supported qualifying sessions, define clear failure responses and acceptance tests, then seek approval for the scoped implementation. No M07 downloads, new analysis or coding were authorized by this decision alone.
 
+## M07 implementation: method decisions (27 November 2026, awaiting owner review)
+
+**Problem.** The owner's comprehensive M07 assignment of 27 Nov 2026 asked for one backend connecting M03 battle discovery to M04 corner analysis for any supported Grand Prix qualifying session. Applying the earlier code to new sessions exposed decisions the earlier milestones never had to make. The record is in [`docs/research/m07/`](research/m07/README.md) and the review in [`review.md`](research/m07/review.md).
+
+**Decisions, with the evidence behind each:**
+
+1. **Red-flag interruptions.**
+   - **Evidence:** M03 rejected any session with more than one `Started` per segment, and Suzuka 2025 Q (a panel case) was red-flagged in Q2.
+   - **Decision:** an `Aborted` event suspends the running segment and the next `Started` resumes it. Only well-formed sequences are accepted.
+   - **Safeguards:** a deciding lap is rejected if it overlaps a suspension or disagrees with FastF1's own segment split. A battle in an interrupted segment is `limited`. The M03 default is unchanged.
+2. **Deciding-lap evidence.** A deleted lap, a set-time mismatch, or contradictory race-control evidence touching the lap rejects the battle, and no other lap is substituted (Codex cycles 1 and 2).
+3. **Zone time differences.**
+   - **Evidence:** the M04 rule labelled a zone time "indicative" when every method agreed and the smallest difference exceeded 4σε. Codex cycle 1 showed that the timing-line check (one withheld line at a time) does not establish the error at corner boundaries, nor its covariance, and M06 R0 is open.
+   - **Decision:** in the default mode of M07 every zone time difference is reported as **unresolved**, with its method range. Legacy mode, which only replays the published M04 Baku analysis and is refused for any other session, keeps the M04 heuristic. The timing-line check is an opt-in diagnostic, and no value is carried over between sessions.
+   - **Implication:** the one M04 Baku zone labelled "indicative" is unresolved under M07. M04's published record is unchanged, and legacy mode replays it exactly.
+4. **Cleaning and gap rules everywhere.** The permanent M05 rules now also apply to calibration: the reference profile and the reference phases never bridge removed samples. Speeds and gears read at a station need a time-adjacent bracket of at most 0.6 s.
+5. **Classification provenance.** A session for which FastF1 derived the qualifying classification from lap times is rejected, because matching laps to such "official" times would be circular. The check wraps FastF1's own fallback; identifier columns proved unreliable.
+
+**Alternatives considered.**
+- Keeping the M04 zone-time heuristic: rejected as over-claiming.
+- Rejecting every interrupted session: this would have excluded 5 of 13 cached sessions, including the Suzuka panel case.
+- Fetching circuit markers online: not authorised.
+
+**Implications.**
+- Corner time allocation remains unresolved in every M07 output.
+- Most cached sessions are `limited` until circuit markers are fetched, which needs owner approval.
+- The earlier packages are unchanged at their defaults.
+
+## M07 remediation: method decisions (28 November 2026, awaiting owner review)
+
+The owner did not accept M07 for closure (1 complete, 35 limited, 3 rejected of 39) and set a remediation assignment. Decisions taken within it:
+
+1. **FIA verification for every session, not Baku only.**
+   - **Problem:** only Baku 2026 was cross-checked against an FIA document.
+   - **Decision:** a reusable component. `scripts/m07_fia_fetch.py` finds each session's FIA *Final Qualifying Classification* in the FIA listing, fingerprints it and parses it with `apex.qualifying.fia_document`. `apex.comparison.fia` compares every entry with FastF1 (entry, identity, position, Q1 to Q3 times), re-derives the knockout boundaries and identical-time order from the FIA times, and reports a field-level table.
+   - **Licensing:** the M03 policy is unchanged. Only links, document identities and hashes are committed; transcriptions stay local, and published runs carry counts and disagreeing fields only.
+   - **Rule:** a session without a verified FIA document is now `limited` (`fia_unverified`), replacing the earlier note. Where FastF1 differs, the FIA document is used (the M03 rule). FastF1 entrants absent from the FIA sheet who set no time stay at the back.
+   - **Evidence:** on Baku the parser equals M03's independent hand transcription in all 242 cells.
+2. **Circuit markers.** The owner-approved metadata-only request was made once per session and recorded (`results/circuit_marker_acquisition.csv`). Markers now carry the circuit key and year they were requested for. A marker set labelled for another circuit, or lying more than 150 m from the session's own reference (the existing M04 rule), rejects the battle (`markers_mismatch`). No new threshold was introduced.
+3. **Partial registration coverage.**
+   - **Problem:** a battle was rejected outright when one registration did not reach the finish line.
+   - **Evidence:** on the three cases, two (Melbourne C, Las Vegas A) lose the final 33 to 42 m because frozen frames near the line were removed. One (Montréal C) is method C, the method without timing anchors, ending 2.7 m short, although real samples run 0.65 s past the line.
+   - **Decision:** model times are computed only where a registration covers the station. They are NaN elsewhere and never extrapolated. Whole-lap checks of an uncovered method are "not evaluable" rather than failed. The battle is `limited` (`partial_coverage`) with the missing section stated. This is opt-in (`partial=`), so the M04 replay is unchanged.
+4. **Car numbers compared as numbers.** The Codex closure review found that `CAR 04` and `4` were treated as different cars. It is fixed in the M03 deletion parser and in the M07 evidence gate.
+5. **Acceptance rules frozen before results.** [`docs/research/m07/acceptance-protocol.md`](research/m07/acceptance-protocol.md) fixes the eligibility conditions (E1 to E4), keeps environmental non-equivalence in the denominator for the primary figure, and requires zero unexplained failures.

@@ -1,0 +1,40 @@
+year,event,battle,status_before,limits_before,location,driver_a,driver_b,status_after,limits_after
+2026,Azerbaijan Grand Prix,A,complete,,Baku,RUS,LEC,complete,
+2026,Azerbaijan Grand Prix,B,limited,telemetry_gaps,Baku,COL,BEA,limited,telemetry_gaps
+2026,Azerbaijan Grand Prix,C,limited,yellow_flag_exposure,Baku,LAW,BOR,limited,yellow_flag_exposure
+2025,Japanese Grand Prix,A,limited,markers_unavailable | telemetry_gaps,Suzuka,VER,NOR,limited,telemetry_gaps
+2025,Japanese Grand Prix,B,limited,segment_interrupted | markers_unavailable,Suzuka,ALB,GAS,limited,segment_interrupted
+2025,Japanese Grand Prix,C,limited,markers_unavailable,Suzuka,LAW,HUL,complete,
+2026,Canadian Grand Prix,A,limited,markers_unavailable,Montréal,RUS,ANT,complete,
+2026,Canadian Grand Prix,B,limited,markers_unavailable | telemetry_gaps,Montréal,COL,HUL,limited,telemetry_gaps
+2026,Canadian Grand Prix,C,rejected,markers_unavailable | registration_incomplete,Montréal,BOR,OCO,limited,partial_coverage
+2026,Australian Grand Prix,A,limited,segment_interrupted | markers_unavailable | telemetry_gaps,Melbourne,RUS,ANT,limited,segment_interrupted | telemetry_gaps
+2026,Australian Grand Prix,B,limited,markers_unavailable,Melbourne,BOR,HUL,complete,
+2026,Australian Grand Prix,C,rejected,battle_needs_review | segment_interrupted | markers_unavailable | registration_incomplete,Melbourne,BEA,ALO,limited,segment_interrupted | telemetry_gaps | telemetry_gaps | partial_coverage
+2026,Singapore Grand Prix,A,limited,markers_unavailable,Marina Bay,VER,LEC,complete,
+2026,Singapore Grand Prix,B,limited,markers_unavailable | telemetry_gaps,Marina Bay,GAS,HUL,limited,telemetry_gaps
+2026,Singapore Grand Prix,C,limited,markers_unavailable | telemetry_gaps,Marina Bay,BOR,ALO,limited,telemetry_gaps
+2026,Mexico City Grand Prix,A,limited,markers_unavailable | telemetry_gaps,Mexico City,HAM,RUS,limited,telemetry_gaps
+2026,Mexico City Grand Prix,B,limited,markers_unavailable,Mexico City,HUL,COL,complete,
+2026,Mexico City Grand Prix,C,limited,segment_interrupted | markers_unavailable,Mexico City,ALB,ALO,limited,segment_interrupted
+2026,Las Vegas Grand Prix,A,rejected,markers_unavailable | reference_profile_filled | registration_incomplete,Las Vegas,ANT,VER,limited,reference_profile_filled | telemetry_gaps | partial_coverage
+2026,Las Vegas Grand Prix,B,limited,markers_unavailable | reference_profile_filled | telemetry_gaps | telemetry_gaps,Las Vegas,ANT,LEC,limited,reference_profile_filled | telemetry_gaps | telemetry_gaps
+2026,Las Vegas Grand Prix,C,limited,markers_unavailable | telemetry_gaps | telemetry_gaps,Las Vegas,BOR,CAM,limited,telemetry_gaps | telemetry_gaps
+2025,Saudi Arabian Grand Prix,A,limited,segment_interrupted | markers_unavailable | telemetry_gaps,Jeddah,VER,PIA,limited,segment_interrupted | telemetry_gaps
+2025,Saudi Arabian Grand Prix,B,limited,markers_unavailable,Jeddah,HAM,ALB,complete,
+2025,Saudi Arabian Grand Prix,C,limited,markers_unavailable,Jeddah,HAD,STR,complete,
+2022,French Grand Prix,A,limited,markers_unavailable,Le Castellet,LEC,VER,complete,
+2022,French Grand Prix,B,limited,markers_unavailable,Le Castellet,TSU,RIC,complete,
+2022,French Grand Prix,C,limited,markers_unavailable | telemetry_gaps,Le Castellet,ALB,GAS,limited,telemetry_gaps
+2021,Portuguese Grand Prix,A,limited,markers_unavailable,Portimão,BOT,HAM,complete,
+2021,Portuguese Grand Prix,B,limited,markers_unavailable,Portimão,GAS,RUS,complete,
+2021,Portuguese Grand Prix,C,limited,markers_unavailable,Portimão,RUS,RIC,complete,
+2021,Russian Grand Prix,A,limited,markers_unavailable,Sochi,NOR,SAI,complete,
+2021,Russian Grand Prix,B,limited,markers_unavailable | wet_tyres | wet_tyres | reference_profile_filled,Sochi,SAI,VET,limited,wet_tyres | wet_tyres | reference_profile_filled
+2021,Russian Grand Prix,C,limited,markers_unavailable | wet_tyres | wet_tyres,Sochi,TSU,RAI,limited,wet_tyres | wet_tyres
+2020,Russian Grand Prix,A,limited,deletion_evidence_conflict | markers_unavailable,Sochi,HAM,VER,complete,
+2020,Russian Grand Prix,B,limited,segment_interrupted | markers_unavailable,Sochi,OCO,LEC,limited,segment_interrupted
+2020,Russian Grand Prix,C,limited,markers_unavailable,Sochi,VET,GRO,complete,
+2020,Sakhir Grand Prix,A,limited,markers_unavailable,Sakhir,BOT,RUS,limited,markers_unavailable
+2020,Sakhir Grand Prix,B,limited,markers_unavailable,Sakhir,GAS,OCO,limited,markers_unavailable
+2020,Sakhir Grand Prix,C,limited,markers_unavailable,Sakhir,ALB,MAG,limited,markers_unavailable

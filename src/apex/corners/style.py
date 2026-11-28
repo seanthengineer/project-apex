@@ -206,8 +206,12 @@ class PairStyle:
         return " · ".join(parts)
 
 
-def pair_style(team_a: str, team_b: str, season: int, *, surface: str = SURFACE) -> PairStyle:
-    off = {"A": team_colour(team_a, season), "B": team_colour(team_b, season)}
+def pair_style(team_a: str, team_b: str, season: int, *, surface: str = SURFACE,
+               official: dict | None = None) -> PairStyle:
+    """official: optional {"A": hex, "B": hex} taken from the session's own live-timing
+    TeamColour field (M07, any season). Without it the registered TEAM_COLOURS are used."""
+    off = (dict(official) if official is not None else
+           {"A": team_colour(team_a, season), "B": team_colour(team_b, season)})
     col = {r: plot_variant(off[r], surface) for r in off}
     ls = {"A": "-", "B": "-"}
     de, dc = delta_e(col["A"], col["B"]), min_cvd_delta_e(col["A"], col["B"])

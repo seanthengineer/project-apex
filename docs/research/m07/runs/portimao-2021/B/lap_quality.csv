@@ -1,0 +1,3 @@
+role,driver,lap_number,team,compound,tyre_life,track_status,is_accurate,alignment_eligible,eligibility_reasons,in_lap_car_samples,removed_in_lap,removed_fraction,max_in_lap_gap_s,raw_median_dt_s,pos_median_dt_s,throttle_out_of_range,official_ms,official_segment,official_set_time_check,official_selection_status
+A,GAS,17,AlphaTauri,SOFT,3.0,1,True,True,,329,0,0.0,0.2800000000002001,0.23999999999978172,0.2199999999997999,0,79052,Q2,confirmed,matched
+B,RUS,14,Williams,SOFT,2.0,1,True,True,,329,6,0.0182370820668693,0.9600000000000364,0.23999999999978172,0.2199999999997999,0,79109,Q2,confirmed,matched

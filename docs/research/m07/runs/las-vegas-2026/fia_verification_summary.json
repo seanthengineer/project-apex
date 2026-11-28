@@ -1,0 +1,29 @@
+{
+  "status": "agree",
+  "document": "FIA Doc 48, Final Qualifying Classification, published 20 November 2026 23:40 (local); SHA-256 c677dd06fbab",
+  "url": "https://www.fia.com/system/files/decision-document/2026_las_vegas_grand_prix_-_final_qualifying_classification.pdf",
+  "outcomes": {
+    "agree": 136,
+    "note": 1
+  },
+  "fields_compared": 132,
+  "disagreements": 0,
+  "boundary_checks": 5,
+  "boundary_disagreements": 0,
+  "ties": 0,
+  "fia_drivers": 22,
+  "fia_not_classified": 1,
+  "fastf1_drivers": 22,
+  "non_agreeing_fields": [
+    {
+      "check": "position",
+      "driver_number": "87",
+      "driver": "BEA",
+      "field": "position",
+      "fastf1": "22",
+      "fia": "22",
+      "outcome": "note",
+      "detail": "FIA: NOT CLASSIFIED - 107% TIME 1:41.290; placed after the classified drivers in printed order"
+    }
+  ]
+}
