@@ -1,26 +1,8 @@
-# M03 Research Report: Decisive qualifying battle discovery
+# M03: Decisive qualifying battle discovery, technical report
 
-**Milestone:** M03 (Project APEX, November 2026), under [D-009 Decisive Qualifying Margins](../../decision-log.md#d-009-decisive-qualifying-margins-11-november-2026).
+I identify the drivers and exact counted laps at the pole and advancement boundaries of Grand Prix qualifying. The **2026 Azerbaijan Grand Prix** provides the principal official-timing example. M03 uses qualifying classification and timing metadata, not car or position telemetry. This report establishes selection rules and their evidence, not the location or cause of performance differences.
 
-**Status:**
-- **Implemented, reviewed and published on 12 Nov 2026.**
-  - Claude Code reported 167 locally passing tests and clean Ruff checks.
-  - Published in commit [`5ac2816`](https://github.com/seanthengineer/project-apex/commit/5ac28164969dadc65b86a3085d0b3b9ade5ca777). [GitHub Actions run 43217633192](https://github.com/seanthengineer/project-apex/actions/runs/43217633192) completed successfully, including lint and the cache-free tests.
-  - Three Baku session integration tests require a local FastF1 cache and skip in CI; the full FIA cross-check also needs the local, git-ignored transcription. Scientific alignment validation remains open.
-- Development session: 2026 Azerbaijan Grand Prix qualifying (Baku).
-- Official timing data only. **No car or position telemetry was loaded.**
-- **No performance conclusions** are drawn about any driver, team or corner.
-- M03 does **not** validate Method E or resolve any M02b problem.
-
-**Authors:** implementation and analysis by Claude Code. Research direction, reviews and decisions by the project owner and ChatGPT.
-
-**Navigation:**
-- [Gallery and overview](README.md)
-- Code: [`src/apex/qualifying/`](../../../src/apex/qualifying/)
-- Tests: [`tests/qualifying/`](../../../tests/qualifying/)
-- Official-source policy and FIA fingerprint: [`data/reference/fia/`](../../../data/reference/fia/README.md)
-
----
+**Navigate:** [research overview](../../../research/m03/README.md) · [figure gallery](README.md) · [qualifying tests](../../../tests/qualifying/README.md) · [official FIA reference](../../../data/reference/fia/README.md)
 
 ## Contents
 
@@ -290,7 +272,7 @@ The official classification time is authoritative. Lap selection only **locates*
 | B | COL vs BEA, 92 ms | COL vs BEA, 92 ms | yes |
 | **C** | **ANT vs BOR, 295 ms** | **LAW vs BOR, 264 ms** | **no: documented discrepancy** |
 
-**Review outcome (12 Nov 2026).** The owner accepted Lawson vs Bortoleto (264 ms) as the Q2-cut battle; the original Antonelli reference was incorrect. The other three comparisons were independently verified against FIA Document 51 in review.
+The official Q1 classification places Lawson and Bortoleto at the decisive Q2-advancement boundary. An earlier selection based on Antonelli's final classification position was incorrect; I use the segment-specific ranks and FIA Document 51.
 
 **Why C differs.** This is not a source discrepancy: FastF1, formula1.com and the FIA final classification agree on every time.
 - **Q1 order:** Antonelli 1:45.504 (**rank 15**), Lawson 1:45.535 (**rank 16**), Bortoleto 1:45.799 (**rank 17**).
