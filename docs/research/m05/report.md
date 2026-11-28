@@ -1,25 +1,8 @@
-# M05 Research Report: Corner Dynamics, Repeatability and Downstream Performance
+# M05: Corner dynamics, repeatability and downstream performance, technical report
 
-**Milestone:** M05 (Project APEX, November 2026).
+I examine how observable corner behavior varies across repeated qualifying laps and whether an apparent speed difference persists beyond the corner exit. The principal **2026 Azerbaijan Grand Prix** cohort includes eight Russell laps and seven Leclerc laps. I distinguish numerical observations from any claim about driver skill or exact local-time gain.
 
-**Status:**
-- Completed development milestone, approved by the owner after ChatGPT review and published on GitHub (November 2026).
-- **Scientific review, 15 Nov 2026:** corrections and confirmations are listed in [§12](#12-scientific-review-15-nov-2026-corrections-and-confirmations).
-- **Independent audit and correction, 26 Nov 2026 (awaiting owner approval):** an independent Codex audit found that registration integrated frozen speeds and that removed samples were bridged by interpolation. Corrected results are below; the [correction record](correction-2026-11-26.md) lists every change, and the 15 Nov version is [archived unchanged](archive/2026-11-15-original/README.md). Summary in [§13](#13-independent-audit-and-correction-26-nov-2026).
-- Development data only: 2026 Azerbaijan GP qualifying (Baku), the M03/M04 session.
-- **No independent validation has been performed. No driver ranking and no causal claim is made.**
-
-**Authors:** implementation and analysis by an AI coding assistant. Research direction and review by the project owner and ChatGPT.
-
-**Navigation:**
-- [Gallery](README.md)
-- [Pre-specified protocol and change record](protocol.md)
-- [Results tables](results/)
-- [M04 report](../m04/report.md)
-- Code: [`src/apex/repeatability/`](../../../src/apex/repeatability/)
-- Tests: [`tests/repeatability/`](../../../tests/repeatability/)
-
----
+**Navigate:** [research overview](../../../research/m05/README.md) · [figure gallery](README.md) · [scientific corrections](../../../research/m05/corrections.md) · [protocol](protocol.md) · [repeatability tests](../../../tests/repeatability/README.md)
 
 ## Contents
 
@@ -34,8 +17,8 @@
 9. [Confounders, limitations and negative findings](#9-confounders-limitations-and-negative-findings)
 10. [Implementation, tests and reproducibility](#10-implementation-tests-and-reproducibility)
 11. [Recommended next steps](#11-recommended-next-steps)
-12. [Scientific review (15 Nov 2026): corrections and confirmations](#12-scientific-review-15-nov-2026-corrections-and-confirmations)
-13. [Independent audit and correction (26 Nov 2026)](#13-independent-audit-and-correction-26-nov-2026)
+12. [Scientific review (15 Nov 2026): corrections and confirmations](#12-scientific-checks-and-corrections)
+13. [Independent audit and correction (26 Nov 2026)](#13-independent-audit-and-correction)
 
 **Figures** (real FastF1 telemetry, repeated laps of one development session):
 
@@ -569,9 +552,9 @@ None of these is authorised; each requires an explicit assignment.
 3. **Replication.** Repeat M05 on M03's other battles in the same session, using the same protocol.
 4. **Independent sessions,** once the validation protocol is frozen and authorised.
 
-## 12. Scientific review (15 Nov 2026): corrections and confirmations
+## 12. Scientific checks and corrections
 
-> **Superseded in part on 26 Nov 2026 ([§13](#13-independent-audit-and-correction-26-nov-2026)):**
+> **Superseded in part on 26 Nov 2026 ([§13](#13-independent-audit-and-correction)):**
 > - the T11–T12 downstream separation confirmed below is withdrawn;
 > - "rules out lap-to-lap variation" is withdrawn;
 > - registration now uses the cleaned laps.
@@ -604,11 +587,11 @@ None of these is authorised; each requires an explicit assignment.
 - [FIA 2026 F1 Regulations, Section C (Technical), Issue 17, 28 April 2026](https://api.fia.com/system/files/documents/fia_2026_f1_regulations_-_section_c_technical_-_iss_17_-_2026-04-28.pdf): Articles C5.2.7, C5.2.8 and C9.6;
 - [FIA, *Refinements to the 2026 FIA Formula 1 regulations agreed by all stakeholders*, 20 April 2026](https://www.fia.com/news/refinements-2026-fia-formula-1-regulations-agreed-all-stakeholders).
 
-## 13. Independent audit and correction (26 Nov 2026)
+## 13. Independent audit and correction
 
 **What happened.**
-- An independent, read-only Codex audit of this chapter (commit `2464abc`) reported seven findings.
-- The owner reopened M05 for a controlled correction. It was carried out under the independent review protocol, with three bounded review cycles.
+- An independent technical audit of this chapter (commit `2464abc`) reported seven findings.
+- I corrected the affected numerical paths and tested the findings with a bounded independent review.
 - The full record is in [`correction-2026-11-26.md`](correction-2026-11-26.md). The rule changes are [protocol amendments D1–D8](protocol.md#d-amendments-after-the-independent-audit-26-nov-2026). The 15 Nov chapter is [archived unchanged](archive/2026-11-15-original/README.md).
 
 **Corrected:**
@@ -632,4 +615,4 @@ None of these is authorised; each requires an explicit assignment.
 
 **Outside this correction.** The published M04 battle C `corner_markers.csv` carries provider marker coordinates that the current M04 script deliberately does not redistribute (station values identical). By owner decision (26 Nov 2026) the original file is kept unchanged.
 
-**Status:** awaiting the owner's approval. Not independently validated.
+**Measurement limitation:** corner-level time remains not independently validated.

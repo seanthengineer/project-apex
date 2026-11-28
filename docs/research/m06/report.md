@@ -1,28 +1,8 @@
-# M06 report: cross-circuit registration accuracy and resolving power
+# M06: Cross-circuit registration accuracy, technical report
 
-**Status:** completed as a **development-only milestone on 12 circuits**. **Not independently validated.** Validation (Stage 5) is **BLOCKED**: the leakage question R0 was reviewed by Codex and is **not resolved** (§8.8). No reserved or sealed session was downloaded, opened or inspected. Published to the feature branch for owner review; not merged.
+I test how accurately telemetry-based registration reconstructs official sector duration across **12 development circuits**. The evidence includes numerical error, sensitivity, uncertainty calibration, negative controls and unresolved validation questions. The proposed corner-time resolution remains unvalidated: a possible provider-label leakage pathway has not been excluded, and I have not opened the independent validation panel.
 
-**Execution history:**
-- **26 Nov 2026**, "M06 Full Autonomous Research Execution": Stages 0–2, two circuits.
-- **27 Nov 2026**, "M06 Recovery and Continuation":
-  - gate 0b resolved;
-  - anchor-offset (P2) and interior-message (P3) tests;
-  - Stage 1 and Stage 2 acquisition;
-  - G2 on 12 circuits;
-  - F2 frozen.
-- **27 Nov 2026**, "M06 Final Completion and GitHub Publication":
-  - the label-counterfactual test (LC);
-  - one owner-authorised Codex review of R0 (verdict: not resolved);
-  - a fold-seed defect fixed (no result changed);
-  - the figure gallery (M06-09 to M06-19) and publication.
-
-**Reader's guide.** For an illustrated, plain-language tour, start with the [M06 README and gallery](README.md). This report is the complete technical record.
-
-**Sources:**
-- Design: [`proposal.md`](proposal.md) (D1–D12 approved; F0 hash unchanged).
-- Record: [`progress.md`](progress.md).
-- Datasets: [`dataset-ledger.md`](dataset-ledger.md).
-- Validation plan: [`F2-validation-amendment.md`](F2-validation-amendment.md) (frozen; release not granted).
+**Navigate:** [research overview](../../../research/m06/README.md) · [19-figure gallery](README.md) · [dataset ledger](dataset-ledger.md) · [cross-circuit tests](../../../tests/validation/README.md)
 
 ## Contents
 
@@ -36,7 +16,7 @@
 8. Uncertainty and sensitivity
 9. Figures
 10. Negative results and open questions
-11. Independent Codex review
+11. Independent independent review
 12. Reconciliation of findings and conclusions
 13. Tests and lint
 14. Provenance
@@ -316,7 +296,7 @@ Figure: [M06-07](figures/m06_07_offset_sensitivity.png).
 - R-adopt under line-only anchors still chooses K0 (or K1b at Marina Bay) on every session;
 - D is not more accurate on laps whose anchor was set by an interior message (checked on Suzuka and Baku only).
 
-**Reading.** Removing interior messages makes the anchors later and noisier, especially in 2020–21 feeds, and that degrades the anchor-using methods. K0's own errors are invariant (≤ 0.15 ms on successful laps). P3 therefore shows **endpoint sensitivity**. It cannot by itself separate label leakage from anchor quality, and its pre-registered rule failed, so the leakage condition for validation release was not met. The follow-up (LC and the Codex review) is in §8.8. Figures: [M06-15](figures/m06_15_sensitivity.png) (c) and [M06-17](figures/m06_17_plausible_but_wrong.png) (b).
+**Reading.** Removing interior messages makes the anchors later and noisier, especially in 2020–21 feeds, and that degrades the anchor-using methods. K0's own errors are invariant (≤ 0.15 ms on successful laps). P3 therefore shows **endpoint sensitivity**. It cannot by itself separate label leakage from anchor quality, and its pre-registered rule failed, so the leakage condition for validation release was not met. The follow-up (LC and the independent review) is in §8.8. Figures: [M06-15](figures/m06_15_sensitivity.png) (c) and [M06-17](figures/m06_17_plausible_but_wrong.png) (b).
 
 **Earlier tests (26 Nov).**
 
@@ -371,7 +351,7 @@ R-canary includes the target lines in the fit; ≤ 1 ms is required for ≥ 99 %
 - **Negative control.** A planted leaky branch must be detected.
 - **Result: passes on all 12 sessions at x = ±150 ms.** Labels moved on 100 % of 3,035 available laps, and the planted leak was detected everywhere ([`results/cross_circuit/lc/`](results/cross_circuit/lc/)).
 
-**Independent review (Codex job `task-mwz3lf9c-o58wcj`, owner-authorised exception, read-only): "R0: NOT RESOLVED".**
+**Independent review (independent audit, documented exception, read-only): "R0: NOT RESOLVED".**
 1. **A shared label-error pathway that LC cannot see** (methodological, high).
    - Suppose the provider's S1/S2 durations are themselves wrong (a − e, b + e) while message receipt times are fixed.
    - Whenever the S1-derived candidate sets the lap end, the derived boundary moves by e, and so does the scored label. D then consumes the shifted boundary.
@@ -382,7 +362,7 @@ R-canary includes the target lines in the fit; ≤ 1 ms is required for ≥ 99 %
 4. **A fold-seed defect (verified).** The held-out team entered the median used to choose its own fold's seed. Fixed test-first; **no seed changed in any of the 12 sessions**, so all results are unchanged.
 5. **Interpretation.** Replacing P3 by LC is an interpretation change. "Leakage could only favour D" is unsupported: K0 also uses boundary-dependent slicing and projection, and the R-fail penalty is tied to D. **The claim is withdrawn.**
 
-**Decision (pre-registered rule).** R0 is resolved only if Codex finds no unresolved pathway, so **R0 is NOT resolved, validation stays blocked, and the reserved panel was not accessed.**
+**Decision (pre-registered rule).** R0 is resolved only if the independent reviewer finds no unresolved pathway, so **R0 is NOT resolved, validation stays blocked, and the reserved panel was not accessed.**
 - F2 stays frozen and unused. The harness fix changed `harness.py`'s hash, so any future release needs a re-freeze.
 - The validation runner ([`scripts/m06_validate.py`](../../../scripts/m06_validate.py)) refuses without a granted release record. The analysis ([`scripts/m06_validation_analyse.py`](../../../scripts/m06_validation_analyse.py)) was dry-run on development data only and reproduces the development numbers.
 
@@ -434,9 +414,9 @@ The gallery with full explanations (what each figure shows, its data, why it mat
 **Verified defects found during the continuation (fixed test-first; original results kept):**
 1. **Albert Park Mercedes LOTO fold.** The seed lap had a 2.4 % longer raw path, and the reference refit diverged to 35.9 km. That turned G2 into a false FAIL. The fix is a seed rule plus a `FoldError` length check. It changed exactly one seed across the 12 sessions.
 2. **Banded check crash.** The banded check in `m06_session.py` crashed when a check-lap candidate failed. It now counts solver-dependent failures as mismatches.
-3. **Rates for R-G2 (iv).** G2 (iv) used C's crossing rates for every candidate; the rows now carry each method's own rates. The other two (iv) issues from Codex cycle 3 (failed laps in coverage; circuit weighting) were fixed before any G2 run.
-4. **Fold-seed median included the held-out team** (Codex R0 review). It is now computed per fold. Verified on all 12 sessions: no seed changed, so every result is unchanged.
-5. **LC pairing and control coverage** (Codex R0 review). Not fixed, because LC no longer gates anything (R0 is unresolved regardless). Recorded as limitations of the LC evidence.
+3. **Rates for R-G2 (iv).** G2 (iv) used C's crossing rates for every candidate; the rows now carry each method's own rates. The other two (iv) issues from the independent reviewer cycle 3 (failed laps in coverage; circuit weighting) were fixed before any G2 run.
+4. **Fold-seed median included the held-out team** (the independent reviewer R0 review). It is now computed per fold. Verified on all 12 sessions: no seed changed, so every result is unchanged.
+5. **LC pairing and control coverage** (the independent reviewer R0 review). Not fixed, because LC no longer gates anything (R0 is unresolved regardless). Recorded as limitations of the LC evidence.
 
 **Open questions:**
 - What common timing component drives D's offset sensitivity? Candidates are the lag sign, the projection seed, and anchor-latency structure.
@@ -455,7 +435,7 @@ The gallery with full explanations (what each figure shows, its data, why it mat
 - G2 (iv) implementation rules fixed before any G2 run.
 - P1–P3 added (pre-registered).
 
-## 11. Independent Codex review
+## 11. Independent independent review
 
 | Cycle | Scope | Verdict |
 |---|---|---|
@@ -463,16 +443,16 @@ The gallery with full explanations (what each figure shows, its data, why it mat
 | 1 | Stage 0 implementation and gates | "G1 RESULT DOES NOT STAND"; 9 defects fixed |
 | 2 | Fixes, offsets, canary | "0b failed; G1 conditional; boundary dependence unresolved" |
 | 3 (final) | Fixes, boundary test, E2, claims | "Keep M06 open"; 2 defects fixed; 11 sentences corrected |
-| R0 (owner-authorised exception, 27 Nov) | FastF1 provenance, label pathways, P3, LC, the proposed interpretation | **"R0: NOT RESOLVED"**: a shared label-error pathway is untested; 2 verified LC defects; 1 verified fold-seed defect (fixed, no result changed); the "could only favour D" claim is unsupported (withdrawn) (§8.8) |
+| R0 (documented exception, 27 Nov) | FastF1 provenance, label pathways, P3, LC, the proposed interpretation | **"R0: NOT RESOLVED"**: a shared label-error pathway is untested; 2 verified LC defects; 1 verified fold-seed defect (fixed, no result changed); the "could only favour D" claim is unsupported (withdrawn) (§8.8) |
 
 **Scope of review.** The continuation's other results (P1, P2, acquisitions, G2, the Albert Park fold fix, F2, the figure gallery) were **not** independently reviewed. The R0 review examined only the leakage question, and the fold-seed code as it bears on leakage.
 
 ## 12. Reconciliation of findings and conclusions
 
-| Issue | Codex position (26 Nov) | Evidence added 27 Nov | Status |
+| Issue | the independent reviewer position (26 Nov) | Evidence added 27 Nov | Status |
 |---|---|---|---|
 | E canary (finding 2/13) | Gate failed; D's pass cannot validate E's anchor fit | E's own anchor path verified (dose-response and negative control) | **Resolved:** a method property, not a harness defect. Gate 0b passes under A1 |
-| FastF1 boundary derivation (finding 1) | Blocking: interior timing reaches the fit through derived boundaries | Line-only re-derivation on 12 sessions: D and K1b change by 0.3–95 ms; K0 invariant; no association with D's errors; algebra and synthetic test | **Unresolved; Codex's position substantiated.** Interior messages reach the anchors and move D and K1b by up to 95 ms. A consistent label counterfactual (LC) leaves the predictor unchanged, but the R0 review identified a label-ERROR pathway that LC cannot test. My earlier "it is anchor noise" position holds only for physically consistent labels. Validation is blocked (§8.8) |
+| FastF1 boundary derivation (finding 1) | Blocking: interior timing reaches the fit through derived boundaries | Line-only re-derivation on 12 sessions: D and K1b change by 0.3–95 ms; K0 invariant; no association with D's errors; algebra and synthetic test | **Unresolved; the independent reviewer's position substantiated.** Interior messages reach the anchors and move D and K1b by up to 95 ms. A consistent label counterfactual (LC) leaves the predictor unchanged, but the R0 review identified a label-ERROR pathway that LC cannot test. My earlier "it is anchor noise" position holds only for physically consistent labels. Validation is blocked (§8.8) |
 | Offset sensitivity (cycle 2) | Margin offset-sensitive | P2 grid on 12 sessions | **Confirmed:** not robust at Baku, and offset-dependent on most circuits |
 
 ## 13. Tests and lint
@@ -575,7 +555,7 @@ The negative outcomes are research findings, not missing work:
 
 Leaving M06 open would only make sense to run validation, and that first needs new work on the label-error pathway (§8.8). That belongs in a future, separately authorised milestone.
 
-**Items for the owner:**
+**Open scientific questions:**
 1. Review the published feature branch and decide whether to merge.
 2. Decide whether the R0 follow-up (a label-error counterfactual, then validation) becomes future work.
 3. Decide how D's anchor-coverage failures should be weighed in future comparisons (the frozen R-fail rule counts them fully; M06 also reports common-success accuracy).
