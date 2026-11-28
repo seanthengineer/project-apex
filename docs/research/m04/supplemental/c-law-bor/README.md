@@ -44,4 +44,4 @@ Brake is a binary telemetry channel, and the track reference is modeled. Local c
 
 ## Evidence and methods
 
-I preserve the selected laps, official sectors, quality checks, calibration, flag evidence and numerical tables in [the results directory](results/). The [M04 research chapter](../../../../../research/m04/README.md) explains the shared-reference method, and the [full M04 technical report](../../../report.md) gives its mathematical definitions.
+I preserve the selected laps, official sectors, quality checks, calibration, flag evidence and numerical tables in [the results directory](results/). The [M04 research chapter](../../../../../research/m04/README.md) explains the shared-reference method, and the [full M04 technical report](../../report.md) gives its mathematical definitions.
