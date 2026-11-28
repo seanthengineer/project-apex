@@ -8,10 +8,10 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 |---|---|---|
 | [M01: Exploring telemetry](m01/README.md) | Qualifying speed, brake, throttle and gear channels | Exploratory charts and source provenance |
 | [M02: Track and timing alignment](m02/README.md) | Common circuit references and timing error | Synthetic checks and real-session diagnostics |
-| [M03: Qualifying battle discovery](../m03/README.md) | Pole, Q3 and Q2 cutoffs | Official classification, lap selection, ranked comparisons |
-| [M04: Two-driver corner atlas](../m04/README.md) | Entry, minimum speed, exit and downstream profiles | Full-circuit maps and corner-level figures |
-| [M05: Repeatability](../m05/README.md) | Variation across qualifying laps | Multi-lap figures and sensitivity tests |
-| [M06: Registration accuracy](../m06/README.md) | Reconstructing sector duration across circuits | Error distributions, uncertainty and falsification tests |
+| [M03: Qualifying battle discovery](m03/README.md) | Pole, Q3 and Q2 cutoffs | Official classification, lap selection, ranked comparisons |
+| [M04: Two-driver corner atlas](m04/README.md) | Entry, minimum speed, exit and downstream profiles | Full-circuit maps and corner-level figures |
+| [M05: Repeatability](m05/README.md) | Variation across qualifying laps | Multi-lap figures and sensitivity tests |
+| [M06: Registration accuracy](m06/README.md) | Reconstructing sector duration across circuits | Error distributions, uncertainty and falsification tests |
 
 The integrated M07 backend belongs here once its current scientific review closes. Earlier published results stay accessible in their chapter folders.
 
