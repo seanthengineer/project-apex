@@ -1,24 +1,8 @@
-# M02b Research Report: Method E prototype for spatial and timing alignment
+# M02b: Spatial and timing alignment, technical report
 
-**Milestone:** M02b (Project APEX, November 2026).
+I test whether an alignment method can reconstruct elapsed time between official timing lines and support corner-by-corner telemetry comparisons. The **2025 Japanese Grand Prix qualifying** session supplies the real development observations. This report covers the mathematics, synthetic evidence, measured errors and limitations. No method is independently validated for exact corner-time allocation.
 
-**Status:**
-- Completed development milestone.
-- Development data only: 2025 Japanese GP Qualifying, Suzuka.
-- **No independent validation has been performed.**
-- **No performance conclusions are drawn about any driver or team.**
-
-**Authors:** implementation and analysis by Claude Code. Research direction, reviews and decisions by the project owner and ChatGPT.
-
-**Navigation:**
-- [Gallery and overview](README.md)
-- [Validation protocol (draft)](../../m02-validation-protocol.md)
-- [Earlier M02 history](../m02-history/README.md)
-- [Decision log](../../decision-log.md)
-- Code: [`src/apex/alignment/`](../../../src/apex/alignment/)
-- Tests: [`tests/alignment/`](../../../tests/alignment/)
-
----
+**Navigate:** [research overview](../../../research/m02/README.md) · [figure gallery](README.md) · [early investigations](../m02-history/README.md) · [alignment tests](../../../tests/alignment/README.md)
 
 ## Contents
 
