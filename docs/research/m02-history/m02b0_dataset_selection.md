@@ -2,7 +2,7 @@
 
 > **Archived research record (preserved November 2026, M02b closeout).** This is the proposal as delivered.
 > - **Decision taken:** development on Suzuka 2025 Q; validation candidates Monza Q, Hungaroring Q and Spa SQ/Q; sealed test Monaco Q and Interlagos Q. None of the validation or test sessions has been downloaded.
-> - **Later change of direction:** the research direction was revised by [D-009](../../decision-log.md#d-009-decisive-qualifying-margins-11-november-2026), Decisive Qualifying Margins. How these session roles carry forward is a future planning decision.
+> - **Later change of direction:** the research direction was revised by [D-009](../../../research/questions-and-hypotheses.md#d-009-decisive-qualifying-margins-11-november-2026), Decisive Qualifying Margins. How these session roles carry forward is a future planning decision.
 > - **Read the status below as a historical snapshot.** Method E was subsequently implemented and evaluated in [M02b](../m02b/report.md); this original selection proposal is retained without rewriting its conclusions.
 **Status:** Proposal for review by ChatGPT and the project owner. No sessions have been downloaded, Method E has not been implemented, and no project code or documents were changed.
 **Evidence:** read-only audit of the local FastF1 3.9.2 cache (`outputs/generated/m02b0_dataset/lap_audit.py` → `suzuka_q_lap_audit.csv`) and the 2025 event schedule, readable offline.
