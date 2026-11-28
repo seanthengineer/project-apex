@@ -1,8 +1,8 @@
-# Figure gallery | M01.1
+# M01: Exploratory telemetry figure gallery
 
-**Status:** M01.1 exploratory figures, created before the M02 alignment research. These plots show FastF1 telemetry, not validated corner-time differences. They do not establish why either lap was faster. The later [M02b study](../../docs/research/m02b/README.md) explains why comparing points at the same estimated distance can be misleading.
+I used FastF1 telemetry from **2025 Japanese Grand Prix qualifying** to describe the fastest laps of Max Verstappen and Lando Norris. The figures compare sampled channels, but the independent driven-distance axes do not establish accurate same-corner time differences. The figures alone cannot explain why one lap was faster.
 
-## Provenance (applies to every figure)
+## Data provenance and units
 
 | Item | Value |
 | --- | --- |

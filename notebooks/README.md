@@ -1,11 +1,7 @@
-# Exploratory scripts and notebooks
+# Exploratory analysis
 
-Use this directory for focused experiments with session data and figures. It contains the M01.1 figure-generation script; the figures and their explanations are in the [M01 gallery](../assets/figures/README.md).
+I use the notebooks and small scripts here to inspect source channels and develop visual evidence before moving reusable numerical logic into `src/apex/`.
 
-Every notebook should state:
-- Session, year, race, driver/lap selection, and data provenance
-- The question being investigated
-- Units, alignment and filtering choices
-- Assumptions, limitations, and interpretation
+Every experiment should identify the engineering question, season and Grand Prix, session, driver/lap selection, source channels, units, alignment decisions and limitations.
 
-Promote reusable, tested logic into `src/apex/`. Avoid storing large telemetry outputs directly in notebooks.
+The initial [M01 investigation](../research/m01/README.md) links to the plots generated from the qualifying telemetry. I keep large raw sessions and intermediate outputs outside Git.

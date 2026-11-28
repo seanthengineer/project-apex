@@ -1,7 +1,9 @@
-# Data handling
+# Data sources and local storage
 
-Use this directory to document where the data came from and store small synthetic or shareable test examples when useful.
+I document the origin of each telemetry or classification input and keep nonredistributable source material outside the tracked repository.
 
-FastF1 downloads, caches and large processed datasets stay local and are excluded by `.gitignore`. Research reports, reviewed result tables and figures belong in tracked documentation instead. See the [M02b research archive](../docs/research/m02b/README.md) for an example.
+FastF1 downloads, caches and large intermediates belong in local ignored directories. Public research chapters contain derived tables, diagrams, small fixtures, method descriptions and enough provenance to reproduce the study.
 
-Never commit private credentials, sensitive information, or large raw data dumps.
+For official qualifying classifications, I link to the FIA source and record the applicable document and fingerprint where available. I do not redistribute full timing sheets without the relevant rights. See [FIA reference policy](reference/fia/README.md).
+
+I never commit credentials or raw authentication material.
