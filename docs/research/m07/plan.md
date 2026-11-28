@@ -99,3 +99,35 @@ A single Baku demonstration, a working CLI alone, or a handful of example plots 
 No web dashboard or public deployment (M10), no newly adopted timing model or release of protected validation (M08), no promise of exact corner-time allocation or causal driver skill (M09), no automatic P3 threshold without a separate decision, no unrestricted user-selected driver pairs, no general race/sprint sessions, and no unnecessary extra frameworks.
 
 **Implementation checkpoint:** this revised scope is the owner's approved comprehensive engineering direction. Before coding, confirm the exact session/cache permissions and reviewed acceptance panel. Then implement the entire M07 backend as one coordinated milestone, with internal tests and independent review. Keep the architecture simple, the output comprehensive, and the science honest.
+
+## 8. Owner-directed acceptance correction (28 November 2026)
+
+**Corrective requirements, not completed implementation.** The local M07 report claims 13 cached qualifying sessions, 39 battles, 1 complete / 35 limited / 3 rejected, 474 passing tests, and a remaining Codex blocker. Later fixes remain unreviewed. The feature code is not on GitHub yet, so these findings are not independently checked. Do not merge or close M07 on these claims.
+
+### FIA verification is required across the supported sessions
+
+Build a reusable year/event official-source verification adapter. Every session presented as verified must cross-check its result against an identifiable FIA **final qualifying classification**: car numbers, drivers, classified positions, Q1/Q2/Q3 times, advancement boundaries, applicable tie order, and deciding-lap matches where official time-of-day evidence exists. Save source URL, document title/date/version, fingerprint if available, field-level match counts, exact discrepancies, and a structured verified/mismatched/unavailable verdict. Do not reproduce full FIA documents without reuse rights. A missing final source means **not FIA-verified**, never implicit approval. FIA and FastF1 share the underlying official timing system, so this is an authoritative classification audit, not independent physical timing validation.
+
+Reference examples: [FIA Japan 2025 classification](https://www.fia.com/events/fia-formula-one-world-championship/season-2025/japanese-grand-prix/qualifying-classification) and [FIA final qualifying document](https://www.fia.com/system/files/decision-document/2025_japanese_grand_prix_-_final_qualifying_classification.pdf).
+
+### Baku and Suzuka are regression baselines, not global constants
+
+Audit the engine and adapters for hard-coded circuit geometry, reference distances, markers, year-specific cutoff positions, driver/lap numbers, calibration subsets, registration assumptions and timing errors. Build every supported analysis from its own season/event qualifying classification, session markers, geometry and independent calibration laps. Prove that a different circuit cannot accidentally inherit Baku or Suzuka markers through a cross-event mismatch test. Cover genuinely different circuits and qualifying formats, and list all 13 cached sessions to verify no M06 reserved/sealed data were opened.
+
+### Improve successful coverage without relaxing scientific truth
+
+Audit all 39 outcomes, documenting separately whether the **pipeline ran**, FIA classification **verified**, deciding laps **matched**, corner data and metadata **covered the needed sections**, and the scientific comparison was **defensible**. Keep full totals and overlapping reasons visible. Do not relabel a limited battle as complete simply to improve the headline number.
+
+- The owner approved **metadata-only** marker requests for permitted cached development sessions, with provenance and no telemetry downloads. The report says 33 limitations involve absent markers, with 17 having no other limitation. Re-run affected battles. Do not invent corner names or treat unknown local flag exposure as no flags.
+- Investigate the three short reconstruction failures, Montréal C, Melbourne C and Las Vegas A, where reported end coverage is 3 to 42 m short. Fix verified code defects test-first. If the original observations truly stop early, mark the missing section and preserve partial results only where defensible; never extrapolate to the finish.
+- Preserve wet, red/yellow flag and missing-feed warnings. Do not erase genuine non-equivalence to create successes.
+
+Before closure, pre-register a representative non-cherry-picked assessment across different years, tracks and formats. **Proposed engineering target:** at least 90% complete among objectively eligible, FIA-verified battles with adequate telemetry, and zero unexplained rejects. Report all attempted battles and exclusions, and keep eligibility frozen before inspecting the final counts. If the target is not met honestly, M07 remains open. This target is a proposed quality gate, not a present result.
+
+### Resolve independent blocker
+
+Read the local docs/research/m07/review.md and quote the exact remaining Codex blocker. Reproduce it, add a failing-before/passing-after regression test, and trace fixes made after cycle three. The existing protocol permits **one narrowly targeted read-only Codex closure review** for a specific unresolved blocker. No unrestricted fourth cycle. Keep M07 open if verification fails.
+
+### Final owner review evidence
+
+Publish on the approved review branch a 13-session, 39-battle evidence matrix with official-source provenance, deciding-lap evidence, circuit/layout/marker version, telemetry coverage, warnings, status and reason. Show before-and-after counts, a broad circuit sample, Baku regression parity, full Ruff and pytest, visual review of figure families, and a targeted independent closure verdict. Keep M01–M06 frozen, respect all protected datasets and obtain owner approval before merging. No M10 frontend work in M07.
