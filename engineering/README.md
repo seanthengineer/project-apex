@@ -1,0 +1,14 @@
+# Engineering documentation
+
+I use this section to explain how Project APEX works and how I test it. It contains the implementation model and reproducibility guidance, not planning meetings, approval history or personal progress notes.
+
+| Document | Question answered |
+|---|---|
+| [Architecture](architecture.md) | How the code connects classification, telemetry, alignment, corners and reports |
+| [Methodology](methodology.md) | How I define and compute each measurement |
+| [Testing](testing.md) | Which behavior the automated tests establish |
+| [Reproducibility](reproducibility.md) | How another researcher can repeat the work |
+| [Data dictionary](data-dictionary.md) | What the columns, units and labels mean |
+| [Limitations](limitations.md) | Where evidence supports, limits or rules out an interpretation |
+
+I distinguish a test passing from scientific validation. Synthetic tests establish numerical correctness for known inputs. Real-session comparisons establish performance on those observations. Independent timing accuracy requires separate evidence.

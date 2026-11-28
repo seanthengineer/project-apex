@@ -1,37 +1,54 @@
 # Theoretical framework
 
-Project APEX's approved theoretical framework belongs in this directory.
+I base Project APEX on vehicle dynamics, kinematics and the limits of public telemetry. This page is a reading guide to the [complete theoretical framework](APEX_Theoretical_Framework.docx), which contains the deeper engineering treatment and references.
 
-## Authoritative research document
+The document addresses Formula One cornering dynamics, tyre-force constraints, aerodynamic loads, vehicle control, track geometry, spatial time analysis and measurement uncertainty. I use those principles to decide which quantities are physically meaningful before building a telemetry comparison.
 
-- **Title:** Project APEX: Consolidated Theoretical Framework
-- **Format:** Editable Microsoft Word document (`.docx`)
-- **Status:** Approved by the project author on 10 November 2026.
-- **Scope:** Formula One cornering dynamics, tire-force constraints, aerodynamics, vehicle control, track geometry, spatial time analysis, and limits of public telemetry.
+## 1. Motion and cornering
 
-The research framework is a literature synthesis and engineering design reference. It is **not** an independently peer-reviewed paper, a claim of experimentally validated vehicle parameters, or evidence of a functioning Corner Influence Model.
+Lateral acceleration connects speed and cornering radius:
 
-## Document control
+\[
+a_y=\frac{v^2}{R}
+\]
 
-Keep **one** approved master, named `APEX_Theoretical_Framework.docx`, in this folder. Research revisions should replace that master through Git history, not accumulate `final_v2` and duplicate PDFs. Record material decisions and verification notes in the Notion engineering diary.
+This relationship explains why speed cannot be evaluated independently of corner geometry. It does not provide the actual tyre force, grip limit or racing-line radius from public FastF1 data alone.
 
-## Review limitations
+## 2. Tyre-force constraints
 
-Theoretical equations and bibliographic identities have been audited in part, but not every equation has been matched to a specific page of the original full-text sources. Any future submission or publication must complete those checks.
+Braking and cornering draw on the available tyre-road force. Combined longitudinal and lateral demand therefore matters when interpreting entry speed, deceleration and throttle application. Simple friction-circle or friction-ellipse models are conceptual approximations, not measured tyre-force maps for a particular car.
 
-## Related resources
+## 3. Aerodynamics and mechanical context
 
-- [Project README](../../README.md)
-- [Research overview](../README.md)
+Downforce and drag depend strongly on speed and vehicle state. Aerodynamics affects the balance between straight-line performance and cornering capability, but standard public telemetry does not directly measure downforce, ride height, steering angle or detailed setup.
 
-## Earlier research scope: D-007 (11 November 2026)
+## 4. How speed becomes elapsed time
 
-APEX has adopted two complementary aims: observable cornering behaviour (descriptive) and its association with **lap-time performance as the primary outcome**. Repeated laps and multiple circuits will test robustness. See [research questions](../../docs/research-questions.md) and [methodology](../../docs/methodology.md).
+With a defensible spatial reference, local travel time obeys
 
-This scope clarification **does not alter the previously approved Word master**. Its physical-theory content and separate scientific-validation caveats remain intact.
+\[
+T=\int_0^L\frac{1}{v(s)}\,ds
+\]
 
-## Research focus update (D-009, 11 November 2026)
+where \(L\) is the distance along the reference and \(v(s)\) is the speed associated with that position. The integral becomes misleading if the two laps' distance coordinates do not identify the same location. This is the reason I investigate spatial registration and its error before interpreting corner-time differences.
 
-APEX now focuses on **Decisive Qualifying Margins**: consequential qualifying battles at pole, Q3-advancement and Q2-advancement boundaries ([decision log](../../docs/decision-log.md#d-009-decisive-qualifying-margins-11-november-2026)). The framework's cornering dynamics, tyre-force constraints, track geometry and spatial-time analysis apply directly to those deciding laps.
+## 5. What the measurements actually contain
 
-**The approved Word master is unchanged.** Any revision would follow the document-control rules above.
+FastF1 provides processed telemetry channels such as speed, throttle position, binary brake status, gear, RPM and position estimates. It does not expose every physical variable that governs vehicle behavior. I treat sample cadence, stale frames, interpolation and source timing as measurement constraints rather than hidden truths.
+
+## 6. How theory enters the research
+
+| Engineering principle | APEX application |
+|---|---|
+| Longitudinal kinematics | Approach, braking and exit-speed changes |
+| Lateral dynamics | Minimum-speed regions and corner curvature |
+| Tyre and aerodynamic constraints | Interpretation of speed and control traces, without assigning unique causes |
+| Spatial integration | Lap and sector time reconstruction |
+| Error propagation and sensitivity | Whether an apparent time difference is resolvable |
+| Scientific falsification | Synthetic counterexamples and cross-circuit checks |
+
+## Read the full work
+
+For the complete literature synthesis, derivations and engineering discussion, see [APEX Theoretical Framework (Word document)](APEX_Theoretical_Framework.docx). This index summarizes the documented scope and its application to APEX; it is not a substitute for checking the Word document's exact equations and references.
+
+Related: [M02 alignment](../m02/README.md), [engineering methodology](../../engineering/methodology.md), [research limitations](../../engineering/limitations.md).
