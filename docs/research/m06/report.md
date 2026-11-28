@@ -79,7 +79,7 @@ Full ledger: [`dataset-ledger.md`](dataset-ledger.md). **Selection (F1, frozen 2
 | B5 | Portimão 2021 Q | Stage 2 (#9) | 180, 10 | Pass |
 | B6 | Albert Park 2026 Q | Stage 2 (#10) | 163, 11 | Pass |
 
-- **Acquisition history.** The first Stage 1 attempt (26 Nov) obtained nothing (HTTP 401), and it was premature because gate 0b had failed. The 27 Nov acquisitions followed the gate re-evaluation (§15) and the owner's renewal of FastF1 authentication. Authentication status was checked with `python -m fastf1 auth f1tv --status`, which prints status fields only; no credential was displayed or handled.
+- **Acquisition history.** The first Stage 1 attempt (26 Nov) obtained nothing (HTTP 401), and it was premature because gate 0b had failed. The 27 Nov acquisitions followed the gate re-evaluation (§15) and restored FastF1 authentication. Authentication status was checked with `python -m fastf1 auth f1tv --status`, which prints status fields only; no credential was displayed or handled.
 - **Ledger discipline.** Every row was written before its download, including the wet replacement.
 - **Size.** Total cache 0.72 GB (including the FastF1 HTTP cache), git-ignored.
 - **Session format.** Each circuit has one Q session.

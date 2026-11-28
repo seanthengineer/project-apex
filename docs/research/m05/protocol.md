@@ -174,7 +174,7 @@ The protocol text above (sections 1–8) is reproduced as it was **pre-specified
 
 ### D. Amendments after the independent audit (26 Nov 2026)
 
-**Context.** An independent, read-only Codex audit of the published M05 (commit `2464abc`; job `task-mwxa8ai7-cmwox7`) reported seven findings, F1–F7. The owner reopened M05 for a controlled correction on 26 Nov 2026. Every amendment below was made **after all results were known**.
+**Protocol history.** An independent audit identified seven findings, F1–F7. Every amendment below was made **after the original results were known** and is identified as a correction rather than a pre-specified rule.
 
 **What stays unchanged.**
 - Sections 1–8 and change-record entries A, B and C above are unchanged.
