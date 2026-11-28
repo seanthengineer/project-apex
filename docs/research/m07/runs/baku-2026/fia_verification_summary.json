@@ -1,0 +1,17 @@
+{
+  "status": "agree",
+  "document": "FIA Doc 51, Final Qualifying Classification, published 25 September 2026 19:55 (local); SHA-256 48d1249cf276",
+  "url": "https://www.fia.com/system/files/decision-document/2026_azerbaijan_grand_prix_-_final_qualifying_classification.pdf",
+  "outcomes": {
+    "agree": 137
+  },
+  "fields_compared": 132,
+  "disagreements": 0,
+  "boundary_checks": 5,
+  "boundary_disagreements": 0,
+  "ties": 0,
+  "fia_drivers": 22,
+  "fia_not_classified": 0,
+  "fastf1_drivers": 22,
+  "non_agreeing_fields": []
+}

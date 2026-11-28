@@ -27,14 +27,29 @@ import pandas as pd
 SIGMA_EPS_S = 0.040
 
 
-def elapsed(track, grid) -> np.ndarray:
+def time_at(track, sigma, partial: bool = False) -> np.ndarray:
+    """Model time at stations. partial=False (default, M04): raise outside the reconstructed
+    coverage. partial=True (opt-in, M07): NaN at stations the track does not cover, so a lap
+    whose reliable telemetry ends before the line keeps its covered part; nothing is
+    extrapolated."""
+    sigma = np.atleast_1d(np.asarray(sigma, dtype=float))
+    if not partial:
+        return track.time_at(sigma)
+    ok = np.array([track.covers(x) for x in sigma], dtype=bool)
+    out = np.full(sigma.shape, np.nan)
+    if ok.any():
+        out[ok] = track.time_at(sigma[ok])
+    return out
+
+
+def elapsed(track, grid, partial: bool = False) -> np.ndarray:
     grid = np.asarray(grid, dtype=float)
-    return track.time_at(grid) - track.time_at(np.array([0.0]))[0]
+    return time_at(track, grid, partial) - time_at(track, np.array([0.0]), partial)[0]
 
 
-def delta_curves(tracks_a: dict, tracks_b: dict, grid) -> dict:
+def delta_curves(tracks_a: dict, tracks_b: dict, grid, partial: bool = False) -> dict:
     """DeltaT(sigma) in seconds for every method present in both dicts."""
-    return {m: elapsed(tracks_a[m], grid) - elapsed(tracks_b[m], grid)
+    return {m: elapsed(tracks_a[m], grid, partial) - elapsed(tracks_b[m], grid, partial)
             for m in tracks_a if m in tracks_b}
 
 
@@ -60,14 +75,14 @@ def official_sector_deltas(meta_a: dict, meta_b: dict) -> pd.DataFrame:
     return pd.DataFrame(rows)
 
 
-def checkpoint_table(tracks_a: dict, tracks_b: dict, lines, official: pd.DataFrame
-                     ) -> pd.DataFrame:
+def checkpoint_table(tracks_a: dict, tracks_b: dict, lines, official: pd.DataFrame,
+                     partial: bool = False) -> pd.DataFrame:
     """Model DeltaT at the S1, S2 and finish stations versus the official cumulative gap."""
     off = official.set_index("segment")["cumulative_delta_ms"]
     rows = []
     for name, st, seg in (("S1", lines.s1, "S1"), ("S2", lines.s2, "S2"),
                           ("finish", lines.length, "S3")):
-        for m, d in delta_curves(tracks_a, tracks_b, np.array([st])).items():
+        for m, d in delta_curves(tracks_a, tracks_b, np.array([st]), partial).items():
             rows.append(dict(checkpoint=name, station_m=float(st), method=m,
                              model_delta_ms=1e3 * float(d[0]),
                              official_delta_ms=int(off[seg]),
@@ -76,7 +91,8 @@ def checkpoint_table(tracks_a: dict, tracks_b: dict, lines, official: pd.DataFra
 
 
 def zone_deltas(tracks_a: dict, tracks_b: dict, zones, *, primary: str = "D",
-                sigma_eps_s: float = SIGMA_EPS_S) -> tuple[pd.DataFrame, pd.DataFrame]:
+                sigma_eps_s: float = SIGMA_EPS_S, partial: bool = False
+                ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """(long table zone x method, summary per zone) of section DeltaT in ms."""
     rows = []
     for z in zones:
@@ -84,8 +100,8 @@ def zone_deltas(tracks_a: dict, tracks_b: dict, zones, *, primary: str = "D",
             if m not in tracks_b:
                 continue
             ta, tb = tracks_a[m], tracks_b[m]
-            da = float(np.diff(ta.time_at(np.array([z.start_m, z.end_m])))[0])
-            db = float(np.diff(tb.time_at(np.array([z.start_m, z.end_m])))[0])
+            da = float(np.diff(time_at(ta, np.array([z.start_m, z.end_m]), partial))[0])
+            db = float(np.diff(time_at(tb, np.array([z.start_m, z.end_m]), partial))[0])
             rows.append(dict(zone_id=z.zone_id, zone=z.name, method=m, time_a_s=da,
                              time_b_s=db, delta_ms=1e3 * (da - db)))
     long = pd.DataFrame(rows)

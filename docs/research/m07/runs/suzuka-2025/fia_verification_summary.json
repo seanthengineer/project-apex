@@ -1,0 +1,17 @@
+{
+  "status": "agree",
+  "document": "FIA Doc 40, Final Qualifying Classification, published 05 April 2025 18:35 (local); SHA-256 8e1ab2a6a44d",
+  "url": "https://www.fia.com/system/files/decision-document/2025_japanese_grand_prix_-_final_qualifying_classification.pdf",
+  "outcomes": {
+    "agree": 125
+  },
+  "fields_compared": 120,
+  "disagreements": 0,
+  "boundary_checks": 5,
+  "boundary_disagreements": 0,
+  "ties": 0,
+  "fia_drivers": 20,
+  "fia_not_classified": 0,
+  "fastf1_drivers": 20,
+  "non_agreeing_fields": []
+}

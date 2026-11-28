@@ -71,6 +71,92 @@ def estimate_session_clock(status: pd.DataFrame, messages: pd.DataFrame,
             "pairs": [(st, m.isoformat(), str(pd.Timedelta(s))) for st, m, s in pairs]}
 
 
+class SegmentSequenceError(ValueError):
+    """The session-status feed does not map onto the expected segments by documented rule."""
+
+
+@dataclass(frozen=True)
+class SegmentWindow:
+    """One qualifying segment on the session clock (Timedeltas)."""
+    segment: str
+    start: pd.Timedelta                 # first 'Started' of the segment
+    end: pd.Timedelta                   # its 'Finished' (chequered flag)
+    restarts: int = 0                   # 'Started' events after an 'Aborted' (red flag)
+    suspended: tuple = ()               # session times of the 'Aborted' events
+    resumed: tuple = ()                 # the 'Started' that resumed each suspension
+
+    @property
+    def suspensions(self) -> tuple:
+        """(aborted, resumed) session-time intervals during which the segment was stopped."""
+        return tuple(zip(self.suspended, self.resumed))
+
+    @property
+    def interrupted(self) -> bool:
+        return self.restarts > 0
+
+
+def segment_windows(status: pd.DataFrame, segments, *,
+                    allow_interruptions: bool = False) -> list[SegmentWindow]:
+    """Map session-status events (columns session_time, status) onto the segments.
+
+    M03 rule (default): every segment is exactly one 'Started' ... 'Finished' pair.
+    M07 interruption rule (allow_interruptions=True): an 'Aborted' (red flag) suspends the
+    running segment and the next 'Started' resumes THE SAME segment; the segment starts at its
+    first 'Started' and ends at its 'Finished'. Other statuses ('Inactive', 'Finalised',
+    'Ends') are ignored. Any other pattern raises SegmentSequenceError: a second 'Started'
+    without an 'Aborted', a segment that finishes or a session that ends while suspended,
+    more or fewer finished segments than expected, or events out of time order.
+    Laps are then assigned by end time to the latest segment start (assign_segments), so a lap
+    that ends during a suspension stays in the suspended segment.
+    """
+    segments = tuple(segments)
+    t = pd.to_timedelta(status["session_time"]).tolist()
+    ev = status["status"].astype(str).tolist()
+    if any(b < a for a, b in zip(t, t[1:])):
+        raise SegmentSequenceError("session-status events are not in time order")
+    out: list[SegmentWindow] = []
+    state, start, restarts, aborted, resumed = "idle", None, 0, [], []
+    for ti, e in zip(t, ev):
+        if e == "Started":
+            if state == "running":
+                raise SegmentSequenceError(f"'Started' at {ti} while segment "
+                                           f"{len(out) + 1} is already running")
+            if state == "idle":
+                if len(out) >= len(segments):
+                    raise SegmentSequenceError(f"a further segment starts at {ti} after "
+                                               f"{len(segments)} segments")
+                start, restarts, aborted, resumed = ti, 0, [], []
+            else:                                   # suspended -> resumed
+                restarts += 1
+                resumed.append(ti)
+            state = "running"
+        elif e == "Aborted":
+            if state != "running":
+                raise SegmentSequenceError(f"'Aborted' at {ti} with no running segment")
+            aborted.append(ti)
+            state = "suspended"
+        elif e == "Finished":
+            if state == "suspended":
+                raise SegmentSequenceError(f"segment {len(out) + 1} finished at {ti} while "
+                                           "suspended (no restart after the red flag)")
+            if state != "running":
+                raise SegmentSequenceError(f"'Finished' at {ti} with no running segment")
+            out.append(SegmentWindow(segments[len(out)], start, ti, restarts, tuple(aborted),
+                                     tuple(resumed)))
+            state = "idle"
+    if state == "suspended":
+        raise SegmentSequenceError("the session ends while a segment is suspended")
+    if state == "running" or len(out) != len(segments):
+        raise SegmentSequenceError(f"{len(out)} of {len(segments)} segments finished in the "
+                                   "session-status feed")
+    if not allow_interruptions and any(w.interrupted for w in out):
+        raise SegmentSequenceError(
+            "interrupted or restarted segments "
+            f"({[w.segment for w in out if w.interrupted]}) need the documented M07 "
+            "interruption rule (allow_interruptions=True)")
+    return out
+
+
 def decode_track_status(codes: str | None) -> str:
     if codes is None or pd.isna(codes) or not str(codes):
         return "unknown"
@@ -119,7 +205,8 @@ def parse_deletion_messages(messages: pd.DataFrame, gmt_offset: pd.Timedelta) ->
                 local -= pd.Timedelta(1, unit="D")
             incident = local - gmt_offset
         rows.append({
-            "message_utc": t, "driver_number": m.group("num"), "driver": m.group("drv"),
+            # car numbers as numbers: "CAR 04" is car 4, as the provider writes it
+            "message_utc": t, "driver_number": str(int(m.group("num"))), "driver": m.group("drv"),
             "action": "deleted" if m.group("kind") == "DELETED" else "reinstated",
             "stated_time_ms": duration_to_ms(m.group("time")) if m.group("time") else None,
             "reason": reason, "rc_lap": int(lap.group(1)) if lap else None,

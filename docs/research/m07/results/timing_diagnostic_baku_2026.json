@@ -1,0 +1,14 @@
+{
+  "source": "session",
+  "n_events": 338,
+  "failures": 0,
+  "teams": 11,
+  "laps": 169,
+  "sd_ms": 56.8093751245757,
+  "mean_ms": 21.139549856026523,
+  "s1_mean_ms": 18.180774187599315,
+  "s2_mean_ms": 24.098325524453728,
+  "p90_abs_ms": 101.16633135239681,
+  "max_abs_ms": 314.7431483027958,
+  "description": "leave-one-team-out held-out timing-line error of method D: SD 56.8 ms, mean +21.1 ms over 338 withheld S1/S2 events (development diagnostic at timing lines only; not a corner-time error)"
+}

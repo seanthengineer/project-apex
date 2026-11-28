@@ -1,0 +1,238 @@
+{
+  "battle": "A",
+  "battle_id": "2026-Azerbaijan Grand Prix-Q:A",
+  "title": "Pole position battle",
+  "segment": "Q3",
+  "status": "complete",
+  "reasons": [
+    {
+      "code": "reference_phase_thin",
+      "severity": "note",
+      "message": "reference entry or exit rests on fewer than 3 calibration laps in Z7 (52/0 of 53); speeds read at those stations are reported unsupported"
+    },
+    {
+      "code": "track_status_not_green",
+      "severity": "note",
+      "message": "RUS lap 25: track status codes 12 during the lap (session-wide); local exposure is judged from race-control sector messages"
+    },
+    {
+      "code": "track_status_not_green",
+      "severity": "note",
+      "message": "LEC lap 22: track status codes 12 during the lap (session-wide); local exposure is judged from race-control sector messages"
+    },
+    {
+      "code": "zone_times_unresolved",
+      "severity": "note",
+      "message": "10 of 10 zone time differences unresolved (model estimates between timing lines are never promoted)"
+    }
+  ],
+  "drivers": {
+    "A": {
+      "driver": "RUS",
+      "number": "63",
+      "team": "Mercedes",
+      "segment_rank": 1,
+      "official_position": 1,
+      "official_ms": 102526,
+      "lap_number": 25,
+      "lap_status": "matched"
+    },
+    "B": {
+      "driver": "LEC",
+      "number": "16",
+      "team": "Ferrari",
+      "segment_rank": 2,
+      "official_position": 2,
+      "official_ms": 103363,
+      "lap_number": 22,
+      "lap_status": "matched"
+    }
+  },
+  "official": {
+    "margin_ms": 837,
+    "delta_t_ms": -837,
+    "tie": false,
+    "tie_resolution": "none",
+    "m03_status": "confirmed",
+    "lap_evidence": "exact lap time + official set time",
+    "m03_issues": [],
+    "definition": "Q3 rank 1 vs Q3 rank 2, Q3 laps",
+    "sector_delta_ms": {
+      "S1": -70,
+      "S2": -414,
+      "S3": -353,
+      "lap": -837
+    },
+    "sector_times_ms": {
+      "S1": [
+        36009,
+        36079
+      ],
+      "S2": [
+        41659,
+        42073
+      ],
+      "S3": [
+        24858,
+        25211
+      ],
+      "lap": [
+        102526,
+        103363
+      ]
+    }
+  },
+  "summary": {
+    "n_zones": 10,
+    "reference_length_m": 5960.5,
+    "s1_station_m": 2005.4,
+    "s2_station_m": 4016.8,
+    "calibration": {
+      "geometry_laps": 130,
+      "profile_laps": 53,
+      "teams": [
+        "Alpine",
+        "Aston Martin",
+        "Audi",
+        "Cadillac",
+        "Haas F1 Team",
+        "McLaren",
+        "Racing Bulls",
+        "Red Bull Racing",
+        "Williams"
+      ],
+      "excluded_teams": [
+        "Ferrari",
+        "Mercedes"
+      ],
+      "seed": [
+        "PIA",
+        2
+      ],
+      "seed_moved": false
+    },
+    "reference_check": {
+      "reference_length_m": 5960.4903,
+      "median_path_length_m": 5936.0983,
+      "length_ratio": 1.0041,
+      "tolerance": 0.02,
+      "passed": true,
+      "profile_laps_min": 35,
+      "profile_laps_median": 52.0,
+      "profile_points_filled": 0,
+      "profile_points": 1193,
+      "profile_filled_zones": [],
+      "phase_support": {
+        "1": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        },
+        "2": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        },
+        "3": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 52
+        },
+        "4": {
+          "laps": 53,
+          "entry_laps": 52,
+          "exit_laps": 53
+        },
+        "5": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        },
+        "6": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        },
+        "7": {
+          "laps": 53,
+          "entry_laps": 52,
+          "exit_laps": 0
+        },
+        "8": {
+          "laps": 53,
+          "entry_laps": 45,
+          "exit_laps": 52
+        },
+        "9": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        },
+        "10": {
+          "laps": 53,
+          "entry_laps": 53,
+          "exit_laps": 53
+        }
+      }
+    },
+    "zones_unresolved": 10,
+    "verdict_counts": {
+      "unresolved": 49,
+      "A higher": 29,
+      "same": 17,
+      "differs": 12,
+      "within resolution": 11,
+      "unsupported": 10,
+      "method-dependent": 9,
+      "overlapping": 9,
+      "B higher": 6,
+      "A earlier": 4,
+      "A later": 3,
+      "A longer": 1
+    },
+    "downstream_zones": 3,
+    "downstream_profiles": {
+      "persists (2 of 4 stations unsupported or method-dependent)": 1,
+      "insufficient support (3 of 4 stations unsupported or method-dependent)": 1,
+      "exit-unsupported (2 of 4 stations unsupported or method-dependent)": 1
+    },
+    "consistency_failed": [],
+    "removed_in_lap": {
+      "RUS": 7,
+      "LEC": 3
+    }
+  },
+  "tables": [
+    "calibration_laps",
+    "checkpoints",
+    "consistency",
+    "corner_markers",
+    "corner_summary",
+    "corners",
+    "delta_curves",
+    "descriptors_all_methods",
+    "downstream",
+    "downstream_profiles",
+    "event_comparison",
+    "flag_exposure",
+    "lap_quality",
+    "official_sectors",
+    "registration_coverage",
+    "sampling",
+    "zone_time_deltas",
+    "zone_time_summary",
+    "zones"
+  ],
+  "figures": [
+    "m07_A_01_circuit_speed_maps.png",
+    "m07_A_02_lap_overlay.png",
+    "m07_A_03_corner_atlas_p1.png",
+    "m07_A_03_corner_atlas_p2.png",
+    "m07_A_04_corner_phase_summary.png",
+    "m07_A_05_event_locations.png",
+    "m07_A_06_following_straights.png",
+    "m07_A_07_timing.png",
+    "m07_A_08_data_quality.png"
+  ],
+  "output_dir": "outputs/generated/m07/2026/azerbaijan-grand-prix/A"
+}
