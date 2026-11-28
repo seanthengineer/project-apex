@@ -4,7 +4,7 @@ I use this section to explain how Project APEX works and how I test it. It conta
 
 | Document | Question answered |
 |---|---|
-| [Architecture](architecture.md) | How the code connects classification, telemetry, alignment, corners and reports |
+| [Data acquisition](acquisition.md) | How I identify sources, preserve provenance and treat missing data |\n| [Architecture](architecture.md) | How the code connects classification, telemetry, alignment, corners and reports |
 | [Methodology](methodology.md) | How I define and compute each measurement |
 | [Testing](testing.md) | Which behavior the automated tests establish |
 | [Reproducibility](reproducibility.md) | How another researcher can repeat the work |

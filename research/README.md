@@ -15,7 +15,7 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 
 The integrated M07 backend belongs here once its current scientific review closes. Earlier published results stay accessible in their chapter folders.
 
-## Shared scientific foundation
+## Questions and evidence\n\nMy [research questions and hypotheses](questions-and-hypotheses.md) define what the observations are intended to test and which interpretations need independent evidence.\n\n## Shared scientific foundation
 
 The [theoretical framework](theoretical-framework/README.md) explains the vehicle dynamics, kinematics and measurement assumptions that support these experiments. The [methodology](../engineering/methodology.md) describes how I separate observations, derived signals, alignment models and interpretation.
 
