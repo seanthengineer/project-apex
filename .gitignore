@@ -238,3 +238,6 @@ outputs/tmp/
 
 # Project APEX: official FIA timing sheets and transcriptions (reuse rights not established)
 data/reference/fia/local/
+
+# Local research and workspace instructions, never committed
+*.local.md
