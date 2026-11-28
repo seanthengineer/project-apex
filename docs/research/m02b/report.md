@@ -415,7 +415,7 @@ These answers come from the preserved artifacts, with lightweight re-analysis of
 | **Unvalidated numerical claims** | All real-data uncertainty bands; σ_ε ≈ 40 ms; gap coefficient; corner-level ΔT; path-term benefit |
 | **Outstanding methodological questions** | See §12 |
 
-**Validation gate** ([protocol §9](../../m02-validation-protocol.md)): **not met.** No validation session has been downloaded.
+**Validation gate** ([protocol §9](../../../engineering/testing.md)): **not met.** No validation session has been downloaded.
 
 ## 11. Reproducibility
 
