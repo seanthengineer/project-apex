@@ -403,7 +403,15 @@ python scripts/m07_verification.py publish     # copy the run snapshots into doc
 python scripts/m07_acceptance_figure.py        # Figure 1
 ```
 
-## 14. Limitations
+## 14. Milestone closure and acceptance determination
+
+I close **M07 as an implemented, verified software and engineering milestone**, while recording **research acceptance: not met**. The research decision rule requires at least 90 % of eligible battles to be complete and zero unexplained failures. The final A1 decision assessment covers 20 development sessions, **36/41 eligible battles complete (87.8 %)** and zero unexplained failures. Consequently, M07 does **not** satisfy the pre-specified research completion criterion. Closure means the bounded investigation and implementation are documented, not that the failed research threshold has been waived or passed.
+
+The original frozen assessment remains **16/22 (72.7 %)**. Applying A1 to those *same* sessions gives **21/22 (95.5 %)**, a retrospective comparison affected by known conditions. Seven sessions opened after the amendment was written give **15/19 (78.9 %)**, the stronger prospective check. Across all 20 sessions, the **15.1 percentage-point difference** between the historical and final percentages is descriptive, **not a like-for-like estimate of performance improvement**. The status records, original tables, code-review confirmation and reproducible verification commands remain available.
+
+**Deferred, not silently resolved:** calibration position-feed spikes causing Hockenheim 2019 rejection, the unmatched Spielberg 2023 deletion, wet-reference support at Sochi 2021 and unresolved corner-time attribution. Any improved calibration-screening algorithm requires separate acceptance criteria and evidence from previously unopened sessions. No protected independent-validation set was opened for M07.
+
+## 15. Limitations
 
 **Scientific limits:**
 - One lap per driver; these are observations, not traits.
