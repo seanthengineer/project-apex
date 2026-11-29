@@ -1,0 +1,3 @@
+suspension,aborted_utc,resumed_utc,role,driver,deciding_lap,deciding_lap_end_utc,deciding_lap_completed,lap_in_progress,laps_started_after_restart
+1,2024-04-20 07:33:16.231000+00:00,2024-04-20 07:45:00.015000+00:00,A,BOT,11,2024-04-20 07:52:44.687000+00:00,after the restart,9,2
+1,2024-04-20 07:33:16.231000+00:00,2024-04-20 07:45:00.015000+00:00,B,STR,11,2024-04-20 07:51:29.031000+00:00,after the restart,9,3

@@ -1,0 +1,17 @@
+{
+  "status": "agree",
+  "document": "FIA Doc 53, Final Qualifying Classification, published 20 April 2024 21:25 (local); SHA-256 3cfdadbe4792",
+  "url": "https://www.fia.com/sites/default/files/decision-document/2024%20Chinese%20Grand%20Prix%20-%20Final%20Qualifying%20Classification.pdf",
+  "outcomes": {
+    "agree": 125
+  },
+  "fields_compared": 120,
+  "disagreements": 0,
+  "boundary_checks": 5,
+  "boundary_disagreements": 0,
+  "ties": 0,
+  "fia_drivers": 20,
+  "fia_not_classified": 0,
+  "fastf1_drivers": 20,
+  "non_agreeing_fields": []
+}

@@ -17,7 +17,8 @@ import numpy as np
 import pandas as pd
 
 from apex.qualifying.classification import duration_to_ms
-from apex.qualifying.laps import estimate_session_clock
+from apex.qualifying.laps import estimate_session_clock, segment_windows
+from apex.qualifying.numbers import car_number
 
 
 def load_session(year: int, event: str | int, session: str = "Q", *,
@@ -64,7 +65,7 @@ def classification_from_session(session, segments=("Q1", "Q2", "Q3")) -> pd.Data
     r = session.results
     out = pd.DataFrame({
         "driver": r["Abbreviation"].astype(str).to_numpy(),
-        "driver_number": r["DriverNumber"].astype(str).to_numpy(),
+        "driver_number": r["DriverNumber"].map(car_number).to_numpy(),
         "team": r["TeamName"].astype(str).to_numpy(),
         "position": pd.to_numeric(r["Position"], errors="coerce").to_numpy(),
         "status": r["Status"].fillna("").astype(str).to_numpy(),
@@ -84,6 +85,24 @@ def segment_starts(session, segments=("Q1", "Q2", "Q3")) -> dict[str, pd.Timesta
         raise ValueError(f"expected {len(segments)} 'Started' events, found {len(started)}; "
                          "interrupted or restarted segments need a documented manual mapping")
     return {seg: _utc(session, t) for seg, t in zip(segments, started)}
+
+
+def segment_windows_utc(session, segments=("Q1", "Q2", "Q3"), *,
+                        allow_interruptions: bool = False) -> dict[str, dict]:
+    """Segment windows in UTC from the session-status feed (laps.segment_windows; M07).
+
+    Returns {segment: {start_utc, end_utc, restarts, suspended_utc, resumed_utc}}. Unlike
+    segment_starts (which only counts 'Started' events) it also validates the 'Finished' events."""
+    st = session.session_status
+    status = pd.DataFrame({"session_time": st["Time"].to_numpy(),
+                           "status": st["Status"].astype(str).to_numpy()})
+    out = {}
+    for w in segment_windows(status, segments, allow_interruptions=allow_interruptions):
+        out[w.segment] = {"start_utc": _utc(session, w.start), "end_utc": _utc(session, w.end),
+                          "restarts": w.restarts,
+                          "suspended_utc": [_utc(session, s) for s in w.suspended],
+                          "resumed_utc": [_utc(session, s) for s in w.resumed]}
+    return out
 
 
 def session_status_utc(session) -> pd.DataFrame:
@@ -107,7 +126,7 @@ def laps_from_session(session) -> pd.DataFrame:
         prov_seg = pd.Series(None, index=L.index, dtype=object)
     return pd.DataFrame({
         "driver": L["Driver"].astype(str).to_numpy(),
-        "driver_number": L["DriverNumber"].astype(str).to_numpy(),
+        "driver_number": L["DriverNumber"].map(car_number).to_numpy(),
         "lap_number": L["LapNumber"].astype("Int64").to_numpy(),
         "lap_time_ms": pd.array([duration_to_ms(v) for v in L["LapTime"]], dtype="Int64"),
         "sector1_ms": pd.array([duration_to_ms(v) for v in L["Sector1Time"]], dtype="Int64"),

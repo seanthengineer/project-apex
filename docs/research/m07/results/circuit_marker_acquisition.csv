@@ -1,0 +1,21 @@
+year,event,location,circuit_key,url,http_status,bytes,sha256,requests,retrieved_utc,fastf1,corners,marshal_sectors,marshal_lights,rotation_deg
+2020,Russian Grand Prix,Sochi,79,https://api.multiviewer.app/api/v1/circuits/79/2020,200,26271,f533726e6e3c5fbf0929577fa0d8667adcc5358132c8bb02742d48aa1213885b,1,2026-11-28T19:43:39Z,3.9.2,18,20,20,324
+2020,Sakhir Grand Prix,Sakhir,148,https://api.multiviewer.app/api/v1/circuits/148/2020,200,5497,43689a98a34f9a0d01e0a07f3065a24afd17143c763bdc262717b39b38d31b5c,1,2026-11-28T19:43:39Z,3.9.2,0,0,0,92
+2021,Portuguese Grand Prix,Portimão,147,https://api.multiviewer.app/api/v1/circuits/147/2021,200,15131,47bcbdebdfec854a88be10df5790c8c61b367320d68f0bd3a7d6e565338d628c,1,2026-11-28T19:43:39Z,3.9.2,15,19,19,74
+2021,Russian Grand Prix,Sochi,79,https://api.multiviewer.app/api/v1/circuits/79/2021,200,18909,7f1d684250f5b6d186082888383fe57a1a0efd68b9197ad01a7b4e74e029b5bd,1,2026-11-28T19:43:40Z,3.9.2,18,20,20,324
+2022,French Grand Prix,Le Castellet,28,https://api.multiviewer.app/api/v1/circuits/28/2022,200,21304,1cc0d763700baba7aa4c74b907c9371c7dfba71bdf6f53df66c1b6b6788a533c,1,2026-11-28T19:43:40Z,3.9.2,15,19,19,0
+2025,Japanese Grand Prix,Suzuka,46,https://api.multiviewer.app/api/v1/circuits/46/2025,200,15700,e2b3b4e778914a9411d4522391f1cd937cc23f70d52d9556916d2c3da60def5e,1,2026-11-28T19:43:40Z,3.9.2,18,22,22,49
+2025,Saudi Arabian Grand Prix,Jeddah,149,https://api.multiviewer.app/api/v1/circuits/149/2025,200,18025,b4e794e0bccfb26420156d61fc349b31e7909438cd351c31785383125e4c1ef2,1,2026-11-28T19:43:40Z,3.9.2,27,21,21,104
+2026,Australian Grand Prix,Melbourne,10,https://api.multiviewer.app/api/v1/circuits/10/2026,200,14158,b222c37e546f469dbeef2dc47b7dcf7c1188e072403aacb801e7a81cd44c0bcb,1,2026-11-28T19:43:40Z,3.9.2,14,20,20,44
+2026,Azerbaijan Grand Prix,Baku,144,https://api.multiviewer.app/api/v1/circuits/144/2026,200,26319,dc933634ed6623388aeb60cd88ed8f8f3d26bf5a36f116c943baaa0c38611f83,1,2026-11-28T19:43:40Z,3.9.2,20,21,21,357
+2026,Canadian Grand Prix,Montréal,23,https://api.multiviewer.app/api/v1/circuits/23/2026,200,17965,2878cb45cb41eeb24f14295db7f2a467c11dc6b66b19d79a04c5763a85408f14,1,2026-11-28T19:43:40Z,3.9.2,14,15,15,62
+2026,Las Vegas Grand Prix,Las Vegas,152,https://api.multiviewer.app/api/v1/circuits/152/2026,200,18435,73967446486e71cbd3369656e59f47477402537e523518e4eed27245de1b1ba5,1,2026-11-28T19:43:40Z,3.9.2,17,21,21,90
+2026,Mexico City Grand Prix,Mexico City,65,https://api.multiviewer.app/api/v1/circuits/65/2026,200,14598,c1b0dbdb0278b01add03f2763ea34cb05f6e29e53367764dc733cc7460e219b4,1,2026-11-28T19:43:41Z,3.9.2,17,16,16,36
+2026,Singapore Grand Prix,Marina Bay,61,https://api.multiviewer.app/api/v1/circuits/61/2026,200,16835,06840184e518a4060babd5c1d1595743cac2c6ef221888b31baac9d0335cf982,1,2026-11-28T19:43:41Z,3.9.2,19,16,16,335
+2024,Canadian Grand Prix,Montréal,23,https://api.multiviewer.app/api/v1/circuits/23/2024,200,17965,2878cb45cb41eeb24f14295db7f2a467c11dc6b66b19d79a04c5763a85408f14,1,2026-11-28T19:43:41Z,3.9.2,14,15,15,62
+2023,Dutch Grand Prix,Zandvoort,55,https://api.multiviewer.app/api/v1/circuits/55/2023,200,13879,da42fc88c9633f9a43c72ccf3ff6aae8c3392edef381add7eeba913a124b8204,1,2026-11-28T19:43:42Z,3.9.2,14,19,19,0
+2024,British Grand Prix,Silverstone,2,https://api.multiviewer.app/api/v1/circuits/2/2024,200,24349,593626bd1ec040330aa0c78b5f6f931636e24d8f5385e9faabdccfba47a78363,1,2026-11-28T19:43:43Z,3.9.2,18,16,17,92
+2023,Austrian Grand Prix,Spielberg,19,https://api.multiviewer.app/api/v1/circuits/19/2023,200,16556,24cdea885aad3de5012d0076abd815e4af8a249b4aa6b915bdbba88e704ab947,1,2026-11-28T19:43:43Z,3.9.2,10,16,16,1
+2024,Abu Dhabi Grand Prix,Yas Island,70,https://api.multiviewer.app/api/v1/circuits/70/2024,200,15804,588c1594f7574c57217e69a5d9fc93b987ee41ac775255127b12e9ba5c4ee1b7,1,2026-11-28T19:43:44Z,3.9.2,16,20,20,280
+2019,German Grand Prix,Hockenheim,34,https://api.multiviewer.app/api/v1/circuits/34/2019,200,17468,e7031f374233a55556a68ef684f728a5b9b2f00580584eac400959996384a814,1,2026-11-28T19:43:45Z,3.9.2,17,14,15,0
+2024,Chinese Grand Prix,Shanghai,49,https://api.multiviewer.app/api/v1/circuits/49/2024,200,22379,45138311ef657e9a023402cc939dbb3a80bb7211c409145ead8ef398b26f7578,1,2026-11-28T19:43:45Z,3.9.2,16,20,20,237

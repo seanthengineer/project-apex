@@ -1,0 +1,66 @@
+{
+  "protocol": "acceptance-protocol.md with amendment A1",
+  "all_sessions": {
+    "sessions_attempted": 20,
+    "battles_attempted": 60,
+    "battles_analysed": 57,
+    "battles_fia_verified_E1": 60,
+    "complete": 36,
+    "limited": 21,
+    "rejected": 3,
+    "eligible_E1_to_E4": 41,
+    "complete_among_eligible": 36,
+    "primary_rate": 0.878,
+    "eligible_without_environmental_context": 30,
+    "complete_among_those": 26,
+    "unexplained_failures": 0,
+    "ineligible_by_condition": {
+      "E1": 0,
+      "E2": 0,
+      "E3": 16,
+      "E4": 3
+    }
+  },
+  "original_13_under_A1": {
+    "sessions_attempted": 13,
+    "battles_attempted": 39,
+    "battles_analysed": 39,
+    "battles_fia_verified_E1": 39,
+    "complete": 21,
+    "limited": 18,
+    "rejected": 0,
+    "eligible_E1_to_E4": 22,
+    "complete_among_eligible": 21,
+    "primary_rate": 0.9545,
+    "eligible_without_environmental_context": 16,
+    "complete_among_those": 16,
+    "unexplained_failures": 0,
+    "ineligible_by_condition": {
+      "E1": 0,
+      "E2": 0,
+      "E3": 14,
+      "E4": 3
+    }
+  },
+  "prospective": {
+    "sessions_attempted": 7,
+    "battles_attempted": 21,
+    "battles_analysed": 18,
+    "battles_fia_verified_E1": 21,
+    "complete": 15,
+    "limited": 3,
+    "rejected": 3,
+    "eligible_E1_to_E4": 19,
+    "complete_among_eligible": 15,
+    "primary_rate": 0.7895,
+    "eligible_without_environmental_context": 14,
+    "complete_among_those": 10,
+    "unexplained_failures": 0,
+    "ineligible_by_condition": {
+      "E1": 0,
+      "E2": 0,
+      "E3": 2,
+      "E4": 0
+    }
+  }
+}

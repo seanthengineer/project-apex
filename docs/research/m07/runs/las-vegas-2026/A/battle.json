@@ -1,0 +1,230 @@
+{
+  "battle": "A",
+  "battle_id": "2026-Las Vegas Grand Prix-Q:A",
+  "title": "Pole position battle",
+  "segment": "Q3",
+  "status": "limited",
+  "reasons": [
+    {
+      "code": "reference_profile_filled",
+      "severity": "limited",
+      "message": "3 of 1231 reference-profile grid points had fewer than 3 supporting laps and were interpolated before zone detection, in zones Z5"
+    },
+    {
+      "code": "reference_phase_thin",
+      "severity": "note",
+      "message": "reference entry or exit rests on fewer than 3 calibration laps in Z3 (66/2 of 67); speeds read at those stations are reported unsupported"
+    },
+    {
+      "code": "telemetry_gaps",
+      "severity": "limited",
+      "message": "VER lap 17: 20 of 358 in-lap car samples removed (6%), longest gap 1.68 s"
+    },
+    {
+      "code": "partial_coverage",
+      "severity": "limited",
+      "message": "VER lap 17 method C: reliable telemetry is registered from -30 to 6118 m of 0 to 6155 m (missing 0 m at the start, 36 m before the finish line); VER lap 17 method D: reliable telemetry is registered from -37 to 6115 m of 0 to 6155 m (missing 0 m at the start, 40 m before the finish line); VER lap 17 method E-path: reliable telemetry is registered from -40 to 6122 m of 0 to 6155 m (missing 0 m at the start, 33 m before the finish line); model times there are not computed and nothing is extrapolated"
+    },
+    {
+      "code": "zone_times_unresolved",
+      "severity": "note",
+      "message": "6 of 6 zone time differences unresolved (model estimates between timing lines are never promoted)"
+    }
+  ],
+  "drivers": {
+    "A": {
+      "driver": "ANT",
+      "number": "12",
+      "team": "Mercedes",
+      "segment_rank": 1,
+      "official_position": 1,
+      "official_ms": 93893,
+      "lap_number": 25,
+      "lap_status": "matched"
+    },
+    "B": {
+      "driver": "VER",
+      "number": "3",
+      "team": "Red Bull Racing",
+      "segment_rank": 2,
+      "official_position": 2,
+      "official_ms": 94151,
+      "lap_number": 17,
+      "lap_status": "matched"
+    }
+  },
+  "official": {
+    "margin_ms": 258,
+    "delta_t_ms": -258,
+    "tie": false,
+    "tie_resolution": "none",
+    "m03_status": "confirmed",
+    "lap_evidence": "exact lap time + official set time",
+    "m03_issues": [],
+    "definition": "Q3 rank 1 vs Q3 rank 2, Q3 laps",
+    "sector_delta_ms": {
+      "S1": 286,
+      "S2": 364,
+      "S3": -908,
+      "lap": -258
+    },
+    "sector_times_ms": {
+      "S1": [
+        26987,
+        26701
+      ],
+      "S2": [
+        32121,
+        31757
+      ],
+      "S3": [
+        34785,
+        35693
+      ],
+      "lap": [
+        93893,
+        94151
+      ]
+    }
+  },
+  "summary": {
+    "n_zones": 6,
+    "reference_length_m": 6154.5,
+    "s1_station_m": 1677.1,
+    "s2_station_m": 3392.3,
+    "calibration": {
+      "geometry_laps": 161,
+      "profile_laps": 67,
+      "teams": [
+        "Alpine",
+        "Aston Martin",
+        "Audi",
+        "Cadillac",
+        "Ferrari",
+        "Haas F1 Team",
+        "McLaren",
+        "Racing Bulls",
+        "Williams"
+      ],
+      "excluded_teams": [
+        "Mercedes",
+        "Red Bull Racing"
+      ],
+      "seed": [
+        "NOR",
+        3
+      ],
+      "seed_moved": false
+    },
+    "reference_check": {
+      "reference_length_m": 6154.5425,
+      "median_path_length_m": 6137.837,
+      "length_ratio": 1.0027,
+      "tolerance": 0.02,
+      "passed": true,
+      "profile_laps_min": 2,
+      "profile_laps_median": 63.0,
+      "profile_points_filled": 3,
+      "profile_points": 1231,
+      "profile_filled_zones": [
+        5
+      ],
+      "phase_support": {
+        "1": {
+          "laps": 67,
+          "entry_laps": 67,
+          "exit_laps": 67
+        },
+        "2": {
+          "laps": 67,
+          "entry_laps": 67,
+          "exit_laps": 67
+        },
+        "3": {
+          "laps": 67,
+          "entry_laps": 66,
+          "exit_laps": 2
+        },
+        "4": {
+          "laps": 67,
+          "entry_laps": 54,
+          "exit_laps": 67
+        },
+        "5": {
+          "laps": 67,
+          "entry_laps": 67,
+          "exit_laps": 67
+        },
+        "6": {
+          "laps": 67,
+          "entry_laps": 67,
+          "exit_laps": 67
+        }
+      }
+    },
+    "zones_unresolved": 6,
+    "verdict_counts": {
+      "unresolved": 25,
+      "same": 12,
+      "unsupported": 12,
+      "A higher": 10,
+      "method-dependent": 9,
+      "A earlier": 8,
+      "B higher": 7,
+      "differs": 4,
+      "overlapping": 3,
+      "A longer": 3,
+      "within resolution": 2,
+      "A later": 1
+    },
+    "downstream_zones": 4,
+    "downstream_profiles": {
+      "insufficient support (3 of 4 stations unsupported or method-dependent)": 2,
+      "fades (2 of 4 stations unsupported or method-dependent)": 1,
+      "unsupported (4 of 4 stations unsupported or method-dependent)": 1
+    },
+    "consistency_failed": [
+      "zone deltas sum to the lap model delta (C)",
+      "zone deltas sum to the lap model delta (D)",
+      "zone deltas sum to the lap model delta (E-path)",
+      "D reproduces official S1/S2/finish gaps within 1.0 ms"
+    ],
+    "removed_in_lap": {
+      "ANT": 3,
+      "VER": 20
+    }
+  },
+  "tables": [
+    "calibration_laps",
+    "checkpoints",
+    "conditions",
+    "consistency",
+    "corner_markers",
+    "corner_summary",
+    "corners",
+    "delta_curves",
+    "descriptors_all_methods",
+    "downstream",
+    "downstream_profiles",
+    "event_comparison",
+    "flag_exposure",
+    "lap_quality",
+    "official_sectors",
+    "registration_coverage",
+    "sampling",
+    "zone_time_deltas",
+    "zone_time_summary",
+    "zones"
+  ],
+  "figures": [
+    "m07_A_01_circuit_speed_maps.png",
+    "m07_A_02_lap_overlay.png",
+    "m07_A_03_corner_atlas_p1.png",
+    "m07_A_04_corner_phase_summary.png",
+    "m07_A_05_event_locations.png",
+    "m07_A_06_following_straights.png",
+    "m07_A_07_timing.png",
+    "m07_A_08_data_quality.png"
+  ],
+  "output_dir": "outputs/generated/m07/2026/las-vegas-grand-prix/A"
+}
