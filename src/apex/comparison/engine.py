@@ -33,7 +33,6 @@ from apex.comparison.analysis import (
     MAX_GAP_LIMIT_S,
     REMOVED_FRACTION_LIMIT,
     analyse_battle,
-    exposed,
     split_consistency,
 )
 from apex.comparison.calibration import (
@@ -55,10 +54,18 @@ from apex.comparison.contracts import (
     status_from,
 )
 from apex.comparison.discovery import Discovery, battle_lap_records, discover
-from apex.comparison.laps import WET_COMPOUNDS, prepare_laps
+from apex.comparison.context import (
+    conditions,
+    flag_region_reason,
+    flag_regions,
+    mark_zones,
+    red_flag_timeline,
+)
+from apex.comparison.laps import prepare_laps
 from apex.corners import fastf1_adapter as cfa
 from apex.qualifying.laps import SegmentSequenceError
 from apex.qualifying.rules import UnsupportedFormatError
+from apex.qualifying.numbers import car_number
 
 ROOT = Path(__file__).resolve().parents[3]
 DEFAULT_OUTPUT = ROOT / "outputs" / "generated" / "m07"
@@ -249,6 +256,7 @@ def run_qualifying_comparison(year: int | None = None, event=None, battle: str =
     ctx = dict(session=session, disc=disc, store=store, sigma=sigma, info=info,
                session_limits=session_limits,
                markers=markers, marker_note=marker_note, rc=rc, circuit=circuit_id,
+               weather=f1.weather_frame(session),
                colours=f1.team_colours(session), req=req, out_dir=out_dir, log=log)
 
     # ---- 5. battles
@@ -340,10 +348,34 @@ def fia_reasons(fver) -> list[Reason]:
     return out
 
 
+def _earliest_start(laps: pd.DataFrame, fallback=None):
+    """Earliest start of the given audit laps, used to decide that a message preceded them.
+
+    Only an earliest start that is established counts. If every lap's start is known, it is
+    their minimum. If any start is unknown, that lap may have started earlier than every
+    known one, so the result is the fallback (the segment start for the cutoff), taken
+    together with the known starts, or None when there is no fallback: publication order is
+    then unknown and nothing is ignored (Codex closure check, finding B2)."""
+    if not len(laps) or "start_utc" not in laps.columns:
+        return fallback
+    known = laps.start_utc.dropna()
+    if len(known) == len(laps):
+        return known.min()
+    if fallback is None or pd.isna(fallback):
+        return None
+    return min(known.min(), fallback) if len(known) else fallback
+
+
+def _published_before(d, t) -> bool:
+    """True only when the message time and t are both known and the message is earlier."""
+    pub = getattr(d, "message_utc", None)
+    return (t is not None and pd.notna(t) and pub is not None and pd.notna(pub)
+            and pd.Timestamp(pub) < pd.Timestamp(t))
+
+
 def _car(x) -> str:
-    """A car number as written by the provider: no leading zeros."""
-    s = str(x).strip()
-    return str(int(s)) if s.isdigit() else s
+    """Canonical race number (apex.qualifying.numbers.car_number)."""
+    return car_number(x)
 
 
 def _contradictory(d) -> bool:
@@ -368,7 +400,9 @@ def lap_evidence_reasons(b, disc: Discovery) -> list[Reason]:
     laps = {"A": b.lap_a, "B": b.lap_b}
     dl = disc.deletions
     audit = disc.audit
-    seg_of = audit.set_index(["driver_number", "lap_number"])["segment"]
+    seg_of = audit.assign(driver_number=audit.driver_number.map(_car)).set_index(
+        ["driver_number", "lap_number"])["segment"]
+    car_of = audit.driver_number.map(_car)
     for r, lap in laps.items():
         who = getattr(b, f"driver_{r.lower()}")
         if lap is None or lap.status not in ("matched", "matched_with_conflict"):
@@ -381,9 +415,12 @@ def lap_evidence_reasons(b, disc: Discovery) -> list[Reason]:
         # every lap that carries the official time is a candidate; contradictory evidence on
         # ANY of them can steer the selection (Codex cycle 3, finding 1)
         cands = set(lap.candidate_laps or ()) | {lap.lap_number}
+        cand_start = _earliest_start(audit[(car_of == _car(lap.driver_number))
+                                           & audit.lap_number.isin(cands)])
         touching = [d for d in mine.itertuples() if _contradictory(d) and (
             (pd.notna(d.lap_number) and int(d.lap_number) in cands)
-            or (pd.notna(d.stated_time_ms) and int(d.stated_time_ms) == lap.official_ms))]
+            or (pd.notna(d.stated_time_ms) and int(d.stated_time_ms) == lap.official_ms
+                and not _published_before(d, cand_start)))]
         for d in touching:
             out.append(Reason("lap_validity_unresolved",
                               f"{who} lap {lap.lap_number}: '{d.message}' ({d.match_method}; "
@@ -398,7 +435,7 @@ def lap_evidence_reasons(b, disc: Discovery) -> list[Reason]:
             out.append(Reason("lap_not_identified",
                               f"{who} lap {lap.lap_number}: lap end differs from the official "
                               f"set time by {lap.set_time_offset_s:+.1f} s"))
-        row = audit[(audit.driver_number == lap.driver_number)
+        row = audit[(car_of == _car(lap.driver_number))
                     & (audit.lap_number == lap.lap_number)]
         prov = row["provider_segment"].iloc[0] if len(row) else None
         if prov is None or pd.isna(prov):
@@ -416,6 +453,8 @@ def lap_evidence_reasons(b, disc: Discovery) -> list[Reason]:
                               f"{who} lap {lap.lap_number} started {lap.lap_start_utc}, before "
                               f"{lap.segment} started ({w['start_utc']})"))
         for a, z in zip(w.get("suspended_utc", []), w.get("resumed_utc", [])):
+            if z is None or pd.isna(z):         # not restarted: the suspension never ended
+                z = pd.Timestamp.max.tz_localize("UTC")
             if lap.lap_start_utc < z and lap.lap_end_utc > a:
                 out.append(Reason("lap_spans_suspension",
                                   f"{who} lap {lap.lap_number} ({lap.lap_start_utc} to "
@@ -427,16 +466,19 @@ def lap_evidence_reasons(b, disc: Discovery) -> list[Reason]:
         for d in mine.itertuples() if len(mine) else ():
             if not _contradictory(d) or d in touching:
                 continue
-            seg = (seg_of.get((d.driver_number, int(d.lap_number)))
+            seg = (seg_of.get((_car(d.driver_number), int(d.lap_number)))
                    if pd.notna(d.lap_number) else None)
-            # a deletion is published after its lap: one published before the battle segment
-            # started cannot concern a lap of it (remediation, Sochi 2020 battle A)
-            pub = getattr(d, "message_utc", None)
-            if (seg is None and pub is not None and pd.notna(pub)
-                    and w.get("start_utc") is not None and pd.Timestamp(pub) < w["start_utc"]):
+            # a deletion is published after its lap: one published before the driver started
+            # any lap assigned to the battle segment cannot concern a lap of it (Sochi 2020 A;
+            # Codex final check: the driver's earliest lap start, not the segment start)
+            mine_seg = audit[(car_of == _car(lap.driver_number))
+                             & (audit.segment == lap.segment)]
+            first = _earliest_start(mine_seg, fallback=w.get("start_utc"))
+            if seg is None and _published_before(d, first):
                 continue
+            # car numbers compared canonically here too (Codex closure check, finding A2)
             in_seg = seg == lap.segment or seg is None or (
-                pd.notna(d.stated_time_ms) and ((audit.driver_number == lap.driver_number)
+                pd.notna(d.stated_time_ms) and ((car_of == _car(lap.driver_number))
                                                 & (audit.segment == lap.segment)
                                                 & (audit.lap_time_ms == d.stated_time_ms)).any())
             if in_seg:
@@ -458,9 +500,13 @@ def run_battle(b, ctx) -> BattleResult:
     res = _battle_shell(b, reasons)
     res.output_dir = ctx["out_dir"] / res.battle
 
+    ctx_tables: dict = {}
+
     def done():
         res.status = status_from(reasons)
         res.reasons = reasons
+        res.tables = {**(res.tables or {}), **{k: v for k, v in ctx_tables.items()
+                                               if v is not None and len(v)}}
         return res
 
     if b.status == "not_comparable":
@@ -468,12 +514,11 @@ def run_battle(b, ctx) -> BattleResult:
         return done()
     reasons += list(ctx.get("session_limits", []))     # session-wide limitations apply
     reasons += lap_evidence_reasons(b, disc)
-    if b.segment in disc.interrupted_segments:
-        w = disc.windows[b.segment]
-        reasons.append(Reason("segment_interrupted",
-                              f"{b.segment} was red-flagged and restarted {w['restarts']} "
-                              "time(s); the two deciding laps may have been run in different "
-                              "track conditions"))
+    # a red flag is context: its timeline against the two drivers' laps (M07 final rules);
+    # a deciding lap overlapping the suspension is still rejected by lap_evidence_reasons
+    timeline, rf = red_flag_timeline(b, disc)
+    reasons += rf
+    ctx_tables["context_timeline"] = timeline
     if not len(ctx["rc"]):
         reasons.append(Reason("race_control_unavailable", "no race-control messages loaded"))
     if ctx["marker_note"]:
@@ -484,6 +529,7 @@ def run_battle(b, ctx) -> BattleResult:
     # ---- lap identity against FastF1, the official time and the sector times
     laps = {"A": b.lap_a, "B": b.lap_b}
     used, raw, masks, selected = {}, {}, {}, {}
+    cond_laps: dict = {}
     for r, lap in laps.items():
         key = (lap.driver, int(lap.lap_number))
         try:
@@ -517,8 +563,11 @@ def run_battle(b, ctx) -> BattleResult:
         masks[r] = store.masks.get(key, np.zeros(len(raw[r].car_t), bool))
         selected[r] = dict(ms=lap.official_ms, segment=lap.segment,
                            set_time_check=lap.set_time_check, selection_status=lap.status)
-        if str(meta.get("compound", "")).upper() in WET_COMPOUNDS:
-            reasons.append(Reason("wet_tyres", f"{key[0]} lap {key[1]} on {meta['compound']}"))
+        cond_laps[r] = (dict(meta, compound=meta.get("compound") or lap.compound,
+                             tyre_life=lap.tyre_life), lap.lap_start_utc, lap.lap_end_utc)
+    cond, cr = conditions(cond_laps, ctx.get("weather"))
+    reasons += cr
+    ctx_tables["conditions"] = cond
     if status_from(reasons) == "rejected":
         return done()
     teams = {str(raw[r].meta.get("team")) for r in ("A", "B")}
@@ -607,9 +656,10 @@ def run_battle(b, ctx) -> BattleResult:
             and not any(r.code == "markers_unavailable" for r in reasons)):
         reasons.append(Reason("markers_unavailable", "no marshal-sector markers: the local "
                               "yellow-flag check could not run"))
-    ex = exposed(ba.flag_exposure)
-    if ex:
-        reasons.append(Reason("yellow_flag_exposure", "; ".join(ex)))
+    # a yellow flag is context for the zones its marshal sector overlaps, not for the lap
+    regions = flag_regions(ba.flag_exposure, ba.zones, ba.circuit.length)
+    reasons += flag_region_reason(regions, len(ba.zones))
+    ctx_tables["flag_regions"] = regions
     cov = ba.coverage
     short = cov[(cov.missing_start_m > 0) | (cov.missing_end_m > 0)] if len(cov) else cov
     if len(short):
@@ -636,12 +686,15 @@ def run_battle(b, ctx) -> BattleResult:
         res.tables = {"consistency": ba.consistency}
         return done()
     _fill_result(res, ba)
+    for name in ("corner_summary", "corners", "downstream", "zone_time_summary"):
+        if name in res.tables:
+            res.tables[name] = mark_zones(res.tables[name], regions)
     res.analysis = ba               # in memory only (not serialised)
     if req.figures and status_from(reasons) != "rejected":
         res.status, res.reasons = status_from(reasons), reasons   # figures show the status
         try:
             from apex.comparison.figures import draw_battle
-            res.figures = draw_battle(res, ba, ctx)
+            res.figures = draw_battle(res, ba, {**ctx, "flag_regions": regions})
         except Exception as e:  # noqa: BLE001
             reasons.append(Reason("figures_unavailable", f"{type(e).__name__}: {e} | "
                                   + traceback.format_exc(limit=4).replace("\n", " ")))

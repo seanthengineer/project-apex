@@ -1,0 +1,3 @@
+role,driver,lap_number,team,compound,tyre_life,track_status,is_accurate,alignment_eligible,eligibility_reasons,in_lap_car_samples,removed_in_lap,removed_fraction,max_in_lap_gap_s,raw_median_dt_s,pos_median_dt_s,throttle_out_of_range,official_ms,official_segment,official_set_time_check,official_selection_status
+A,RUS,22,Mercedes,SOFT,5.0,1,True,True,,273,0,0.0,0.8389999999999418,0.24000000000023647,0.24000000000023647,0,72000,Q3,confirmed,matched
+B,VER,26,Red Bull Racing,SOFT,2.0,1,True,True,,273,0,0.0,0.6399999999994179,0.24000000000069122,0.23999999999978172,0,72000,Q3,confirmed,matched

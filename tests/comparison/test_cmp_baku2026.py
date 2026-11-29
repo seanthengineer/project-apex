@@ -98,5 +98,9 @@ def test_legacy_battle_statuses(legacy):
     assert a.status == "complete"
     assert {r.severity for r in a.reasons} == {"note"}
     assert {"track_status_not_green", "zone_times_unresolved"} <= {r.code for r in a.reasons}
-    assert c.status == "limited"                         # LAW passed yellow-flagged sectors
-    assert "yellow_flag_exposure" in {r.code for r in c.reasons}
+    # LAW passed yellow-flagged MS4 and MS5 (as M04 found): context for the zones those
+    # sectors overlap, not a downgrade of the whole comparison (M07 final rules)
+    assert "yellow_flag_regions" in {r.code for r in c.reasons}
+    marked = c.tables["corner_summary"].query("flag_context != ''")
+    assert len(marked) and marked.flag_context.str.contains("LAW").all()
+    assert len(marked) < len(c.tables["corner_summary"])     # other zones unaffected

@@ -27,7 +27,7 @@ OUT = DEFAULT_OUTPUT / "verification"
 SESSIONS = [
     (2026, "Azerbaijan Grand Prix", "panel: regression baseline, 22 cars"),
     (2025, "Japanese Grand Prix", "panel: other season and circuit, 20 cars, Q2 red flag"),
-    (2026, "Canadian Grand Prix", "sweep: Montreal 2026 (Canada 2024 is not cached)"),
+    (2026, "Canadian Grand Prix", "sweep: Montreal 2026"),
     (2026, "Australian Grand Prix", "sweep: two red flags"),
     (2026, "Singapore Grand Prix", "sweep"),
     (2026, "Mexico City Grand Prix", "sweep: Q1 red flag"),
@@ -38,6 +38,14 @@ SESSIONS = [
     (2021, "Russian Grand Prix", "sweep: wet (intermediates)"),
     (2020, "Russian Grand Prix", "sweep: Q2 red flag"),
     (2020, "Sakhir Grand Prix", "sweep: short outer layout"),
+    # prospective sessions, first opened in the final verification (dataset ledger)
+    (2024, "Canadian Grand Prix", "prospective: Q3 tie RUS-VER, damp"),
+    (2023, "Dutch Grand Prix", "prospective: wet and drying, red flags"),
+    (2024, "British Grand Prix", "prospective: changing weather"),
+    (2023, "Austrian Grand Prix", "prospective: many track-limit deletions"),
+    (2024, "Abu Dhabi Grand Prix", "prospective: night, permanent circuit"),
+    (2019, "German Grand Prix", "prospective: 2019 season, Hockenheim"),
+    (2024, "Chinese Grand Prix", "prospective: sprint weekend, Shanghai"),
 ]
 PARITY = [(2026, "Azerbaijan Grand Prix"), (2025, "Japanese Grand Prix")]
 PARITY_TABLES = ("official_sectors", "zones", "corners", "corner_summary", "downstream",
@@ -155,7 +163,9 @@ E_CODES = {"E1": ("fia_unverified", "fia_boundary_disagrees"),
            "E3": ("missing_telemetry", "partial_coverage", "registration_incomplete",
                   "telemetry_gaps"),
            "E4": ("markers_unavailable", "race_control_missing")}
-ENVIRONMENT = ("segment_interrupted", "wet_tyres", "yellow_flag_exposure")
+# environmental context (notes under the M07 final rules; limited codes before them)
+ENVIRONMENT = ("red_flag_context", "wet_conditions", "yellow_flag_regions",
+               "segment_interrupted", "wet_tyres", "yellow_flag_exposure")
 UNEXPLAINED = ("analysis_error", "discovery_error", "output_error", "internal_inconsistency")
 
 
@@ -227,7 +237,7 @@ def matrix():
                 limits=" | ".join(r["code"] for r in b["reasons"] if r["severity"] != "note"),
                 **{k: v for k, v in elig.items()},
                 eligible=all(elig.values()),
-                environmental=" ".join(c for c in ENVIRONMENT if c in codes),
+                environmental=" ".join(sorted({c for c in ENVIRONMENT if c in codes})),
                 unexplained=" ".join(c for c in UNEXPLAINED if c in codes),
                 explanation=" || ".join(f"{r['code']}: {r['message']}" for r in b["reasons"]
                                         if r["severity"] != "note")[:900])
@@ -242,26 +252,30 @@ def matrix():
                          "status", "limits"]], on=["year", "event", "battle"],
                      suffixes=("_before", "_after"))
         ba.to_csv(OUT / "before_after.csv", index=False)
-    el = df[df.eligible]
-    ce = el[el.environmental == ""]
-    fig = {
-        "sessions_attempted": len(SESSIONS),
-        "battles_attempted": int(len(df)),
-        "battles_analysed": int(df.status.isin(["complete", "limited"]).sum()),
-        "battles_fia_verified_E1": int(df.E1.sum()),
-        "complete": int((df.status == "complete").sum()),
-        "limited": int((df.status == "limited").sum()),
-        "rejected": int((df.status == "rejected").sum()),
-        "eligible_E1_to_E4": int(len(el)),
-        "complete_among_eligible": int((el.status == "complete").sum()),
-        "primary_rate": None if not len(el) else round(float((el.status == "complete").mean()),
-                                                         4),
-        "eligible_condition_equivalent": int(len(ce)),
-        "complete_among_condition_equivalent": int((ce.status == "complete").sum()),
-        "secondary_rate": None if not len(ce) else round(
-            float((ce.status == "complete").mean()), 4),
-        "unexplained_failures": int((df.unexplained != "").sum()),
-        "ineligible_by_condition": {k: int((~df[k]).sum()) for k in E_CODES}}
+    def figures(d: pd.DataFrame) -> dict:
+        el = d[d.eligible]
+        ce = el[el.environmental == ""]
+        return {
+            "sessions_attempted": int(d[["year", "event"]].drop_duplicates().shape[0]),
+            "battles_attempted": int(len(d)),
+            "battles_analysed": int(d.status.isin(["complete", "limited"]).sum()),
+            "battles_fia_verified_E1": int(d.E1.sum()),
+            "complete": int((d.status == "complete").sum()),
+            "limited": int((d.status == "limited").sum()),
+            "rejected": int((d.status == "rejected").sum()),
+            "eligible_E1_to_E4": int(len(el)),
+            "complete_among_eligible": int((el.status == "complete").sum()),
+            "primary_rate": None if not len(el) else round(
+                float((el.status == "complete").mean()), 4),
+            "eligible_without_environmental_context": int(len(ce)),
+            "complete_among_those": int((ce.status == "complete").sum()),
+            "unexplained_failures": int((d.unexplained != "").sum()),
+            "ineligible_by_condition": {k: int((~d[k]).sum()) for k in E_CODES}}
+
+    prospective = df.role.str.startswith("prospective")
+    fig = {"protocol": "acceptance-protocol.md with amendment A1",
+           "all_sessions": figures(df), "original_13_under_A1": figures(df[~prospective]),
+           "prospective": figures(df[prospective])}
     (OUT / "acceptance_figures.json").write_text(json.dumps(fig, indent=2), encoding="utf-8")
     print(json.dumps(fig, indent=2))
     with pd.option_context("display.width", 250, "display.max_colwidth", 70):
@@ -327,14 +341,17 @@ def compare_m04():
 
 PUBLISH = {(2026, "Azerbaijan Grand Prix"): "baku-2026", (2025, "Japanese Grand Prix"): "suzuka-2025",
            (2021, "Portuguese Grand Prix"): "portimao-2021",
-           (2026, "Las Vegas Grand Prix"): "las-vegas-2026"}
+           (2026, "Las Vegas Grand Prix"): "las-vegas-2026",
+           (2024, "Canadian Grand Prix"): "montreal-2024",       # Q3 tie on identical times
+           (2024, "Chinese Grand Prix"): "shanghai-2024"}        # red-flag context in Q2
 PUBLISH_SESSION_FILES = ("session.json", "report.md", "battles.csv", "selected_laps.csv",
                          "fia_verification_summary.json")
 PUBLISH_BATTLE_FILES = ("battle.json", "report.md", "official_sectors.csv", "checkpoints.csv",
                         "zones.csv", "corners.csv", "corner_summary.csv", "downstream.csv",
                         "downstream_profiles.csv", "zone_time_summary.csv", "lap_quality.csv",
                         "flag_exposure.csv", "consistency.csv", "calibration_laps.csv",
-                        "registration_coverage.csv")
+                        "registration_coverage.csv", "context_timeline.csv", "conditions.csv",
+                        "flag_regions.csv")
 
 
 def publish():

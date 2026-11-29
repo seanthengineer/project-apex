@@ -34,6 +34,7 @@ from apex.qualifying import (
 )
 from apex.qualifying import fastf1_adapter as qfa
 from apex.qualifying.battles import QualifyingAnalysis
+from apex.qualifying.fia_document import read_transcription
 from apex.qualifying.laps import decode_track_status, parse_incident_messages
 from apex.qualifying.rules import KnockoutFormat
 
@@ -100,7 +101,7 @@ def discover(session, *, year: int, fia_dir: Path | None = None, supplemental=()
         fver = fia_unavailable(f"{src.label} is registered, but its local transcription "
                                f"{src.transcription} is not present (scripts/m07_fia_fetch.py)")
     else:
-        parsed = pd.read_csv(Path(fia_dir) / src.transcription, dtype={"driver_number": str})
+        parsed = read_transcription(Path(fia_dir) / src.transcription)
         fia = fia_classification(parsed, provider, gmt_offset=gmt,
                                  session_start_utc=windows[SEGMENTS[0]]["start_utc"])
         fver = verify_fia(provider, parsed, fia, fmt, driver_names(session), src)

@@ -6,7 +6,7 @@ Every session M07 touched. M07 downloaded **no session data**: every run used th
 |---|---|---|---|---|
 | 2026 Azerbaijan GP Q (Baku) | 22 | M03 (Nov 2026) | Regression baseline (legacy and default modes) | see [report](report.md) |
 | 2025 Japanese GP Q (Suzuka) | 20, Q2 red flag | M02b | Cross-season verification | see report |
-| 2024 Canadian GP Q (Montréal) | n/a | **not cached** | Proposed panel case | **Blocked**: needs an owner-authorised download and a ledger row before it |
+| 2024 Canadian GP Q (Montréal) | n/a | **not cached** at this stage | Proposed panel case | Not used here; acquired later as a prospective session (below) |
 | Other cached development sessions (2020–2026) | 20 or 22 | M06 development tier | Generalisation sweep | see report |
 
 The proposed Canada 2024 case was not replaced silently. Its circuit (Montréal) is also cached for 2026 as an M06 development session, which the sweep uses as an ordinary generalisation case, not as a stand-in for 2024.
@@ -23,3 +23,19 @@ Two kinds of metadata were acquired during the remediation, both under the owner
 - **Scripts:** `scripts/m07_fia_fetch.py` (with `--check`, which re-hashes and re-parses the local files) and `scripts/m07_markers_fetch.py`.
 - **Sakhir 2020 (outer layout, circuit key 148):** the provider returns no corner and no marshal-sector markers. The battles keep data-defined zone labels and no turn numbers are invented.
 - **Baku 2026:** the FIA PDF has the same SHA-256 as M03 recorded on 12 November 2026, and the parsed sheet equals M03's hand transcription in all 242 compared cells.
+
+## Prospective sessions for the final verification (recorded 28 November 2026, before download)
+
+Owner authorisation: the M07 final-corrections assignment of 28 November 2026 gives standing authorisation to download Grand Prix qualifying development sessions needed to complete and verify M07, through FastF1 only, excluding M06 reserved and sealed sessions. Each session below was checked against the M06 firewall (`apex.validation.catalogue.session_role`: development) before this entry was written, and none had been opened by M07 before.
+
+| Session | Purpose |
+|---|---|
+| 2024 Canadian GP Q (Montréal) | The original third panel case; the Russell and Verstappen Q3 tie on identical times (set-time tie-break); damp conditions |
+| 2023 Dutch GP Q (Zandvoort) | Wet and drying conditions, red flags, a banked short circuit |
+| 2024 British GP Q (Silverstone) | Changing weather during qualifying; a fast permanent circuit |
+| 2023 Austrian GP Q (Spielberg) | Many track-limit deletions: stresses the deciding-lap evidence rules |
+| 2024 Abu Dhabi GP Q (Yas Marina) | Night session on a permanent circuit; a 20-car field |
+| 2019 German GP Q (Hockenheim) | An earlier season (2019) and a circuit not otherwise covered |
+| 2024 Chinese GP Q (Shanghai) | A sprint weekend (Grand Prix qualifying only) on a circuit not otherwise covered |
+
+For each: FastF1 session data (laps, car and position telemetry, weather, race-control messages) into the git-ignored `data/cache/`; the FIA *Final Qualifying Classification* through `scripts/m07_fia_fetch.py`; the circuit markers through `scripts/m07_markers_fetch.py`. Nothing from these downloads is committed except the registry rows (links and hashes) and the marker acquisition record.

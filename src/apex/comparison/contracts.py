@@ -83,10 +83,7 @@ REASONS: dict[str, tuple[str, str]] = {
                                             "deciding lap"),
     "race_control_unavailable": ("limited", "no race-control messages: validity and local "
                                             "flags cannot be checked"),
-    "segment_interrupted": ("limited", "the battle segment was interrupted by a red flag"),
     "lap_not_alignment_eligible": ("limited", "a deciding lap fails an alignment-quality rule"),
-    "yellow_flag_exposure": ("limited", "a deciding lap passed a locally yellow-flagged sector"),
-    "wet_tyres": ("limited", "a deciding lap was run on intermediate or wet tyres"),
     "telemetry_gaps": ("limited", "material removed samples or long sampling gaps"),
     "consistency_check_failed": ("limited", "an internal consistency check failed"),
     "thin_calibration": ("limited", "calibration set smaller than the preferred size"),
@@ -98,6 +95,17 @@ REASONS: dict[str, tuple[str, str]] = {
                                           "re-derived from the FIA times"),
     "fia_differs": ("note", "FastF1 classification differs from the FIA document; the FIA "
                             "document is used"),
+    "red_flag_context": ("note", "red-flag timeline of the battle segment against the two "
+                                "drivers' laps (context, not a limitation)"),
+    "red_flag_interrupted_attempt": ("note", "a battle driver's lap was in progress when "
+                                            "the red flag was shown; the official result "
+                                            "stands on the laps completed"),
+    "yellow_flag_regions": ("note", "zones a deciding lap passed under a local flag; those "
+                                   "zones are marked, the rest are unaffected"),
+    "wet_conditions": ("note", "intermediate or wet tyres, or rainfall, during a deciding "
+                              "lap (recorded context)"),
+    "tyre_compounds_differ": ("note", "the two deciding laps used different compounds in "
+                                     "wet conditions"),
     "fia_verified": ("note", "classification compared field by field with the FIA document"),
     "classification_origin_unknown": ("limited", "whether the classification is official or "
                                                  "derived from laps is unknown"),

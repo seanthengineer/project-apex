@@ -1,0 +1,3 @@
+role,driver,lap,compound,tyre_life,rainfall_reported,air_temp_c,track_temp_c
+A,LAW,5,SOFT,2.0,False,14.850000000000001,33.8
+B,HUL,8,SOFT,2.0,False,14.850000000000001,33.8

@@ -1,7 +1,7 @@
-zone_id,zone,primary_delta_ms,min_delta_ms,max_delta_ms,method_spread_ms,same_sign,status,rule
-1,T1–T2,58.25556278705335,50.5022566298976,183.68906776277072,133.18681113287312,True,unresolved,model estimate between official timing lines; not resolved
-2,T5,166.915370078641,155.022197350263,231.9498934512012,76.92769610093819,True,unresolved,model estimate between official timing lines; not resolved
-3,T7–T8,212.07126308627267,137.3001990391458,291.9431526979679,154.64295365882208,True,unresolved,model estimate between official timing lines; not resolved
-4,T9,25.464634715262946,-25.363291080793715,27.71747707083705,53.080768151630764,False,unresolved,model estimate between official timing lines; not resolved
-5,T12,34.79740198872605,24.807894124023733,122.2814435559485,97.47354943192477,True,unresolved,model estimate between official timing lines; not resolved
-6,T14–T16,,-573.5002684450592,-573.5002684450592,0.0,False,unresolved,model estimate between official timing lines; not resolved
+zone_id,zone,primary_delta_ms,min_delta_ms,max_delta_ms,method_spread_ms,same_sign,status,rule,flag_context
+1,T1–T2,58.25556278705335,50.5022566298976,183.68906776277072,133.18681113287312,True,unresolved,model estimate between official timing lines; not resolved,
+2,T5,166.915370078641,155.022197350263,231.9498934512012,76.92769610093819,True,unresolved,model estimate between official timing lines; not resolved,
+3,T7–T8,212.07126308627267,137.3001990391458,291.9431526979679,154.64295365882208,True,unresolved,model estimate between official timing lines; not resolved,
+4,T9,25.464634715262946,-25.363291080793715,27.71747707083705,53.080768151630764,False,unresolved,model estimate between official timing lines; not resolved,
+5,T12,34.79740198872605,24.807894124023733,122.2814435559485,97.47354943192477,True,unresolved,model estimate between official timing lines; not resolved,
+6,T14–T16,,-573.5002684450592,-573.5002684450592,0.0,False,unresolved,model estimate between official timing lines; not resolved,

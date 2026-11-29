@@ -15,6 +15,7 @@ from pathlib import Path
 import pandas as pd
 
 from apex.validation.catalogue import ReservedAccessError, session_role
+from apex.qualifying.numbers import car_number
 
 SESSION = "Q"     # Grand Prix qualifying only (D-009 / D-010)
 
@@ -154,6 +155,24 @@ def team_colours(session) -> dict[str, str]:
 
 
 
+def weather_frame(session) -> pd.DataFrame:
+    """Official weather feed with UTC times: rainfall flag and air and track temperature."""
+    cols = ["time_utc", "rainfall", "air_temp_c", "track_temp_c"]
+    try:
+        w = session.weather_data
+    except Exception:  # noqa: BLE001 - weather not loaded: context unavailable, not an error
+        return pd.DataFrame(columns=cols)
+    if w is None or not len(w):
+        return pd.DataFrame(columns=cols)
+    from apex.qualifying.fastf1_adapter import session_clock
+
+    # the laps' clock (apex.qualifying session clock), so a weather sample and a lap compare
+    t = session_clock(session)["origin_utc"] + pd.to_timedelta(w["Time"])
+    rain = w["Rainfall"].map(lambda v: None if pd.isna(v) else bool(v))
+    return pd.DataFrame({"time_utc": t, "rainfall": rain.to_numpy(),
+                         "air_temp_c": w["AirTemp"].astype(float).to_numpy(),
+                         "track_temp_c": w["TrackTemp"].astype(float).to_numpy()})
+
 def circuit_identity(session) -> dict:
     """Year, circuit key and location of the loaded session (F1 live-timing meeting data)."""
     c = session.session_info.get("Meeting", {}).get("Circuit", {})
@@ -163,9 +182,9 @@ def circuit_identity(session) -> dict:
 def driver_names(session) -> dict[str, tuple[str, str]]:
     """Car number -> (full name, surname) from session.results, for the FIA identity check."""
     r = session.results
-    return {str(n): (str(f), str(ln)) for n, f, ln in
+    return {car_number(n): (str(f), str(ln)) for n, f, ln in
             zip(r["DriverNumber"], r["FullName"], r["LastName"])}
 
 __all__ = ["ReservedAccessError", "SessionUnavailableError", "open_session", "has_telemetry",
-           "driver_names", "circuit_identity",
+           "driver_names", "circuit_identity", "weather_frame",
            "event_info", "team_colours"]

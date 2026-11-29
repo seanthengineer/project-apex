@@ -17,7 +17,7 @@ Timing diagnostic: no session timing check run.
 | Battle | Title | Segment | A | B | Margin (ms) | Status | Main reasons |
 |---|---|---|---|---|---|---|---|
 | [A](A/report.md) | Pole position battle | Q3 | VER | NOR | 12 | limited | telemetry_gaps |
-| [B](B/report.md) | Q3 advancement boundary | Q2 | ALB | GAS | 39 | limited | segment_interrupted |
+| [B](B/report.md) | Q3 advancement boundary | Q2 | ALB | GAS | 39 | complete | none |
 | [C](C/report.md) | Q2 advancement boundary | Q1 | LAW | HUL | 16 | complete | none |
 
 - Note: Q2 was suspended 1 time(s) by a red flag and restarted; laps stay in their segment (M07 interruption rule)

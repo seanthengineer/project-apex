@@ -22,6 +22,7 @@ from collections.abc import Iterable, Mapping
 
 import numpy as np
 import pandas as pd
+from apex.qualifying.numbers import car_number
 
 _TIME_RE = re.compile(r"^\s*(?:(\d+):)?(\d{1,2})\.(\d{3})\s*$")
 REQUIRED = ("driver", "driver_number", "team", "position")
@@ -102,7 +103,7 @@ def normalize_classification(df: pd.DataFrame, segments: Iterable[str]) -> pd.Da
         raise ValueError(f"classification is missing columns {missing}")
     out = pd.DataFrame({
         "driver": df["driver"].astype(str).to_numpy(),
-        "driver_number": df["driver_number"].astype(str).str.strip().to_numpy(),
+        "driver_number": df["driver_number"].map(car_number).to_numpy(),
         "team": df["team"].astype(str).to_numpy(),
         "position": pd.array(pd.to_numeric(df["position"], errors="coerce"), dtype="Int64"),
         "status": (df["status"].fillna("").astype(str).to_numpy() if "status" in df.columns

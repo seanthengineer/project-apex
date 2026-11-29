@@ -1,0 +1,3 @@
+role,driver,lap_number,team,compound,tyre_life,track_status,is_accurate,alignment_eligible,eligibility_reasons,in_lap_car_samples,removed_in_lap,removed_fraction,max_in_lap_gap_s,raw_median_dt_s,pos_median_dt_s,throttle_out_of_range,official_ms,official_segment,official_set_time_check,official_selection_status
+A,PER,4,Red Bull Racing,SOFT,4.0,1,True,True,,360,3,0.008333333333333333,0.8799999999998818,0.2400000000000091,0.2400000000000091,0,95457,Q1,confirmed,matched
+B,ZHO,7,Kick Sauber,SOFT,2.0,12,True,True,,357,3,0.008403361344537815,1.2799999999999727,0.2400000000000091,0.2599999999999909,0,95505,Q1,confirmed,matched

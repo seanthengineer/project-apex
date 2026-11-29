@@ -26,11 +26,12 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from apex.qualifying.classification import duration_to_ms
+from apex.qualifying.numbers import car_number
 
 TRACK_STATUS = {"1": "green", "2": "yellow", "3": "unused", "4": "safety car", "5": "red flag",
                 "6": "VSC deployed", "7": "VSC ending"}
 
-_HEAD = re.compile(r"^CAR (?P<num>\d+) \((?P<drv>[A-Z]{3})\) "
+_HEAD = re.compile(r"^CAR (?P<num>\d+(?:\.0+)?) \((?P<drv>[A-Z]{3})\) "
                    r"(?:TIME (?P<time>\d+:\d{2}\.\d{3}) |LAP )?(?P<kind>DELETED|REINSTATED)\b"
                    r"(?P<tail>.*)$")
 _TAIL_LAP = re.compile(r"\bLAP (\d+)\b")
@@ -205,13 +206,15 @@ def parse_deletion_messages(messages: pd.DataFrame, gmt_offset: pd.Timedelta) ->
                 local -= pd.Timedelta(1, unit="D")
             incident = local - gmt_offset
         rows.append({
-            # car numbers as numbers: "CAR 04" is car 4, as the provider writes it
-            "message_utc": t, "driver_number": str(int(m.group("num"))), "driver": m.group("drv"),
+            # canonical race number ("CAR 04" is car 4); the printed form is kept
+            "message_utc": t, "driver_number": car_number(m.group("num")),
+            "driver_number_raw": m.group("num"), "driver": m.group("drv"),
             "action": "deleted" if m.group("kind") == "DELETED" else "reinstated",
             "stated_time_ms": duration_to_ms(m.group("time")) if m.group("time") else None,
             "reason": reason, "rc_lap": int(lap.group(1)) if lap else None,
             "incident_utc": incident, "pit": "(PIT)" in tail, "message": str(msg).strip()})
-    cols = ["message_utc", "driver_number", "driver", "action", "stated_time_ms", "reason",
+    cols = ["message_utc", "driver_number", "driver_number_raw", "driver", "action",
+            "stated_time_ms", "reason",
             "rc_lap", "incident_utc", "pit", "message"]
     out = pd.DataFrame(rows, columns=cols)
     out["stated_time_ms"] = pd.array(out["stated_time_ms"], dtype="Int64")
@@ -274,7 +277,7 @@ def match_deletions(deletions: pd.DataFrame, laps: pd.DataFrame,
     tol = pd.Timedelta(tolerance_s, unit="s")
     out = []
     for _, d in deletions.iterrows():
-        mine = laps[laps["driver_number"] == d["driver_number"]]
+        mine = laps[laps["driver_number"].map(car_number) == car_number(d["driver_number"])]
         cand, method = mine.iloc[0:0], "unmatched"
         if pd.notna(d["incident_utc"]):
             inside = mine[(mine["start_utc"] <= d["incident_utc"])
@@ -324,7 +327,7 @@ def validity_audit(laps: pd.DataFrame, matched: pd.DataFrame) -> pd.DataFrame:
     a["rc_messages"] = 0
     ok = matched[matched["lap_number"].notna()].sort_values("message_utc")
     for _, m in ok.iterrows():
-        idx = a.index[(a["driver_number"] == m["driver_number"])
+        idx = a.index[(a["driver_number"].map(car_number) == car_number(m["driver_number"]))
                       & (a["lap_number"] == m["lap_number"])]
         a.loc[idx, "rc_deleted"] = m["action"] == "deleted"
         a.loc[idx, "rc_reason"] = m["reason"] if m["action"] == "deleted" else "reinstated"
@@ -396,7 +399,7 @@ def select_counted_lap(audit: pd.DataFrame, driver_number: str, segment: str,
     official time is flagged deleted; a lap faster than the official time is not flagged
     deleted; the set time disagrees; the official set time selects none of several laps.
     """
-    base = dict(driver=driver, driver_number=str(driver_number), segment=segment,
+    base = dict(driver=driver, driver_number=car_number(driver_number), segment=segment,
                 official_ms=None if official_ms is None or pd.isna(official_ms)
                 else int(official_ms),
                 official_set_utc=official_set_utc if official_set_utc is not None
@@ -405,7 +408,8 @@ def select_counted_lap(audit: pd.DataFrame, driver_number: str, segment: str,
         return LapSelection(status="no_official_time", notes=("no official time in segment",),
                             **base)
     off = base["official_ms"]
-    mine = audit[(audit["driver_number"] == str(driver_number)) & (audit["segment"] == segment)
+    mine = audit[(audit["driver_number"] == car_number(driver_number))
+                 & (audit["segment"] == segment)
                  & audit["lap_time_ms"].notna()]
     exact = mine[mine["lap_time_ms"] == off]
     notes: list[str] = []

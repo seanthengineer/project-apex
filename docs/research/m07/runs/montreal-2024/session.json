@@ -1,0 +1,705 @@
+{
+  "request": {
+    "year": 2024,
+    "event": "Canadian Grand Prix",
+    "battle": "all",
+    "offline": true,
+    "legacy_m04": false,
+    "timing_check": false
+  },
+  "status": "complete",
+  "reasons": [
+    {
+      "code": "fia_verified",
+      "severity": "note",
+      "message": "FIA Doc 37, Final Qualifying Classification, published 08 June 2024 19:25 (local); SHA-256 7c58a985bf52: 120 entry, identity, position and time fields compared, 0 disagree; 6 boundary and tie checks, 0 disagree"
+    }
+  ],
+  "session": {
+    "fastf1": "3.9.2",
+    "year": 2024,
+    "round": 9,
+    "event": "Canadian Grand Prix",
+    "official_event_name": "FORMULA 1 AWS GRAND PRIX DU CANADA 2024",
+    "location": "Montr\u00e9al",
+    "country": "Canada",
+    "event_format": "conventional",
+    "session": "Qualifying",
+    "session_date": "2024-06-08 20:00:00",
+    "entrants": 20,
+    "clock": {
+      "started": 3,
+      "finished": 3,
+      "green_light": 3,
+      "chequered": 3,
+      "race_control_messages": 41,
+      "n_pairs": 6,
+      "spread_s": 0.021,
+      "origin_utc": "2024-06-08T19:46:08.733000+00:00"
+    },
+    "format": "knockout, 20 entrants",
+    "tie_rule": "identical times: the driver who set the time first ranks ahead (2024 F1 Sporting Regulations, Issue 4, Art. 39.4(a)(iv))",
+    "classification_source": "FastF1 results (agree with the FIA document)",
+    "fia_note": "FIA Doc 37, Final Qualifying Classification, published 08 June 2024 19:25 (local); SHA-256 7c58a985bf52",
+    "fia_status": "agree",
+    "fia_summary": {
+      "document": "FIA Doc 37, Final Qualifying Classification, published 08 June 2024 19:25 (local); SHA-256 7c58a985bf52",
+      "url": "https://www.fia.com/sites/default/files/decision-document/2024%20Canadian%20Grand%20Prix%20-%20Final%20Qualifying%20Classification.pdf",
+      "outcomes": {
+        "agree": 126
+      },
+      "fields_compared": 120,
+      "disagreements": 0,
+      "boundary_checks": 6,
+      "boundary_disagreements": 0,
+      "ties": 1,
+      "fia_drivers": 20,
+      "fia_not_classified": 0,
+      "fastf1_drivers": 20
+    },
+    "segment_windows": {
+      "Q1": {
+        "start_utc": "2024-06-08T20:00:00.004000+00:00",
+        "end_utc": "2024-06-08T20:17:59.996000+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      },
+      "Q2": {
+        "start_utc": "2024-06-08T20:25:00.004000+00:00",
+        "end_utc": "2024-06-08T20:40:00.006000+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      },
+      "Q3": {
+        "start_utc": "2024-06-08T20:47:59.985000+00:00",
+        "end_utc": "2024-06-08T20:59:59.992000+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      }
+    },
+    "interrupted_segments": [],
+    "session_issues": [],
+    "session_notes": [],
+    "timing_diagnostic": {
+      "source": "not run",
+      "n_events": 0,
+      "description": "no session timing check run"
+    },
+    "circuit": {
+      "year": 2024,
+      "circuit_key": 23,
+      "circuit_short_name": "Montreal",
+      "location": "Montr\u00e9al"
+    },
+    "runtime_s": 571.4
+  },
+  "battles": [
+    {
+      "battle": "A",
+      "battle_id": "2024-Canadian Grand Prix-Q:A",
+      "title": "Pole position battle",
+      "segment": "Q3",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "6 of 6 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "RUS",
+          "number": "63",
+          "team": "Mercedes",
+          "segment_rank": 1,
+          "official_position": 1,
+          "official_ms": 72000,
+          "lap_number": 22,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "VER",
+          "number": "1",
+          "team": "Red Bull Racing",
+          "segment_rank": 2,
+          "official_position": 2,
+          "official_ms": 72000,
+          "lap_number": 26,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 0,
+        "delta_t_ms": 0,
+        "tie": true,
+        "tie_resolution": "set_time",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q3 rank 1 vs Q3 rank 2, Q3 laps",
+        "sector_delta_ms": {
+          "S1": 136,
+          "S2": -189,
+          "S3": 53,
+          "lap": 0
+        },
+        "sector_times_ms": {
+          "S1": [
+            20123,
+            19987
+          ],
+          "S2": [
+            22726,
+            22915
+          ],
+          "S3": [
+            29151,
+            29098
+          ],
+          "lap": [
+            72000,
+            72000
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 6,
+        "reference_length_m": 4313.7,
+        "s1_station_m": 1071.7,
+        "s2_station_m": 2456.3,
+        "calibration": {
+          "geometry_laps": 162,
+          "profile_laps": 79,
+          "teams": [
+            "Alpine",
+            "Aston Martin",
+            "Ferrari",
+            "Haas F1 Team",
+            "Kick Sauber",
+            "McLaren",
+            "RB",
+            "Williams"
+          ],
+          "excluded_teams": [
+            "Mercedes",
+            "Red Bull Racing"
+          ],
+          "seed": [
+            "NOR",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4313.6969,
+          "median_path_length_m": 4291.3359,
+          "length_ratio": 1.0052,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 70,
+          "profile_laps_median": 78.0,
+          "profile_points_filled": 0,
+          "profile_points": 863,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 79,
+              "entry_laps": 79,
+              "exit_laps": 79
+            },
+            "2": {
+              "laps": 79,
+              "entry_laps": 78,
+              "exit_laps": 79
+            },
+            "3": {
+              "laps": 79,
+              "entry_laps": 79,
+              "exit_laps": 79
+            },
+            "4": {
+              "laps": 79,
+              "entry_laps": 79,
+              "exit_laps": 79
+            },
+            "5": {
+              "laps": 79,
+              "entry_laps": 79,
+              "exit_laps": 79
+            },
+            "6": {
+              "laps": 79,
+              "entry_laps": 79,
+              "exit_laps": 79
+            }
+          }
+        },
+        "zones_unresolved": 6,
+        "verdict_counts": {
+          "unresolved": 32,
+          "same": 18,
+          "within resolution": 13,
+          "B higher": 8,
+          "A higher": 8,
+          "method-dependent": 7,
+          "overlapping": 5,
+          "A later": 3,
+          "A earlier": 1,
+          "A longer": 1
+        },
+        "downstream_zones": 5,
+        "downstream_profiles": {
+          "exit-unsupported (1 of 4 stations unsupported or method-dependent)": 2,
+          "persists": 1,
+          "insufficient support (3 of 4 stations unsupported or method-dependent)": 1,
+          "exit-unsupported (2 of 4 stations unsupported or method-dependent)": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "RUS": 0,
+          "VER": 0
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_A_01_circuit_speed_maps.png",
+        "m07_A_02_lap_overlay.png",
+        "m07_A_03_corner_atlas_p1.png",
+        "m07_A_04_corner_phase_summary.png",
+        "m07_A_05_event_locations.png",
+        "m07_A_06_following_straights.png",
+        "m07_A_07_timing.png",
+        "m07_A_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2024/canadian-grand-prix/A"
+    },
+    {
+      "battle": "B",
+      "battle_id": "2024-Canadian Grand Prix-Q:B",
+      "title": "Q3 advancement boundary",
+      "segment": "Q2",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "6 of 6 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "STR",
+          "number": "18",
+          "team": "Aston Martin",
+          "segment_rank": 10,
+          "official_position": 9,
+          "official_ms": 72659,
+          "lap_number": 16,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "LEC",
+          "number": "16",
+          "team": "Ferrari",
+          "segment_rank": 11,
+          "official_position": 11,
+          "official_ms": 72691,
+          "lap_number": 20,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 32,
+        "delta_t_ms": -32,
+        "tie": false,
+        "tie_resolution": "none",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q2 rank 10 (last advancing) vs Q2 rank 11 (first eliminated), Q2 laps",
+        "sector_delta_ms": {
+          "S1": -213,
+          "S2": -35,
+          "S3": 216,
+          "lap": -32
+        },
+        "sector_times_ms": {
+          "S1": [
+            20258,
+            20471
+          ],
+          "S2": [
+            23002,
+            23037
+          ],
+          "S3": [
+            29399,
+            29183
+          ],
+          "lap": [
+            72659,
+            72691
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 6,
+        "reference_length_m": 4313.7,
+        "s1_station_m": 1072.6,
+        "s2_station_m": 2456.2,
+        "calibration": {
+          "geometry_laps": 163,
+          "profile_laps": 74,
+          "teams": [
+            "Alpine",
+            "Haas F1 Team",
+            "Kick Sauber",
+            "McLaren",
+            "Mercedes",
+            "RB",
+            "Red Bull Racing",
+            "Williams"
+          ],
+          "excluded_teams": [
+            "Aston Martin",
+            "Ferrari"
+          ],
+          "seed": [
+            "RUS",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4313.6602,
+          "median_path_length_m": 4291.6234,
+          "length_ratio": 1.0051,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 65,
+          "profile_laps_median": 73.0,
+          "profile_points_filled": 0,
+          "profile_points": 863,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 74,
+              "entry_laps": 74,
+              "exit_laps": 74
+            },
+            "2": {
+              "laps": 74,
+              "entry_laps": 72,
+              "exit_laps": 74
+            },
+            "3": {
+              "laps": 74,
+              "entry_laps": 74,
+              "exit_laps": 74
+            },
+            "4": {
+              "laps": 74,
+              "entry_laps": 74,
+              "exit_laps": 74
+            },
+            "5": {
+              "laps": 74,
+              "entry_laps": 74,
+              "exit_laps": 74
+            },
+            "6": {
+              "laps": 74,
+              "entry_laps": 74,
+              "exit_laps": 74
+            }
+          }
+        },
+        "zones_unresolved": 6,
+        "verdict_counts": {
+          "unresolved": 28,
+          "A higher": 11,
+          "same": 10,
+          "B higher": 10,
+          "within resolution": 10,
+          "A later": 8,
+          "differs": 6,
+          "overlapping": 5,
+          "unsupported": 4,
+          "method-dependent": 3,
+          "B longer": 1
+        },
+        "downstream_zones": 5,
+        "downstream_profiles": {
+          "reverses (1 of 4 stations unsupported or method-dependent)": 1,
+          "emerges (1 of 4 stations unsupported or method-dependent)": 1,
+          "fades": 1,
+          "persists (1 of 4 stations unsupported or method-dependent)": 1,
+          "persists": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "STR": 3,
+          "LEC": 3
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_B_01_circuit_speed_maps.png",
+        "m07_B_02_lap_overlay.png",
+        "m07_B_03_corner_atlas_p1.png",
+        "m07_B_04_corner_phase_summary.png",
+        "m07_B_05_event_locations.png",
+        "m07_B_06_following_straights.png",
+        "m07_B_07_timing.png",
+        "m07_B_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2024/canadian-grand-prix/B"
+    },
+    {
+      "battle": "C",
+      "battle_id": "2024-Canadian Grand Prix-Q:C",
+      "title": "Q2 advancement boundary",
+      "segment": "Q1",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "6 of 6 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "GAS",
+          "number": "10",
+          "team": "Alpine",
+          "segment_rank": 15,
+          "official_position": 15,
+          "official_ms": 73289,
+          "lap_number": 8,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "PER",
+          "number": "11",
+          "team": "Red Bull Racing",
+          "segment_rank": 16,
+          "official_position": 16,
+          "official_ms": 73326,
+          "lap_number": 10,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 37,
+        "delta_t_ms": -37,
+        "tie": false,
+        "tie_resolution": "none",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q1 rank 15 (last advancing) vs Q1 rank 16 (first eliminated), Q1 laps",
+        "sector_delta_ms": {
+          "S1": -225,
+          "S2": 20,
+          "S3": 168,
+          "lap": -37
+        },
+        "sector_times_ms": {
+          "S1": [
+            20453,
+            20678
+          ],
+          "S2": [
+            23320,
+            23300
+          ],
+          "S3": [
+            29516,
+            29348
+          ],
+          "lap": [
+            73289,
+            73326
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 6,
+        "reference_length_m": 4313.7,
+        "s1_station_m": 1071.9,
+        "s2_station_m": 2456.2,
+        "calibration": {
+          "geometry_laps": 171,
+          "profile_laps": 85,
+          "teams": [
+            "Aston Martin",
+            "Ferrari",
+            "Haas F1 Team",
+            "Kick Sauber",
+            "McLaren",
+            "Mercedes",
+            "RB",
+            "Williams"
+          ],
+          "excluded_teams": [
+            "Alpine",
+            "Red Bull Racing"
+          ],
+          "seed": [
+            "RUS",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4313.6958,
+          "median_path_length_m": 4290.7671,
+          "length_ratio": 1.0053,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 76,
+          "profile_laps_median": 84.0,
+          "profile_points_filled": 0,
+          "profile_points": 863,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "2": {
+              "laps": 85,
+              "entry_laps": 83,
+              "exit_laps": 85
+            },
+            "3": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "4": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "5": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "6": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            }
+          }
+        },
+        "zones_unresolved": 6,
+        "verdict_counts": {
+          "unresolved": 35,
+          "same": 18,
+          "B higher": 15,
+          "method-dependent": 9,
+          "A higher": 7,
+          "overlapping": 5,
+          "within resolution": 4,
+          "A earlier": 1,
+          "A longer": 1,
+          "unsupported": 1
+        },
+        "downstream_zones": 5,
+        "downstream_profiles": {
+          "exit-unsupported (1 of 4 stations unsupported or method-dependent)": 1,
+          "persists (1 of 4 stations unsupported or method-dependent)": 1,
+          "persists-intermittent": 1,
+          "insufficient support (3 of 4 stations unsupported or method-dependent)": 1,
+          "exit-unsupported (2 of 4 stations unsupported or method-dependent)": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "GAS": 3,
+          "PER": 1
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_C_01_circuit_speed_maps.png",
+        "m07_C_02_lap_overlay.png",
+        "m07_C_03_corner_atlas_p1.png",
+        "m07_C_04_corner_phase_summary.png",
+        "m07_C_05_event_locations.png",
+        "m07_C_06_following_straights.png",
+        "m07_C_07_timing.png",
+        "m07_C_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2024/canadian-grand-prix/C"
+    }
+  ],
+  "output_dir": "outputs/generated/m07/2024/canadian-grand-prix"
+}
