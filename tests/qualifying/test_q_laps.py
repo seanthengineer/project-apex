@@ -238,3 +238,15 @@ def test_incident_messages_linked_to_lap():
     hit = incidents_during(p, "AAA", lap["start_utc"], lap["end_utc"])
     assert len(hit) == 2
     assert incidents_during(p, "AAA", laps.loc[1, "start_utc"], laps.loc[1, "end_utc"]).empty
+
+
+def test_car_number_with_a_leading_zero_is_the_same_car():
+    """M07 closure review (Codex, 28 Nov 2026): CAR 04 and car 4 are the same car. The
+    provider writes 4, so a deletion parsed as 04 matched no lap and was ignored."""
+    laps = _laps()
+    inc = laps.loc[1, "start_utc"] + pd.Timedelta(40, unit="s")
+    m = parse_deletion_messages(_msg([
+        (inc + pd.Timedelta(2, unit="min"),
+         f"CAR 01 (AAA) TIME 1:40.000 DELETED - TRACK LIMITS AT TURN 15 LAP 3 {local(inc)}")]),
+        GMT)
+    assert m.driver_number.tolist() == ["1"]

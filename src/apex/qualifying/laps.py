@@ -26,11 +26,12 @@ from dataclasses import dataclass, field
 import pandas as pd
 
 from apex.qualifying.classification import duration_to_ms
+from apex.qualifying.numbers import car_number
 
 TRACK_STATUS = {"1": "green", "2": "yellow", "3": "unused", "4": "safety car", "5": "red flag",
                 "6": "VSC deployed", "7": "VSC ending"}
 
-_HEAD = re.compile(r"^CAR (?P<num>\d+) \((?P<drv>[A-Z]{3})\) "
+_HEAD = re.compile(r"^CAR (?P<num>\d+(?:\.0+)?) \((?P<drv>[A-Z]{3})\) "
                    r"(?:TIME (?P<time>\d+:\d{2}\.\d{3}) |LAP )?(?P<kind>DELETED|REINSTATED)\b"
                    r"(?P<tail>.*)$")
 _TAIL_LAP = re.compile(r"\bLAP (\d+)\b")
@@ -69,6 +70,92 @@ def estimate_session_clock(status: pd.DataFrame, messages: pd.DataFrame,
            - offsets.sort_values().iloc[len(offsets) // 2 - 1]) / 2)
     return {"origin_utc": origin, "n_pairs": len(pairs), "spread_s": spread,
             "pairs": [(st, m.isoformat(), str(pd.Timedelta(s))) for st, m, s in pairs]}
+
+
+class SegmentSequenceError(ValueError):
+    """The session-status feed does not map onto the expected segments by documented rule."""
+
+
+@dataclass(frozen=True)
+class SegmentWindow:
+    """One qualifying segment on the session clock (Timedeltas)."""
+    segment: str
+    start: pd.Timedelta                 # first 'Started' of the segment
+    end: pd.Timedelta                   # its 'Finished' (chequered flag)
+    restarts: int = 0                   # 'Started' events after an 'Aborted' (red flag)
+    suspended: tuple = ()               # session times of the 'Aborted' events
+    resumed: tuple = ()                 # the 'Started' that resumed each suspension
+
+    @property
+    def suspensions(self) -> tuple:
+        """(aborted, resumed) session-time intervals during which the segment was stopped."""
+        return tuple(zip(self.suspended, self.resumed))
+
+    @property
+    def interrupted(self) -> bool:
+        return self.restarts > 0
+
+
+def segment_windows(status: pd.DataFrame, segments, *,
+                    allow_interruptions: bool = False) -> list[SegmentWindow]:
+    """Map session-status events (columns session_time, status) onto the segments.
+
+    M03 rule (default): every segment is exactly one 'Started' ... 'Finished' pair.
+    M07 interruption rule (allow_interruptions=True): an 'Aborted' (red flag) suspends the
+    running segment and the next 'Started' resumes THE SAME segment; the segment starts at its
+    first 'Started' and ends at its 'Finished'. Other statuses ('Inactive', 'Finalised',
+    'Ends') are ignored. Any other pattern raises SegmentSequenceError: a second 'Started'
+    without an 'Aborted', a segment that finishes or a session that ends while suspended,
+    more or fewer finished segments than expected, or events out of time order.
+    Laps are then assigned by end time to the latest segment start (assign_segments), so a lap
+    that ends during a suspension stays in the suspended segment.
+    """
+    segments = tuple(segments)
+    t = pd.to_timedelta(status["session_time"]).tolist()
+    ev = status["status"].astype(str).tolist()
+    if any(b < a for a, b in zip(t, t[1:])):
+        raise SegmentSequenceError("session-status events are not in time order")
+    out: list[SegmentWindow] = []
+    state, start, restarts, aborted, resumed = "idle", None, 0, [], []
+    for ti, e in zip(t, ev):
+        if e == "Started":
+            if state == "running":
+                raise SegmentSequenceError(f"'Started' at {ti} while segment "
+                                           f"{len(out) + 1} is already running")
+            if state == "idle":
+                if len(out) >= len(segments):
+                    raise SegmentSequenceError(f"a further segment starts at {ti} after "
+                                               f"{len(segments)} segments")
+                start, restarts, aborted, resumed = ti, 0, [], []
+            else:                                   # suspended -> resumed
+                restarts += 1
+                resumed.append(ti)
+            state = "running"
+        elif e == "Aborted":
+            if state != "running":
+                raise SegmentSequenceError(f"'Aborted' at {ti} with no running segment")
+            aborted.append(ti)
+            state = "suspended"
+        elif e == "Finished":
+            if state == "suspended":
+                raise SegmentSequenceError(f"segment {len(out) + 1} finished at {ti} while "
+                                           "suspended (no restart after the red flag)")
+            if state != "running":
+                raise SegmentSequenceError(f"'Finished' at {ti} with no running segment")
+            out.append(SegmentWindow(segments[len(out)], start, ti, restarts, tuple(aborted),
+                                     tuple(resumed)))
+            state = "idle"
+    if state == "suspended":
+        raise SegmentSequenceError("the session ends while a segment is suspended")
+    if state == "running" or len(out) != len(segments):
+        raise SegmentSequenceError(f"{len(out)} of {len(segments)} segments finished in the "
+                                   "session-status feed")
+    if not allow_interruptions and any(w.interrupted for w in out):
+        raise SegmentSequenceError(
+            "interrupted or restarted segments "
+            f"({[w.segment for w in out if w.interrupted]}) need the documented M07 "
+            "interruption rule (allow_interruptions=True)")
+    return out
 
 
 def decode_track_status(codes: str | None) -> str:
@@ -119,12 +206,15 @@ def parse_deletion_messages(messages: pd.DataFrame, gmt_offset: pd.Timedelta) ->
                 local -= pd.Timedelta(1, unit="D")
             incident = local - gmt_offset
         rows.append({
-            "message_utc": t, "driver_number": m.group("num"), "driver": m.group("drv"),
+            # canonical race number ("CAR 04" is car 4); the printed form is kept
+            "message_utc": t, "driver_number": car_number(m.group("num")),
+            "driver_number_raw": m.group("num"), "driver": m.group("drv"),
             "action": "deleted" if m.group("kind") == "DELETED" else "reinstated",
             "stated_time_ms": duration_to_ms(m.group("time")) if m.group("time") else None,
             "reason": reason, "rc_lap": int(lap.group(1)) if lap else None,
             "incident_utc": incident, "pit": "(PIT)" in tail, "message": str(msg).strip()})
-    cols = ["message_utc", "driver_number", "driver", "action", "stated_time_ms", "reason",
+    cols = ["message_utc", "driver_number", "driver_number_raw", "driver", "action",
+            "stated_time_ms", "reason",
             "rc_lap", "incident_utc", "pit", "message"]
     out = pd.DataFrame(rows, columns=cols)
     out["stated_time_ms"] = pd.array(out["stated_time_ms"], dtype="Int64")
@@ -187,7 +277,7 @@ def match_deletions(deletions: pd.DataFrame, laps: pd.DataFrame,
     tol = pd.Timedelta(tolerance_s, unit="s")
     out = []
     for _, d in deletions.iterrows():
-        mine = laps[laps["driver_number"] == d["driver_number"]]
+        mine = laps[laps["driver_number"].map(car_number) == car_number(d["driver_number"])]
         cand, method = mine.iloc[0:0], "unmatched"
         if pd.notna(d["incident_utc"]):
             inside = mine[(mine["start_utc"] <= d["incident_utc"])
@@ -237,7 +327,7 @@ def validity_audit(laps: pd.DataFrame, matched: pd.DataFrame) -> pd.DataFrame:
     a["rc_messages"] = 0
     ok = matched[matched["lap_number"].notna()].sort_values("message_utc")
     for _, m in ok.iterrows():
-        idx = a.index[(a["driver_number"] == m["driver_number"])
+        idx = a.index[(a["driver_number"].map(car_number) == car_number(m["driver_number"]))
                       & (a["lap_number"] == m["lap_number"])]
         a.loc[idx, "rc_deleted"] = m["action"] == "deleted"
         a.loc[idx, "rc_reason"] = m["reason"] if m["action"] == "deleted" else "reinstated"
@@ -309,7 +399,7 @@ def select_counted_lap(audit: pd.DataFrame, driver_number: str, segment: str,
     official time is flagged deleted; a lap faster than the official time is not flagged
     deleted; the set time disagrees; the official set time selects none of several laps.
     """
-    base = dict(driver=driver, driver_number=str(driver_number), segment=segment,
+    base = dict(driver=driver, driver_number=car_number(driver_number), segment=segment,
                 official_ms=None if official_ms is None or pd.isna(official_ms)
                 else int(official_ms),
                 official_set_utc=official_set_utc if official_set_utc is not None
@@ -318,7 +408,8 @@ def select_counted_lap(audit: pd.DataFrame, driver_number: str, segment: str,
         return LapSelection(status="no_official_time", notes=("no official time in segment",),
                             **base)
     off = base["official_ms"]
-    mine = audit[(audit["driver_number"] == str(driver_number)) & (audit["segment"] == segment)
+    mine = audit[(audit["driver_number"] == car_number(driver_number))
+                 & (audit["segment"] == segment)
                  & audit["lap_time_ms"].notna()]
     exact = mine[mine["lap_time_ms"] == off]
     notes: list[str] = []

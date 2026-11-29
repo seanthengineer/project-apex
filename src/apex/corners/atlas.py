@@ -75,8 +75,13 @@ def select_calibration(elig: pd.DataFrame, exclude_teams, *, pace_ratio: float =
 def build_circuit(geom_tels: list, profile_tels: list, markers: dict, *,
                   cfg: MethodEConfig = DEFAULT_CONFIG, grid_step_m: float = 5.0,
                   prominence_kmh: float = 15.0,
-                  thr: EventThresholds = EventThresholds()):
-    """Return (CircuitModel, zones, calibration events table)."""
+                  thr: EventThresholds = EventThresholds(), gaps=None):
+    """Return (CircuitModel, zones, calibration events table).
+
+    gaps (opt-in, M07): an apex.corners.gaps.GapPolicy for laps cleaned before registration;
+    the reference profile then never interpolates across removed samples and the calibration
+    events (reference entry / exit phases) use the gap-aware descriptor rules. None keeps the
+    published M04 path."""
     ref, lines = build_session_reference([t.raw for t in geom_tels], cfg)
     corners = locate_markers(ref, markers["corners"])
     ms = locate_markers(ref, markers["marshal_sectors"])
@@ -84,7 +89,11 @@ def build_circuit(geom_tels: list, profile_tels: list, markers: dict, *,
     stations = [car_stations(register(t, ref, lines, PRIMARY_METHOD, cfg), t, cfg.lag)
                 for t in profile_tels]
     speeds = [np.where(suspect_samples(t), np.nan, t.speed_kmh) for t in profile_tels]
-    prof, n = reference_profile(stations, speeds, grid)
+    removed = None
+    if gaps is not None:
+        from apex.corners.gaps import removed_between
+        removed = [removed_between(t) for t in profile_tels]
+    prof, n = reference_profile(stations, speeds, grid, removed_list=removed)
     circuit = CircuitModel(
         ref=ref, lines=lines, corners=corners, marshal_sectors=ms, grid=grid,
         profile_kmh=prof, profile_n=n, rotation_deg=float(markers.get("rotation_deg", 0.0)),
@@ -92,8 +101,8 @@ def build_circuit(geom_tels: list, profile_tels: list, markers: dict, *,
                   marker_source=markers.get("source", ""), registration=PRIMARY_METHOD,
                   prominence_kmh=prominence_kmh, grid_step_m=grid_step_m))
     zones = define_zones(grid, prof, ref.length, prominence_kmh=prominence_kmh)
-    ev = pd.concat([lap_zone_table(t, s, zones, thr) for t, s in zip(profile_tels, stations)],
-                   ignore_index=True)
+    ev = pd.concat([lap_zone_table(t, s, zones, thr, gaps=gaps)
+                    for t, s in zip(profile_tels, stations)], ignore_index=True)
     zones = attach_reference_phases(zones, ev, corners)
     return circuit, zones, ev
 
@@ -117,7 +126,11 @@ class PairAnalysis:
 def analyse_pair(tel_a: LapTelemetry, tel_b: LapTelemetry, circuit: CircuitModel, zones, *,
                  methods=METHODS, cfg: MethodEConfig = DEFAULT_CONFIG,
                  thr: EventThresholds = EventThresholds(), sigma_eps_s: float = SIGMA_EPS_S,
-                 curve_step_m: float = 5.0) -> PairAnalysis:
+                 curve_step_m: float = 5.0, gaps=None, partial: bool = False) -> PairAnalysis:
+    """gaps: optional apex.corners.gaps.GapPolicy for the M05 gap-aware descriptors (M07 uses
+    it with laps cleaned before registration); None keeps the published M04 path.
+    partial (opt-in, M07): model times are NaN where a registration does not cover the
+    station (apex.corners.timing.time_at) instead of raising; False keeps M04."""
     tel = {"A": tel_a, "B": tel_b}
     tracks = {r: register_all(t, circuit.ref, circuit.lines, methods, cfg) for r, t in tel.items()}
     stations = {r: {m: car_stations(tr, tel[r], cfg.lag) for m, tr in tracks[r].items()}
@@ -125,7 +138,7 @@ def analyse_pair(tel_a: LapTelemetry, tel_b: LapTelemetry, circuit: CircuitModel
     desc = []
     for r in tel:
         for m in methods:
-            d = lap_zone_table(tel[r], stations[r][m], zones, thr)
+            d = lap_zone_table(tel[r], stations[r][m], zones, thr, gaps=gaps)
             d.insert(0, "method", m)
             d.insert(0, "role", r)
             desc.append(d)
@@ -133,11 +146,11 @@ def analyse_pair(tel_a: LapTelemetry, tel_b: LapTelemetry, circuit: CircuitModel
     comp = pd.concat([compare_station_event(desc[desc.role == "A"], desc[desc.role == "B"], e)
                       for e in STATION_EVENTS], ignore_index=True)
     official = official_sector_deltas(tel_a.meta, tel_b.meta)
-    checks = checkpoint_table(tracks["A"], tracks["B"], circuit.lines, official)
+    checks = checkpoint_table(tracks["A"], tracks["B"], circuit.lines, official, partial)
     zl, zs = zone_deltas(tracks["A"], tracks["B"], zones, primary=PRIMARY_METHOD,
-                         sigma_eps_s=sigma_eps_s)
+                         sigma_eps_s=sigma_eps_s, partial=partial)
     grid = np.arange(0.0, circuit.length, curve_step_m)
-    curves = {"grid": grid, **delta_curves(tracks["A"], tracks["B"], grid)}
+    curves = {"grid": grid, **delta_curves(tracks["A"], tracks["B"], grid, partial)}
     samp = pd.DataFrame([dict(role=r, lap=tel[r].label, **sampling_summary(tel[r]))
                          for r in tel])
     return PairAnalysis(labels={r: tel[r].label for r in tel}, tel=tel, tracks=tracks,

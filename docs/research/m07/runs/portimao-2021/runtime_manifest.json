@@ -1,0 +1,604 @@
+{
+  "generated_utc": "2026-11-29T02:16:35+00:00",
+  "tool": "apex.comparison (M07 qualifying comparison backend)",
+  "command": "python -m apex.comparison --year 2021 --event \"Portuguese Grand Prix\" --battle all",
+  "request": {
+    "year": 2021,
+    "event": "Portuguese Grand Prix",
+    "battle": "all",
+    "offline": true,
+    "legacy_m04": false,
+    "timing_check": false
+  },
+  "status": "complete",
+  "git": {
+    "commit": "7123294d417be433159b8090f98f7004590d564d",
+    "branch": "feat/m07-qualifying-backend",
+    "dirty": true
+  },
+  "versions": {
+    "python": "3.13.17",
+    "platform": "Windows-11-10.0.26200-SP0",
+    "numpy": "2.5.4",
+    "pandas": "2.3.3",
+    "matplotlib": "3.11.2",
+    "fastf1": "3.9.2"
+  },
+  "inputs": {
+    "fastf1_cache": [
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/_extended_timing_data.ff1pkl",
+        "bytes": 92568,
+        "sha256": "99f71d422e8a16c49d40570752be52306e3da8b91e45961994737ccdcadec45d"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/car_data.ff1pkl",
+        "bytes": 20898910,
+        "sha256": "5ccde52396a40542ed64e69f762b9fb4d1984d3da62202d754488da24d9cd990"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/driver_info.ff1pkl",
+        "bytes": 5201,
+        "sha256": "d77000e2e1a73b5970e02e633a5cd6c68f8e658edee36dbe2e7dcf3ccd81ca64"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/position_data.ff1pkl",
+        "bytes": 23518131,
+        "sha256": "fc0560fb3d58634dfed2c2fcd82626daf8b63946e5af2a1c573e482208175c1c"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/race_control_messages.ff1pkl",
+        "bytes": 1937,
+        "sha256": "f3475f1d22f6de3fa09bf7e10263af4f220c19a0f452ad855844d90279ce63b5"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/session_info.ff1pkl",
+        "bytes": 494,
+        "sha256": "61691ec8b59e402cf65cd783e096d84c61d8d52f9bf8f32b9af2a656c58b251e"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/session_status_data.ff1pkl",
+        "bytes": 376,
+        "sha256": "39ab2369b532d9dc08230fccbb5f041e50059038e1db2301a7bc4a38f46aed30"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/timing_app_data.ff1pkl",
+        "bytes": 46254,
+        "sha256": "92e6a45e0e3aa15c302c56936e066dc759e86f5076faf1eb4154c921bcf3c6c7"
+      },
+      {
+        "path": "2021/2021-05-02_Portuguese_Grand_Prix/2021-05-01_Qualifying/track_status_data.ff1pkl",
+        "bytes": 245,
+        "sha256": "11e42bd5f919f39809c028f34ea7d3ba788ebc925fe103f1304d134a520724bf"
+      }
+    ],
+    "fia_reference": "FIA Doc 30, Final Qualifying Classification, published 01 May 2021 19:58 (local); SHA-256 b6dfd33abf8d"
+  },
+  "outputs": [
+    {
+      "path": ".apex-m07-run",
+      "bytes": 28,
+      "sha256": "5fb067c6fbb3974abfac3e95e582b233c16495c910f3e401af0c8e200424983a"
+    },
+    {
+      "path": "A/battle.json",
+      "bytes": 4871,
+      "sha256": "54c77eb1c9955559688da1c598f40384b07d01eab050a2e5e0700373126d35ed"
+    },
+    {
+      "path": "A/calibration_laps.csv",
+      "bytes": 3954,
+      "sha256": "1e5c6b659908ea5e0b6c1f651217fc697dc7a4c6d5353f7d576db690ee1571bd"
+    },
+    {
+      "path": "A/checkpoints.csv",
+      "bytes": 913,
+      "sha256": "05e8dd7270182e265e08819fe77d4c989592b79cd2fbd044137bccf10b615c78"
+    },
+    {
+      "path": "A/conditions.csv",
+      "bytes": 122,
+      "sha256": "6f295e63f4ba0a00465f9832c0bccd3584f38d561b560739783b4f7518b75626"
+    },
+    {
+      "path": "A/consistency.csv",
+      "bytes": 757,
+      "sha256": "afea43dfcc40750caa0f1fef603a6e5b9e4a9a121000d18444baec9e19a8b83b"
+    },
+    {
+      "path": "A/corner_markers.csv",
+      "bytes": 737,
+      "sha256": "78c54a50d522f1b851d57a1900948a5e7ef2b3b565fa60f6c5ccce1d1195f0ca"
+    },
+    {
+      "path": "A/corner_summary.csv",
+      "bytes": 2648,
+      "sha256": "d91f44c95ed3bc705227dad8490b419297a19036adbbf6361c043223410094c5"
+    },
+    {
+      "path": "A/corners.csv",
+      "bytes": 34428,
+      "sha256": "9e1713e29ced09f487f4dfa7d4a347e173d3bcc378b71c42c8fd19e50473ad96"
+    },
+    {
+      "path": "A/delta_curves.csv",
+      "bytes": 77611,
+      "sha256": "5b5986bf23975398c1cc54bc0816089b41b3ef59ee76f7b89af20680f1e66659"
+    },
+    {
+      "path": "A/descriptors_all_methods.csv",
+      "bytes": 48065,
+      "sha256": "373823c2cc8512dbfaddded0d614cd48c44bc46bb71d43ccd456fab2c9c033dd"
+    },
+    {
+      "path": "A/downstream.csv",
+      "bytes": 6366,
+      "sha256": "ac01c22e2529d11b243b3de9645b0288b58f6d0811294387d5ce2ce5cc4007ee"
+    },
+    {
+      "path": "A/downstream_profiles.csv",
+      "bytes": 1168,
+      "sha256": "7866396353fb92d5f52facd923b9e5b0c9dfa6501d668f8ea97f4d35c9bfff10"
+    },
+    {
+      "path": "A/event_comparison.csv",
+      "bytes": 3223,
+      "sha256": "74c8ae6f0cb7df8ade9b6cc3f2a7d7694603452de0ff9d28ff4a58eaf0830ab6"
+    },
+    {
+      "path": "A/figures/m07_A_01_circuit_speed_maps.png",
+      "bytes": 268355,
+      "sha256": "fa1e0be0bad3eed34ff169caf12a2e8417437948ca4c35fb526de4cbd0794094"
+    },
+    {
+      "path": "A/figures/m07_A_02_lap_overlay.png",
+      "bytes": 336043,
+      "sha256": "808c1579d05fe79e51802ada8eb4f45062b54609c46e12e7cbed3b435bcd3020"
+    },
+    {
+      "path": "A/figures/m07_A_03_corner_atlas_p1.png",
+      "bytes": 357316,
+      "sha256": "f5c7e0f368cc81ca050491ef45f2edfb2a04a8ab201d4ba596fd68b7fbd990d4"
+    },
+    {
+      "path": "A/figures/m07_A_03_corner_atlas_p2.png",
+      "bytes": 150954,
+      "sha256": "d49c88dbc1eef860479ce049bd562dfcd51a650e1648588e9fa1e2fe459766f1"
+    },
+    {
+      "path": "A/figures/m07_A_04_corner_phase_summary.png",
+      "bytes": 168288,
+      "sha256": "cc06ca2a79dee6c7586afd4bb22dd2fdda8b23043620f7b6a300065901b7cdc7"
+    },
+    {
+      "path": "A/figures/m07_A_05_event_locations.png",
+      "bytes": 166584,
+      "sha256": "0c0f80ec35e5600a33b271e78247d206bd05eda032c03544fc44cd15b9d677c7"
+    },
+    {
+      "path": "A/figures/m07_A_06_following_straights.png",
+      "bytes": 247758,
+      "sha256": "9e0f533d0c71609e230a4c9077e2e1d845e262f5a30fab6740a81e98f68d0a16"
+    },
+    {
+      "path": "A/figures/m07_A_07_timing.png",
+      "bytes": 282234,
+      "sha256": "cb9385ee1cc62bd5f0b489c6a72df8553f1e9f55f95606e0bd462e8155f28873"
+    },
+    {
+      "path": "A/figures/m07_A_08_data_quality.png",
+      "bytes": 243410,
+      "sha256": "9d9a7c66618f1817d1173225efcc803aa82eb4534e1f9c17ab3ddc60b80dbdd6"
+    },
+    {
+      "path": "A/flag_exposure.csv",
+      "bytes": 43,
+      "sha256": "aeb425fcc85bb902b3922567246326cce020c1b605d0317904aff25d2c1e4c74"
+    },
+    {
+      "path": "A/lap_quality.csv",
+      "bytes": 607,
+      "sha256": "caf4ee92727cdf2638e1b32af56efda91db6e4d668e760d02e9cd0446d58b39d"
+    },
+    {
+      "path": "A/official_sectors.csv",
+      "bytes": 150,
+      "sha256": "229bd426a5763daed24cb01cfb98403ad14e24632994ad7c634e0e8def9de52b"
+    },
+    {
+      "path": "A/registration_coverage.csv",
+      "bytes": 570,
+      "sha256": "9f57d4afd3860ef903e01768d60e3bc731209ad22354492a878ed86e81c58c60"
+    },
+    {
+      "path": "A/report.md",
+      "bytes": 9512,
+      "sha256": "4778fc84fa8e9ccb1d1832ebb0bd645b11c06b37430f2bdb276953cb10cab005"
+    },
+    {
+      "path": "A/sampling.csv",
+      "bytes": 505,
+      "sha256": "c215f4c1d6f0d58925c2d386877f7897870c3a8cfda7b486b495d247d17fea4e"
+    },
+    {
+      "path": "A/zone_time_deltas.csv",
+      "bytes": 1928,
+      "sha256": "c6c9d1009127fa8c6233079119c30792a51c02a0207412a1c2fbc20f87324e84"
+    },
+    {
+      "path": "A/zone_time_summary.csv",
+      "bytes": 1226,
+      "sha256": "e0bf64b97532316cb3243f525b7ff3c8eea21d69b959c9c51fd95d1784d008c5"
+    },
+    {
+      "path": "A/zones.csv",
+      "bytes": 1397,
+      "sha256": "7ee25dd0b31f6e9dec9030183322d06d404950d58efcd7fb1d6991dc7b9c5ba0"
+    },
+    {
+      "path": "B/battle.json",
+      "bytes": 4900,
+      "sha256": "99a458be048e2c5cb9c4806374d474012b60328690b51c10590d18117bad50a0"
+    },
+    {
+      "path": "B/calibration_laps.csv",
+      "bytes": 3609,
+      "sha256": "dec5aae8031ca6e896a6f82832c6f7cd7574b799b01a1f14e2f2edf24457bfce"
+    },
+    {
+      "path": "B/checkpoints.csv",
+      "bytes": 912,
+      "sha256": "c21e858bcade10d203012eb91665727cf431b9225b9c141b00c7eaceb81af2e8"
+    },
+    {
+      "path": "B/conditions.csv",
+      "bytes": 122,
+      "sha256": "7d2346eb7062e6f5e464c22cda0f673cfc841864918fac3126c34f8462caeaec"
+    },
+    {
+      "path": "B/consistency.csv",
+      "bytes": 768,
+      "sha256": "863b0e1d9bb54e6423a569c217bfd8b26df4961de6123a24572db821bedd5dd3"
+    },
+    {
+      "path": "B/corner_markers.csv",
+      "bytes": 745,
+      "sha256": "67b96d85d87ad7f48f9ac0a6c7632cb220acf4271432a93c08d64989d33f2373"
+    },
+    {
+      "path": "B/corner_summary.csv",
+      "bytes": 2642,
+      "sha256": "cbeb82821b9d3f1ca9ee62e601cf182f1df983d34eaf3453f6e521b56c2a2cd4"
+    },
+    {
+      "path": "B/corners.csv",
+      "bytes": 34353,
+      "sha256": "ebada1ca6f025aa02ba79788f5d7a4b912ace57da4412c6b1dbc07fca7c9fbd5"
+    },
+    {
+      "path": "B/delta_curves.csv",
+      "bytes": 77438,
+      "sha256": "10af3c24bae96f2212c88940edb2687ca507b21554f2dc016a52f9fe1a39669e"
+    },
+    {
+      "path": "B/descriptors_all_methods.csv",
+      "bytes": 48107,
+      "sha256": "075ecd3331ea5c753854171ccb6ab0fd1113d66e2d64064436b32071e893dd71"
+    },
+    {
+      "path": "B/downstream.csv",
+      "bytes": 6335,
+      "sha256": "6537bfd17843590e6db76c781188fe156646cf508fb67ab7fb605be12dd3e399"
+    },
+    {
+      "path": "B/downstream_profiles.csv",
+      "bytes": 1167,
+      "sha256": "239666da0e3af9f78259b8c95933e453280c4e6c8d700511cf5fa19c0e7c9ed5"
+    },
+    {
+      "path": "B/event_comparison.csv",
+      "bytes": 3196,
+      "sha256": "537899e3e0ea22b7be7fd52e4f2c220bc885340f524b6a167745df2de571fc62"
+    },
+    {
+      "path": "B/figures/m07_B_01_circuit_speed_maps.png",
+      "bytes": 276008,
+      "sha256": "8c524ae87a847840d4671cd5630c9c8d04095b3a96c960bcfdd74fcfbf1a421e"
+    },
+    {
+      "path": "B/figures/m07_B_02_lap_overlay.png",
+      "bytes": 327355,
+      "sha256": "1774bc8d23b61a390aab32e60bdf92e6ca615f953efeffa1c2fa26c41b354f07"
+    },
+    {
+      "path": "B/figures/m07_B_03_corner_atlas_p1.png",
+      "bytes": 351545,
+      "sha256": "941aefd44c714790a0f122dd403f31ccc5c2337c961a0dd452b2f528879852a3"
+    },
+    {
+      "path": "B/figures/m07_B_03_corner_atlas_p2.png",
+      "bytes": 150930,
+      "sha256": "b16f24a2b1e14603ccb162582f2f578e67fbf083f6dba5054f00b518f33f2b42"
+    },
+    {
+      "path": "B/figures/m07_B_04_corner_phase_summary.png",
+      "bytes": 169001,
+      "sha256": "1dabbb1fe7b195abdcb2f9a2bba28a83a9f66aad2b78dd61619ad52a278b1d2e"
+    },
+    {
+      "path": "B/figures/m07_B_05_event_locations.png",
+      "bytes": 164296,
+      "sha256": "fbb532a3640dbf44d9922c0d8d4dbb15755ea610865bb079c771aa00d4d6a4d2"
+    },
+    {
+      "path": "B/figures/m07_B_06_following_straights.png",
+      "bytes": 245242,
+      "sha256": "aa5db16ada75776b0ae566331ad1d9ff88d54dfd4351d8c2bc2750de30b46f7a"
+    },
+    {
+      "path": "B/figures/m07_B_07_timing.png",
+      "bytes": 274303,
+      "sha256": "0411e38297a2c4e6594d9020a0a64f60ab24e20cb1935ab63eadbfb786945c04"
+    },
+    {
+      "path": "B/figures/m07_B_08_data_quality.png",
+      "bytes": 244394,
+      "sha256": "7a388eceb529b55f189f30d5e0cbe5f2741e74b94bc4320142651de255311e08"
+    },
+    {
+      "path": "B/flag_exposure.csv",
+      "bytes": 43,
+      "sha256": "aeb425fcc85bb902b3922567246326cce020c1b605d0317904aff25d2c1e4c74"
+    },
+    {
+      "path": "B/lap_quality.csv",
+      "bytes": 606,
+      "sha256": "9db57a9d6881fdad5037bed89afd6f3125d3186ea6b046b6893a5a7e134788a4"
+    },
+    {
+      "path": "B/official_sectors.csv",
+      "bytes": 154,
+      "sha256": "26294c36fc8dd488a0150e1eec785c4944024b569780591c80433cbf7e5cd431"
+    },
+    {
+      "path": "B/registration_coverage.csv",
+      "bytes": 573,
+      "sha256": "5c3d27e70de8ca549e0257f36a0f46c895dc1eb226af9935267d977958cd076f"
+    },
+    {
+      "path": "B/report.md",
+      "bytes": 9397,
+      "sha256": "af8b44e1e59fa87562ac80b1ad4f2249f1b48ec5b50b084b2f22c5c89aafde93"
+    },
+    {
+      "path": "B/sampling.csv",
+      "bytes": 505,
+      "sha256": "b7783e12181cb456068cfe1d8547a82831277282cda358d86a8f20e7d314dee7"
+    },
+    {
+      "path": "B/zone_time_deltas.csv",
+      "bytes": 1936,
+      "sha256": "4ee1284f244c72cd6fd621a9d545185181b1f476f888e85dc28c89cf51a7bde5"
+    },
+    {
+      "path": "B/zone_time_summary.csv",
+      "bytes": 1228,
+      "sha256": "7997bad1f682c2d4ba75f697dffe021d2855580c580278074999ed3c4293da02"
+    },
+    {
+      "path": "B/zones.csv",
+      "bytes": 1384,
+      "sha256": "2760d5114a54e287880fd91b63a988eeba83534ea2bac17b1f97b1f858d55f50"
+    },
+    {
+      "path": "battles.csv",
+      "bytes": 1086,
+      "sha256": "87cb4230d8d50ee05b1ef9bc2c227889b9976b55e19c1837e56091679e69d2bb"
+    },
+    {
+      "path": "C/battle.json",
+      "bytes": 4924,
+      "sha256": "ba898f5e699feea367fbb398cd4215aa6a64cc90e4f490d9b48bff2916316570"
+    },
+    {
+      "path": "C/calibration_laps.csv",
+      "bytes": 3663,
+      "sha256": "10540eb617c96a21e77363bc3d6b1c669b1cffe084e787ea5cac1fbae6beefcc"
+    },
+    {
+      "path": "C/checkpoints.csv",
+      "bytes": 917,
+      "sha256": "76721d64e8addb38844afb73cfe06e157568aa944da5461bc9e5c35a14af324a"
+    },
+    {
+      "path": "C/conditions.csv",
+      "bytes": 120,
+      "sha256": "5295a27120da2716d61ad62165e1646df3862c2e59410a8fdcedcfa9df7ff1dc"
+    },
+    {
+      "path": "C/consistency.csv",
+      "bytes": 767,
+      "sha256": "9091f7809f44a17093ff75948f1f43d5c03aeeb42dd2aa7fa298e88f0447afe5"
+    },
+    {
+      "path": "C/corner_markers.csv",
+      "bytes": 741,
+      "sha256": "8dbed4155d42c4ca3dfd9eff033972556ba949588e900e0fa3b08761cf3e48c1"
+    },
+    {
+      "path": "C/corner_summary.csv",
+      "bytes": 2620,
+      "sha256": "2a8d7e6c04e0343cd6cd664829af78a17090906645a12ef8e435ac8a65d5a56e"
+    },
+    {
+      "path": "C/corners.csv",
+      "bytes": 34498,
+      "sha256": "c5b29fa2481ea73b4483d9c8cfbf764c13e78e7937f764b73d40c1f103934860"
+    },
+    {
+      "path": "C/delta_curves.csv",
+      "bytes": 77138,
+      "sha256": "a8a59b3d238f4b78c1a0157c6259fb8c5cf9584cc55bcd8024db216a9a4841e2"
+    },
+    {
+      "path": "C/descriptors_all_methods.csv",
+      "bytes": 48539,
+      "sha256": "8bb0521df7943332e6e0e66902e5b9ac52ad6189547b748dc5daaefb1aab48d3"
+    },
+    {
+      "path": "C/downstream.csv",
+      "bytes": 6277,
+      "sha256": "e9e786aa6714499cf65d5323ba0911058b30a857cc695ed55896ca45b1a0023b"
+    },
+    {
+      "path": "C/downstream_profiles.csv",
+      "bytes": 1109,
+      "sha256": "b16bd4bd50629aa54f6bf3f57481b17e193d2c97218907b1aa53305d8ac21901"
+    },
+    {
+      "path": "C/event_comparison.csv",
+      "bytes": 3202,
+      "sha256": "4e74e8020c0491d9e0eb6c706be4c6c5378b7027cc67c76af55d861bcd15eb89"
+    },
+    {
+      "path": "C/figures/m07_C_01_circuit_speed_maps.png",
+      "bytes": 271963,
+      "sha256": "f2a58937bdac8f1bbd71723a3ece7292c359c42e465962800bf7ce64d613f751"
+    },
+    {
+      "path": "C/figures/m07_C_02_lap_overlay.png",
+      "bytes": 333130,
+      "sha256": "0e85ec64ee24b4b71fea099d583480b83e4afff68b64a89e1e03b2968659a32d"
+    },
+    {
+      "path": "C/figures/m07_C_03_corner_atlas_p1.png",
+      "bytes": 355991,
+      "sha256": "78c36c2cf5b3934232471c2aae57a1b3c3f28fdd6d78c8f5d3b4f382e472cf1d"
+    },
+    {
+      "path": "C/figures/m07_C_03_corner_atlas_p2.png",
+      "bytes": 149854,
+      "sha256": "2d3b69555e51d9a3f16352487bf8e281d0a5b6ec94451e46931b697ed575232c"
+    },
+    {
+      "path": "C/figures/m07_C_04_corner_phase_summary.png",
+      "bytes": 166846,
+      "sha256": "5d98d0d276f6f175a9b26a8f6e7f78343c63390be878a73b3be20fd5b78f0ce1"
+    },
+    {
+      "path": "C/figures/m07_C_05_event_locations.png",
+      "bytes": 167590,
+      "sha256": "5327a960f2cdb92363633e595c2b7121e26aaf62b468e6fa11027bf528c12ae9"
+    },
+    {
+      "path": "C/figures/m07_C_06_following_straights.png",
+      "bytes": 249456,
+      "sha256": "4bf2017291abb7d891f8700aebd77e6883c41829702483bd4016bba71ddf0433"
+    },
+    {
+      "path": "C/figures/m07_C_07_timing.png",
+      "bytes": 290494,
+      "sha256": "08157bc7a9fa889c6d18180b8994863d9d480c64f7e54afdf72d38b98a067c6f"
+    },
+    {
+      "path": "C/figures/m07_C_08_data_quality.png",
+      "bytes": 245535,
+      "sha256": "9a3c9ee8c0de048723bfedb0eb742ac13c9d7c186c48045aea7901108837f724"
+    },
+    {
+      "path": "C/flag_exposure.csv",
+      "bytes": 43,
+      "sha256": "aeb425fcc85bb902b3922567246326cce020c1b605d0317904aff25d2c1e4c74"
+    },
+    {
+      "path": "C/lap_quality.csv",
+      "bytes": 603,
+      "sha256": "4c697ac42336d4d1dbc306bc763fc2e8b1a23514bfa845a8191c52dd312eba6b"
+    },
+    {
+      "path": "C/official_sectors.csv",
+      "bytes": 157,
+      "sha256": "3fd4a32c5e73875a68746d8295cb3ab753cf2decd95147022c7460ad409656da"
+    },
+    {
+      "path": "C/registration_coverage.csv",
+      "bytes": 566,
+      "sha256": "bf83ce05cb8c86294ec5f1ac288af85207e4888d187710936dd49a4addd4ee86"
+    },
+    {
+      "path": "C/report.md",
+      "bytes": 10259,
+      "sha256": "78c0a9247913555462d32a5d19f4c456c9309874cfaf9ff7deb0fde31349204a"
+    },
+    {
+      "path": "C/sampling.csv",
+      "bytes": 502,
+      "sha256": "34e224820857c9d2b7333d291ea06493aabd7e13d5114612b21ea18d20c3807b"
+    },
+    {
+      "path": "C/zone_time_deltas.csv",
+      "bytes": 1939,
+      "sha256": "4d22ac115bd0f39e75ecea93634f08df40bdbb6b984f37b3b7a44259802d7f77"
+    },
+    {
+      "path": "C/zone_time_summary.csv",
+      "bytes": 1232,
+      "sha256": "0aab45cf5bd8adb60e16649580a820bb02cc6d1e377d6244254d20832171f504"
+    },
+    {
+      "path": "C/zones.csv",
+      "bytes": 1380,
+      "sha256": "8f5bf3c6bb989fffc76782567ac4a4bbcbc7090ca9102ca068808b18254e1942"
+    },
+    {
+      "path": "calibration_eligibility.csv",
+      "bytes": 24084,
+      "sha256": "8d834e67eb319bf4bf5b556566db7455d0666d8ea1c6847cc41a73b0e1722d65"
+    },
+    {
+      "path": "classification_crosscheck.csv",
+      "bytes": 2540,
+      "sha256": "c82206caa9364114e60b3c7bf7f9f8a74f456328e4321c9e2de2f738fb395037"
+    },
+    {
+      "path": "fia_verification.csv",
+      "bytes": 6072,
+      "sha256": "486e50856791c3f32bb0353561a25a9239364cbcc99011764d8ac891f6b24dfd"
+    },
+    {
+      "path": "fia_verification_summary.json",
+      "bytes": 563,
+      "sha256": "26db218f85aa7d56aa2a99d3bccda473f3c566e8b143fdb211ea95a0c40beefa"
+    },
+    {
+      "path": "lap_cleaning.csv",
+      "bytes": 11285,
+      "sha256": "5718d196f761f08a21589b32346fa6420a407a0e4822c18727d7e500654ef46d"
+    },
+    {
+      "path": "lap_validity_audit.csv",
+      "bytes": 29980,
+      "sha256": "70849476ddb0450ed5de50dc27b7c57de2ff8c0ec297f84ab4d4fa85083c6839"
+    },
+    {
+      "path": "race_control_deletions.csv",
+      "bytes": 1354,
+      "sha256": "8863cf757476c4696e3b4b4e7001315e3e5da1ab9aca697f457f3ee42569650e"
+    },
+    {
+      "path": "report.md",
+      "bytes": 1529,
+      "sha256": "538e867e8d4893571be9cff54770dcc55270c73e50c588cbd6a782abf598ae20"
+    },
+    {
+      "path": "selected_laps.csv",
+      "bytes": 1937,
+      "sha256": "d924ef1d86a5ea31202dad6a08113dfa58c1b299190197e04425ba173c1f2625"
+    },
+    {
+      "path": "session.json",
+      "bytes": 20462,
+      "sha256": "d429b25851d7b6eccf7c6970ea30ed2a42a535a463bddd5fdb41a281b7e95663"
+    }
+  ]
+}

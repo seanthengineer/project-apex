@@ -1,0 +1,8 @@
+zone_id,zone,primary_delta_ms,min_delta_ms,max_delta_ms,method_spread_ms,same_sign,status,rule,flag_context
+1,T1–T2,-98.5786664277839,-98.5786664277839,152.91475683670797,251.49342326449187,False,unresolved,model estimate between official timing lines; not resolved,
+2,T3,57.77076831964223,-140.83201205903606,57.77076831964223,198.6027803786783,False,unresolved,model estimate between official timing lines; not resolved,
+3,T6,-1.2748128310704487,-14.54152692349453,29.677017269023054,44.218544192517584,False,unresolved,model estimate between official timing lines; not resolved,
+4,T8–T10,83.80625591189528,56.747393217847275,83.80625591189528,27.058862694048003,True,unresolved,model estimate between official timing lines; not resolved,
+5,T11–T12,-57.04164892040353,-104.58971409661899,-14.034115980848583,90.55559811577041,True,unresolved,model estimate between official timing lines; not resolved,
+6,T14–T15,39.95741611061021,-43.660474645548675,61.80111424691859,105.46158889246726,False,unresolved,model estimate between official timing lines; not resolved,
+7,T16,-93.64189958932911,-137.80600536074417,-49.9607570027365,87.84524835800767,True,unresolved,model estimate between official timing lines; not resolved,

@@ -19,6 +19,7 @@ import pandas as pd
 
 from apex.alignment.fastf1_adapter import _td, lap_flags, raw_lap_from_frames
 from apex.corners.telemetry import LapTelemetry
+from apex.qualifying.numbers import car_number
 
 
 def lap_telemetry_from_frames(car: pd.DataFrame, pos: pd.DataFrame, *, t_start: float,
@@ -41,7 +42,7 @@ def lap_meta(lap) -> dict:
     def ms(x):
         return int(round(_td(x) * 1000)) if pd.notna(x) else None
 
-    return dict(driver=str(lap["Driver"]), driver_number=str(lap["DriverNumber"]),
+    return dict(driver=str(lap["Driver"]), driver_number=car_number(lap["DriverNumber"]),
                 team=str(lap["Team"]), lap_number=int(lap["LapNumber"]),
                 lap_time_ms=ms(lap["LapTime"]), sector1_ms=ms(lap["Sector1Time"]),
                 sector2_ms=ms(lap["Sector2Time"]), sector3_ms=ms(lap["Sector3Time"]),

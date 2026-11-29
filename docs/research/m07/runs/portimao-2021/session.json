@@ -1,0 +1,720 @@
+{
+  "request": {
+    "year": 2021,
+    "event": "Portuguese Grand Prix",
+    "battle": "all",
+    "offline": true,
+    "legacy_m04": false,
+    "timing_check": false
+  },
+  "status": "complete",
+  "reasons": [
+    {
+      "code": "fia_verified",
+      "severity": "note",
+      "message": "FIA Doc 30, Final Qualifying Classification, published 01 May 2021 19:58 (local); SHA-256 b6dfd33abf8d: 120 entry, identity, position and time fields compared, 0 disagree; 5 boundary and tie checks, 0 disagree"
+    }
+  ],
+  "session": {
+    "fastf1": "3.9.2",
+    "year": 2021,
+    "round": 3,
+    "event": "Portuguese Grand Prix",
+    "official_event_name": null,
+    "location": "Portim\u00e3o",
+    "country": "Portugal",
+    "event_format": "conventional",
+    "session": "Qualifying",
+    "session_date": "2021-05-01 14:00:00",
+    "entrants": 20,
+    "clock": {
+      "started": 3,
+      "finished": 3,
+      "green_light": 3,
+      "chequered": 3,
+      "race_control_messages": 22,
+      "n_pairs": 6,
+      "spread_s": 0.068,
+      "origin_utc": "2021-05-01T13:45:00.733500+00:00"
+    },
+    "format": "knockout, 20 entrants",
+    "tie_rule": "identical times: the driver who set the time first ranks ahead (the rule of the 2024 and 2026 regulations; this season's article was not checked)",
+    "classification_source": "FastF1 results (agree with the FIA document)",
+    "fia_note": "FIA Doc 30, Final Qualifying Classification, published 01 May 2021 19:58 (local); SHA-256 b6dfd33abf8d",
+    "fia_status": "agree",
+    "fia_summary": {
+      "document": "FIA Doc 30, Final Qualifying Classification, published 01 May 2021 19:58 (local); SHA-256 b6dfd33abf8d",
+      "url": "https://www.fia.com/sites/default/files/decision-document/2021%20Portuguese%20Grand%20Prix%20-%20Final%20Qualifying%20Classification.pdf",
+      "outcomes": {
+        "agree": 125
+      },
+      "fields_compared": 120,
+      "disagreements": 0,
+      "boundary_checks": 5,
+      "boundary_disagreements": 0,
+      "ties": 0,
+      "fia_drivers": 20,
+      "fia_not_classified": 0,
+      "fastf1_drivers": 20
+    },
+    "segment_windows": {
+      "Q1": {
+        "start_utc": "2021-05-01T14:00:00.001500+00:00",
+        "end_utc": "2021-05-01T14:18:00.052500+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      },
+      "Q2": {
+        "start_utc": "2021-05-01T14:25:00.027500+00:00",
+        "end_utc": "2021-05-01T14:39:59.984500+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      },
+      "Q3": {
+        "start_utc": "2021-05-01T14:47:59.989500+00:00",
+        "end_utc": "2021-05-01T14:59:59.998500+00:00",
+        "restarts": 0,
+        "suspended_utc": []
+      }
+    },
+    "interrupted_segments": [],
+    "session_issues": [],
+    "session_notes": [],
+    "timing_diagnostic": {
+      "source": "not run",
+      "n_events": 0,
+      "description": "no session timing check run"
+    },
+    "circuit": {
+      "year": 2021,
+      "circuit_key": 147,
+      "circuit_short_name": "Algarve International Circuit",
+      "location": "Portim\u00e3o"
+    },
+    "runtime_s": 490.8
+  },
+  "battles": [
+    {
+      "battle": "A",
+      "battle_id": "2021-Portuguese Grand Prix-Q:A",
+      "title": "Pole position battle",
+      "segment": "Q3",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "7 of 7 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "BOT",
+          "number": "77",
+          "team": "Mercedes",
+          "segment_rank": 1,
+          "official_position": 1,
+          "official_ms": 78348,
+          "lap_number": 18,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "HAM",
+          "number": "44",
+          "team": "Mercedes",
+          "segment_rank": 2,
+          "official_position": 2,
+          "official_ms": 78355,
+          "lap_number": 19,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 7,
+        "delta_t_ms": -7,
+        "tie": false,
+        "tie_resolution": "none",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q3 rank 1 vs Q3 rank 2, Q3 laps",
+        "sector_delta_ms": {
+          "S1": 2,
+          "S2": -228,
+          "S3": 219,
+          "lap": -7
+        },
+        "sector_times_ms": {
+          "S1": [
+            22519,
+            22517
+          ],
+          "S2": [
+            29819,
+            30047
+          ],
+          "S3": [
+            26010,
+            25791
+          ],
+          "lap": [
+            78348,
+            78355
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 7,
+        "reference_length_m": 4614.5,
+        "s1_station_m": 1462.7,
+        "s2_station_m": 3099.9,
+        "calibration": {
+          "geometry_laps": 159,
+          "profile_laps": 85,
+          "teams": [
+            "Alfa Romeo Racing",
+            "AlphaTauri",
+            "Alpine",
+            "Aston Martin",
+            "Ferrari",
+            "Haas F1 Team",
+            "McLaren",
+            "Red Bull Racing",
+            "Williams"
+          ],
+          "excluded_teams": [
+            "Mercedes"
+          ],
+          "seed": [
+            "VER",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4614.4665,
+          "median_path_length_m": 4597.1465,
+          "length_ratio": 1.0038,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 78,
+          "profile_laps_median": 85.0,
+          "profile_points_filled": 0,
+          "profile_points": 923,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "2": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "3": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "4": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 85
+            },
+            "5": {
+              "laps": 85,
+              "entry_laps": 84,
+              "exit_laps": 85
+            },
+            "6": {
+              "laps": 85,
+              "entry_laps": 85,
+              "exit_laps": 79
+            },
+            "7": {
+              "laps": 85,
+              "entry_laps": 72,
+              "exit_laps": 85
+            }
+          }
+        },
+        "zones_unresolved": 7,
+        "verdict_counts": {
+          "unresolved": 28,
+          "same": 17,
+          "within resolution": 14,
+          "method-dependent": 13,
+          "A higher": 9,
+          "unsupported": 7,
+          "A earlier": 6,
+          "overlapping": 5,
+          "B higher": 5,
+          "differs": 4,
+          "A later": 4
+        },
+        "downstream_zones": 4,
+        "downstream_profiles": {
+          "unsupported (4 of 4 stations unsupported or method-dependent)": 2,
+          "exit-unsupported (1 of 4 stations unsupported or method-dependent)": 1,
+          "insufficient support (3 of 4 stations unsupported or method-dependent)": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "BOT": 1,
+          "HAM": 0
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_A_01_circuit_speed_maps.png",
+        "m07_A_02_lap_overlay.png",
+        "m07_A_03_corner_atlas_p1.png",
+        "m07_A_03_corner_atlas_p2.png",
+        "m07_A_04_corner_phase_summary.png",
+        "m07_A_05_event_locations.png",
+        "m07_A_06_following_straights.png",
+        "m07_A_07_timing.png",
+        "m07_A_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2021/portuguese-grand-prix/A"
+    },
+    {
+      "battle": "B",
+      "battle_id": "2021-Portuguese Grand Prix-Q:B",
+      "title": "Q3 advancement boundary",
+      "segment": "Q2",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "7 of 7 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "GAS",
+          "number": "10",
+          "team": "AlphaTauri",
+          "segment_rank": 10,
+          "official_position": 9,
+          "official_ms": 79052,
+          "lap_number": 17,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "RUS",
+          "number": "63",
+          "team": "Williams",
+          "segment_rank": 11,
+          "official_position": 11,
+          "official_ms": 79109,
+          "lap_number": 14,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 57,
+        "delta_t_ms": -57,
+        "tie": false,
+        "tie_resolution": "none",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q2 rank 10 (last advancing) vs Q2 rank 11 (first eliminated), Q2 laps",
+        "sector_delta_ms": {
+          "S1": 88,
+          "S2": -210,
+          "S3": 65,
+          "lap": -57
+        },
+        "sector_times_ms": {
+          "S1": [
+            22845,
+            22757
+          ],
+          "S2": [
+            30186,
+            30396
+          ],
+          "S3": [
+            26021,
+            25956
+          ],
+          "lap": [
+            79052,
+            79109
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 7,
+        "reference_length_m": 4614.6,
+        "s1_station_m": 1462.4,
+        "s2_station_m": 3099.6,
+        "calibration": {
+          "geometry_laps": 146,
+          "profile_laps": 76,
+          "teams": [
+            "Alfa Romeo Racing",
+            "Alpine",
+            "Aston Martin",
+            "Ferrari",
+            "Haas F1 Team",
+            "McLaren",
+            "Mercedes",
+            "Red Bull Racing"
+          ],
+          "excluded_teams": [
+            "AlphaTauri",
+            "Williams"
+          ],
+          "seed": [
+            "BOT",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4614.5924,
+          "median_path_length_m": 4596.8183,
+          "length_ratio": 1.0039,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 70,
+          "profile_laps_median": 76.0,
+          "profile_points_filled": 0,
+          "profile_points": 923,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "2": {
+              "laps": 76,
+              "entry_laps": 73,
+              "exit_laps": 76
+            },
+            "3": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "4": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "5": {
+              "laps": 76,
+              "entry_laps": 75,
+              "exit_laps": 76
+            },
+            "6": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 69
+            },
+            "7": {
+              "laps": 76,
+              "entry_laps": 65,
+              "exit_laps": 76
+            }
+          }
+        },
+        "zones_unresolved": 7,
+        "verdict_counts": {
+          "unresolved": 38,
+          "method-dependent": 15,
+          "B higher": 11,
+          "same": 11,
+          "within resolution": 10,
+          "differs": 10,
+          "A higher": 6,
+          "overlapping": 5,
+          "unsupported": 5,
+          "B longer": 1
+        },
+        "downstream_zones": 4,
+        "downstream_profiles": {
+          "unsupported (4 of 4 stations unsupported or method-dependent)": 2,
+          "insufficient support (3 of 4 stations unsupported or method-dependent)": 1,
+          "exit-unsupported (1 of 4 stations unsupported or method-dependent)": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "GAS": 0,
+          "RUS": 6
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_B_01_circuit_speed_maps.png",
+        "m07_B_02_lap_overlay.png",
+        "m07_B_03_corner_atlas_p1.png",
+        "m07_B_03_corner_atlas_p2.png",
+        "m07_B_04_corner_phase_summary.png",
+        "m07_B_05_event_locations.png",
+        "m07_B_06_following_straights.png",
+        "m07_B_07_timing.png",
+        "m07_B_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2021/portuguese-grand-prix/B"
+    },
+    {
+      "battle": "C",
+      "battle_id": "2021-Portuguese Grand Prix-Q:C",
+      "title": "Q2 advancement boundary",
+      "segment": "Q1",
+      "status": "complete",
+      "reasons": [
+        {
+          "code": "zone_times_unresolved",
+          "severity": "note",
+          "message": "7 of 7 zone time differences unresolved (model estimates between timing lines are never promoted)"
+        }
+      ],
+      "drivers": {
+        "A": {
+          "driver": "RUS",
+          "number": "63",
+          "team": "Williams",
+          "segment_rank": 15,
+          "official_position": 11,
+          "official_ms": 79797,
+          "lap_number": 7,
+          "lap_status": "matched"
+        },
+        "B": {
+          "driver": "RIC",
+          "number": "3",
+          "team": "McLaren",
+          "segment_rank": 16,
+          "official_position": 16,
+          "official_ms": 79839,
+          "lap_number": 8,
+          "lap_status": "matched"
+        }
+      },
+      "official": {
+        "margin_ms": 42,
+        "delta_t_ms": -42,
+        "tie": false,
+        "tie_resolution": "none",
+        "m03_status": "confirmed",
+        "lap_evidence": "exact lap time + official set time",
+        "m03_issues": [],
+        "definition": "Q1 rank 15 (last advancing) vs Q1 rank 16 (first eliminated), Q1 laps",
+        "sector_delta_ms": {
+          "S1": -23,
+          "S2": -122,
+          "S3": 103,
+          "lap": -42
+        },
+        "sector_times_ms": {
+          "S1": [
+            22888,
+            22911
+          ],
+          "S2": [
+            30584,
+            30706
+          ],
+          "S3": [
+            26325,
+            26222
+          ],
+          "lap": [
+            79797,
+            79839
+          ]
+        }
+      },
+      "summary": {
+        "n_zones": 7,
+        "reference_length_m": 4614.6,
+        "s1_station_m": 1462.5,
+        "s2_station_m": 3099.7,
+        "calibration": {
+          "geometry_laps": 149,
+          "profile_laps": 76,
+          "teams": [
+            "Alfa Romeo Racing",
+            "AlphaTauri",
+            "Alpine",
+            "Aston Martin",
+            "Ferrari",
+            "Haas F1 Team",
+            "Mercedes",
+            "Red Bull Racing"
+          ],
+          "excluded_teams": [
+            "McLaren",
+            "Williams"
+          ],
+          "seed": [
+            "BOT",
+            2
+          ],
+          "seed_moved": false
+        },
+        "reference_check": {
+          "reference_length_m": 4614.6282,
+          "median_path_length_m": 4596.7178,
+          "length_ratio": 1.0039,
+          "tolerance": 0.02,
+          "passed": true,
+          "profile_laps_min": 70,
+          "profile_laps_median": 76.0,
+          "profile_points_filled": 0,
+          "profile_points": 923,
+          "profile_filled_zones": [],
+          "phase_support": {
+            "1": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "2": {
+              "laps": 76,
+              "entry_laps": 74,
+              "exit_laps": 76
+            },
+            "3": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "4": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 76
+            },
+            "5": {
+              "laps": 76,
+              "entry_laps": 75,
+              "exit_laps": 76
+            },
+            "6": {
+              "laps": 76,
+              "entry_laps": 76,
+              "exit_laps": 70
+            },
+            "7": {
+              "laps": 76,
+              "entry_laps": 65,
+              "exit_laps": 76
+            }
+          }
+        },
+        "zones_unresolved": 7,
+        "verdict_counts": {
+          "unresolved": 34,
+          "A higher": 20,
+          "same": 14,
+          "method-dependent": 11,
+          "differs": 7,
+          "within resolution": 7,
+          "overlapping": 5,
+          "B higher": 4,
+          "A earlier": 3,
+          "A later": 3,
+          "unsupported": 3,
+          "A longer": 1
+        },
+        "downstream_zones": 4,
+        "downstream_profiles": {
+          "fades (1 of 4 stations unsupported or method-dependent)": 2,
+          "exit-unsupported (2 of 4 stations unsupported or method-dependent)": 1,
+          "unsupported (4 of 4 stations unsupported or method-dependent)": 1
+        },
+        "consistency_failed": [],
+        "removed_in_lap": {
+          "RUS": 3,
+          "RIC": 0
+        }
+      },
+      "tables": [
+        "calibration_laps",
+        "checkpoints",
+        "conditions",
+        "consistency",
+        "corner_markers",
+        "corner_summary",
+        "corners",
+        "delta_curves",
+        "descriptors_all_methods",
+        "downstream",
+        "downstream_profiles",
+        "event_comparison",
+        "flag_exposure",
+        "lap_quality",
+        "official_sectors",
+        "registration_coverage",
+        "sampling",
+        "zone_time_deltas",
+        "zone_time_summary",
+        "zones"
+      ],
+      "figures": [
+        "m07_C_01_circuit_speed_maps.png",
+        "m07_C_02_lap_overlay.png",
+        "m07_C_03_corner_atlas_p1.png",
+        "m07_C_03_corner_atlas_p2.png",
+        "m07_C_04_corner_phase_summary.png",
+        "m07_C_05_event_locations.png",
+        "m07_C_06_following_straights.png",
+        "m07_C_07_timing.png",
+        "m07_C_08_data_quality.png"
+      ],
+      "output_dir": "outputs/generated/m07/2021/portuguese-grand-prix/C"
+    }
+  ],
+  "output_dir": "outputs/generated/m07/2021/portuguese-grand-prix"
+}

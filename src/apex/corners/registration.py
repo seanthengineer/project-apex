@@ -77,16 +77,30 @@ def station_spread(tracks: dict, tel: LapTelemetry,
     return np.ptp(S, axis=0)
 
 
-def resample_on_stations(stations, values, grid, *, max_gap_m: float | None = None):
+def resample_on_stations(stations, values, grid, *, max_gap_m: float | None = None,
+                         removed_after=None):
     """INTERPOLATED values of a measured channel on a station grid.
 
     Linear interpolation between registered samples (sorted by station, NaN stations
     dropped). Grid points outside the sampled range, or inside a gap between consecutive
     samples longer than max_gap_m, are NaN. The output is a display/comparison quantity:
     interpolation creates no new measurements.
+
+    removed_after (opt-in, M07; apex.corners.gaps.removed_between): one bool per interval
+    between time-consecutive input samples. Grid points strictly between two time-consecutive
+    samples with removed data between them are NaN, so removed samples are never bridged.
     """
     s = np.asarray(stations, dtype=float)
     v = np.asarray(values, dtype=float)
+    holes = []
+    if removed_after is not None:
+        ra = np.asarray(removed_after, dtype=bool)
+        if len(ra) != max(len(s) - 1, 0):
+            raise ValueError("removed_after needs one flag per interval between samples")
+        for k in np.flatnonzero(ra):
+            a, b = s[k], s[k + 1]
+            if np.isfinite(a) and np.isfinite(b):
+                holes.append((min(a, b), max(a, b)))
     ok = np.isfinite(s) & np.isfinite(v)
     s, v = s[ok], v[ok]
     if len(s) < 2:
@@ -100,6 +114,8 @@ def resample_on_stations(stations, values, grid, *, max_gap_m: float | None = No
         i = np.clip(np.searchsorted(s, grid, side="right"), 1, len(s) - 1)
         inside = (grid > s[i - 1]) & (grid < s[i])      # strictly between two samples
         out[inside & ((s[i] - s[i - 1]) > max_gap_m)] = np.nan
+    for a, b in holes:
+        out[(grid > a) & (grid < b)] = np.nan
     return out
 
 

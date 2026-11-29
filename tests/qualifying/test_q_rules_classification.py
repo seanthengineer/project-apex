@@ -233,3 +233,16 @@ def test_single_untimed_driver_is_simply_last():
 def test_rank_segment_rejects_unknown_participants():
     with pytest.raises(KeyError):
         rank_segment(_cls({"A": 90_000}), "Q1", ["99"])
+
+
+def test_tie_rule_cites_the_regulations_of_the_session_season():
+    """Canada 2024 Q3: RUS and VER both 1:12.000; the earlier set time ranks first. The
+    provenance must cite that season's article, not the 2026 one; an unchecked season says so."""
+    from apex.qualifying.rules import knockout_format
+
+    r24 = knockout_format(20, season=2024).tie_rule
+    assert "2024" in r24 and "39.4(a)(iv)" in r24 and "2026" not in r24
+    r26 = knockout_format(22, season=2026).tie_rule
+    assert "B2.4.3(a)(iv)" in r26
+    r19 = knockout_format(20, season=2019).tie_rule
+    assert "set the time first" in r19 and "not checked" in r19 and "B2.4.3" not in r19

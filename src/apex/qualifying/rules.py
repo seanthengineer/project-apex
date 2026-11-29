@@ -23,7 +23,8 @@ Regulations, Section B (Sporting), Issue 08, published 05 Aug 2026, Article B2.4
   (a)(v)        several drivers without a Q2/Q3 time: categories A/B/C, then previous period;
   (b)           unclassified drivers (Q1 > 107%, no Q1 time, disqualified): ordered from an
                 earlier lap-time classification session, not derivable from qualifying alone.
-Earlier seasons' regulations have not been checked article by article.
+The identical-times rule was also read in the 2024 regulations (Art. 39.4(a)(iv));
+other seasons' regulations have not been checked article by article.
 """
 
 from __future__ import annotations
@@ -32,6 +33,25 @@ from dataclasses import dataclass
 
 TIE_RULE_FIRST_SET = ("identical times: the driver who set the time first ranks ahead "
                       "(2026 F1 Sporting Regulations, Section B Iss. 08, Art. B2.4.3(a)(iv))")
+# The same rule, cited from each season's own regulations where its text has been read.
+# 2024: FIA 2024 Formula One Sporting Regulations, Issue 4, published 13 Feb 2024, Art. 39.4(a)(iv)
+# "If two (2) or more drivers set identical times during Q1, Q2 or Q3 [...] priority will be
+# given to the one who set it first." (Canada 2024 Q3, RUS and VER on 1:12.000.)
+TIE_RULES_BY_SEASON = {
+    2024: ("identical times: the driver who set the time first ranks ahead "
+           "(2024 F1 Sporting Regulations, Issue 4, Art. 39.4(a)(iv))"),
+    2026: TIE_RULE_FIRST_SET,
+}
+TIE_RULE_UNCHECKED = ("identical times: the driver who set the time first ranks ahead (the rule "
+                      "of the 2024 and 2026 regulations; this season's article was not checked)")
+
+
+def tie_rule(season: int | None) -> str:
+    """The identical-times rule with the citation for that season, or an explicit statement
+    that the season's own regulations were not checked."""
+    if season is None:
+        return TIE_RULE_FIRST_SET
+    return TIE_RULES_BY_SEASON.get(season, TIE_RULE_UNCHECKED)
 
 _ADVANCE_BY_FIELD = {20: (15, 10), 22: (16, 10), 24: (17, 10)}
 
@@ -101,4 +121,5 @@ def knockout_format(entrants: int, *, season: int | None = None, round_number: i
     return KnockoutFormat(
         name=f"{'sprint ' if sprint else ''}knockout, {entrants} entrants",
         entrants=entrants,
-        segments=(SegmentRule(names[0], q1), SegmentRule(names[1], q2), SegmentRule(names[2], None)))
+        segments=(SegmentRule(names[0], q1), SegmentRule(names[1], q2), SegmentRule(names[2], None)),
+        tie_rule=tie_rule(season))

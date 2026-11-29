@@ -1,0 +1,4 @@
+zone_id,zone,exit_ref_m,straight_m,offsets_m,deltas_kmh,verdicts,classification,mean_accel_a_ms2,mean_accel_b_ms2,accel_window_m
+2,T2,682.8388985306954,577.1611014693046,0 50 100 200,+nan -0.8 +1.9 -0.6,unsupported | method-dependent | within resolution | within resolution,exit-unsupported (2 of 4 stations unsupported or method-dependent),10.197444076662991,,200.0
+8,T11–T12,2925.3279441266304,504.6720558733696,0 50 100 200,-4.6 -3.2 -2.7 +3.8,method-dependent | method-dependent | method-dependent | A higher,insufficient support (3 of 4 stations unsupported or method-dependent),8.691508524304409,8.059635448360233,200.0
+10,T16,4133.365360217271,1827.1795791727027,0 50 100 200,+1.9 -1.5 -2.6 +4.5,method-dependent | within resolution | method-dependent | A higher,exit-unsupported (2 of 4 stations unsupported or method-dependent),9.135847113454318,8.785504041757676,200.0

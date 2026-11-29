@@ -1,0 +1,22 @@
+{
+  "sessions_attempted": 13,
+  "battles_attempted": 39,
+  "battles_analysed": 39,
+  "battles_fia_verified_E1": 39,
+  "complete": 16,
+  "limited": 23,
+  "rejected": 0,
+  "eligible_E1_to_E4": 22,
+  "complete_among_eligible": 16,
+  "primary_rate": 0.7273,
+  "eligible_condition_equivalent": 16,
+  "complete_among_condition_equivalent": 16,
+  "secondary_rate": 1.0,
+  "unexplained_failures": 0,
+  "ineligible_by_condition": {
+    "E1": 0,
+    "E2": 0,
+    "E3": 14,
+    "E4": 3
+  }
+}

@@ -1,0 +1,3 @@
+role,driver,lap,compound,tyre_life,rainfall_reported,air_temp_c,track_temp_c
+A,COL,14,SOFT,5.0,False,24.233333333333334,36.166666666666664
+B,BEA,15,SOFT,5.0,False,24.3,36.800000000000004
