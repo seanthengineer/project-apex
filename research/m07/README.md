@@ -131,7 +131,11 @@ The prospective sessions were recorded in the [dataset ledger](../../docs/resear
 | Amendment A1, prospective sessions | 7 | 15 of 19 = 78.9 % | 0 |
 | **Amendment A1, all sessions (decision figure)** | **20** | **36 of 41 = 87.8 %** | **0** |
 
-The decision figure, 36 of 41 = 87.8 %, is below the 90 % benchmark, so under its own protocol M07 does not meet the acceptance target.
+#### Interpreting the progression
+
+I moved from **16 of 22 eligible battles complete (72.7 %)** in the original 13-session assessment to **36 of 41 (87.8 %)** under Amendment A1 across 20 sessions. The **15.1 percentage-point difference** describes greater reported completeness across a larger development set, but it is **not a like-for-like performance gain**: both the interpretation rules and the session set changed.
+
+On the **same 13 sessions**, A1 reclassified the result from **72.7 % to 95.5 % (21 of 22)**, a **22.8 percentage-point retrospective difference**. This reflects the evidence-based separation of flags and weather from actual comparison failures, not more accurate telemetry. On **seven previously unopened sessions**, the protocol achieved **78.9 % (15 of 19)**, revealing limitations that the retrospective result could not test. The complete 20-session result remains **below the prespecified 90 % research benchmark**; no unexplained failure was hidden.
 
 - **Retrospective:** on the original 13 sessions the amendment raises the figure from 72.7 % to 95.5 %. Five of the six battles that had been limited by a red flag, a yellow flag or intermediates alone are now complete. The sixth, Sochi 2021 B, stays limited for a different reason: its reference speed profile had to be filled. This figure is not a test of the amendment, because those sessions' conditions were known when it was written.
 - **Prospective:** the seven later sessions are the fairer test, and give 15 of 19 = 78.9 %. The shortfall is one circuit, Hockenheim 2019 (three battles), plus one ambiguous deletion at Spielberg 2023.
