@@ -183,7 +183,8 @@ def conditions(laps: dict, weather: pd.DataFrame | None) -> tuple[pd.DataFrame, 
     rain = df.rainfall_reported.fillna(False).astype(bool)
     if wet.any() or rain.any():
         reasons.append(Reason("wet_conditions", "; ".join(
-            f"{x.driver} lap {x.lap} on {x.compound}"
+            f"{x.driver} lap {x.lap} on "
+            + (x.compound if isinstance(x.compound, str) else "an unknown compound")
             + (", rainfall reported" if x.rainfall_reported else "")
             for x in df.itertuples()) + ". Weather does not invalidate the telemetry; speeds "
             "and events compare laps driven in these conditions"))

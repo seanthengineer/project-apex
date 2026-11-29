@@ -853,7 +853,11 @@ def test_unknown_rainfall_and_missing_compound_are_not_evidence():
                               "B": (dict(driver="BBB", lap_number=7, compound=float("nan")),
                                     *lap)}, w)
     assert df.rainfall_reported.isna().all()
-    assert df.compound.tolist() == ["WET", None]
+    # missing, whatever the pandas version's missing marker (None in 2.x, NaN in 3.x strings)
+    assert df.compound.iloc[0] == "WET" and pd.isna(df.compound.iloc[1])
+    wet = next(r.message for r in reasons if r.code == "wet_conditions")
+    assert "BBB lap 7 on an unknown compound" in wet and "nan" not in wet.lower()
+    assert "None" not in wet
     assert "tyre_compounds_differ" not in [r.code for r in reasons]
 
 
