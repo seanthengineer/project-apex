@@ -284,6 +284,8 @@ The target was not met.
 
 The evidence for every battle is in [`results/evidence_matrix.csv`](results/evidence_matrix.csv), and the figures are in [`results/acceptance_figures.json`](results/acceptance_figures.json). The change of each original battle is in [`results/before_after.csv`](results/before_after.csv).
 
+**What the progression establishes.** The reported complete share changed from **72.7 % (16/22, original rules on 13 sessions)** to **87.8 % (36/41, Amendment A1 on 20 sessions)**, a **15.1 percentage-point descriptive increase**. These figures use different interpretation rules and session sets, so they cannot isolate a software-performance improvement. The comparable *same-session, retrospective* assessment changes from **72.7 % to 95.5 % (21/22)**, a **22.8-point change** driven by distinguishing race-control and weather context from material evidence failures. The **78.9 % (15/19)** result on seven prospective sessions is a more independent test of that rule and shows the remaining weaknesses. These figures measure the proportion of eligible battles assigned a complete comparison, **not the accuracy of corner-level time estimates**.
+
 **Outcome.** The decision rule applies to all 20 sessions together. At 87.8 %, below the 90 % target, M07 does not meet its acceptance benchmark under its own protocol.
 
 - **Retrospective (95.5 %):** the conditions of the original sessions were known when the amendment was written, so this figure is reported for comparison only.
