@@ -1,5 +1,5 @@
 {
-  "generated_utc": "2026-11-28T18:41:13+00:00",
+  "generated_utc": "2026-11-29T02:53:43+00:00",
   "tool": "apex.comparison (M07 qualifying comparison backend)",
   "command": "python -m apex.comparison --year 2026 --event \"Las Vegas Grand Prix\" --battle all",
   "request": {
@@ -12,7 +12,7 @@
   },
   "status": "limited",
   "git": {
-    "commit": "edd32dcdf4a4af90ed621242dc35b6e18b51f334",
+    "commit": "7123294d417be433159b8090f98f7004590d564d",
     "branch": "feat/m07-qualifying-backend",
     "dirty": true
   },
@@ -82,8 +82,8 @@
     },
     {
       "path": "A/battle.json",
-      "bytes": 6243,
-      "sha256": "ac4390dc1b4a32fe77abf5b568c42d8402c99e8df0be613241ebd07f29b8fc94"
+      "bytes": 6262,
+      "sha256": "a218db3fc9e40671489c88973f533cb563b058da4dc45eb4b3e35b24f5c4b0c1"
     },
     {
       "path": "A/calibration_laps.csv",
@@ -94,6 +94,11 @@
       "path": "A/checkpoints.csv",
       "bytes": 797,
       "sha256": "03c522981aeae78e22bcf1eb083c98ec982f6101df791d595490015ca6d23073"
+    },
+    {
+      "path": "A/conditions.csv",
+      "bytes": 122,
+      "sha256": "672928d527f0ec24a9bad4796a8f934a36c632a50258c7755912eb7e82693d59"
     },
     {
       "path": "A/consistency.csv",
@@ -107,13 +112,13 @@
     },
     {
       "path": "A/corner_summary.csv",
-      "bytes": 2237,
-      "sha256": "af0e39020dd74b818fc49b6db0e17662e2f56be60692321d075f30ef14738a38"
+      "bytes": 2256,
+      "sha256": "653312530b7fdb3836024a8c3e027cad43f47662b79e2290ebdfe1e4d75021e0"
     },
     {
       "path": "A/corners.csv",
-      "bytes": 28707,
-      "sha256": "caa0e37005a5dda833e32328f7632b170914acc2e50ed62ecac6a64a514d062e"
+      "bytes": 28840,
+      "sha256": "b641b2d628a349eefc0ad9e1997f60549e39ec0dd0d092a266e0c042a8b77ed5"
     },
     {
       "path": "A/delta_curves.csv",
@@ -127,8 +132,8 @@
     },
     {
       "path": "A/downstream.csv",
-      "bytes": 5568,
-      "sha256": "c4a6d9804f35260ef0783ceb524852b0aa8821f3d112271e3d759a9a70e9bdfa"
+      "bytes": 5597,
+      "sha256": "4c21d98a6d278c2146f8ee4353248ca8a86f44c12fb840acf254e02af7faf099"
     },
     {
       "path": "A/downstream_profiles.csv",
@@ -217,8 +222,8 @@
     },
     {
       "path": "A/zone_time_summary.csv",
-      "bytes": 1011,
-      "sha256": "d92ebbee1657a764a21ebb2856ebc09826e929d563ea2053e5d60dedd8137f1c"
+      "bytes": 1030,
+      "sha256": "268ec2116e2455cae188786fe0f1db36d6ea25cbb86396961e9add84e776a6bb"
     },
     {
       "path": "A/zones.csv",
@@ -227,8 +232,8 @@
     },
     {
       "path": "B/battle.json",
-      "bytes": 5532,
-      "sha256": "d2017b5f5302cb2c941f20b9f8ed4110934d43512c4c94807a5644fbf56634d3"
+      "bytes": 5551,
+      "sha256": "34039d5bb95fa03b718ad26655c74ab1a8ca30d5982b449bbaa8feb08a62627e"
     },
     {
       "path": "B/calibration_laps.csv",
@@ -239,6 +244,11 @@
       "path": "B/checkpoints.csv",
       "bytes": 908,
       "sha256": "40c25d35e3a5d9afbcc718697a818cf1bea06d2e08f51b84d165141c940dc717"
+    },
+    {
+      "path": "B/conditions.csv",
+      "bytes": 122,
+      "sha256": "7d65ce6a29d063e83792ea8d6bd7cbba517305de9ae963254165da795e4ab4b6"
     },
     {
       "path": "B/consistency.csv",
@@ -252,13 +262,13 @@
     },
     {
       "path": "B/corner_summary.csv",
-      "bytes": 2269,
-      "sha256": "102c53c5dd1e044056abb430c03d1a4a3b3b5a1e5324782a3ae0151be8766d25"
+      "bytes": 2288,
+      "sha256": "f31e8ceb78f90b4e31f8b9281c98b7e6a0bebb3bbb251a86fb796285157ddf65"
     },
     {
       "path": "B/corners.csv",
-      "bytes": 28610,
-      "sha256": "959dcf5f60e461586655f5b60e19da58a48236f4cd715588fd5fb74939afbd17"
+      "bytes": 28743,
+      "sha256": "95df309f7d1d24c42c7dfc9382aead83851ca4916888b6fdd1a0a085f4b4dfb8"
     },
     {
       "path": "B/delta_curves.csv",
@@ -272,8 +282,8 @@
     },
     {
       "path": "B/downstream.csv",
-      "bytes": 5742,
-      "sha256": "8406aadbac6267d9b1c6baedeae1eacad3d4b773493fc35c7ab00fe8f49b4da6"
+      "bytes": 5771,
+      "sha256": "86571126aa0ea8833ebbb425546aad8428a802148c511b821a9628beccced7f3"
     },
     {
       "path": "B/downstream_profiles.csv",
@@ -362,8 +372,8 @@
     },
     {
       "path": "B/zone_time_summary.csv",
-      "bytes": 1054,
-      "sha256": "5eed0c3fa9247467e03365730808776bc99011cb3063d6f28a5028f58c93f6a7"
+      "bytes": 1073,
+      "sha256": "c49c60a6d2261df8c37e542bba044eed989b95602a00c3c823380865e7de9751"
     },
     {
       "path": "B/zones.csv",
@@ -377,8 +387,8 @@
     },
     {
       "path": "C/battle.json",
-      "bytes": 5186,
-      "sha256": "c277571f1af3af8697674983c9c9a4a21349435733aa99d55b4f927bf2517551"
+      "bytes": 5205,
+      "sha256": "767b26a3ba9447683e611b8e0df46e82c1a411dae1d14925b5b1c677173ce432"
     },
     {
       "path": "C/calibration_laps.csv",
@@ -389,6 +399,11 @@
       "path": "C/checkpoints.csv",
       "bytes": 919,
       "sha256": "65dcbb1ad81680ff71cf667c10adb101928785cff378d0fe71cdcfdc618b5549"
+    },
+    {
+      "path": "C/conditions.csv",
+      "bytes": 120,
+      "sha256": "956223d967cc5ef260ad34630cddc7f3298acc482e5b05d8d32a8318671dd176"
     },
     {
       "path": "C/consistency.csv",
@@ -402,13 +417,13 @@
     },
     {
       "path": "C/corner_summary.csv",
-      "bytes": 2223,
-      "sha256": "26fce53200578c90e033063215b377037bcc783d87d28f358ca7abb51f11dde6"
+      "bytes": 2242,
+      "sha256": "28325effa4c21ea7bab276471840db75701863e2176d2df55e366d21f20b5665"
     },
     {
       "path": "C/corners.csv",
-      "bytes": 27304,
-      "sha256": "181f1eb3fa4e29ca760e19438c44eb6250b42f35233bf562ddc432269b8b4d54"
+      "bytes": 27437,
+      "sha256": "8d95865a88e3785cf0fa7f31bcaac836b956bd4a234a8666a4a54da88d95beea"
     },
     {
       "path": "C/delta_curves.csv",
@@ -422,8 +437,8 @@
     },
     {
       "path": "C/downstream.csv",
-      "bytes": 5506,
-      "sha256": "eb0b7a0436a4e9026313262fd03d38c89133688376b343a1fc7cd9fa098f6191"
+      "bytes": 5535,
+      "sha256": "8bfc450cb7997de05937f4ed8f4bc2d2dc2e1baadf9c1cd27b39711561188380"
     },
     {
       "path": "C/downstream_profiles.csv",
@@ -512,8 +527,8 @@
     },
     {
       "path": "C/zone_time_summary.csv",
-      "bytes": 1056,
-      "sha256": "ede0c47a4285947c8da1bbc2869af3517ab0eba100e2361a40fe36447d326683"
+      "bytes": 1075,
+      "sha256": "618b2372d4123a2d7ca20d09c7d464ac71e59232d3faae2d2b72c825e30c4e50"
     },
     {
       "path": "C/zones.csv",
@@ -552,8 +567,8 @@
     },
     {
       "path": "race_control_deletions.csv",
-      "bytes": 4967,
-      "sha256": "1303ead03e11e40806969f470a8afe45a6898371876b26d5a1fb3c332eb36e48"
+      "bytes": 5051,
+      "sha256": "f72046b8f4301576e4593e012858ce049629b6311976bf8f9815fc7912110c9d"
     },
     {
       "path": "report.md",
@@ -567,8 +582,8 @@
     },
     {
       "path": "session.json",
-      "bytes": 22912,
-      "sha256": "e8648277be22bf7e60dd000fdf8a45259cab5bd22f4009641f696a9c26ea439d"
+      "bytes": 22981,
+      "sha256": "2a701a88bb00f1d7898c1774472d400dedfe3cede9aec26afe5f4b12c267f85b"
     }
   ]
 }

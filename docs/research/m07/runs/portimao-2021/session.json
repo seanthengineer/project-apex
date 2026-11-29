@@ -38,7 +38,7 @@
       "origin_utc": "2021-05-01T13:45:00.733500+00:00"
     },
     "format": "knockout, 20 entrants",
-    "tie_rule": "identical times: the driver who set the time first ranks ahead (2026 F1 Sporting Regulations, Section B Iss. 08, Art. B2.4.3(a)(iv))",
+    "tie_rule": "identical times: the driver who set the time first ranks ahead (the rule of the 2024 and 2026 regulations; this season's article was not checked)",
     "classification_source": "FastF1 results (agree with the FIA document)",
     "fia_note": "FIA Doc 30, Final Qualifying Classification, published 01 May 2021 19:58 (local); SHA-256 b6dfd33abf8d",
     "fia_status": "agree",
@@ -91,7 +91,7 @@
       "circuit_short_name": "Algarve International Circuit",
       "location": "Portim\u00e3o"
     },
-    "runtime_s": 313.1
+    "runtime_s": 490.8
   },
   "battles": [
     {
@@ -269,6 +269,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -474,6 +475,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -681,6 +683,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",

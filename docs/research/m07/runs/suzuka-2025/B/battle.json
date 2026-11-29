@@ -3,12 +3,17 @@
   "battle_id": "2025-Japanese Grand Prix-Q:B",
   "title": "Q3 advancement boundary",
   "segment": "Q2",
-  "status": "limited",
+  "status": "complete",
   "reasons": [
     {
-      "code": "segment_interrupted",
-      "severity": "limited",
-      "message": "Q2 was red-flagged and restarted 1 time(s); the two deciding laps may have been run in different track conditions"
+      "code": "red_flag_context",
+      "severity": "note",
+      "message": "Q2 red flag 1 at 06:31:34 UTC, restarted 06:39:00 UTC; ALB's deciding lap 8 was completed before the red flag; GAS's deciding lap 11 was completed after the restart"
+    },
+    {
+      "code": "red_flag_interrupted_attempt",
+      "severity": "note",
+      "message": "ALB was on lap 9 when the red flag was shown and started 5 lap(s) after the restart. The official result stands on the laps completed; no claim is made about what an interrupted lap would have achieved"
     },
     {
       "code": "zone_times_unresolved",
@@ -173,7 +178,9 @@
   "tables": [
     "calibration_laps",
     "checkpoints",
+    "conditions",
     "consistency",
+    "context_timeline",
     "corner_markers",
     "corner_summary",
     "corners",

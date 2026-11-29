@@ -55,6 +55,21 @@ from apex.qualifying.classification import format_ms  # noqa: E402
 
 INK, INK2, MUTED, GRID = "#1d1d1f", "#46464b", "#77777c", "#e4e4e0"
 NEUTRAL, BAND, BRAKE = "#d4d4d0", "#f1f0eb", "#26262a"
+# context (amendment A1): reported on every figure, never a limitation by itself
+CONTEXT_CODES = ("red_flag_context", "red_flag_interrupted_attempt", "yellow_flag_regions",
+                 "wet_conditions", "tyre_compounds_differ")
+FLAG = "#a86f00"            # hatching and labels for zones affected by a flagged marshal sector
+
+
+def context_lines(reasons, width: int = 190) -> list[str]:
+    """Header lines stating every context note of a battle (red flags, yellow-flag regions,
+    weather and compounds). A yellow flag stopped being a limitation under amendment A1, so
+    without these lines it would vanish from the figures; nothing is suppressed."""
+    notes = [r for r in reasons if r.code in CONTEXT_CODES]
+    if not notes:
+        return []
+    text = "Context (reported, not a limitation): " + " | ".join(r.message for r in notes)
+    return textwrap.wrap(text, width)
 SPEED_CMAP = LinearSegmentedColormap.from_list(
     "speed", ["#ecebfa", "#b3a9ef", "#7462dc", "#4330b0", "#22155f"])
 METHOD_STYLE = {"D": (INK, "-", 1.7), "E-path": ("#9b3fb5", (0, (5, 2)), 1.2),
@@ -110,6 +125,12 @@ class Ctx:
         self.xy = c.display_xy(self.grid)
         self.status = res.status
         self.limits = [x for x in res.reasons if x.severity == "limited"]
+        self.context = context_lines(res.reasons)
+        regions = ctx.get("flag_regions")
+        self.flag_zones = ({} if regions is None or not len(regions) else
+                           {int(z): "; ".join(sorted({f"{g.driver}: MS{g.sector} {g.flag}"
+                                                      for g in grp.itertuples()}))
+                            for z, grp in regions.groupby("zone_id")})
 
     def name(self, r):
         return f"{self.drv[r]} lap {self.lap[r]}"
@@ -139,7 +160,7 @@ class Ctx:
             "lap per driver, development analysis, not independently validated. A = higher-"
             f"ranked driver in {self.res.segment}; differences are A minus B. Driver colours: "
             f"{self.colour_source}. Project APEX M07." + (" " + foot if foot else ""), 190)
-        head = 0.55 + 0.19 * len(sub) + 0.22
+        head = 0.55 + 0.19 * len(sub) + 0.22 + 0.16 * len(self.context)
         footh = 0.12 + 0.15 * len(foot_txt)
         H = head + body_h + footh
         fig = plt.figure(figsize=(W, H))
@@ -151,6 +172,9 @@ class Ctx:
                  linespacing=1.35)
         fig.text(0.012, 1 - (0.52 + 0.19 * len(sub)) / H, lim, fontsize=8.6,
                  color="#8a5a00" if self.limits else "#2e6b3a", va="top")
+        if self.context:
+            fig.text(0.012, 1 - (0.52 + 0.19 * len(sub) + 0.2) / H, "\n".join(self.context),
+                     fontsize=8.0, color=FLAG, va="top", linespacing=1.3)
         fig.text(0.012, 0.006, "\n".join(foot_txt), fontsize=7.9, color=MUTED, va="bottom",
                  linespacing=1.25)
         top = 1 - head / H
@@ -175,9 +199,15 @@ def _zone_bands(ax, c, ymin=0, ymax=1, labels=True, x0=None, x1=None, km=True):
             continue
         if z.zone_id % 2 == 0:
             ax.axvspan(z.start_m * f, z.end_m * f, color=BAND, zorder=0, lw=0)
+        flagged = z.zone_id in c.flag_zones
+        if flagged:             # a flagged marshal sector overlaps this zone: not like-for-like
+            ax.axvspan(z.start_m * f, z.end_m * f, facecolor="none", edgecolor=FLAG,
+                       hatch="////", lw=0, alpha=0.45, zorder=0.5)
         if labels:
-            ax.text((z.start_m + z.end_m) / 2 * f, 1.0, f"Z{z.zone_id}", transform=ax.get_xaxis_transform(),
-                    ha="center", va="bottom", fontsize=7.6, color=MUTED)
+            ax.text((z.start_m + z.end_m) / 2 * f, 1.0,
+                    f"Z{z.zone_id}" + (" flag" if flagged else ""),
+                    transform=ax.get_xaxis_transform(), ha="center", va="bottom",
+                    fontsize=7.6, color=FLAG if flagged else MUTED)
 
 
 def _timing_lines(ax, c, km=True):
@@ -214,6 +244,26 @@ def _track(ax, c, values, cmap, norm, lw=4.6):
     ax.set_ylim(pts[:, 1].min() - pad, pts[:, 1].max() + pad)
     ax.axis("off")
     return lc
+
+
+def _flag_marks(ax, c):
+    """Outline, under the track, the zones a flagged marshal sector overlaps (amendment A1)."""
+    for zid in c.flag_zones:
+        z = next((z for z in c.zones if z.zone_id == zid), None)
+        if z is None:
+            continue
+        sel = (c.grid >= z.start_m) & (c.grid <= z.end_m)
+        pts = c.xy[sel]
+        if len(pts) < 2:
+            continue
+        ax.plot(pts[:, 0], pts[:, 1], color=FLAG, lw=11, alpha=0.35, solid_capstyle="round",
+                zorder=0.5)
+        # turn labels sit outside the track (_corner_labels); flag labels go inside
+        mid = pts[len(pts) // 2]
+        d = c.xy.mean(axis=0) - mid
+        q = mid + d / (np.hypot(*d) + 1e-9) * 0.06 * np.ptp(c.xy, axis=0).max()
+        ax.text(q[0], q[1], f"Z{zid} flag", fontsize=7.4, color=FLAG, ha="center",
+                va="center", zorder=7)
 
 
 def _corner_labels(ax, c, every=1):
@@ -268,6 +318,7 @@ def fig_maps(c: Ctx):
            for i in range(3)]
     for ax, r in zip(axs[:2], "AB"):
         lc = _track(ax, c, c.vg[r], SPEED_CMAP, norm)
+        _flag_marks(ax, c)
         _corner_labels(ax, c)
         _finish(ax, c)
         ax.set_title(f"{c.name(r)} · measured speed", color=c.col[r], loc="left")
@@ -275,6 +326,7 @@ def fig_maps(c: Ctx):
     fig.colorbar(lc, cax=cb, orientation="horizontal").set_label("speed (km/h), shared scale",
                                                                   fontsize=8.6)
     lc2 = _track(axs[2], c, dv, c.diff_cmap, dnorm)
+    _flag_marks(axs[2], c)
     _corner_labels(axs[2], c)
     _finish(axs[2], c)
     axs[2].set_title(f"Speed difference {c.drv['A']} minus {c.drv['B']}", loc="left")
@@ -426,6 +478,10 @@ def fig_atlas(c: Ctx, per_page: int = 6):
             a2.set_yticks([0, 50, 100])
             a1.set_title(f"{zlabel(z)} · ref. minimum {z.v_min_ref_kmh:.0f} km/h",
                          fontsize=9.4)
+            if z.zone_id in c.flag_zones:       # not like-for-like: say so in the panel
+                a1.text(0.0, 1.17, "flagged: " + c.flag_zones[z.zone_id],
+                        transform=a1.transAxes, fontsize=7.4, color=FLAG, va="bottom")
+                _zone_bands(a1, c, labels=False, x0=z.start_m, x1=z.end_m, km=False)
             _clean_ax(a1)
             _clean_ax(a2)
             plt.setp(a1.get_xticklabels(), visible=False)

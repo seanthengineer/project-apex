@@ -205,6 +205,7 @@
   "tables": [
     "calibration_laps",
     "checkpoints",
+    "conditions",
     "consistency",
     "corner_markers",
     "corner_summary",

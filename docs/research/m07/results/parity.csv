@@ -1,7 +1,7 @@
 session,battle,status_all,status_alone,reasons_equal,official_sectors,zones,corners,corner_summary,downstream,zone_time_summary,checkpoints,lap_quality
 2026 Azerbaijan Grand Prix,A,complete,complete,True,identical,identical,identical,identical,identical,identical,identical,identical
 2026 Azerbaijan Grand Prix,B,limited,limited,True,identical,identical,identical,identical,identical,identical,identical,identical
-2026 Azerbaijan Grand Prix,C,limited,limited,True,identical,identical,identical,identical,identical,identical,identical,identical
+2026 Azerbaijan Grand Prix,C,complete,complete,True,identical,identical,identical,identical,identical,identical,identical,identical
 2025 Japanese Grand Prix,A,limited,limited,True,identical,identical,identical,identical,identical,identical,identical,identical
-2025 Japanese Grand Prix,B,limited,limited,True,identical,identical,identical,identical,identical,identical,identical,identical
+2025 Japanese Grand Prix,B,complete,complete,True,identical,identical,identical,identical,identical,identical,identical,identical
 2025 Japanese Grand Prix,C,complete,complete,True,identical,identical,identical,identical,identical,identical,identical,identical

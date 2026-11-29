@@ -1,17 +1,23 @@
-# M07: Multi-Season Qualifying Comparison Backend
+# M07: Multi-season qualifying comparison backend, figure gallery
 
-**Status:** development milestone, implemented on 27 to 28 November 2026 and remediated on 28 November 2026, **awaiting owner review on branch `feat/m07-qualifying-backend` (not merged)**. Under the acceptance rules frozen before the final sweep, **M07 stays open**: 72.7 % of eligible battles are complete against a 90 % target, and every shortfall is a red flag, a yellow flag or wet tyres ([report, R5](report.md#r5-acceptance-figures-rules-frozen-before-the-final-sweep)). It is not independently validated. Corner time differences are reported as unresolved.
+The backend takes a season and a Grand Prix and returns the three decisive qualifying battles:
 
-M07 is the engine behind APEX's qualifying comparisons. You give it a season and a Grand Prix. It then finds the three decisive qualifying battles, verifies the classification field by field against the session's FIA *Final Qualifying Classification*, confirms the laps that decided them against the FIA time of day, and analyses those laps corner by corner from FastF1 telemetry. It writes tables, figures, a manifest and a readable report for each battle. Earlier milestones did each of these steps separately and for Baku only; M07 connects them in memory for any supported session.
+- the pole battle;
+- the last driver through Q2 against the first eliminated;
+- the same boundary in Q1.
 
-**Read next:** [technical report](report.md) · [acceptance protocol](acceptance-protocol.md) · [design](design.md) · [independent review](review.md) · [dataset ledger](dataset-ledger.md) · [verification tables](results/) · [full panel runs](runs/)
+Each classification is verified against the FIA *Final Qualifying Classification*, and the deciding laps are compared corner by corner. Each battle ends with a coded status.
+
+This page shows representative figures from the published runs. The method and results are in the [chapter overview](../../../research/m07/README.md) and the [technical report](report.md).
+
+**Read next:** [technical report](report.md) · [acceptance protocol](acceptance-protocol.md) · [design](design.md) · [dataset ledger](dataset-ledger.md) · [verification tables](results/) · [published runs](runs/)
 
 ## Quick start
 
 ```python
 from apex.comparison import run_qualifying_comparison
 
-result = run_qualifying_comparison(year=2026, event="Azerbaijan Grand Prix", battle="all",
+result = run_qualifying_comparison(year=2024, event="Canadian Grand Prix", battle="all",
                                    offline=True)
 print(result.status)                       # complete | limited | rejected
 for b in result.battles:
@@ -20,128 +26,96 @@ corners = result.battle("A").tables["corner_summary"]
 ```
 
 ```bash
-python -m apex.comparison --year 2025 --event "Japanese Grand Prix"            # all battles
+python -m apex.comparison --year 2024 --event "Canadian Grand Prix"            # all battles
 python -m apex.comparison --year 2025 --event "Japanese Grand Prix" --battle B
 python -m apex.comparison --year 2026 --event "Azerbaijan Grand Prix" --legacy-m04   # M04 replay
 ```
 
-- **Battles:**
-  - `A` is the pole battle (Q3 first against second, on their Q3 laps);
-  - `B` is the last driver through Q2 against the first eliminated, on their Q2 laps;
-  - `C` is the same boundary in Q1.
-- **Status:** each battle ends as `complete`, `limited` (analysed, with a stated limitation) or `rejected` (not analysed, with a specific reason). No other lap or driver is ever substituted.
-- **Data:** the backend works from the local FastF1 cache by default and refuses M06's protected sessions before any data request.
+## Acceptance across 20 sessions
 
-## What I verified
+[![Status of every battle under the original rules and under amendment A1, with eligibility marked](figures/m07_acceptance_matrix.png)](figures/m07_acceptance_matrix.png)
 
-| Check | Result |
-|---|---|
-| M04 regression (legacy mode) | Baku battles A and C reproduce the eight compared published M04 tables to 1e-6, without the saved Baku CSV |
-| M03 regression | The three primary Baku battles reproduce exactly: RUS vs LEC 837 ms, COL vs BEA 92 ms, LAW vs BOR 264 ms |
-| Panel | Baku 2026 (22 cars) and Suzuka 2025 (20 cars, Q2 red flag): all six battles analysed end to end |
-| FIA verification | 13 of 13 sessions compared field by field with the fingerprinted FIA document: 12 agree on every field, Melbourne 2026 differs on three non-participants (FIA used); 78 of 78 deciding laps confirmed by the FIA time of day |
-| Sweep | 13 cached sessions (2020 to 2026, 12 circuits), 39 battles: **16 complete, 23 limited, 0 rejected** (before remediation 1, 35 and 3), each with coded reasons ([evidence matrix](results/evidence_matrix.csv)) |
-| Parity | A, B and C run alone reproduce the "all" run (8 of 18 tables, statuses, reason codes) |
+**Every battle, under both rule sets.** The original assessment of 13 sessions (16 of 22 eligible battles complete, 72.7 %) is preserved on the left. Amendment A1, which treats red flags, yellow flags and weather as context, is applied on the right to the same sessions and to seven prospective sessions. Hatched battles fail an eligibility condition and are reported outside the primary figure. Under A1, 36 of 41 eligible battles are complete across all 20 sessions (87.8 %, below the 90 % target); in the seven prospective sessions alone, 15 of 19.
 
-The 23 limited battles are limited by the data, not the code:
-- telemetry gaps above the project's 1.5 s rule (13);
-- red-flagged segments (6);
-- laps whose reliable telemetry ends before the finish line (3);
-- a reference profile that had to be filled (3);
-- a circuit for which the provider has no markers (3, Sakhir 2020);
-- intermediate tyres (2);
-- one yellow flag (1).
+## How to read the figures
 
-Each reason is stated in the battle's header and report.
+- **Data:** every figure is real FastF1 telemetry from one lap per driver. It is a development analysis, not independent validation.
+- **Roles:** A is the higher-ranked driver, and differences are A minus B.
+- **Header:** the status line names any limitation; the amber line beneath it states every context note.
+- **Flags:** zones that a flagged marshal sector overlaps are hatched and labelled "flag".
+- **Gaps:** lines break where unreliable samples were removed; nothing is drawn across missing data.
 
-## Gallery
+## Montréal 2024, pole battle: a tie on 1:12.000
 
-Every figure below is real FastF1 telemetry from a single lap per driver. It is a development analysis, not an independent validation. In every figure, A is the higher-ranked driver and differences are A minus B. The full sets are in [`runs/`](runs/).
+[![Circuit speed maps for Russell lap 22 and Verstappen lap 26 at Montréal 2024, and their speed difference at shared stations](runs/montreal-2024/A/figures/m07_A_01_circuit_speed_maps.png)](runs/montreal-2024/A/figures/m07_A_01_circuit_speed_maps.png)
 
-### Baku 2026, pole battle: Russell (Mercedes) against Leclerc (Ferrari), 837 ms, status complete
+**Circuit speed maps.** Russell (Mercedes, lap 22) and Verstappen (Red Bull Racing, lap 26) both set 1:12.000. Russell set his 7 min 8 s earlier and is classified first (2024 Sporting Regulations, Art. 39.4(a)(iv)); the FIA classification agrees.
+- **Why it matters:** an exact tie in lap time is not a tie in how the lap was driven.
+- **What to notice:** the official sectors show Verstappen 136 ms faster in S1 and Russell 189 ms faster in S2.
+- **What it does not show:** where either driver gained time. The speed difference at a shared station depends on registration.
 
-[![Circuit speed maps for RUS lap 25 and LEC lap 22 at Baku 2026, and their speed difference at shared stations](runs/baku-2026/A/figures/m07_A_01_circuit_speed_maps.png)](runs/baku-2026/A/figures/m07_A_01_circuit_speed_maps.png)
+[![Official sector gaps and model gap curves for the Montréal 2024 pole battle](runs/montreal-2024/A/figures/m07_A_07_timing.png)](runs/montreal-2024/A/figures/m07_A_07_timing.png)
 
-**Circuit speed maps.** Each lap's measured speed, placed by method D on a shared track reference built from nine other teams' laps and resampled on a 5 m station grid, alongside the speed difference wherever both laps have supported samples.
-- **Why it matters:** it shows where on the lap the two cars differ in speed.
-- **What to notice:** at the other teams' reference deceleration points (the zone entries in `corner_summary.csv`), RUS is faster into the zones containing T2 and T4 to T10, and LEC into T1 and T3. These are discrete zone comparisons, not a continuous reading of the map.
-- **What it does not show:** where time was gained. The difference at one station depends on registration, and the reference line is not a measured racing line.
+**Official sector gaps (exact) and model gap curves (unresolved).** The left panel is exact timing; the right panel shows each registration method's reconstructed gap. Between timing lines the curves are model estimates, so no corner's share of the gap is claimed.
 
-[![Full-lap overlay of speed, speed difference, throttle, brake and gear against station for RUS and LEC](runs/baku-2026/A/figures/m07_A_02_lap_overlay.png)](runs/baku-2026/A/figures/m07_A_02_lap_overlay.png)
+## Baku 2026, Q1 cut: a yellow flag as context
 
-**Full-lap overlay.** Speed, speed difference, throttle, brake status and gear against distance along the lap, with the corner zones and official timing lines.
-- **Why it matters:** every measured channel sits on one shared axis.
-- **What to notice:** the lines break wherever unreliable samples were removed; nothing is drawn across missing data.
-- **What it does not show:** a sustained advantage. The large speed-difference spikes sit in braking zones, where a few metres of difference in braking point or in registration produce large speed differences; the figure does not separate the two.
+[![Full-lap overlay for Lawson lap 9 and Bortoleto lap 5 at Baku 2026 with zones Z2 and Z3 hatched for a yellow flag](runs/baku-2026/C/figures/m07_C_02_lap_overlay.png)](runs/baku-2026/C/figures/m07_C_02_lap_overlay.png)
 
-[![Corner atlas page 1: speed, throttle and brake for each zone with reference entry, minimum and exit stations](runs/baku-2026/A/figures/m07_A_03_corner_atlas_p1.png)](runs/baku-2026/A/figures/m07_A_03_corner_atlas_p1.png)
+**Full-lap overlay.** Lawson's lap passed marshal sector 4 under a yellow flag and sector 5 under a double yellow. Those sectors overlap zones Z2 and Z3, which are hatched here and marked in the corner tables. Comparisons in those two zones are not like-for-like. The other eight zones and the official result are unaffected, and the battle is complete.
 
-**Corner atlas (page 1 of 2).** One panel per data-defined zone, showing speed, throttle and brake with the other teams' reference entry, minimum and exit stations.
-- **Why it matters:** this is the corner-by-corner evidence behind every table.
-- **What it does not show:** the minimum-speed station is a speed-profile minimum, not a surveyed apex.
+[![Corner atlas page 1 for Baku 2026 battle C with the flagged zones labelled](runs/baku-2026/C/figures/m07_C_03_corner_atlas_p1.png)](runs/baku-2026/C/figures/m07_C_03_corner_atlas_p1.png)
+
+**Corner atlas (page 1 of 2).** Each panel is one zone: speed above, throttle and brake below, with the other teams' reference entry, minimum and exit stations. Flagged panels say which sector and flag affected them.
+
+## Shanghai 2024, Q2 cut: a red flag as context
+
+[![Official timing and model gap curves for Bottas lap 11 and Stroll lap 11 at Shanghai 2024; the header states the Q2 red flag timeline](runs/shanghai-2024/B/figures/m07_B_07_timing.png)](runs/shanghai-2024/B/figures/m07_B_07_timing.png)
+
+**Bottas (lap 11, 1:34.769) against Stroll (lap 11, 1:34.838), 69 ms.** Q2 was red-flagged at 07:33:16 UTC, while both drivers were on lap 9, and restarted at 07:45:00. Both deciding laps were completed after the restart, so the red flag is context, stated in the header and in `context_timeline.csv`. The record does not say what the interrupted laps would have achieved. The battle is complete.
+
+## Baku 2026, pole battle: the full figure set
+
+[![Circuit speed maps for RUS lap 25 and LEC lap 22 at Baku 2026, and their speed difference](runs/baku-2026/A/figures/m07_A_01_circuit_speed_maps.png)](runs/baku-2026/A/figures/m07_A_01_circuit_speed_maps.png)
+
+**Circuit speed maps, Russell (Mercedes) against Leclerc (Ferrari), 837 ms.** Each lap's measured speed is placed by method D on a shared track reference built from other teams' laps.
+- **What to notice:** at the other teams' reference deceleration points, Russell is faster into the zones containing T2 and T4 to T10, and Leclerc into T1 and T3.
+- **What it does not show:** where time was gained.
 
 [![Entry, minimum and exit speed differences by zone with method ranges and resolution bands](runs/baku-2026/A/figures/m07_A_04_corner_phase_summary.png)](runs/baku-2026/A/figures/m07_A_04_corner_phase_summary.png)
 
-**Entry, minimum and exit speed by corner.** Each dot is a difference under method D. The bar is the range over four registration methods, and the band is that row's resolution. A dot is filled only when every method agrees and clears the resolution.
-- **What to notice:** RUS's lowest sampled speed is higher at T1, T2, T4, T8–T10 and T16; LEC's is higher at T5–T6.
-- **What it does not show:** these are two laps, so they say nothing about repeatable traits.
+**Entry, minimum and exit speed by corner.** Each dot is the method D difference, the bar spans the four registration methods, and the band is that row's resolution. A dot is filled only when every method agrees and clears the resolution.
+- **What to notice:** Russell's lowest sampled speed is higher at T1, T2, T4, T8–T10 and T16; Leclerc's is higher at T5–T6.
 
 [![Station differences for braking onset, minimum-speed location and full throttle by zone](runs/baku-2026/A/figures/m07_A_05_event_locations.png)](runs/baku-2026/A/figures/m07_A_05_event_locations.png)
 
-**Where events happen.** Braking onset, minimum-speed location and full throttle, A minus B in metres. An order is claimed only when the two sample brackets are disjoint under every method in the same direction.
-- **What to notice:** RUS braked about 30 m earlier at T3 and 38 m earlier at T11–T12.
-- **What it does not show:** most event locations are unresolved.
-
-[![Official sector gaps and model gap curves for four registration methods](runs/baku-2026/A/figures/m07_A_07_timing.png)](runs/baku-2026/A/figures/m07_A_07_timing.png)
-
-**Official sector gaps (exact) and model gap curves (unresolved).** The left panel is the timing feed's exact gaps: RUS gained 70 ms in S1, 414 ms in S2 and 353 ms in S3. The right panel is each registration method's reconstructed gap along the lap.
-- **What it does not show:** any corner's time loss. Between timing lines the curves are model estimates.
+**Where events happen.** An order is claimed only when the two sample brackets are disjoint under every method in the same direction. Russell braked about 30 m earlier at T3 and 38 m earlier at T11–T12; most event locations are unresolved.
 
 [![Data-quality diagnostics: sampling, removed samples, registration spread, reference-profile support and checks](runs/baku-2026/A/figures/m07_A_08_data_quality.png)](runs/baku-2026/A/figures/m07_A_08_data_quality.png)
 
-**Data quality and registration diagnostics.** Sample spacing, where unreliable samples were removed, the spread of stations across the four methods, and the support behind the reference speed profile, with the checks behind the status.
+**Data quality and registration diagnostics.** This shows:
+- the spacing between samples;
+- where unreliable samples were removed;
+- how far the four methods' stations spread;
+- the support behind the reference speed profile, with the checks behind the status.
 
-### Suzuka 2025, pole battle: Verstappen (Red Bull) against Norris (McLaren), 12 ms, status limited
+## Other seasons and circuits
 
-[![Circuit speed maps for VER lap 16 and NOR lap 14 at Suzuka 2025](runs/suzuka-2025/A/figures/m07_A_01_circuit_speed_maps.png)](runs/suzuka-2025/A/figures/m07_A_01_circuit_speed_maps.png)
+[![Circuit speed maps for Bottas lap 18 and Hamilton lap 19 at Portimão 2021](runs/portimao-2021/A/figures/m07_A_01_circuit_speed_maps.png)](runs/portimao-2021/A/figures/m07_A_01_circuit_speed_maps.png)
 
-**Circuit speed maps.** This is a different season, circuit, field size (20 cars) and pair of teams, analysed by the same call.
-- **Status:** limited, because NOR's lap has a 1.52 s gap between car samples (above the 1.5 s rule). Turn labels come from Suzuka's own circuit markers, and the local yellow-flag check found no flag on either lap.
-- **What to notice:** NOR's lowest sampled speed is higher in four of six zones; VER's is higher in the T11 zone (the hairpin).
+**Portimão 2021, pole battle (Bottas against Hamilton, team-mates, 7 ms).** All three Portimão battles are complete. The team-mates are told apart by a shifted shade and a dashed line.
 
-[![Following straights: speed difference from the reference exit for qualifying zones](runs/suzuka-2025/A/figures/m07_A_06_following_straights.png)](runs/suzuka-2025/A/figures/m07_A_06_following_straights.png)
+[![Following straights: speed difference from the reference exit at Suzuka 2025](runs/suzuka-2025/A/figures/m07_A_06_following_straights.png)](runs/suzuka-2025/A/figures/m07_A_06_following_straights.png)
 
-**Following straights.** The speed difference from each corner's reference exit along the following straight, under method D, with the range across methods.
-- **Labels:** each profile label states how many of its check points were unsupported or method-dependent; an exit that cannot be compared reads "exit-unsupported", and fewer than two supported points read "insufficient support".
-- **What it does not show:** a carried advantage. These are single-lap observations.
+**Suzuka 2025, pole battle (Verstappen against Norris, 12 ms), following straights.** The battle is limited because Norris's lap has a 1.52 s gap between car samples, above the 1.5 s rule. Each profile label states how many of its check points were unsupported.
 
-### Portimão 2021, pole battle: Bottas against Hamilton (Mercedes team-mates), 7 ms, status complete
+[![Las Vegas 2026 battle A timing figure: Verstappen's reliable telemetry ends before the finish line](runs/las-vegas-2026/A/figures/m07_A_07_timing.png)](runs/las-vegas-2026/A/figures/m07_A_07_timing.png)
 
-[![Circuit speed maps for BOT lap 18 and HAM lap 19 at Portimão 2021](runs/portimao-2021/A/figures/m07_A_01_circuit_speed_maps.png)](runs/portimao-2021/A/figures/m07_A_01_circuit_speed_maps.png)
-
-**Circuit speed maps, a third season and circuit.** All three Portimão battles are `complete`: FIA-verified classification, confirmed deciding laps, no gap above the rule, markers and a clean flag check.
-- **Turn labels:** T1 to T15 come from this circuit's own markers.
-- **Colours:** the two laps are team-mates, so the second takes the team's shifted shade.
-- **What it does not show:** a 7 ms pole margin is one lap each; no corner time difference is resolved.
-
-### Limited battles show their limitation
-
-[![Las Vegas 2026 battle A timing figure: VER's reliable telemetry ends before the finish line](runs/las-vegas-2026/A/figures/m07_A_07_timing.png)](runs/las-vegas-2026/A/figures/m07_A_07_timing.png)
-
-**Las Vegas 2026, pole battle (Antonelli against Verstappen, 258 ms): partial coverage.** Frozen car-feed frames at and after the finish line were removed from VER's lap 17, so reliable telemetry ends 33 to 40 m before the line, depending on the method. The model curves stop there (hatched); nothing is extrapolated. Before the remediation this battle was rejected outright. It is now `limited` and analysed on the part of the lap that is covered.
-
-
-[![Suzuka 2025 battle B timing figure, Q2 red-flagged segment](runs/suzuka-2025/B/figures/m07_B_07_timing.png)](runs/suzuka-2025/B/figures/m07_B_07_timing.png)
-
-**Suzuka 2025, Q2 cut (Albon against Gasly, 39 ms).** Q2 was red-flagged and restarted. The backend keeps both laps in Q2 under its documented interruption rule, and marks the battle `limited`, because the two laps may have been run in different track conditions.
-
-[![Baku 2026 battle C overlay, LAW passed yellow-flagged sectors](runs/baku-2026/C/figures/m07_C_02_lap_overlay.png)](runs/baku-2026/C/figures/m07_C_02_lap_overlay.png)
-
-**Baku 2026, Q1 cut (Lawson against Bortoleto, 264 ms).** The race-control sector-flag check (method D stations, widened marshal-sector spans) finds that LAW's lap passed marshal sector 4 under a yellow flag and sector 5 under a double yellow, as M04 found. The battle is `limited`, and the header names the reason.
+**Las Vegas 2026, pole battle: partial coverage.** Frozen car-feed frames at and after the finish line were removed from Verstappen's lap 17. His reliable telemetry therefore ends 33 to 40 m before the line, depending on the method. The model curves stop there (hatched), and nothing is extrapolated.
 
 ## What M07 does not claim
 
-- It makes no corner time claims: every zone time difference is an unresolved model estimate.
-- It makes no causal claims: driver, car, set-up, tyres and track evolution are not separated.
-- It reports no repeatable traits: each battle is one lap per driver.
-- It provides no independent validation. M06's R0 question stays open, and its protected sessions stayed closed.
+- **No corner time claims:** every zone time difference is an unresolved model estimate.
+- **No causal claims:** driver, car, set-up, tyres and track evolution are not separated.
+- **No repeatable traits:** each battle is one lap per driver.
+- **No independent validation:** the protected validation sessions stayed closed.

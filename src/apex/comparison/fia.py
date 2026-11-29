@@ -33,6 +33,7 @@ import numpy as np
 import pandas as pd
 
 from apex.qualifying.classification import normalize_classification, rank_segment
+from apex.qualifying.numbers import car_number
 
 REPO = Path(__file__).resolve().parents[3]
 REGISTRY = REPO / "data" / "reference" / "fia" / "sources.csv"
@@ -117,7 +118,7 @@ def fia_classification(parsed: pd.DataFrame, provider: pd.DataFrame, *,
     local_start = session_start_utc.tz_convert(None) + gmt_offset
     day = local_start.normalize()
     for r in parsed.itertuples():
-        num = str(r.driver_number)
+        num = car_number(r.driver_number)
         if bool(r.classified):
             pos, status = int(r.position), ""
         else:
@@ -152,7 +153,7 @@ def _row(check, num, drv, fld, a, b, outcome, detail=""):
 def _entry_checks(provider, parsed, fia, names) -> list[dict]:
     rows = []
     p, f = provider.set_index("driver_number"), fia.set_index("driver_number")
-    printed = parsed.set_index(parsed.driver_number.astype(str))
+    printed = parsed.set_index(parsed.driver_number.map(car_number))
     for num in sorted(set(p.index) | set(f.index), key=lambda x: (len(x), x)):
         drv = p.loc[num, "driver"] if num in p.index else f.loc[num, "driver"]
         if num not in f.index:

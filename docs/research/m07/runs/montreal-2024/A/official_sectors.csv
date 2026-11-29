@@ -1,0 +1,5 @@
+segment,time_a_ms,time_b_ms,delta_ms,cumulative_delta_ms
+S1,20123,19987,136,136
+S2,22726,22915,-189,-53
+S3,29151,29098,53,0
+lap,72000,72000,0,0

@@ -86,3 +86,79 @@ All outputs were regenerated with the corrected code after cycle 3.
   - Tests in Codex's read-only sandbox: 115 passed; 18 setup errors came from temporary-directory fixtures the sandbox blocks.
 - **Correction after the closure review (test-first):** the M03 deletion parser now stores car numbers without leading zeros (`CAR 04` is car `4`), and the M07 evidence gate compares car numbers as numbers. Tests: `tests/qualifying/test_q_laps.py::test_car_number_with_a_leading_zero_is_the_same_car` and `test_cmp_battle.py::test_deletion_naming_the_car_with_a_leading_zero_still_reaches_the_evidence_gate`, both failing before the fix and passing after. The M03 Baku regression tests still pass.
 - **Status of the finding:** corrected, **not independently re-verified**. The owner authorised one closure review, so no second one was run. The finding is therefore reported as corrected by Claude and awaiting the owner's decision on a further check, not as closed.
+
+## Focused check for closure (28 Nov 2026, owner-authorised in the final M07 assignment)
+
+- **Job:** `task-mx0tc2kz-61t17t`, read-only. Its scope:
+  - the car-number correction left unverified by the closure review;
+  - material changes to the deciding-lap validity rules;
+  - the new separation of context (red flags, yellow flags, weather) from limitations.
+- **Verdict, exactly as given:** **"NOT VERIFIED"**.
+- **What Codex confirmed:**
+  - `CAR 04` now matches car 4;
+  - a deciding lap crossing a suspension and missing telemetry still reject, and partial coverage still limits;
+  - a detected yellow flag propagates consistently to `corner_summary`, `corners`, `downstream` and `zone_time_summary`.
+
+| # | Finding (Codex) | Class | Correction | Regression test (`test_cmp_battle.py` unless stated) |
+|---|---|---|---|---|
+| A1 | `car_number("04.00")` stayed `"04.00"`; `CAR 04.0` messages and FIA rows `04.0` were skipped or refused | Verified defect | `car_number` accepts any `.0` form; the race-control and FIA number patterns accept it | `::test_float_form_car_numbers_are_canonical_at_every_ingestion_point` |
+| A2 | Frames keyed `"04"` and `"4"` did not join in the deletion matcher, the validity audit or the gate's segment lookup | Verified defect | Every join maps both sides through `car_number` | `::test_mixed_format_frames_still_join_on_the_same_car`, `::test_deletion_matched_to_another_segment_with_a_padded_number_does_not_limit` |
+| B1 | The publication cutoff used the segment start, so it could hide a deletion of a lap that began just before the segment and was assigned to it by its finish time | Verified defect | The cutoff uses the driver's earliest known lap start in the segment (the segment start only when lap starts are unknown) | `::test_cutoff_uses_the_drivers_earliest_lap_in_the_segment` |
+| B2 | The equal-time branch ignored publication order | Methodological | A stated-time match is ignored only when published before every candidate lap started | `::test_equal_time_deletion_published_before_the_candidates_started_is_not_touching` |
+| C1 | The red-flag timeline lost an attempt without an end time (no segment label); a suspension without a restart time raised `TypeError` in the gate | Verified defect | Laps are selected by start time within the segment window; a missing restart is open-ended | `::test_attempt_without_an_end_time_appears_in_the_red_flag_timeline`, `::test_suspension_without_a_restart_is_open_ended` |
+| C2 | A yellow flag on the lap-start half of a marshal sector spanning the finish line was missed (M04 checks one passage) | Verified defect | Default mode checks both halves of a wrapped span; legacy mode keeps M04 | `::test_yellow_in_the_lap_start_half_of_a_wrapped_sector_is_found` |
+| C3 | Unknown rainfall became `True`; a missing compound became `"nan"` and triggered `tyre_compounds_differ`; weather and laps used different clock origins | Verified defect | Unknown rainfall stays unknown; a missing compound is none; weather uses the laps' session clock | `::test_unknown_rainfall_and_missing_compound_are_not_evidence`, `::test_weather_uses_the_laps_session_clock` |
+
+These regression tests were written after the corrections, from Codex's own failing inputs. They were not written before the fix. The wrapped-sector test also runs the M04 path and shows that it misses the exposure.
+
+**Confirmation of the corrections, first attempt** (job `task-mx0tront-h5p5ts`, read-only, scope limited to the findings above):
+- Verdict line: **"NOT CONFIRMED"**.
+- Its findings were never read. The watcher relayed only the verdict line, and the job log was cleared before I opened it.
+- I did not guess what it found. I repeated the check with a wider, written scope (next section) and kept that result on disk.
+
+## Closure check (job `task-mx15lm2o-xr75s1`, read-only)
+
+**Scope:**
+- the seven corrections above, each rerun with a new input of Codex's own;
+- the hand-transcription reader `read_transcription` (new);
+- the season-specific identical-times citation, with the Canada 2024 tie (new);
+- the separation of context from limitations.
+
+**Verdict, exactly as given:** **"CLOSURE CHECK: NOT CONFIRMED"**.
+
+| Item | Codex verdict | Evidence Codex gave |
+|---|---|---|
+| A1 | Confirmed | `07.00` becomes `7` in the helper, in a `CAR 07.00` deletion and in an FIA row; both parsers keep `07.00` as the raw value |
+| A2 | **Not confirmed: verified defect** | Deciding car `7`, audit keyed `07` with a Q3 lap 9 at 95,000 ms, a contradictory `07` deletion stating 95,000 ms but matched to Q2 lap 6: the gate returned nothing. The in-segment stated-time clause still compared `audit.driver_number == lap.driver_number` as text |
+| B1 | Confirmed | With every lap start missing, a deletion 1 s before the segment start is ignored; the same deletion at the segment start limits the battle |
+| B2 | **Not confirmed: methodological concern** | Equal-time candidates 7 and 8, lap 7 starting at 14:10:00, lap 8's start unknown, a deletion stating the official time published at 14:01:00: it was ignored, although publication before lap 8 cannot be established |
+| C1 | Confirmed | An unlabelled lap in progress appears in the timeline with no restart; a lap ending exactly at the flag is accepted |
+| C2 | Confirmed | A 5,700–6,300 m sector on a 6,000 m lap: yellows at 2–3 s and 97–99 s are both found, a control at 40–45 s is not |
+| C3 | Confirmed | All-NaN rainfall stays unknown; a padded `" nan "` compound becomes none; weather follows the laps' clock |
+| Transcription reader | **Not confirmed: verified defect** | The hand-transcription test passed. But a parsed sheet read back turned a classified driver's empty `section` (`""`) into `None` |
+| Season tie citation and Canada 2024 | Confirmed | 2024 cites Issue 4, Art. 39.4(a)(iv). A replay of the Canada Q3 1:12.000 tie ranks RUS before VER under either input row order and either starting-grid order; reversed FIA positions give `disagree` |
+| Context separation | Confirmed | A red flag after both laps, wet tyres, intermediates, rainfall and local yellows each give notes and keep `complete`; an overlapping deciding lap is rejected (`lap_spans_suspension`); only affected zones carry `flag_context` |
+
+**Corrections.** Each regression test was written from Codex's failing input and failed before its correction.
+
+| Item | Correction | Regression test |
+|---|---|---|
+| A2 | The stated-time clause joins through the canonical car number | `test_cmp_battle.py::test_stated_time_conflict_in_the_battle_segment_joins_padded_audit_numbers` |
+| B2 | An earliest start counts only when it is established. If any candidate's start is unknown, publication order is unknown and the deletion is not ignored. The publication cutoff uses the earlier of the known starts and the segment start | `test_cmp_battle.py::test_publication_order_is_unknown_when_a_candidate_start_is_unknown` |
+| Transcription reader | `""` is kept for a classified driver with no section heading. An unclassified row's missing heading stays missing | `test_cmp_fia.py::test_a_parsed_sheet_reads_back_unchanged_cell_by_cell` |
+
+The affected suites pass after the corrections: 228 tests in `tests/comparison` (battle, FIA, rules) and `tests/qualifying`.
+
+## Confirmation (job `task-mx166sxs-abhomh`, read-only, scope limited to the three corrections)
+
+**Verdict, exactly as given:** **"CONFIRMATION: CONFIRMED"**. Codex reran its original failing inputs and added a new variant for each:
+
+| Item | Codex's evidence |
+|---|---|
+| A2 | The original `07` deletion and a new `7.0` variant both return `deletion_evidence_conflict` for the 95,000 ms Q3 lap |
+| B2 | The mixed-start case and an all-`NaT` variant both return `lap_validity_unresolved`; a `NaT` fallback leaves the earliest start unknown; B1 still holds: with all starts missing, a deletion 1 s before the segment start is ignored |
+| Transcription reader | The parsed sheet reads back cell by cell; a hand transcription without status columns verifies as `agree`; with no `section` column at all, classified rows read `""`, the unclassified row stays missing, and verification still agrees |
+
+Codex ran the five named test bodies directly. Its sandbox refuses temporary files, so it used in-memory CSVs. It changed no files.
+
+With this confirmation, every finding of the closure check is either confirmed as correct or corrected and confirmed. No verified defect from the independent checks remains open.

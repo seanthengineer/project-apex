@@ -20,15 +20,17 @@ from __future__ import annotations
 import re
 
 import pandas as pd
+from apex.qualifying.numbers import car_number
 
 TIME = re.compile(r"^\d{1,2}:\d{2}\.\d{3}$")
 TOD = re.compile(r"^\d{2}:\d{2}:\d{2}$")
 PCT = re.compile(r"^\d{2,3}\.\d{3}$")
 INT = re.compile(r"^\d{1,3}$")
+CARNO = re.compile(r"^\d{1,3}(?:\.0+)?$")   # car number, printed forms
 STATUS = re.compile(r"^(DNS|DNF|DSQ|DNQ|NT|NC|EXC|DQ)$")
 SEGMENTS = ("q1", "q2", "q3")
 UNCLASSIFIED_HEADINGS = ("NOT CLASSIFIED", "DISQUALIFIED", "EXCLUDED", "NOT QUALIFIED")
-COLUMNS = ["position", "driver_number", "name_entrant", "classified", "section",
+COLUMNS = ["position", "driver_number", "driver_number_raw", "name_entrant", "classified", "section",
            "q1", "q1_laps", "q1_pct", "q1_set_local", "q1_status",
            "q2", "q2_laps", "q2_set_local", "q2_status",
            "q3", "q3_laps", "q3_set_local", "q3_status"]
@@ -108,14 +110,15 @@ def parse_classification(text: str) -> pd.DataFrame:
                           len(tok))
         head, tail = tok[:first_time], tok[first_time:]
         if classified:
-            if len(head) < 3 or not (INT.match(head[0]) and INT.match(head[1])):
+            if len(head) < 3 or not (INT.match(head[0]) and CARNO.match(head[1])):
                 raise FiaParseError(f"unrecognised classified line: {ln!r}")
             pos, num, name = int(head[0]), head[1], " ".join(head[2:])
         else:
-            if len(head) < 2 or not INT.match(head[0]):
+            if len(head) < 2 or not CARNO.match(head[0]):
                 raise FiaParseError(f"unrecognised unclassified line: {ln!r}")
             pos, num, name = None, head[0], " ".join(head[1:])
-        row = {"position": pos, "driver_number": num, "name_entrant": name,
+        row = {"position": pos, "driver_number": car_number(num), "driver_number_raw": num,
+               "name_entrant": name,
                "classified": classified, "section": section}
         for seg, t in zip(SEGMENTS, _times(tail, f"car {num}")):
             row.update({seg: t["time"], f"{seg}_laps": t["laps"], f"{seg}_set_local": t["tod"],
@@ -133,3 +136,27 @@ def parse_classification(text: str) -> pd.DataFrame:
     if dup:
         raise FiaParseError(f"duplicate car numbers: {dup}")
     return df
+
+
+def read_transcription(path) -> pd.DataFrame:
+    """A saved transcription (parser output or hand transcription) in the parser's columns.
+
+    Hand transcriptions of image-only sheets carry no percentage or status columns; those come
+    back blank, never inferred. Car numbers are canonical (car_number) with the printed form kept
+    in driver_number_raw. Times and times of day stay text, as the parser writes them."""
+    t = pd.read_csv(path, dtype=str, keep_default_na=False)
+    raw = t["driver_number_raw"] if "driver_number_raw" in t else t["driver_number"]
+    t["driver_number_raw"] = raw.where(raw != "", t["driver_number"])
+    t["driver_number"] = t["driver_number"].map(car_number)
+    t["classified"] = (t["classified"].str.strip().str.lower().isin(["true", "1"])
+                       if "classified" in t else True)
+    t = t.replace({"": None})
+    t["position"] = pd.to_numeric(t["position"], errors="coerce")
+    for c in ("q1_laps", "q2_laps", "q3_laps"):
+        if c in t:
+            t[c] = pd.to_numeric(t[c], errors="coerce")
+    t = t.reindex(columns=COLUMNS)
+    # the parser writes '' for a classified driver (no section heading above the row); an
+    # unclassified row keeps its printed heading or stays missing, never invented
+    t["section"] = t["section"].where(t["section"].notna() | ~t["classified"], "")
+    return t

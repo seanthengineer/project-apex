@@ -45,3 +45,36 @@ FIA agreement (E1) is agreement between two records of the same official timing.
 - If the primary figure is at least 90 % and there are no unexplained failures, the engineering target is met on this development panel.
 - Otherwise M07 stays **open**, and the report says which constraint prevents the target and whether it is a software defect, a data limitation or a real environmental condition.
 - Meeting the target is never a scientific validation of corner-level timing. All zone time differences stay unresolved in the default mode.
+
+---
+
+## Amendment A1 (28 November 2026, owner clarification; written before the prospective sweep)
+
+**The original result stands as a historical record.** Under the rules above, the final sweep of the 13 original sessions (commit `7123294`) gave **16 complete of 22 eligible battles, 72.7 %**, below the 90 % target, and M07 stayed open. That record is not changed. Its tables are kept as `results/acceptance_figures_original.json` and `results/evidence_matrix_original.csv`.
+
+**What the owner clarified.** A red flag, a yellow flag or wet weather is contextual evidence. It does not by itself downgrade an otherwise valid qualifying comparison. The rules above counted these conditions against a battle (`segment_interrupted`, `yellow_flag_exposure`, `wet_tyres`, all `limited`); that was too broad.
+
+**Five layers, kept separate from now on:**
+
+| Layer | Question | Downgrades a battle automatically? |
+|---|---|---|
+| 1. Analysis execution | Did the backend run without an unexplained failure? | Yes: `analysis_error`, `discovery_error`, `output_error`, `internal_inconsistency` |
+| 2. Official result validity | Are the classification (FIA-verified) and both deciding laps valid? | Yes: E1 and E2 codes; a deciding lap overlapping a red-flag suspension is still rejected |
+| 3. Telemetry reliability | Does the telemetry support the measurements? | Yes: E3 codes (gaps above 1.5 s, partial coverage, missing telemetry) |
+| 4. Corner interpretability | Is a particular zone a like-for-like comparison? | No: the affected zones are marked (`flag_context` in the corner tables; uncovered sections in the coverage table) |
+| 5. Context | What happened around the laps? | No: notes with the evidence: `red_flag_context` (the session timeline against both laps), `red_flag_interrupted_attempt` (a lap in progress when the flag came; no claim that it would have improved), `yellow_flag_regions` (the zones a flagged marshal sector overlaps), `wet_conditions` and `tyre_compounds_differ` (compounds and rainfall during each lap) |
+
+**What does not change.**
+- Eligibility E1 to E4.
+- The primary figure: complete among eligible battles.
+- The 90 % target.
+- Zero unexplained failures.
+- Every threshold.
+- The rule that no warning is suppressed: every condition is still reported, with more detail than before.
+
+**Prospective verification.** Seven development sessions first opened after this amendment (dataset ledger, "Prospective sessions") are added to the 13. The report gives three figures:
+- the 13 original sessions re-run under A1 (retrospective: their conditions were already known);
+- the 7 prospective sessions alone;
+- all 20 together.
+
+The decision rule applies to all 20 together. The prospective figure is reported beside it, never instead of it, and must itself have zero unexplained failures.

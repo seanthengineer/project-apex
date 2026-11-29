@@ -18,6 +18,7 @@ import pandas as pd
 
 from apex.qualifying.classification import duration_to_ms
 from apex.qualifying.laps import estimate_session_clock, segment_windows
+from apex.qualifying.numbers import car_number
 
 
 def load_session(year: int, event: str | int, session: str = "Q", *,
@@ -64,7 +65,7 @@ def classification_from_session(session, segments=("Q1", "Q2", "Q3")) -> pd.Data
     r = session.results
     out = pd.DataFrame({
         "driver": r["Abbreviation"].astype(str).to_numpy(),
-        "driver_number": r["DriverNumber"].astype(str).to_numpy(),
+        "driver_number": r["DriverNumber"].map(car_number).to_numpy(),
         "team": r["TeamName"].astype(str).to_numpy(),
         "position": pd.to_numeric(r["Position"], errors="coerce").to_numpy(),
         "status": r["Status"].fillna("").astype(str).to_numpy(),
@@ -125,7 +126,7 @@ def laps_from_session(session) -> pd.DataFrame:
         prov_seg = pd.Series(None, index=L.index, dtype=object)
     return pd.DataFrame({
         "driver": L["Driver"].astype(str).to_numpy(),
-        "driver_number": L["DriverNumber"].astype(str).to_numpy(),
+        "driver_number": L["DriverNumber"].map(car_number).to_numpy(),
         "lap_number": L["LapNumber"].astype("Int64").to_numpy(),
         "lap_time_ms": pd.array([duration_to_ms(v) for v in L["LapTime"]], dtype="Int64"),
         "sector1_ms": pd.array([duration_to_ms(v) for v in L["Sector1Time"]], dtype="Int64"),

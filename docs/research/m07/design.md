@@ -1,6 +1,6 @@
 # M07 implementation design
 
-**Dated 27 November 2026; revised the same day after Codex plan review cycle 1 (see [review.md](review.md)).** This note records how I built the M07 backend and every design decision a reviewer should challenge. It implements the approved plan ([`plan.md` on branch `docs/m07-backend-plan`, draft PR #5](https://github.com/seanthengineer/project-apex/pull/5)). It does not change any M01 to M06 result.
+**Dated 27 November 2026; revised the same day after an independent review of the plan.** This note records how I built the M07 backend and every design decision a reviewer should challenge. It implements the approved plan ([`plan.md` on branch `docs/m07-backend-plan`, draft PR #5](https://github.com/seanthengineer/project-apex/pull/5)). It does not change any M01 to M06 result.
 
 ## 1. Package and entry points
 
@@ -54,7 +54,7 @@ Notes (no status change): track status not green somewhere on the circuit during
 |---|---|---|
 | Baku 2026 Q (22 cars) | Yes | Regression baseline |
 | Suzuka 2025 Q (20 cars, Q2 red flag) | Yes | Different season, circuit, field size and the interruption rule |
-| Canada 2024 Q | **No** | Needs an owner-authorised download; reported as blocked |
+| Canada 2024 Q | No, at design time | Acquired later as a prospective session (see the [dataset ledger](dataset-ledger.md)) |
 | Eleven further cached development sessions, 2020 to 2026 | Yes | Generalisation sweep; no reserved or sealed session |
 
 ## 6. Known risks

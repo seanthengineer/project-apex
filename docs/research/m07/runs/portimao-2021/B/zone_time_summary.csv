@@ -1,8 +1,8 @@
-zone_id,zone,primary_delta_ms,min_delta_ms,max_delta_ms,method_spread_ms,same_sign,status,rule
-1,T1,177.43149052103036,142.4967263506005,177.43149052103036,34.934764170429844,True,unresolved,model estimate between official timing lines; not resolved
-2,T3,-70.76549149587663,-75.74036769483428,-70.01212113618749,5.728246558646788,True,unresolved,model estimate between official timing lines; not resolved
-3,T5,-157.39383935078877,-157.39383935078877,-61.60177456786187,95.7920647829269,True,unresolved,model estimate between official timing lines; not resolved
-4,T7–T8,-164.90846882425103,-164.90846882425103,-134.08636633357673,30.822102490674297,True,unresolved,model estimate between official timing lines; not resolved
-5,T10–T11,82.45400350278942,38.90128926968828,89.37659008552146,50.47530081583318,True,unresolved,model estimate between official timing lines; not resolved
-6,T13,-56.56950894035617,-60.01203043433634,32.224634331214475,92.23666476555081,False,unresolved,model estimate between official timing lines; not resolved
-7,T14,132.74601029934274,-1.0724026819843857,132.74601029934274,133.81841298132713,False,unresolved,model estimate between official timing lines; not resolved
+zone_id,zone,primary_delta_ms,min_delta_ms,max_delta_ms,method_spread_ms,same_sign,status,rule,flag_context
+1,T1,177.43149052103036,142.4967263506005,177.43149052103036,34.934764170429844,True,unresolved,model estimate between official timing lines; not resolved,
+2,T3,-70.76549149587663,-75.74036769483428,-70.01212113618749,5.728246558646788,True,unresolved,model estimate between official timing lines; not resolved,
+3,T5,-157.39383935078877,-157.39383935078877,-61.60177456786187,95.7920647829269,True,unresolved,model estimate between official timing lines; not resolved,
+4,T7–T8,-164.90846882425103,-164.90846882425103,-134.08636633357673,30.822102490674297,True,unresolved,model estimate between official timing lines; not resolved,
+5,T10–T11,82.45400350278942,38.90128926968828,89.37659008552146,50.47530081583318,True,unresolved,model estimate between official timing lines; not resolved,
+6,T13,-56.56950894035617,-60.01203043433634,32.224634331214475,92.23666476555081,False,unresolved,model estimate between official timing lines; not resolved,
+7,T14,132.74601029934274,-1.0724026819843857,132.74601029934274,133.81841298132713,False,unresolved,model estimate between official timing lines; not resolved,

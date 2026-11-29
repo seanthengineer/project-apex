@@ -18,5 +18,5 @@ Timing diagnostic: no session timing check run.
 |---|---|---|---|---|---|---|---|
 | [A](A/report.md) | Pole position battle | Q3 | RUS | LEC | 837 | complete | none |
 | [B](B/report.md) | Q3 advancement boundary | Q2 | COL | BEA | 92 | limited | telemetry_gaps |
-| [C](C/report.md) | Q2 advancement boundary | Q1 | LAW | BOR | 264 | limited | yellow_flag_exposure |
+| [C](C/report.md) | Q2 advancement boundary | Q1 | LAW | BOR | 264 | complete | none |
 

@@ -92,7 +92,7 @@
       "circuit_short_name": "Las Vegas",
       "location": "Las Vegas"
     },
-    "runtime_s": 671.7
+    "runtime_s": 720.0
   },
   "battles": [
     {
@@ -294,6 +294,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -516,6 +517,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -728,6 +730,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",

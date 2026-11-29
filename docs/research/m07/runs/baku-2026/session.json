@@ -91,7 +91,7 @@
       "circuit_short_name": "Baku",
       "location": "Baku"
     },
-    "runtime_s": 525.7
+    "runtime_s": 330.9
   },
   "battles": [
     {
@@ -301,6 +301,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -537,6 +538,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -573,7 +575,7 @@
       "battle_id": "2026-Azerbaijan Grand Prix-Q:C",
       "title": "Q2 advancement boundary",
       "segment": "Q1",
-      "status": "limited",
+      "status": "complete",
       "reasons": [
         {
           "code": "reference_phase_thin",
@@ -586,9 +588,9 @@
           "message": "LAW lap 9: track status codes 12 during the lap (session-wide); local exposure is judged from race-control sector messages"
         },
         {
-          "code": "yellow_flag_exposure",
-          "severity": "limited",
-          "message": "LAW lap 9: MS4 YELLOW; LAW lap 9: MS5 DOUBLE YELLOW"
+          "code": "yellow_flag_regions",
+          "severity": "note",
+          "message": "LAW lap 9: MS4 YELLOW (zones T2, T3); LAW lap 9: MS5 DOUBLE YELLOW (zones T2, T3). Comparisons in these 2 of 10 zones are not like-for-like and are marked in the corner tables; the other zones and the official result are unaffected"
         },
         {
           "code": "zone_times_unresolved",
@@ -774,6 +776,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -784,6 +787,7 @@
         "downstream_profiles",
         "event_comparison",
         "flag_exposure",
+        "flag_regions",
         "lap_quality",
         "official_sectors",
         "registration_coverage",

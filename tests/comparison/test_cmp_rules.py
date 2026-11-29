@@ -152,9 +152,9 @@ def test_consistency_failures_split_into_blocking_and_local():
 def test_status_aggregation():
     assert status_from([]) == "complete"
     assert status_from([Reason("zone_times_unresolved", "x")]) == "complete"
-    assert status_from([Reason("wet_tyres", "x"), Reason("zone_times_unresolved", "")]) \
+    assert status_from([Reason("telemetry_gaps", "x"), Reason("zone_times_unresolved", "")]) \
         == "limited"
-    assert status_from([Reason("wet_tyres", "x"), Reason("missing_telemetry", "")]) \
+    assert status_from([Reason("telemetry_gaps", "x"), Reason("missing_telemetry", "")]) \
         == "rejected"
     with pytest.raises(ValueError):
         Reason("not_a_code", "x")
@@ -278,3 +278,13 @@ def test_primary_monotonicity_is_judged_over_the_official_lap():
     inside[50] = inside[49] - 1.0
     out = monotone_within_lap(cons, pa_with(inside))
     assert not bool(out.passed.iloc[0]) and "NOT monotone" in out.detail.iloc[0]
+
+
+
+def test_conditions_are_never_limitations_by_themselves():
+    """M07 final rules: red flags, yellow flags and wet conditions are context (notes)."""
+    for code in ("red_flag_context", "red_flag_interrupted_attempt", "yellow_flag_regions",
+                 "wet_conditions", "tyre_compounds_differ"):
+        assert status_from([Reason(code, "x")]) == "complete", code
+    for code in ("segment_interrupted", "yellow_flag_exposure", "wet_tyres"):
+        assert code not in REASONS

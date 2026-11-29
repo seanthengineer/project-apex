@@ -230,8 +230,8 @@ def test_lap_spanning_a_red_flag_is_rejected(laps, tmp_path):
     t = sel.lap_start_utc + pd.to_timedelta(20, unit="s")
     res = engine.run_battle(_battle(laps), _ctx(laps, tmp_path, disc=_disc(
         laps, restarts=1, suspended=[(t, t + pd.to_timedelta(900, unit="s"))])))
-    assert res.status == "rejected"
-    assert {"lap_spans_suspension", "segment_interrupted"} <= set(codes(res))
+    assert res.status == "rejected"                 # the deciding lap itself is not valid
+    assert {"lap_spans_suspension", "red_flag_context"} <= set(codes(res))
 
 
 def test_contradictory_deletion_evidence_limits_the_battle(laps):
@@ -295,7 +295,10 @@ def test_wet_tyres_are_recorded(laps, tmp_path):
                                    gear=t.gear, rpm=t.rpm, meta=m)
     few = {k: v for k, v in wet.items() if v.meta["team"] in ("TA", "TB", "T0")}
     res = engine.run_battle(_battle(laps), _ctx(laps, tmp_path, store=prepare_laps(few)))
-    assert "wet_tyres" in codes(res)           # recorded before calibration fails
+    assert "wet_conditions" in codes(res)      # recorded before calibration fails
+    assert "tyre_compounds_differ" in codes(res)    # AAA on INTERMEDIATE, BBB on SOFT
+    cond = res.tables["conditions"].set_index("role")
+    assert cond.loc["A", "compound"] == "INTERMEDIATE" and cond.loc["B", "compound"] == "SOFT"
     assert np.isin(["insufficient_calibration"], codes(res)).all()
 
 
@@ -623,3 +626,333 @@ def test_unmatched_deletion_published_before_the_segment_started_is_not_in_it(la
     late = early.assign(message_utc=T0 + pd.Timedelta(8, unit="min"))
     reasons = engine.lap_evidence_reasons(_battle(laps), _disc(laps, deletions=late))
     assert "deletion_evidence_conflict" in [r.code for r in reasons]
+
+
+
+# ------------------------------- conditions are context, not limitations (M07 final rules)
+def test_red_flag_after_both_deciding_laps_is_context_only(complete, laps, tmp_path):
+    """A red flag later in the segment does not downgrade a valid comparison: the battle keeps
+    its status and the timeline says both laps were completed before the flag."""
+    last_end = max(_selection(laps[k]).lap_end_utc for k in (("AAA", 5), ("BBB", 7)))
+    ab = last_end + pd.to_timedelta(60, unit="s")
+    disc = _disc(laps, restarts=1, suspended=[(ab, ab + pd.to_timedelta(600, unit="s"))])
+    res = engine.run_battle(_battle(laps), _ctx(laps, tmp_path, disc=disc))
+    assert res.status == complete.status == "complete", res.reasons
+    rf = [r for r in res.reasons if r.code == "red_flag_context"]
+    assert rf and rf[0].severity == "note" and rf[0].message.count("before the red flag") == 2
+    tl = res.tables["context_timeline"]
+    assert set(tl.deciding_lap_completed) == {"before the red flag"}
+
+
+def test_red_flag_interrupting_an_attempt_is_explained_not_extrapolated(laps):
+    """BBB was on a later lap when the flag came and set no lap after the restart: the
+    sequence is reported; nothing claims BBB would have improved."""
+    from apex.comparison.context import red_flag_timeline
+
+    b = _battle(laps)
+    end_b = b.lap_b.lap_end_utc
+    ab = end_b + pd.to_timedelta(100, unit="s")
+    disc = _disc(laps, restarts=1, suspended=[(ab, ab + pd.to_timedelta(600, unit="s"))])
+    extra = pd.DataFrame([dict(driver_number="BBB", lap_number=9, segment="Q3",
+                               provider_segment="Q3", lap_time_ms=None,
+                               start_utc=ab - pd.to_timedelta(30, unit="s"), end_utc=pd.NaT)])
+    early = T0 - pd.to_timedelta(3600, unit="s")        # the other laps: long before the flag
+    disc.audit = pd.concat([disc.audit.assign(start_utc=early, end_utc=early), extra],
+                           ignore_index=True)
+    tl, reasons = red_flag_timeline(b, disc)
+    msg = {r.code: r for r in reasons}
+    assert msg["red_flag_interrupted_attempt"].severity == "note"
+    assert "BBB was on lap 9" in msg["red_flag_interrupted_attempt"].message
+    assert "started 0 lap(s) after the restart" in msg["red_flag_interrupted_attempt"].message
+    assert "no claim" in msg["red_flag_interrupted_attempt"].message
+    assert tl.set_index("role").loc["B", "lap_in_progress"] == "9"
+
+
+def test_yellow_flag_marks_only_the_zones_its_sector_overlaps():
+    from types import SimpleNamespace
+
+    from apex.comparison.context import flag_region_reason, flag_regions, mark_zones
+
+    zones = [SimpleNamespace(zone_id=i + 1, name=f"Z{i + 1}", start_m=i * 1000.0,
+                             end_m=(i + 1) * 1000.0) for i in range(5)]
+    exp = pd.DataFrame([dict(driver="X lap 1", sector=4, flag="YELLOW", exposed=True,
+                             span_start_m=1200.0, span_end_m=1900.0),
+                        dict(driver="Y lap 2", sector=9, flag="YELLOW", exposed=False,
+                             span_start_m=3100.0, span_end_m=3500.0),
+                        dict(driver="X lap 1", sector=1, flag="DOUBLE YELLOW", exposed=True,
+                             span_start_m=4800.0, span_end_m=5300.0)])   # wraps past L
+    reg = flag_regions(exp, zones, 5000.0)
+    assert sorted(reg.zone_id) == [1, 2, 5]          # Z2, and Z5 plus wrapped Z1
+    r = flag_region_reason(reg, len(zones))[0]
+    assert r.severity == "note" and "3 of 5 zones" in r.message
+    t = mark_zones(pd.DataFrame({"zone_id": [1, 2, 3, 4, 5]}), reg)
+    assert (t.flag_context != "").tolist() == [True, True, False, False, True]
+
+
+def test_weather_is_recorded_and_never_a_limitation():
+    from apex.comparison.context import conditions
+
+    t0 = pd.Timestamp("2030-06-01 14:00:00", tz="UTC")
+    w = pd.DataFrame({"time_utc": [t0 - pd.Timedelta(30, unit="s"), t0 + pd.Timedelta(40, unit="s")],
+                      "rainfall": [False, True], "air_temp_c": [18.0, 17.5],
+                      "track_temp_c": [22.0, 21.0]})
+    lap = (t0, t0 + pd.Timedelta(90, unit="s"))
+    df, reasons = conditions({"A": (dict(driver="AAA", lap_number=5, compound="INTERMEDIATE"),
+                                    *lap),
+                              "B": (dict(driver="BBB", lap_number=7, compound="INTERMEDIATE"),
+                                    *lap)}, w)
+    assert df.rainfall_reported.tolist() == [True, True]
+    assert [(r.code, r.severity) for r in reasons] == [("wet_conditions", "note")]
+    dry, none = conditions({"A": (dict(driver="AAA", lap_number=5, compound="SOFT"), *lap)},
+                           w.assign(rainfall=False))
+    assert none == [] and dry.compound.iloc[0] == "SOFT"
+
+
+# ------------------------------ Codex final check (28 Nov 2026): regression tests per finding
+def test_float_form_car_numbers_are_canonical_at_every_ingestion_point():
+    from apex.qualifying.fia_document import parse_classification
+    from apex.qualifying.laps import parse_deletion_messages
+    from apex.qualifying.numbers import car_number
+
+    assert car_number("04.00") == "4" and car_number("04.0") == "4" and car_number("10.0") == "10"
+    msg = pd.DataFrame([(T0, "CAR 04.0 (NOR) TIME 1:30.000 DELETED - TRACK LIMITS AT TURN 1")],
+                       columns=["time_utc", "message"])
+    d = parse_deletion_messages(msg, pd.Timedelta(0, unit="h"))
+    assert d.driver_number.tolist() == ["4"] and d.driver_number_raw.tolist() == ["04.0"]
+    p = parse_classification("NO DRIVER NAT ENTRANT Q1 LAPS % TIME Q2 LAPS TIME Q3 LAPS TIME\n"
+                             "1 04.0 Lando NORRIS Team 1:30.000 5 100.000 15:10:00\n"
+                             "POLE POSITION LAP\n")
+    assert p.driver_number.tolist() == ["4"]
+
+
+def test_mixed_format_frames_still_join_on_the_same_car():
+    from apex.qualifying.laps import match_deletions, validity_audit
+
+    laps_ = pd.DataFrame([dict(driver_number="04", lap_number=6, segment="Q2",
+                               lap_time_ms=90000, provider_deleted=False, is_accurate=True,
+                               start_utc=T0, end_utc=T0 + pd.Timedelta(90, unit="s"),
+                               track_status="1")])
+    dl = pd.DataFrame([dict(message_utc=T0 + pd.Timedelta(120, unit="s"), driver_number="4",
+                            driver="NOR", action="deleted", stated_time_ms=90000,
+                            reason="TRACK LIMITS", rc_lap=None,
+                            incident_utc=T0 + pd.Timedelta(30, unit="s"), pit=False,
+                            message="CAR 4 (NOR) TIME 1:30.000 DELETED")])
+    m = match_deletions(dl, laps_)
+    assert m.lap_number.tolist() == [6]
+    assert not bool(validity_audit(laps_, m).valid.iloc[0])
+
+
+def test_deletion_matched_to_another_segment_with_a_padded_number_does_not_limit(laps):
+    """A contradictory '04' deletion linked to Q2 lap 6 must find the audit key ('4', 6) in
+    Q2 and not spill into the Q3 battle."""
+    sel = _selection(laps[("BBB", 7)], driver_number="4")
+    disc = _disc(laps)
+    disc.audit = pd.concat([disc.audit, pd.DataFrame([dict(
+        driver_number="4", lap_number=6, segment="Q2", provider_segment="Q2",
+        lap_time_ms=95000)])], ignore_index=True)
+    dl = _deletion(laps, driver_number="04", lap_number=6, stated_time_ms=96000,
+                   stated_time_agrees=False)
+    disc.deletions = dl
+    reasons = engine.lap_evidence_reasons(_battle(laps, sel_b=sel), disc)
+    assert "deletion_evidence_conflict" not in [r.code for r in reasons]
+
+
+def test_cutoff_uses_the_drivers_earliest_lap_in_the_segment(laps):
+    """Q3 starts at T0; BBB's lap 6 runs from T0 - 10 s and is assigned to Q3 by its end.
+    An unmatched deletion published at T0 - 1 s may concern lap 6, so it still counts."""
+    disc = _disc(laps)
+    disc.audit = pd.concat([disc.audit.assign(start_utc=T0 + pd.Timedelta(600, unit="s")),
+                            pd.DataFrame([dict(driver_number="BBB", lap_number=6, segment="Q3",
+                                               provider_segment="Q3", lap_time_ms=None,
+                                               start_utc=T0 - pd.Timedelta(10, unit="s"))])],
+                           ignore_index=True)
+    disc.deletions = _deletion(laps, lap_number=np.nan, stated_time_ms=95000,
+                               stated_time_agrees=np.nan, match_method="unmatched",
+                               message_utc=T0 - pd.Timedelta(1, unit="s"))
+    reasons = engine.lap_evidence_reasons(_battle(laps), disc)
+    assert "deletion_evidence_conflict" in [r.code for r in reasons]
+
+
+def test_equal_time_deletion_published_before_the_candidates_started_is_not_touching(laps):
+    off = laps[("BBB", 7)].meta["lap_time_ms"]
+    sel = _selection(laps[("BBB", 7)], lap_number=8, candidate_laps=(7, 8))
+    disc = _disc(laps)
+    disc.audit = disc.audit.assign(start_utc=T0 + pd.Timedelta(600, unit="s"))
+    disc.deletions = _deletion(laps, lap_number=np.nan, stated_time_ms=off,
+                               stated_time_agrees=np.nan, match_method="unmatched",
+                               message_utc=T0 + pd.Timedelta(60, unit="s"))
+    reasons = engine.lap_evidence_reasons(_battle(laps, sel_b=sel), disc)
+    assert "lap_validity_unresolved" not in [r.code for r in reasons]
+    disc.deletions = disc.deletions.assign(message_utc=T0 + pd.Timedelta(900, unit="s"))
+    reasons = engine.lap_evidence_reasons(_battle(laps, sel_b=sel), disc)
+    assert "lap_validity_unresolved" in [r.code for r in reasons]
+
+
+def test_suspension_without_a_restart_is_open_ended(laps):
+    sel = _selection(laps[("BBB", 7)])
+    ab = sel.lap_start_utc - pd.Timedelta(5, unit="s")
+    disc = _disc(laps, restarts=1, suspended=[(ab, None)])
+    reasons = engine.lap_evidence_reasons(_battle(laps), disc)      # no TypeError
+    assert "lap_spans_suspension" in [r.code for r in reasons]
+
+
+def test_attempt_without_an_end_time_appears_in_the_red_flag_timeline(laps):
+    from apex.comparison.context import red_flag_timeline
+
+    b = _battle(laps)
+    ab = b.lap_b.lap_end_utc + pd.Timedelta(100, unit="s")
+    disc = _disc(laps, restarts=1, suspended=[(ab, ab + pd.Timedelta(600, unit="s"))])
+    early = T0 - pd.Timedelta(3600, unit="s")
+    disc.audit = pd.concat([disc.audit.assign(start_utc=early, end_utc=early),
+                            pd.DataFrame([dict(driver_number="BBB", lap_number=9, segment=None,
+                                               provider_segment=None, lap_time_ms=None,
+                                               start_utc=ab - pd.Timedelta(20, unit="s"),
+                                               end_utc=pd.NaT)])], ignore_index=True)
+    tl, reasons = red_flag_timeline(b, disc)
+    assert tl.set_index("role").loc["B", "lap_in_progress"] == "9"
+    assert "red_flag_interrupted_attempt" in [r.code for r in reasons]
+
+
+def test_yellow_in_the_lap_start_half_of_a_wrapped_sector_is_found(monkeypatch):
+    """5,000 m lap at 50 m/s; MS1 spans 4,800 to 5,200 m (wraps); passages at 96-100 s and
+    0-4 s; a yellow from 1 to 3 s is exposure. M04 looked at one passage only."""
+    from types import SimpleNamespace
+
+    import apex.comparison.analysis as an
+
+    L, v = 5000.0, 50.0
+
+    class Track:
+        _sig_mono = np.array([-100.0, 5100.0])
+
+        def time_at(self, s):
+            return np.asarray(s, float) / v
+
+    tel = SimpleNamespace(raw=SimpleNamespace(anchors=SimpleNamespace(t_start=0.0, t_end=100.0)))
+    pa = SimpleNamespace(tracks={r: {"D": Track()} for r in ("A", "B")}, tel={"A": tel, "B": tel},
+                         labels={"A": "X lap 1", "B": "Y lap 1"})
+    circuit = SimpleNamespace(marshal_sectors=pd.DataFrame({"number": [1]}), length=L)
+    monkeypatch.setattr(an, "marshal_sector_spans", lambda ms, length, widen=True: pd.DataFrame(
+        [dict(label="MS1", number=1, start_m=4800.0, end_m=5200.0)]))
+    monkeypatch.setattr(an, "sector_flag_intervals", lambda rc: pd.DataFrame(
+        [dict(sector=1, flag="YELLOW", on_s=1.0, off_s=3.0)]))
+    exp, _ = an.flag_exposure(pa, circuit, pd.DataFrame(), split_wrapped=True)
+    assert exp.exposed.fillna(False).astype(bool).any()
+    m04, _ = an.flag_exposure(pa, circuit, pd.DataFrame(), split_wrapped=False)
+    assert not m04.exposed.fillna(False).astype(bool).any()      # the M04 gap, documented
+
+
+def test_unknown_rainfall_and_missing_compound_are_not_evidence():
+    from apex.comparison.context import conditions
+
+    t0 = pd.Timestamp("2030-06-01 14:00:00", tz="UTC")
+    w = pd.DataFrame({"time_utc": [t0 - pd.Timedelta(30, unit="s")], "rainfall": [None],
+                      "air_temp_c": [18.0], "track_temp_c": [22.0]})
+    lap = (t0, t0 + pd.Timedelta(90, unit="s"))
+    df, reasons = conditions({"A": (dict(driver="AAA", lap_number=5, compound="WET"), *lap),
+                              "B": (dict(driver="BBB", lap_number=7, compound=float("nan")),
+                                    *lap)}, w)
+    assert df.rainfall_reported.isna().all()
+    assert df.compound.tolist() == ["WET", None]
+    assert "tyre_compounds_differ" not in [r.code for r in reasons]
+
+
+def test_weather_uses_the_laps_session_clock(monkeypatch):
+    from types import SimpleNamespace
+
+    import apex.qualifying.fastf1_adapter as qfa
+    from apex.comparison import fastf1_adapter as f1
+
+    origin = pd.Timestamp("2030-06-01 13:00:00", tz="UTC")
+    monkeypatch.setattr(qfa, "session_clock", lambda s: {"origin_utc": origin})
+    s = SimpleNamespace(weather_data=pd.DataFrame({
+        "Time": pd.to_timedelta([60, 120], unit="s"), "Rainfall": [False, None],
+        "AirTemp": [18.0, 18.1], "TrackTemp": [22.0, 22.1]}), t0_date=origin
+        - pd.Timedelta(1, unit="s"))
+    w = f1.weather_frame(s)
+    assert w.time_utc.tolist() == [origin + pd.Timedelta(60, unit="s"),
+                                   origin + pd.Timedelta(120, unit="s")]
+    assert w.rainfall.tolist()[1] is None
+
+
+# ------------------------------ Codex closure check: regression tests written before the fix
+def test_stated_time_conflict_in_the_battle_segment_joins_padded_audit_numbers(laps):
+    """A2 (verified defect): deciding car '7', audit keyed '07' with a Q3 lap 9 at 95,000 ms,
+    a contradictory '07' deletion stating 95,000 ms but matched to Q2 lap 6. The stated time
+    names a lap of the battle segment, so the conflict must be reported."""
+    off = laps[("BBB", 7)].meta["lap_time_ms"]
+    other = off + 4000
+    sel = _selection(laps[("BBB", 7)], driver_number="7")
+    disc = _disc(laps)
+    disc.audit = pd.concat([
+        disc.audit.assign(driver_number=disc.audit.driver_number.replace({"BBB": "07"})),
+        pd.DataFrame([dict(driver_number="07", lap_number=9, segment="Q3", provider_segment="Q3",
+                           lap_time_ms=other),
+                      dict(driver_number="07", lap_number=6, segment="Q2", provider_segment="Q2",
+                           lap_time_ms=other + 1000)])], ignore_index=True)
+    disc.deletions = _deletion(laps, driver_number="07", lap_number=6, stated_time_ms=other,
+                               stated_time_agrees=False)
+    reasons = engine.lap_evidence_reasons(_battle(laps, sel_b=sel), disc)
+    assert "deletion_evidence_conflict" in [r.code for r in reasons]
+
+
+def test_publication_order_is_unknown_when_a_candidate_start_is_unknown(laps):
+    """B2 (methodological): equal-time candidates 7 and 8; lap 7 started at T0 + 600 s, lap 8's
+    start is unknown. A deletion stating the official time published at T0 + 60 s cannot be
+    shown to precede lap 8, so the lap's validity stays unresolved."""
+    off = laps[("BBB", 7)].meta["lap_time_ms"]
+    sel = _selection(laps[("BBB", 7)], lap_number=8, candidate_laps=(7, 8))
+    disc = _disc(laps)
+    disc.audit = pd.concat([disc.audit.assign(start_utc=T0 + pd.Timedelta(600, unit="s")),
+                            pd.DataFrame([dict(driver_number="BBB", lap_number=8, segment="Q3",
+                                               provider_segment="Q3", lap_time_ms=off,
+                                               start_utc=pd.NaT)])], ignore_index=True)
+    disc.deletions = _deletion(laps, lap_number=np.nan, stated_time_ms=off,
+                               stated_time_agrees=np.nan, match_method="unmatched",
+                               message_utc=T0 + pd.Timedelta(60, unit="s"))
+    reasons = engine.lap_evidence_reasons(_battle(laps, sel_b=sel), disc)
+    assert "lap_validity_unresolved" in [r.code for r in reasons]
+
+
+# ------------------------------ figures must show context that is no longer a limitation
+def test_context_lines_carry_context_notes_only():
+    from apex.comparison.contracts import Reason
+    from apex.comparison.figures import context_lines
+
+    rs = [Reason("telemetry_gaps", "gap of 1.6 s"), Reason("zone_times_unresolved", "6 of 6"),
+          Reason("red_flag_context", "Q2 red flag 1 at 07:33:16 UTC"),
+          Reason("wet_conditions", "AAA lap 5 on INTERMEDIATE")]
+    text = " ".join(context_lines(rs))
+    assert "Q2 red flag" in text and "INTERMEDIATE" in text
+    assert "gap of 1.6 s" not in text and "6 of 6" not in text
+    assert context_lines([Reason("telemetry_gaps", "x")]) == []
+
+
+def test_every_figure_shows_the_context_and_marks_flagged_zones(laps, tmp_path, monkeypatch):
+    """Under amendment A1 a yellow flag is a note, so it no longer appears in the status line.
+    Every figure must still state it, and the zones it affects must be marked."""
+    import apex.comparison.engine as eng
+    import apex.comparison.figures as figs
+
+    def one_region(exp, zones, length):
+        z = zones[0]
+        return pd.DataFrame([dict(zone_id=z.zone_id, zone=z.name, driver="BBB lap 7", sector=2,
+                                  flag="YELLOW", span_start_m=z.start_m, span_end_m=z.end_m)])
+
+    monkeypatch.setattr(eng, "flag_regions", one_region)
+    monkeypatch.setattr(eng.cfa, "find_lap", lambda s, d, n, expected_lap_ms=None: None)
+    seen = []
+    orig = figs.Ctx.figure
+
+    def spy(self, *a, **k):
+        seen.append((list(self.context), dict(self.flag_zones)))
+        return orig(self, *a, **k)
+
+    monkeypatch.setattr(figs.Ctx, "figure", spy)
+    res = engine.run_battle(_battle(laps), _ctx(laps, tmp_path, figures=True))
+    assert res.status == "complete" and "yellow_flag_regions" in codes(res)
+    assert seen and len(seen) == len(res.figures)
+    first = res.analysis.zones[0].zone_id
+    for lines, zones in seen:
+        assert any("yellow" in x.lower() for x in lines)
+        assert set(zones) == {first} and "MS2 YELLOW" in zones[first]

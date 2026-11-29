@@ -38,7 +38,7 @@
       "origin_utc": "2025-04-05T05:46:21.710000+00:00"
     },
     "format": "knockout, 20 entrants",
-    "tie_rule": "identical times: the driver who set the time first ranks ahead (2026 F1 Sporting Regulations, Section B Iss. 08, Art. B2.4.3(a)(iv))",
+    "tie_rule": "identical times: the driver who set the time first ranks ahead (the rule of the 2024 and 2026 regulations; this season's article was not checked)",
     "classification_source": "FastF1 results (agree with the FIA document)",
     "fia_note": "FIA Doc 40, Final Qualifying Classification, published 05 April 2025 18:35 (local); SHA-256 8e1ab2a6a44d",
     "fia_status": "agree",
@@ -97,7 +97,7 @@
       "circuit_short_name": "Suzuka",
       "location": "Suzuka"
     },
-    "runtime_s": 255.2
+    "runtime_s": 517.5
   },
   "battles": [
     {
@@ -274,6 +274,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",
@@ -309,12 +310,17 @@
       "battle_id": "2025-Japanese Grand Prix-Q:B",
       "title": "Q3 advancement boundary",
       "segment": "Q2",
-      "status": "limited",
+      "status": "complete",
       "reasons": [
         {
-          "code": "segment_interrupted",
-          "severity": "limited",
-          "message": "Q2 was red-flagged and restarted 1 time(s); the two deciding laps may have been run in different track conditions"
+          "code": "red_flag_context",
+          "severity": "note",
+          "message": "Q2 red flag 1 at 06:31:34 UTC, restarted 06:39:00 UTC; ALB's deciding lap 8 was completed before the red flag; GAS's deciding lap 11 was completed after the restart"
+        },
+        {
+          "code": "red_flag_interrupted_attempt",
+          "severity": "note",
+          "message": "ALB was on lap 9 when the red flag was shown and started 5 lap(s) after the restart. The official result stands on the laps completed; no claim is made about what an interrupted lap would have achieved"
         },
         {
           "code": "zone_times_unresolved",
@@ -479,7 +485,9 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
+        "context_timeline",
         "corner_markers",
         "corner_summary",
         "corners",
@@ -681,6 +689,7 @@
       "tables": [
         "calibration_laps",
         "checkpoints",
+        "conditions",
         "consistency",
         "corner_markers",
         "corner_summary",

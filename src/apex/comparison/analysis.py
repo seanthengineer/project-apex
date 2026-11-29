@@ -476,7 +476,8 @@ def lap_quality(raw: dict, used: dict, masks: dict, selected: dict) -> pd.DataFr
     return pd.DataFrame(rows)
 
 
-def flag_exposure(pa, circuit, rc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame]:
+def flag_exposure(pa, circuit, rc: pd.DataFrame, *, split_wrapped: bool = True
+                  ) -> tuple[pd.DataFrame, pd.DataFrame]:
     """Local yellow-flag exposure of both laps (M04 rule; race-control sector messages)."""
     intervals = sector_flag_intervals(rc)
     spans = marshal_sector_spans(circuit.marshal_sectors, circuit.length, widen=True)
@@ -488,9 +489,22 @@ def flag_exposure(pa, circuit, rc: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataF
                                   flag_intervals_near_laps=int(len(near)))]), near
     if not len(near):
         return pd.DataFrame([dict(status="no sector flags during either lap")]), near
-    exp = pd.concat([exposure_table(pa.tracks[r][PRIMARY_METHOD], spans, near, circuit.length,
-                                    driver=pa.labels[r]) for r in ("A", "B")],
-                    ignore_index=True)
+    parts = [spans]
+    if split_wrapped:
+        # a span across the finish line is passed twice per lap (lap end and lap start);
+        # M04 checked only the first passage found (Codex final check)
+        L = circuit.length
+        wrap = spans[(spans.end_m > L) | (spans.start_m < 0)]
+        first = spans.copy()
+        first.loc[first.end_m > L, "end_m"] = L
+        first.loc[first.start_m < 0, "start_m"] = 0.0
+        second = wrap.assign(start_m=np.where(wrap.end_m > L, 0.0, L + wrap.start_m),
+                             end_m=np.where(wrap.end_m > L, wrap.end_m - L, L))
+        parts = [first, second] if len(wrap) else [first]
+    exp = pd.concat([exposure_table(pa.tracks[r][PRIMARY_METHOD], sp,
+                                    near[near.sector.isin(sp.number)], circuit.length,
+                                    driver=pa.labels[r])
+                     for sp in parts if len(sp) for r in ("A", "B")], ignore_index=True)
     return exp, near
 
 
@@ -631,7 +645,7 @@ def analyse_battle(lap_a: LapTelemetry, lap_b: LapTelemetry, circuit, zones, *, 
                                phase_support=reference_check.get("phase_support"))
     ds, profiles = downstream_tables(pa, zones, gaps,
                                      phase_support=reference_check.get("phase_support"))
-    exp, near = flag_exposure(pa, circuit, race_control)
+    exp, near = flag_exposure(pa, circuit, race_control, split_wrapped=not legacy)
     cons = consistency_report(pa, zones, circuit.length)
     cov = coverage_table(pa, circuit.length)
     cons = mark_unevaluable(cons, cov)

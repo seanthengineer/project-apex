@@ -111,6 +111,32 @@ def test_parser_refuses_what_it_cannot_read(bad):
         parse_classification(bad)
 
 
+def test_hand_transcription_without_status_columns_verifies_like_a_parsed_sheet(tmp_path):
+    """Image-only sheets (Zandvoort 2023, Hockenheim 2019) are transcribed by hand without the
+    percentage and status columns; discovery failed on them with KeyError 'q1_status'."""
+    from apex.qualifying.fia_document import COLUMNS, read_transcription
+
+    parsed = parse_classification(SHEET)
+    manual = parsed.drop(columns=["driver_number_raw", "q1_pct", "q1_status", "q2_status",
+                                  "q3_status"])
+    manual["driver_number"] = manual.driver_number.replace({"11": "011", "22": "22.0"})
+    path = tmp_path / "x.manual.csv"
+    manual.to_csv(path, index=False)
+    t = read_transcription(path)
+    assert list(t.columns) == COLUMNS
+    assert t.driver_number.tolist()[:2] == ["11", "22"]
+    assert t.driver_number_raw.tolist()[:2] == ["011", "22.0"]
+    assert t.classified.tolist() == [True] * 6 + [False]
+    fia = fia_classification(t, _provider(), gmt_offset=GMT, session_start_utc=START)
+    res = verify(_provider(), t, fia, FMT, NAMES, SRC)
+    assert res.status == "agree"
+    # a parsed sheet reads back unchanged
+    parsed.to_csv(tmp_path / "y.parsed.csv", index=False)
+    back = read_transcription(tmp_path / "y.parsed.csv")
+    assert back.driver_number.tolist() == parsed.driver_number.tolist()
+    assert back.q2_laps.tolist()[:4] == parsed.q2_laps.tolist()[:4]
+
+
 # ------------------------------------------------------------------- FIA classification
 def test_unclassified_driver_is_placed_last_with_its_fia_status():
     _, fia = _run()
@@ -198,11 +224,14 @@ def test_unverified_session_is_limited():
 # ------------------------------------------------------------------- committed registry
 def test_registry_records_every_m07_session_with_a_document_identity():
     reg = load_registry()
-    assert len(reg) == 13 and len(set(reg)) == 13
+    assert len(reg) == 20 and len(set(reg)) == 20       # 13 original + 7 prospective
     for (year, _event), s in reg.items():
         assert len(s.sha256) == 64 and s.url.startswith("https://www.fia.com/")
         assert s.title == "Final Qualifying Classification" and int(s.document) > 0
-        assert str(year) in s.url and s.transcription.endswith(".parsed.csv")
+        assert str(year) in s.url
+        # parsed from the text layer, or hand-transcribed where the sheet has none
+        assert s.transcription.endswith((".parsed.csv", ".manual.csv"))
+        assert ("manual transcription" in s.extraction) == s.transcription.endswith(".manual.csv")
     # the M03 Baku document is the same file M03 fingerprinted on 12 Nov 2026
     assert reg[(2026, "Azerbaijan Grand Prix")].sha256 == (
         "48d1249cf27670429c9d71ff31b31f189f436ed04507dadb9940efbc6496b2a8")
@@ -225,3 +254,20 @@ def test_parsed_baku_sheet_equals_the_independent_m03_transcription():
             "q2_set_local", "q3", "q3_laps", "q3_set_local"]
     p = p[cols].apply(lambda c: c.str.replace(r"\.0$", "", regex=True))
     assert (m[cols].reset_index(drop=True) == p.reset_index(drop=True)).all().all()
+
+
+def test_a_parsed_sheet_reads_back_unchanged_cell_by_cell():
+    """Codex closure check: read_transcription turned the parser's empty section ('') into None.
+    Every cell must read back as written; missing values (NaN or None) compare as missing."""
+    import io
+
+    from apex.qualifying.fia_document import read_transcription
+
+    parsed = parse_classification(SHEET)
+    back = read_transcription(io.StringIO(parsed.to_csv(index=False)))
+    assert list(back.columns) == list(parsed.columns)
+    for c in parsed.columns:
+        a = [None if pd.isna(v) else str(v) for v in parsed[c]]
+        b = [None if pd.isna(v) else str(v) for v in back[c]]
+        assert a == b, c
+    assert back.section.tolist()[:6] == [""] * 6
