@@ -10,9 +10,9 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 | **M04** | What differs at entry, minimum speed, exit and the following straight? | Shared-reference corner atlas and telemetry comparisons | [Two-driver corner atlas](../research/m04/README.md) |
 | **M05** | Which differences persist across repeated qualifying laps? | Repeatability, cleaning checks, downstream profiles and counterexamples | [Corner dynamics and repeatability](../research/m05/README.md) |
 | **M06** | How reliable are timing and registration estimates across circuits? | Cross-circuit scoring, sensitivity tests and unresolved timing limits | [Registration accuracy](../research/m06/README.md) |
-| **M07** | Can one backend combine official battles with full corner analysis across seasons? | Qualifying comparison API, official-source verification and structured reports | [Integrated backend research](../research/README.md) |
+| **M07** | Can one backend combine official battles with full corner analysis across seasons? | Verified multi-season comparison backend, FIA checks, figures and explicit 87.8% acceptance result against a 90% target | [Integrated backend research](../research/m07/README.md) |
 
-M07's documentation is maintained on its separate implementation branch until the research and integration review is complete. I do not treat planned or unverified analytical capabilities as established findings.
+**M07 closure:** I completed and verified the software and engineering milestone. Across 20 development qualifying sessions, the final assessment marked **36 of 41 eligible battles complete (87.8%)**, below the **90% research acceptance target**. I retain the original **16/22 (72.7%)** frozen result, the same-session retrospective **21/22 (95.5%)** comparison, and the seven-session prospective **15/19 (78.9%)** result. These are different assessment contexts, not proof of a controlled gain in telemetry accuracy. The [M07 chapter](../research/m07/README.md) records limitations and the unmet benchmark.
 
 ## How the chapters connect
 
