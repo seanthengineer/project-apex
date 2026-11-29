@@ -18,6 +18,12 @@ I evaluated the backend on 20 development sessions from 2019 to 2026, 60 battles
 
 No corner-level time difference is resolved. The backend reports observations about single laps, not validated time allocations.
 
+## Milestone closure
+
+**Disposition: closed as a completed software and engineering milestone; research acceptance target not achieved.** I verified the integrated backend through automated tests, source-document checks, reproducibility comparisons and independent code review. The final prespecified decision figure is **36 of 41 eligible battles complete (87.8 %)** across 20 development sessions, below the **90 %** threshold. I therefore do **not** claim that M07 passed its research acceptance criterion or underwent independent data validation.
+
+The originally frozen **16/22 (72.7 %)** result remains preserved. Under Amendment A1 the same 13 sessions yield **21/22 (95.5 %)** retrospectively, and the seven sessions first assessed after the amendment yield **15/19 (78.9 %)**. The combined **87.8 %** is a decision result, not evidence of a controlled 15.1-point gain in software accuracy. I close this bounded investigation with its negative acceptance result visible, rather than changing the benchmark or screening rules after observing the data. Reference robustness at Hockenheim, ambiguous deletion evidence and wet-reference support remain documented research limitations for separate, prospectively tested work.
+
 ## The engineering problem
 
 A qualifying battle is decided by one lap per driver. Comparing those laps fairly needs three things to be right at once:
