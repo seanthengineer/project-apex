@@ -147,3 +147,22 @@ The original freeze record (`protocol-v2.sha256`) is kept unchanged. The current
   - for the reserve, records only.
 - **Target diagnostics** (`src/apex/integrity/target.py`, `scripts/m08a_target_laps.py`). New fields `assessed` (all four label-free statistics defined) and `truth_complete` (truth defined at both lines). The flag definitions and thresholds of §5 are unchanged. The study can run one session and attach the staged runner's scores.
 - **R0 analysis** (`scripts/m08a_r0_supplement.py`). The decomposition now uses common complete cases, with the per-lap interaction and its RMS.
+
+### Amendment V2-A3 (1 December 2026, after the closure review; no definition, threshold or decision rule changed)
+
+The record of protocol-v2-A2.sha256 is kept; current hashes are in [`protocol-v2-A3.sha256`](protocol-v2-A3.sha256).
+- **Outcome of §1, item 2.** The re-evaluation on the reserve did not take place: the single authorised acquisition failed (see the [ledger](dataset-ledger.md)). R1 is NOT EVALUABLE.
+- **Scope of the firewall statements (§2, §4.1).** `assert_access` runs on event metadata before every guarded session-data load. The target-lap study also checks the protected circuits before it reuses a local lap store.
+- **Reserve data.** No timing, lap, car, position or race-control data of the reserve exists. Its jolpica classification fallback is cached.
+- **R1 enforcement, as implemented** (`scripts/m08a_reserve_analyse.py`). `evaluate_reserve` itself checks:
+  - the frozen tag and the ledger's acquisition record;
+  - a well-formed completion record with a run id and the hash of the scores, gates, manifest and cohort file, read once and scored from the same bytes;
+  - gates recorded as `true` in both the gate file and the manifest;
+  - unique keys and every method on every scored lap;
+  - the scored laps equal to the cohort file's cohort keys;
+  - a cohort size that agrees across the manifest, the record and the scores.
+
+  Anything else gives NOT EVALUABLE. The runner removes any stale completion record before a run and writes the new one atomically. Concurrent runs of the same session are not supported.
+- **Seeding.** The R0 wrappers seed only fold files with a matching verification record, judged on the staged bytes. M06's record-less caches are no longer seeded; the frozen builder rebuilds them.
+- **Target-lap counts.** Only assessed laps with a complete truth enter the confusion counts; the rest are reported as unassessed. All 3,736 current laps are both.
+- **Reserve R0.** Consistent-mode results are withheld unless the identity control is exact.

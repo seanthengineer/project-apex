@@ -114,11 +114,16 @@ def _os_unlock(fd: int):
 
 @contextmanager
 def _locked(final_dir: Path, timeout_s: float = 120.0):
-    """Serialise publication and seeding per destination folder: a per-folder thread lock
-    inside the process, and an OS byte-range lock on a persistent `.foldcache.lock` file
-    across processes. The lock file is never deleted; the OS lock dies with its holder.
-    Contention is retried until timeout_s (TimeoutError); a failure to open the lock file
-    (for example access denied) is raised at once, never mistaken for contention."""
+    """Serialise publication and verified seeding per destination folder: a per-folder
+    thread lock inside the process, and an OS byte-range lock on a persistent
+    `.foldcache.lock` file across processes. The lock file is never deleted; the OS lock
+    dies with its holder. Contention is retried until timeout_s (TimeoutError); a failure
+    to open the lock file (for example access denied) is raised at once.
+
+    Process model (review cycle 3, item 24): the lock is not re-entrant (a nested
+    acquisition of the same folder times out), and the CLI runners do not fork while
+    holding it; a child that inherits the descriptor could otherwise keep a POSIX flock
+    alive after its parent exits."""
     final_dir.mkdir(parents=True, exist_ok=True)
     lock = final_dir / ".foldcache.lock"
     key = str(lock.resolve())
@@ -130,8 +135,8 @@ def _locked(final_dir: Path, timeout_s: float = 120.0):
     try:
         fd = os.open(lock, os.O_CREAT | os.O_RDWR)
         try:
-            if os.fstat(fd).st_size == 0:
-                os.write(fd, b"\0")
+            # nothing is written before the lock is held: byte-range locks may lie beyond
+            # the end of the file (review cycle 3, item 24)
             while not _try_os_lock(fd):
                 if time.monotonic() - t0 > timeout_s:
                     raise TimeoutError(f"fold-cache lock held too long: {lock}")

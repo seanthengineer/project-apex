@@ -73,7 +73,7 @@ def text_rows(p: Path) -> dict:
 EXPECTED_ROWS = 160          # the 80 cohort laps of Sochi 2020 Q x {K0, D}
 
 
-def paired(a: Path, b: Path):
+def paired(a: Path, b: Path, cohort: set | None = None):
     """Outer-joined keyed tables; refuses duplicate keys, unequal key sets or an incomplete
     roster (review cycle 1, finding 2), so a partial comparison cannot be certified."""
     x, y = read(a), read(b)
@@ -88,13 +88,35 @@ def paired(a: Path, b: Path):
     if (j._merge != "both").any() or len(j) != EXPECTED_ROWS:
         raise SystemExit(f"key sets differ or roster incomplete: {len(j)} rows, "
                          f"{int((j._merge != 'both').sum())} unmatched")
+    if cohort is not None:
+        scored = {(str(d), int(n)) for d, n in j[["driver", "lap_number"]]
+                  .drop_duplicates().itertuples(index=False)}
+        bad = cohort_problems(scored, cohort)
+        if bad:
+            raise SystemExit(f"compared laps are not the M06 scored cohort: {bad}")
     return j
 
 
-def boundary(a: Path, b: Path) -> dict:
+def cohort_problems(scored: set, cohort: set) -> list[str]:
+    """Review cycle 3, item 2: the compared laps must be exactly the original M06 scored
+    cohort, not merely 80 keys that agree with each other."""
+    out = []
+    if scored != cohort:
+        out.append(f"{len(scored - cohort)} compared laps outside the cohort, "
+                   f"{len(cohort - scored)} cohort laps missing")
+    return out
+
+
+def cohort_keys() -> set:
+    c = pd.read_csv(ORIG / "cohort.csv")
+    c = c[c["cohort"].astype(str) == "True"]
+    return {(str(d), int(n)) for d, n in c[["driver", "lap_number"]].itertuples(index=False)}
+
+
+def boundary(a: Path, b: Path, cohort: set | None = None) -> dict:
     ta, tb = text_rows(a), text_rows(b)
     same_text = sum(ta[k] == tb.get(k) for k in ta)
-    j = paired(a, b)
+    j = paired(a, b, cohort)
     va = j[[c + "_a" for c in COLS]].to_numpy(float).ravel()
     vb = j[[c + "_b" for c in COLS]].to_numpy(float).ravel()
     rep = equivalence(va, vb, atol=0.0)
@@ -133,12 +155,12 @@ def main() -> int:
     OUT.mkdir(parents=True, exist_ok=True)
     res = {}
     res["computation_m08_runner_vs_m06_original"] = boundary(M08DRY / "scores.csv",
-                                                             ORIG / "scores.csv")
+                                                             ORIG / "scores.csv", cohort_keys())
     res["computation_m08a_staged_vs_m06_original"] = boundary(M08ADRY / "scores.csv",
-                                                              ORIG / "scores.csv")
+                                                              ORIG / "scores.csv", cohort_keys())
     tmax = t_max_s()
     atol = forward_error_bound_ms(tmax, 4)
-    j = paired(PUB, ORIG / "scores.csv")
+    j = paired(PUB, ORIG / "scores.csv", cohort_keys())
     va = j[[c + "_a" for c in COLS]].to_numpy(float).ravel()
     vb = j[[c + "_b" for c in COLS]].to_numpy(float).ravel()
     rep = equivalence(va, vb, atol=atol)

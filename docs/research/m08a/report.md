@@ -3,7 +3,7 @@
 **Amendment to M08, 1 December 2026. Branch `feat/m08a-evidence-governance`, from the M08 head `d180815`.**
 
 M08A is an additive amendment:
-- **History kept.** Every M08 result, protocol, threshold and verdict keeps its original definition. The only historical text changed is the corrected count of review rounds in the M08 report (§12).
+- **History kept.** Every M08 result, protocol, threshold and verdict keeps its original definition. The only historical text changed is the review-count wording in the M08 report and its chapter, with a dated erratum appended to the report (§12).
 - **New criteria are prospective.** They are versioned:
   - the [evidence governance specification v1.0](../../../engineering/evidence-governance.md);
   - the [prospective evaluation specification v2.0](protocol-v2.md), frozen before the reserve request.
@@ -55,7 +55,7 @@ M08 reported that its prospective runner reproduced M06's published Sochi 2020 s
 | M08A staged runner against the same | 480 of 480 bitwise identical |
 | M06 **published** copy against the original | 104 of 480 values differ, by at most 2.8 × 10⁻¹⁴ ms (up to 15 ULP on values near zero); no nonfinite mismatch |
 | Replay of M06's publication step (**the root cause**) | `scripts/m06_publish_results.sh` line 36 reads the original with pandas' default (fast, not correctly rounded) float parser and writes it again. Replaying it reproduces the published file line for line (801 lines) |
-| Materiality bound (supplementary) | the published-to-original differences lie far below 1000 × 4 × u × T_max = 2.3 × 10⁻⁹ ms (u = 2⁻⁵³; T_max = 5,185.9 s, the largest operand among the official event times and predicted crossings). The bound concerns arithmetic roundoff; it shows the difference is immaterial, while the replay above is what explains it |
+| Materiality bound (supplementary) | the published-to-original differences lie far below 1000 × 4 × u × T_max = 2.3 × 10⁻⁹ ms (u = 2⁻⁵³; T_max = 5,185.9 s, the largest operand among the official event times and predicted crossings). The bound concerns arithmetic roundoff; the observed discrepancy was at most 2.8 × 10⁻¹⁴ ms, and the replay above is what explains it |
 | Recomputation | e_dur equals e_s2 − e_s1 exactly on all 160 rows |
 | Fold rebuild in a fresh process | 1 of 23,340 reference points differs, by 7.1 × 10⁻¹⁵ m (1 ULP), with no effect on any score |
 
@@ -97,7 +97,7 @@ The M08 completion-record guard skipped folders holding a stale `fold_checks.jso
 **Remedy, at the namespace boundary; the frozen code is unchanged.** `apex.integrity.foldcache` with `scripts/m08a_prospective.py`, and `scripts/m08a_r0_common.py` behind both R0 wrappers (`m08a_r0_reserve.py`, `m08a_r0_rerun.py`):
 - the frozen preparation writes only into a process-unique staging folder that no consumer reads;
 - the staging folder is seeded only with fold files carrying a matching SHA-256 verification record or, for legacy M06 caches without records, passing the frozen M06 consistency rule on load;
-- publication and seeding hold a per-folder lock: a thread lock within a process, and across processes an operating-system byte-range lock on a persistent lock file, which the system releases if its holder dies. Concurrent publishers cannot pair one payload with another's record. A failed replace removes its temporary file and leaves at most a payload that fails its hash check (read as unverified);
+- publication and verified seeding (`seed_verified`) hold a per-folder lock; checked seeding (`seed_checked`) copies without the lock and judges only its private copy: a thread lock within a process, and across processes an operating-system byte-range lock on a persistent lock file, which the system releases if its holder dies. Concurrent publishers cannot pair one payload with another's record. A failed replace removes its temporary file and leaves at most a payload that fails its hash check (read as unverified);
 - seeding judges the staged bytes, not the source path;
 - diagnostic folds go only to `diagnostic/*.unchecked.pkl`;
 - the output folder is named from the preparation's own session tag;
@@ -106,9 +106,7 @@ The M08 completion-record guard skipped folders holding a stale `fold_checks.jso
 **A bypass found by the review, then narrowed.** The frozen R0 runner copies fold files from its M06 source folder into its `--std-root` without checking them. The first version of the M08A wrappers seeded a verified folder and then let that copy run. The wrappers now:
 - refuse a caller-supplied `--std-root`;
 - point the runner's copy at an empty folder created inside each run's private stage;
-- judge the staged bytes the frozen loader will read: a matching verification record, or, for M06's own record-less caches, a complete fold payload that passes the frozen consistency rule.
-
-For the reserve, only recorded files are accepted. The frozen copy loop itself still exists inside the frozen runner; the wrappers make it find nothing.
+- judge the staged bytes the frozen loader will read, and keep a file only if they match a verification record. M06's own caches carry no record, so they are not seeded, and the frozen builder rebuilds those folds. The frozen copy loop itself still exists inside the frozen runner; the wrappers make it find nothing.
 
 The 12 development re-runs (§7.2) were made before these fixes, from a shared standard-fold root. Their standard folds came from M06's own runs, which never used the A1 patch, and every surviving one passes the frozen check in the audit below.
 
@@ -222,7 +220,7 @@ On 2,433 scored development and prospective laps, K0's error at each withheld li
 
 This holds on laps whose displacement is below the 50 m truth threshold.
 
-**What this does and does not show.** The two quantities share their inputs: the official line time and the position feed. For a crossing that K0 locates from position, converting the position at the official time into time by dividing by speed approximates the very discrepancy K0 is scored on. This is therefore a **consistency check on shared inputs**, not independent evidence. It is consistent with most of K0's per-line error being a disagreement between the position stream and the official timing at the line. It does not identify which record is displaced, and it does not explain the ~40 ms term (registered as an untested, prohibited causal claim).
+**What this does and does not show.** The two quantities share their inputs: the official line time and the position feed. For a crossing that K0 locates from position, converting the position at the official time into time by dividing by speed approximates the very discrepancy K0 is scored on. This is therefore a **consistency check on shared inputs**, not independent evidence. The association is strong (r ≈ 0.92), and the residual RMS is about 29 ms against an error RMS of about 63 ms. It does not identify which record is displaced, and it does not explain the ~40 ms term (registered as an untested, prohibited causal claim).
 
 [![Line displacement against K0 error](figures/m08a_01_line_displacement.png)](figures/m08a_01_line_displacement.png)
 
@@ -438,7 +436,7 @@ The amendment adds regression tests for its findings (`tests/evidence/test_evide
 | 5, 18 | the frozen copy loop could still find files; seeding checked the source path, not the staged bytes; legacy check too weak | the copy source is an empty folder inside the private stage; the staged bytes are judged; records required for the reserve; the legacy check needs a complete payload |
 | 6, 19 | a killed process could wedge the lock; contention and access denial were conflated | an operating-system lock that dies with its holder; access errors raised, contention retried to a timeout; process-kill, timeout and payload-without-record cases tested |
 | 7 | an unreadable file could abort the audit | read failures recorded and counted |
-| 8 | late-write checks identified laps by row position | keyed lap numbers compared; the lost value is shown not to be reassigned |
+| 8 | late-write checks identified laps by row position | keyed lap numbers compared; the lost S2 time is shown not to be reassigned to another lap's `Sector2Time` |
 | 9 | wrong unit for the K0 movement threshold | 0.001 ms; 213 of 1,742 laps |
 | 10 | interaction described loosely | slopes and the per-lap residual RMS (0.14 and 0.46 ms) |
 | 11 | unavailable diagnostics could read as clean | `assessed` and `truth_complete` fields |
@@ -448,20 +446,45 @@ The amendment adds regression tests for its findings (`tests/evidence/test_evide
 | 20 | overlapping preparations could mix their status | serialised in-process; the patch is never left installed |
 | 12, 15, 17, 23 | public wording beyond the measurement; internal process narration | wording scoped to what was run and observed |
 
+**Round 3 (closure check): closure not confirmed.** The reviewer confirmed:
+- the historical record, unchanged;
+- the G2 and G4 comparisons, the D decompositions, all 41 callout decisions and the 46-file manifest;
+- that the open limitations are correctly disclosed: the legacy M08 cache window, unrecorded historical fold reads, unmeasured provider error frequency, open parser routes, COTA's missing R0 run, the single-circuit concentration of the target proxy, TL-1 and R1.
+
+Its R0 verdict was **NOT RESOLVED** for K0, D, K0-LO and D-LO. It found that the software could still accept a mixed or inconsistent reserve run, seed a legacy fold with an incomplete roster, and export a callout without its availability time, and it listed public sentences that still overstated the code.
+
+**Corrections after the closure review (not re-reviewed; at most three review rounds are used).** All were made with regression tests first (`tests/integrity/test_m08a_review3.py`):
+
+| Item | Change |
+|---|---|
+| 24 | no write before the lock; process model documented (not re-entrant, no forking while held); a live holder in another process is tested |
+| 25 | the reserve evaluator reads each bound file once and scores the same bytes; it checks the tag, the ledger acquisition, a well-formed record with a run id, typed and agreeing gates, the cohort file's keys and the cohort size; the runner removes a stale record and writes the new one atomically |
+| 18, 5 | legacy fold seeding removed: only recorded files are seeded; the real frozen copy loop is exercised and finds nothing |
+| 26 | canonical tags matched in full; strict boolean `unscoped`, exclusive of a roster; unique entries; a published registry with scoped claims requires its catalogue |
+| 27 | blank claim id and non-finite availability refused at decision time; quantities in words refused on the qualitative path; safe rounding; the availability time is exported |
+| 28 | unassessed or truth-incomplete laps are counted separately, never as true negatives; duplicate score keys refused; single sessions other than the reserve are not labelled reserve; reserve R0 withheld without an exact identity control |
+| 29 | the protected-circuit check runs before any local lap store is reused |
+| 2 | the G2 comparison is bound to the original M06 cohort keys |
+| 30 | the quoted sentences corrected; figure legends use the proxy wording |
+
+**Final closure status: NOT CONFIRMED** by the independent review. The corrections above answer its findings, but no reviewer has examined them.
+
 ## 13. Verification
 
 | Check | Result |
 |---|---|
-| Local test suite (Windows 11, Python 3.13.17, FastF1 3.9.2, with the local cache) | 714 passed, 0 failed |
+| Local test suite (Windows 11, Python 3.13.17, FastF1 3.9.2, with the local cache), at the tree of the closure-correction commit | 729 passed, 0 failed |
+| Ruff at the same tree | all checks passed |
+| GitHub CI, commit `27dd4fd` (run 46718596196) | success: lint clean, 704 passed, 10 skipped |
 | Ruff (`python -m ruff check .`) | all checks passed |
 | GitHub CI, commit `3715525` (run 46707522369) | success: lint clean, 641 passed, 10 skipped (cache-dependent) |
 | GitHub CI, commit `f715aef` (run 46713263927) | success: lint clean, 671 passed, 10 skipped |
 | Filesystem behaviour on Windows | the fold-cache tests run on the real Windows filesystem locally: concurrent publishers, a killed lock holder (subprocess), replace failures, the staged runner |
-| Frozen code | every frozen M06 and M08 method file still matches its hash in `docs/research/m08/protocol.sha256` |
+| Frozen code | every frozen M06 and M08 method file still matches its hash in `docs/research/m08/protocol.sha256`, except the four M08 runner and analysis scripts amended under A1–A3, which are unchanged since `d180815` |
 | Protected sessions | no Monza, Hungaroring, Spa, Monaco or Interlagos data in the cache or the HTTP cache; `session_role` still returns "validation" for Monza 2025 Q |
 | Reproducibility | G2 and G4 supplementary checks (§3); the analyses reproduce their published tables from the scratch outputs |
 
-The CI result for the final commit is recorded in the commit that follows it.
+The final commit's own suite, lint and CI results are listed below the review record (§12).
 
 ## 14. Reproduction
 

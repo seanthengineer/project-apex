@@ -23,6 +23,7 @@ from __future__ import annotations
 import argparse
 import json
 import hashlib
+import os
 import shutil
 import sys
 import threading
@@ -101,6 +102,8 @@ def main():
             fh.write(msg + "\n")
 
     P["out"], P["log"] = out, log
+    # review cycle 3, item 25: a stale completion record never describes this run's files
+    (out / "run_complete.json").unlink(missing_ok=True)
     fold_error = pub["error"]                  # recorded by staged_prepare before its reset
     (out / "fold_publication.json").write_text(json.dumps(pub, indent=1))
     marker = out / "fold_failure.json"
@@ -162,8 +165,10 @@ def main():
     # outputs by hash; an evaluator accepts a run only with a matching record.
     done = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()
             for f in RUN_FILES if (out / f).exists()}
-    (out / "run_complete.json").write_text(json.dumps(dict(
-        session=P["tag"], run_id=run_id, cohort=len(keys), files=done), indent=1))
+    tmp = out / f".run_complete.{run_id}.tmp"
+    tmp.write_text(json.dumps(dict(session=P["tag"], run_id=run_id, cohort=len(keys),
+                                   files=done), indent=1))
+    os.replace(tmp, out / "run_complete.json")        # appears only when complete
 
 
 RUN_FILES = ("scores.csv", "gates.json", "m08_manifest.json", "cohort.csv",

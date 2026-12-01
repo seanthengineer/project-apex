@@ -67,11 +67,11 @@ def fig_line_displacement(d: pd.DataFrame):
             disp = ok & sub.truth_displaced
             clean = ok & ~sub.truth_displaced
             ax.scatter(x[clean], y[clean], s=6, alpha=0.35, color=K0 if "scr" not in col
-                       else "#56B4E9", label=f"{lab}: position clean at the line",
+                       else "#56B4E9", label=f"{lab}: position within 50 m of the line (proxy)",
                        edgecolors="none")
             if disp.any():
                 ax.scatter(x[disp], y[disp], s=22, marker="x", color=D,
-                           label="position displaced > 50 m at the line (COTA 2018)")
+                           label="more than 50 m from the official line (proxy; COTA 2018)")
         lim = 8000
         ax.plot([-lim, lim], [-lim, lim], color="#333333", lw=0.8, ls="--",
                 label="error = predicted from the displacement")
@@ -108,9 +108,9 @@ def fig_cota(d: pd.DataFrame):
     y = np.abs(c["K0-scr_e_dur"].to_numpy())
     disp = c.truth_displaced.to_numpy()
     flag = c.flagged.to_numpy()
-    ax.bar(xi[~disp], y[~disp], color=K0, width=0.8, label="own position clean at S1/S2")
+    ax.bar(xi[~disp], y[~disp], color=K0, width=0.8, label="position at S1/S2 within the 50 m proxy")
     ax.bar(xi[disp], y[disp], color=D, width=0.8,
-           label="own position displaced > 50 m at S1 or S2")
+           label="position more than 50 m from the official line at S1 or S2 (proxy)")
     ax.scatter(xi[flag], y[flag] * 1.25 + 3, marker="v", s=12, color="#333333",
                label="label-free target-lap flag (anchor, kinematic, consensus or lag)")
     ax.set_yscale("log")
@@ -119,7 +119,7 @@ def fig_cota(d: pd.DataFrame):
     rms_c = float(np.sqrt(np.mean(c.loc[~c.truth_displaced, "K0-scr_e_dur"] ** 2)))
     rms_d = float(np.sqrt(np.mean(c.loc[c.truth_displaced, "K0-scr_e_dur"] ** 2)))
     ax.set_title(f"COTA 2018 after reference repair: RMS {rms_c:.0f} ms on {int((~disp).sum())}"
-                 f" clean laps, {rms_d:,.0f} ms on {int(disp.sum())} displaced laps")
+                 f" laps within the proxy, {rms_d:,.0f} ms on {int(disp.sum())} beyond it")
     ax.legend(fontsize=7, loc="upper left", frameon=False)
     explain(fig, "Real telemetry · COTA 2018, previously exposed M08 prospective session · "
             "post-hoc diagnostic",

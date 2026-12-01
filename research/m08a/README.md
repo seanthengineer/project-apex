@@ -21,7 +21,7 @@ Treating a milestone as simply "accepted" or "not accepted" hides what that reco
 
 ## What the evidence shows
 
-- **The regression gaps were bookkeeping, not science.**
+- **On the sessions re-run, the regression gaps were serialization and run metadata.**
   - On Sochi 2020 qualifying, the M08 and M08A runners reproduced all 480 original start/finish scores for K0 and D bit for bit. The 3 × 10⁻¹⁴ ms difference arose when M06's results were copied for publication.
   - The offline default runs with `--no-figures` reproduced the M07 backend's scientific payload and schema on Hockenheim 2019 Q and Suzuka 2025 Q with the screen disabled. Runtime, generation timestamp, commit and the session-record hash differed.
   - Both gates keep their original FAIL-as-written verdicts.
@@ -31,7 +31,7 @@ Treating a milestone as simply "accepted" or "not accepted" hides what that reco
   - They are recorded as metadata. They are not yet an exclusion rule.
 - **The position feed and the official timing disagree at the line.** Where the position stream puts the car at the official line time tracks K0's error at that line (r ≈ 0.92). Both share their inputs, so this is a consistency check, not independent evidence, and which record is displaced is not known.
 - **Timing labels reach method D far more than K0.**
-  - When provider label errors are simulated, FastF1 re-derives lap boundaries. K0's target-lap prediction moves by at most 0.21 ms; D's follows the boundaries. At Portimão and Paul Ricard, D shifts by tens of milliseconds whatever the sign of the error, and pooling over circuits hides this.
+  - When provider label errors are simulated, FastF1 re-derives lap boundaries. K0's target-lap prediction moves by at most 0.21 ms; D's follows the boundaries. At Portimão and Paul Ricard, D's mean target-only change had the same sign at every tested error level (±20, ±50, ±150 ms), by tens of milliseconds; opposing circuit responses attenuate a pooled linear slope.
   - New executed tests show labels can also move through S3 values and repeated messages.
   - The question R0 remains **NOT RESOLVED**.
 - **The reserve re-evaluation could not run.** FastF1 failed to load the reserve without signing in, and a later unauthenticated request to a previously acquired session endpoint returned HTTP 401. No credentials were used. The check is **NOT EVALUABLE** and remains outstanding.
