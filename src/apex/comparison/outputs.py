@@ -191,7 +191,8 @@ def write_outputs(result, disc, store, heldout, *, battle_laps: pd.DataFrame):
         "command": ("python -m apex.comparison --year {} --event \"{}\" --battle {}{}{}".format(
             req.year, result.session.get("event", req.event), req.battle,
             "" if req.offline else " --online", " --legacy-m04" if req.legacy_m04 else "")
-            + (" --timing-check" if req.timing_check else "")),
+            + (" --timing-check" if req.timing_check else "")
+            + (" --position-screen" if req.position_screen else "")),
         "request": result.to_dict()["request"], "status": result.status,
         "git": git_state(), "versions": versions(),
         "inputs": {"fastf1_cache": cache_inputs(cache_dir, req.year,

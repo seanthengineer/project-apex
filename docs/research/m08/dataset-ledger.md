@@ -40,11 +40,17 @@ The authorisation is the owner's M08 assignment: "Routine downloads of eligible 
 
 | # | Session | Firewall role | Purpose | Acquisition | Outcome |
 |---|---|---|---|---|---|
-| 1 | 2018 United States GP Q (COTA) | development | prospective evaluation | pending | |
-| 2 | 2025 Qatar GP Q (Losail) | development | prospective evaluation | pending | |
-| 3 | 2022 Miami GP Q | development | prospective evaluation | pending | |
-| 4 | 2020 Eifel GP Q (Nürburgring) | development | prospective evaluation | pending | |
-| 5 | 2022 Emilia Romagna GP Q (Imola) | development | prospective evaluation | pending | |
-| 6 | 2021 Turkish GP Q (Istanbul) | development | prospective evaluation | pending | |
+| 1 | 2018 United States GP Q (COTA) | development | prospective evaluation | downloaded 30 Nov 2026 23:43 UTC (FastF1, online) | gates passed (97 cohort laps, 10 teams, dry); frozen M06 fold build raised `FoldError` (amendment A1) |
+| 2 | 2025 Qatar GP Q (Losail) | development | prospective evaluation | downloaded 30 Nov 2026 23:56 UTC | gates passed (147 laps, 10 teams, dry) |
+| 3 | 2022 Miami GP Q | development | prospective evaluation | downloaded 1 Dec 2026 00:19 UTC | gates passed (142 laps, 10 teams, dry) |
+| 4 | 2020 Eifel GP Q (Nürburgring) | development | prospective evaluation | downloaded 1 Dec 2026 00:40 UTC | gates passed (128 laps, 10 teams, dry) |
+| 5 | 2022 Emilia Romagna GP Q (Imola) | development | prospective evaluation | downloaded 1 Dec 2026 00:57 UTC | gates passed (134 laps, 10 teams); 16.9 % of timed laps on intermediate or wet tyres, below the frozen 20 % replacement threshold, so kept |
+| 6 | 2021 Turkish GP Q (Istanbul) | development | prospective evaluation | downloaded 1 Dec 2026 01:09 UTC | gates passed (140 laps, 10 teams, dry) |
 
 Replacements (protocol §4.1, rule 5) are added below, each with its reason, before the replacement is downloaded.
+
+**No replacement was needed.** All six selected sessions were acquired and passed the wet rule and M06's quality gates, so no reserve circuit was opened.
+
+**Prospective counterfactual runs (protocol §7.1 step 4).** The identity and consistent counterfactuals re-derived the five prospective sessions from their cached raw streams, with no new download. COTA 2018 was skipped because its frozen fold build fails (amendment A1), so it has no standard pipeline to counterfactualise.
+
+**Identity re-runs (amendment A3, 1 December 2026).** The identity control alone was re-run on nine development sessions (Sochi 2020, Portimão 2021, Paul Ricard 2022, Suzuka 2025, Jeddah 2025, Albert Park 2026, Baku 2026, Montréal 2026, Las Vegas 2026), from the cache, with no download.
