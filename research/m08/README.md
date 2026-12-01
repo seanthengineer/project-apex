@@ -168,7 +168,7 @@ On real sessions, a consistent label error moved the lap end on 42 to 83 % of la
 **Verdict: R0 is not resolved, for all four methods.** The frozen rule needs:
 - a complete source audit, and the second review found routes it had missed;
 - the same evidence on all six prospective sessions, and COTA 2018 could not be tested because its frozen pipeline fails;
-- an independent review that finds no untested route, and both reviews name several.
+- an independent review that finds no untested route, and all three review rounds named several.
 
 The pooled linear label pathway is bounded. R0 is not closed.
 

@@ -4,11 +4,13 @@ I use this section to explain how Project APEX works and how I test it. It conta
 
 | Document | Question answered |
 |---|---|
-| [Data acquisition](acquisition.md) | How I identify sources, preserve provenance and treat missing data |\n| [Architecture](architecture.md) | How the code connects classification, telemetry, alignment, corners and reports |
+| [Data acquisition](acquisition.md) | How I identify sources, preserve provenance and treat missing data |
+| [Architecture](architecture.md) | How the code connects classification, telemetry, alignment, corners and reports |
 | [Methodology](methodology.md) | How I define and compute each measurement |
 | [Testing](testing.md) | Which behavior the automated tests establish |
 | [Reproducibility](reproducibility.md) | How another researcher can repeat the work |
 | [Data dictionary](data-dictionary.md) | What the columns, units and labels mean |
 | [Limitations](limitations.md) | Where evidence supports, limits or rules out an interpretation |
+| [Evidence governance](evidence-governance.md) | How each claim is qualified (software, measurement, inference, application) and what a downstream interface may present |
 
 I distinguish a test passing from scientific validation. Synthetic tests establish numerical correctness for known inputs. Real-session comparisons establish performance on those observations. Independent timing accuracy requires separate evidence.

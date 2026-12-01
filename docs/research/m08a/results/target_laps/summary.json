@@ -1,0 +1,18 @@
+{
+ "laps": 3736,
+ "sessions": 26,
+ "truth_defined": 3736,
+ "config": {
+  "nominal_lag_s": 0.09,
+  "lag_search_s": 3.0,
+  "lag_step_s": 0.02,
+  "window_s": 1.0,
+  "min_speed_ms": 15.0,
+  "min_pairs": 50,
+  "anchor_flag_m": 50.0,
+  "drift_flag_m": 100.0,
+  "support_flag": 0.5,
+  "lag_flag_s": 0.5,
+  "truth_flag_m": 50.0
+ }
+}

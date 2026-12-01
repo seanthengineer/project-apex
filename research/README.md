@@ -14,6 +14,7 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 | [M06: Registration accuracy](m06/README.md) | Reconstructing sector duration across circuits | Error distributions, uncertainty and falsification tests |
 | [M07: Multi-season qualifying backend](m07/README.md) | Verifiable pole and knockout-cutoff comparisons across sessions | Official FIA classification checks, 20-session evaluation, 87.8% completion against a 90% target |
 | [M08: Timing integrity](m08/README.md) | Whether position-feed faults or timing-label errors can mislead the measurements | Fault screens tested on planted faults, label counterfactuals, and a frozen evaluation on six unopened circuits |
+| [M08A: Claim-level evidence](m08a/README.md) | Which findings can be presented, and how precisely, given what each depends on | Evidence governance with dependency-local restrictions, target-lap integrity diagnostics, regression and cache remediation, further label-pathway tests |
 
 **M07 outcome:** I closed the verified software and engineering implementation while recording that the research acceptance benchmark was **not met** (36/41 complete, 87.8%, against 90%). The research chapter preserves the original assessment and prospective checks alongside the final result. Earlier published results remain accessible in their chapter folders.
 
@@ -25,6 +26,11 @@ I use experiments to determine which Formula One telemetry comparisons are defen
   - The K0 against D comparison was inconclusive.
 - **R0.** The provider-label question (R0) remains formally unresolved.
 - **Status.** This is development evidence, not validation on the protected sessions.
+
+**M08A outcome:**
+- **Claim-level qualification.** Every registered finding now carries separate software, measurement, inference and application records. An open problem restricts only the claims that depend on it ([evidence governance](../engineering/evidence-governance.md)).
+- **Measurements.** Target-lap position faults explain COTA 2018's residual errors. M08's two regression gaps were serialization and run-metadata effects. The provider-label question R0 is still unresolved.
+- **Reserve check.** It could not run, because the live-timing service now requires authorisation. All M08 verdicts are unchanged.
 
 ## Questions and evidence
 

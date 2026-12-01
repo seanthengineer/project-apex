@@ -12,6 +12,7 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 | **M06** | How reliable are timing and registration estimates across circuits? | Cross-circuit scoring, sensitivity tests and unresolved timing limits | [Registration accuracy](../research/m06/README.md) |
 | **M07** | Can one backend combine official battles with full corner analysis across seasons? | Verified multi-season comparison backend, FIA checks, figures and explicit 87.8% acceptance result against a 90% target | [Integrated backend research](../research/m07/README.md) |
 | **M08** | Can the circuit reference and the official timing labels be trusted? | Position-feed fault screens, timing-label counterfactuals through FastF1's own parser, and a frozen evaluation on six unopened circuits; provider-label question still unresolved | [Timing integrity](../research/m08/README.md) |
+| **M08A** | Which findings can be presented, and how precisely? | Claim-level evidence governance, target-lap integrity metadata, G2/G4 supplementary verification, fold-cache isolation, further R0 pathway tests; all M08 verdicts unchanged | [Claim-level evidence](../research/m08a/README.md) |
 
 **M07 closure:** I completed and verified the software and engineering milestone. Across 20 development qualifying sessions, the final assessment marked **36 of 41 eligible battles complete (87.8%)**, below the **90% research acceptance target**. I retain the original **16/22 (72.7%)** frozen result, the same-session retrospective **21/22 (95.5%)** comparison, and the seven-session prospective **15/19 (78.9%)** result. These are different assessment contexts, not proof of a controlled gain in telemetry accuracy. The [M07 chapter](../research/m07/README.md) records limitations and the unmet benchmark.
 
@@ -31,6 +32,7 @@ flowchart LR
     E --> F["M06: Measure uncertainty"]
     F --> G["M07: Integrate across sessions"]
     G --> H["M08: Test measurement integrity"]
+    H --> I["M08A: Qualify each claim"]
 ```
 
 The sequence expresses research dependencies, not a claim that every later model is validated. In particular, official lap and sector durations remain distinct from estimated corner-level time allocation.

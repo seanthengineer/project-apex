@@ -1,0 +1,134 @@
+{
+ "2025_Japanese_Grand_Prix_Q": {
+  "pool_std": 100,
+  "pool_cf": 100,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 100
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2020_Russian_Grand_Prix_Q": {
+  "pool_std": 80,
+  "pool_cf": 80,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 80
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2020_Sakhir_Grand_Prix_Q": {
+  "pool_std": 145,
+  "pool_cf": 145,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 145
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2025_Saudi_Arabian_Grand_Prix_Q": {
+  "pool_std": 86,
+  "pool_cf": 86,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 86
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Azerbaijan_Grand_Prix_Q": {
+  "pool_std": 169,
+  "pool_cf": 169,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 169
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Singapore_Grand_Prix_Q": {
+  "pool_std": 127,
+  "pool_cf": 127,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 127
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2021_Portuguese_Grand_Prix_Q": {
+  "pool_std": 180,
+  "pool_cf": 180,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 180
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2022_French_Grand_Prix_Q": {
+  "pool_std": 84,
+  "pool_cf": 84,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 84
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Canadian_Grand_Prix_Q": {
+  "pool_std": 263,
+  "pool_cf": 263,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 263
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Australian_Grand_Prix_Q": {
+  "pool_std": 163,
+  "pool_cf": 163,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 163
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Mexico_City_Grand_Prix_Q": {
+  "pool_std": 134,
+  "pool_cf": 134,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 134
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ },
+ "2026_Las_Vegas_Grand_Prix_Q": {
+  "pool_std": 215,
+  "pool_cf": 215,
+  "turnover": {
+   "only_std": 0,
+   "only_cf": 0,
+   "anchors_changed": 215
+  },
+  "key_sets_equal": true,
+  "fold_error": ""
+ }
+}
