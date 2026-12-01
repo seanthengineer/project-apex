@@ -1,6 +1,6 @@
 {
  "description": "M08A published records",
- "base_commit": "27dd4fd3733e2794b5c531bce4a615e095a6c2c9",
+ "base_commit": "6483117241eccaeb15e577ca6a689ebdc6e26830",
  "files": [
   {
    "path": "docs/research/m08a/dataset-ledger.freeze.md",
@@ -64,8 +64,8 @@
   },
   {
    "path": "docs/research/m08a/report.md",
-   "bytes": 48613,
-   "sha256": "a83f95f565354d03062b7d9ac96355316a07df14c7bad50844f4dc8a579a43af"
+   "bytes": 48741,
+   "sha256": "dbd247b1f2a77e5f8d04111b563626c118df07eec7aa6a2ac46cface6cdc7971"
   },
   {
    "path": "docs/research/m08a/results/claims/callouts.json",

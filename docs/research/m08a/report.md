@@ -476,6 +476,7 @@ Its R0 verdict was **NOT RESOLVED** for K0, D, K0-LO and D-LO. It found that the
 | Local test suite (Windows 11, Python 3.13.17, FastF1 3.9.2, with the local cache), at the tree of the closure-correction commit | 729 passed, 0 failed |
 | Ruff at the same tree | all checks passed |
 | GitHub CI, commit `27dd4fd` (run 46718596196) | success: lint clean, 704 passed, 10 skipped |
+| GitHub CI, commit `6483117`, the closure-correction commit (run 46723084974) | success: lint clean, 719 passed, 10 skipped |
 | Ruff (`python -m ruff check .`) | all checks passed |
 | GitHub CI, commit `3715525` (run 46707522369) | success: lint clean, 641 passed, 10 skipped (cache-dependent) |
 | GitHub CI, commit `f715aef` (run 46713263927) | success: lint clean, 671 passed, 10 skipped |
