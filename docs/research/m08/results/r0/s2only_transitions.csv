@@ -1,0 +1,9 @@
+session,sign,laps,laptime_std,laptime_kept,accurate_std,accurate_kept,label_std,label_kept,cohort_std,cohort_kept
+2020_Russian_Grand_Prix_Q,negative,75,71,67,42,0,71,67,37,0
+2020_Russian_Grand_Prix_Q,positive,94,86,20,43,0,86,21,43,0
+2021_Portuguese_Grand_Prix_Q,negative,135,127,127,90,0,127,127,84,0
+2021_Portuguese_Grand_Prix_Q,positive,143,141,17,102,0,141,18,96,0
+2025_Japanese_Grand_Prix_Q,negative,90,81,81,42,0,81,81,42,0
+2025_Japanese_Grand_Prix_Q,positive,106,104,20,58,0,105,21,58,0
+2026_Azerbaijan_Grand_Prix_Q,negative,151,144,144,110,0,144,144,79,0
+2026_Azerbaijan_Grand_Prix_Q,positive,165,160,16,131,0,160,18,90,0

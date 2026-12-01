@@ -31,6 +31,9 @@ def parse(argv=None):
                         "never changes a verdict)")
     p.add_argument("--legacy-m04", action="store_true",
                    help="regression mode: reproduce the published M04 path")
+    p.add_argument("--position-screen", action="store_true",
+                   help="M08: screen calibration laps for position integrity before the "
+                        "reference is built (off reproduces M07)")
     return p.parse_args(argv)
 
 
@@ -41,7 +44,8 @@ def main(argv=None) -> int:
                                       offline=not a.online, output_dir=a.output_dir,
                                       cache_dir=a.cache_dir, figures=not a.no_figures,
                                       timing_check=a.timing_check,
-                                      legacy_m04=a.legacy_m04)
+                                      legacy_m04=a.legacy_m04,
+                                      position_screen=a.position_screen)
     res = run_qualifying_comparison(request=req)
     print(f"status: {res.status}")
     for r in res.reasons:

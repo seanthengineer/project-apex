@@ -244,3 +244,98 @@ The commands, environment and seeds are in [`report.md`](report.md) §13 and [`R
 ## 13. Amendments and deviations
 
 None at the freeze.
+
+### Amendment A1 (30 November 2026, during the prospective run; no method or threshold changed)
+
+- **Trigger.** On the first prospective session, 2018 United States GP Q (COTA), the frozen M06 fold builder (`apex.validation.harness.build_folds`) raised `FoldError`. Its ten leave-one-team-out references measured between 6,801 and 9,754 m against a published lap of 5,513 m, and eight lay outside 1 % of the median. The frozen runner had no handler for this documented failure category (§9), so it stopped before scoring, and gate P6 (fold failures with and without the screen) could not be evaluated.
+- **Change.** In `scripts/m08_prospective.py` only:
+  - the frozen builder is called unchanged;
+  - a `FoldError` is recorded (`fold_failure.json`), and every method on the original folds (K0, D, K0-LO, D-LO) is scored as failed with the reason "fold failure", which is the frozen pipeline's outcome;
+  - the same folds are rebuilt with the same seed rule but without the raising check. They serve only for length diagnostics and as the base of the per-fold screen;
+  - the screened folds pass through the same 1 % check, and fail the same way if they break it.
+- **Scope.** Nothing in `apex.integrity`, `apex.validation` or any threshold changed, and no prospective score existed when the change was made. COTA is re-run once with the amended runner. Sessions without a `FoldError` give identical results under both versions.
+- **Consequence for the gates.** COTA's original-fold methods fail on every lap, so under R-fail (laps failed by every FAIL_SET method are removed) COTA contributes no circuit to T1, T1c and T2. P4–P6 evaluate it as written.
+
+### Amendment A2 (30 November 2026, after the first independent review; before any prospective score, prospective gate result or prospective R0 result was examined)
+
+The review found implementation defects in the analysis and runners. Each was fixed in code before the prospective results were analysed. **No threshold, method, gate, hypothesis or dataset changed.**
+
+- **Prospective analysis (`scripts/m08_prospective_analyse.py`).**
+  - Gate thresholds are applied literally as frozen: T1 needs K0 lower on at least 5 circuits; P4 needs at least 5 sessions within 5 %. Fewer evaluable circuits than a rule needs gives NOT EVALUABLE.
+  - Each comparison uses one named circuit panel for its CI, its sign count and its leave-one-circuit-out values.
+  - R-fail is applied separately to the original-fold and screened-fold method families, so a session whose original reference failed keeps its screened results.
+  - P4 uses the exclusions the per-fold screen actually applied.
+  - P5 is evaluated where both references exist, and a circuit without an original reference is listed separately.
+  - P6 also counts screened build errors.
+  - The summary is written without tuple keys.
+- **R0 analysis (`scripts/m08_r0_analyse.py`).**
+  - Laps are evaluated in the scored cohort of both derivations, not the larger predictive-eligible set.
+  - Per-lap value provenance is checked: the kept S1T and S2T must change exactly as applied, and LapTime must be unchanged where the mode keeps the sector sum.
+  - Clock movement is compared absolutely (1 ms). **This fixes a defect:** the earlier relative tolerance hid movements smaller than about 30 ms late in a session.
+  - The identity control compares complete keyed tables, including both crossings and every failure reason.
+  - Development and prospective panels are pooled separately.
+  - A verdict table enforces every §6.5 control and names the missing evidence.
+  - Sign-split slopes, tails, the share of moved predictions and a joint slope on the previous lap's error are reported as diagnostics, never as gates.
+- **R0 runner (`scripts/m08_timing_counterfactual.py`).** These changes affect only runs made after this amendment, which means every prospective R0 run:
+  - scored-cohort keys;
+  - D-leak recentred on the standard median in every condition;
+  - a calibration-only condition (standard target lap, counterfactual folds);
+  - raw-input equality including z;
+  - an outer-join line-only check;
+  - calibration-pool turnover.
+
+  The development R0 runs made before A2 keep their predictions. Their D-leak control used per-condition medians, and they have no calibration-only condition.
+- **Fold cache (amendment A1 follow-up).** Diagnostic folds rebuilt after a `FoldError` no longer stay in the validated fold cache, and the failure marker belongs to its own preparation. The COTA run made before this fix had its diagnostic fold file renamed by hand to `*.unchecked.pkl`, so no other consumer can read it as validated.
+- **M07 opt-in.** A screened run now writes to its own folder (`<event>-position-screen`), and combining the screen with the legacy M04 replay is refused. The default path and records are unchanged.
+- **The R0 decision rule is unchanged.** The review did not resolve R0, and condition (e) of §6.6 is therefore not met at this point.
+
+### Amendment A3 (1 December 2026, after the prospective results and the second independent review; post-evaluation corrections under §10)
+
+Every item below was found **after** the prospective results were seen. As §10 requires, each is fixed test-first (`tests/integrity/test_m08_analysis.py`), and the original and corrected results are both reported in [`report.md`](report.md). **No threshold, method, hypothesis, gate or dataset changed**, and no prospective session was re-run.
+
+- **T3 band (verified defect).**
+  - The analysis used |e| ≤ 1.96σ. The frozen F2 definition (M06 `F2-validation-amendment.md`, V3) is |e| ≤ 2σ, with failed laps entering at their R-fail penalty error.
+  - Corrected: 2σ under frozen R-fail. R-fail removes the laps every method failed, so COTA 2018, whose original folds failed, contributes no laps, as it already does for T1, T1c and T2 (A1).
+  - Original 0.954, corrected **0.955** on five circuits. Reading COTA's failures as uncovered instead gives 0.796 over six sessions. Both readings are reported, because the frozen text does not say which applies when a whole circuit fails.
+- **P5.** "Identical (uninformative)" now requires observed equality on every circuit, not only zero rebuilt folds. The result is unchanged.
+- **Prospective roster.** The analysis refuses any panel other than the six frozen sessions, except in dry runs. The result is unchanged.
+- **R0 identity control (verified defect).**
+  - The identity verdict now requires all of: both counterfactual conditions present with unique keys; keyed crossings and failures equal; raw predictor inputs identical on every evaluated lap; predictive key sets recorded as equal; line-only boundaries identical.
+  - The nine development identity runs made before A2 had no key-set record, so identity mode alone was re-run on them with the A2 runner. Identity is a control: it rebuilds no folds and changes no consistent, s2only or physical prediction. The earlier outputs are kept outside the analysis tree.
+  - Each pooled estimate and each control must now include every session of its panel.
+- **s2only mechanism (verified defect in the text).** The saved records show that FastF1 kept LapTime on most negatively perturbed laps. The scored cohorts collapsed through later stages. A per-stage transition table by error sign is now published, and the report describes only the observed outcome.
+- **G2.** The comparison now rejects duplicate keys and reports bit-exactness separately. The result is reproduction to within 3 × 10⁻¹⁴ ms (floating point), not bit-exact equality.
+- **Fold cache (verified defect, no effect on completed runs; narrowed, not closed).**
+  - Before preparation, the prospective runner moves out of the cache any fold file in a session folder that has no completion record.
+  - The frozen preparation (`scripts/m06_session.py`, unchanged) still writes diagnostic folds to the validated path before the runner can move them. A concurrent reader could load them in that window.
+  - A stale completion record makes the guard skip the whole folder.
+  - The guard builds its path from the command-line event name.
+  - Closing this needs diagnostic folds written outside the validated namespace from their first write, which the frozen code does not allow. The completed prospective runs are unaffected: COTA's diagnostic folds were moved by hand before any other run.
+- **Post-hoc diagnostic.** The COTA target-lap split (`target_lap_faults.csv`) is labelled exploratory, and laps missing from the survey are reported as unmatched.
+- **Manifest.** The survey table committed with the freeze is now hashed in `results/MANIFEST.json`.
+- **Discrepancy present at the freeze (recorded, not changed).** §5.1 describes 4 s windows. The frozen code, unchanged since the freeze hash, judges sampled windows that span 3 to 4 s and skips windows containing a car-feed gap over 1 s. The results are those of the frozen code.
+
+**Further corrections after the third review (1 December 2026, also post-evaluation, test-first).**
+- **T3 band.** It now follows the frozen F2 computation exactly: R-fail errors, penalties included, are compared with the band; a missing or invalid crossing-rate variance takes the circuit median. No reported fraction changed.
+- **Identity.** It now also requires the prediction tables to cover every evaluated lap, with at least one lap. All 17 sessions still pass.
+- **Roster and inputs.** Duplicate prospective session tags count as extra. The target-lap survey join must be many-to-one. G2 fails on empty tables and on non-finite mismatches.
+- **Gate dispositions.** These are now stated by the literal frozen wording, with the measured result beside them:
+  - T3 full panel: NOT EVALUABLE, because the frozen rule does not cover a whole-circuit pipeline failure;
+  - G2: exact reproduction not met (numerical agreement to 3 × 10⁻¹⁴ ms);
+  - G4: byte identity not met for 2 of 80 files, which differ only in run metadata.
+
+**Before and after A3 (every affected result):**
+
+| Item | Before A3 | After A3 |
+|---|---|---|
+| T3 coverage, five circuits | 0.954 (1.96σ, failed laps masked) | 0.955 (2σ, F2 penalty rule) |
+| T3 disposition | PASS | full panel NOT EVALUABLE; five-circuit coverage inside [0.90, 0.98]; 0.796 over six if COTA's failures count as uncovered |
+| §6.5 identity, development | passed on keyed predictions; nine sessions lacked key-set records | passed on 17 of 17 with all A3 checks, after identity-only re-runs |
+| R0 (a) | marked met | not met (audit routes missing) |
+| R0 verdict | NOT RESOLVED | NOT RESOLVED (unchanged) |
+| P5 | identical (uninformative) | unchanged |
+| s2only mechanism (text) | "LapTime dropped on every perturbed lap" | positive errors mostly drop LapTime; IsAccurate fails for both signs |
+| G2 | "reproduces exactly" | numerical agreement; exact reproduction not met |
+| G4 | evidenced by a serialisation test | byte comparison: 78 of 80 identical, 2 differ in run metadata |
+
+**Reserve re-evaluation (§10): outstanding.** §10 asks for a corrected result to be re-evaluated on an untouched reserve session where one remains. No reserve (Barcelona, Mugello, Sakhir GP layout) has been opened. The re-evaluation of T3 under the corrected computation is therefore outstanding.

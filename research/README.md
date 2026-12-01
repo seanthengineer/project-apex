@@ -13,8 +13,18 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 | [M05: Repeatability](m05/README.md) | Variation across qualifying laps | Multi-lap figures and sensitivity tests |
 | [M06: Registration accuracy](m06/README.md) | Reconstructing sector duration across circuits | Error distributions, uncertainty and falsification tests |
 | [M07: Multi-season qualifying backend](m07/README.md) | Verifiable pole and knockout-cutoff comparisons across sessions | Official FIA classification checks, 20-session evaluation, 87.8% completion against a 90% target |
+| [M08: Timing integrity](m08/README.md) | Whether position-feed faults or timing-label errors can mislead the measurements | Fault screens tested on planted faults, label counterfactuals, and a frozen evaluation on six unopened circuits |
 
 **M07 outcome:** I closed the verified software and engineering implementation while recording that the research acceptance benchmark was **not met** (36/41 complete, 87.8%, against 90%). The research chapter preserves the original assessment and prospective checks alongside the final result. Earlier published results remain accessible in their chapter folders.
+
+**M08 outcome:**
+- **Measurement problems found.** I identified and screened a position-feed timing fault that had corrupted the Hockenheim circuit references. I also measured how timing-label errors move through FastF1.
+- **Prospective evaluation.** Six unopened circuits were evaluated under a frozen protocol.
+  - The position screen's gates passed where they could be judged; its no-harm gate was uninformative.
+  - The uncertainty band's coverage was inside its target on the five circuits whose original pipeline worked. The gate is not evaluable on the full panel.
+  - The K0 against D comparison was inconclusive.
+- **R0.** The provider-label question (R0) remains formally unresolved.
+- **Status.** This is development evidence, not validation on the protected sessions.
 
 ## Questions and evidence
 

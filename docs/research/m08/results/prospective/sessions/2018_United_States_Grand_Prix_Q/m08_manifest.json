@@ -1,0 +1,59 @@
+{
+ "session": "2018_United_States_Grand_Prix_Q",
+ "meta": {
+  "year": 2018,
+  "event": "United States Grand Prix",
+  "location": "Austin",
+  "country": "United States",
+  "round": 18,
+  "date": "2018-10-21",
+  "format": "conventional",
+  "role": "development",
+  "session": "Q",
+  "fastf1_version": "3.9.2",
+  "messages_loaded": true
+ },
+ "git": {
+  "commit": "0b4baab21cb0f779e0296b169415ad4886e32339",
+  "branch": "feat/m08-timing-integrity",
+  "dirty_files": 19
+ },
+ "environment": {
+  "python": "3.13.17",
+  "numpy": "2.5.4",
+  "pandas": "2.3.3",
+  "fastf1": "3.9.2",
+  "machine": "AMD64",
+  "system": "Windows"
+ },
+ "argv": [
+  "scripts/m08_prospective.py",
+  "2018",
+  "United States Grand Prix"
+ ],
+ "cohort": 97,
+ "gates": {
+  "cohort_laps": 97,
+  "cohort_teams": 10,
+  "interior_times_frac": 1.0,
+  "median_pos_cadence_s": 0.2999999999999545,
+  "wet_frac": 0.0,
+  "removed_samples_total": 304,
+  "passed": true
+ },
+ "runtime_s": 2039,
+ "screen_config": {
+  "lag": 0.09,
+  "dt": 0.01,
+  "jump_ratio": 1.25,
+  "jump_abs_m": 15.0,
+  "window_s": 4.0,
+  "drift_abs_m": 100.0,
+  "max_car_gap_s": 1.0,
+  "anchor_dev_m": 50.0,
+  "cell_m": 10.0,
+  "densify_m": 2.0,
+  "min_support": 0.5,
+  "min_laps": 5
+ }
+}

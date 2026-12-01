@@ -44,6 +44,7 @@ from apex.comparison.calibration import (
     build_battle_circuit,
     calibration_for,
     heldout_timing_errors,
+    screen_calibration,
     timing_diagnostic,
 )
 from apex.comparison.contracts import (
@@ -100,10 +101,12 @@ def clear_run_dir(out_dir: Path) -> None:
 
 
 def run_dir(out_root: Path, req, event_name: str) -> Path:
-    """<root>/<year>/<event>[-legacy-m04][-battle-X]: one folder per kind of request, so a
-    single-battle run never replaces an all-battle run."""
+    """<root>/<year>/<event>[-legacy-m04][-position-screen][-battle-X]: one folder per kind of
+    request, so a single-battle run never replaces an all-battle run and an M08 screened run
+    never replaces a default run."""
     return Path(out_root) / str(req.year) / (
         slug(event_name) + ("-legacy-m04" if req.legacy_m04 else "")
+        + ("-position-screen" if getattr(req, "position_screen", False) else "")
         + ("" if req.battle == "all" else f"-battle-{req.battle}"))
 
 
@@ -575,9 +578,19 @@ def run_battle(b, ctx) -> BattleResult:
     # ---- calibration and circuit (other teams only)
     try:
         calib = calibration_for(store, teams)
+        if req.position_screen:
+            calib = screen_calibration(store, calib)
     except CalibrationError as e:
         reasons.append(Reason("insufficient_calibration", str(e)))
         return done()
+    excl = calib.get("position_screen", {}).get("excluded", [])
+    if excl:
+        reasons.append(Reason("calibration_screened", f"{len(excl)} of "
+                              f"{calib['position_screen']['screened']} calibration laps "
+                              "excluded: " + "; ".join(
+                                  f"{e['driver']} lap {e['lap_number']} ({'/'.join(e['reasons'])}"
+                                  f", start/finish offset {e['anchor_dev_m']} m, window drift "
+                                  f"{e['max_drift_m']} m)" for e in excl)))
     if calib["n_geometry"] < PREFERRED_GEOMETRY_LAPS or len(calib["teams"]) < PREFERRED_TEAMS:
         reasons.append(Reason("thin_calibration",
                               f"{calib['n_geometry']} geometry laps from "
@@ -718,7 +731,9 @@ def _fill_result(res: BattleResult, ba):
                          teams=ba.calibration["teams"],
                          excluded_teams=ba.calibration["excluded_teams"],
                          seed=list(ba.calibration.get("seed", ())),
-                         seed_moved=ba.calibration.get("seed_moved")),
+                         seed_moved=ba.calibration.get("seed_moved"),
+                         **({"position_screen": ba.calibration["position_screen"]}
+                            if "position_screen" in ba.calibration else {})),
         reference_check={k: (round(v, 4) if isinstance(v, float) else v)
                          for k, v in ba.reference_check.items()},
         zones_unresolved=int((zs.status == "unresolved").sum()),
