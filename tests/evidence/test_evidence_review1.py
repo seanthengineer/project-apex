@@ -59,7 +59,7 @@ def test_a_measured_status_needs_a_measurement_use(status):
 
 def test_a_claim_without_a_session_roster_is_reached_by_session_scoped_concerns():
     broad = claim(id="b", claim_class="derived_descriptor", depends_on=["tx.reference"],
-                  sessions=[])
+                  sessions=[], unscoped=True)
     other = claim(id="o", claim_class="derived_descriptor", depends_on=["tx.reference"])
     r = reg(broad, other)
     assert authorize(r.claims["b"], r).eligibility.value == "prohibited"
@@ -106,7 +106,8 @@ def test_position_dependent_callouts_need_the_lap_s_own_integrity():
     u = dict(estimate=287.0, low=286.5, high=287.5, unit="km/h")
     a = claim(id="a", measurement_use="minimum_speed", checks=checks, uncertainty=u)
     b = claim(id="b", measurement_use="minimum_speed",
-              checks=checks + [dict(name="position_target_integrity", outcome="pass")],
+              checks=checks + [dict(name="position_target_integrity", outcome="pass",
+                                     value="all voiced laps")],
               uncertainty=u)
     r = reg(a, b)
     da = callout_decision(r.claims["a"], authorize(r.claims["a"], r))

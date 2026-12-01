@@ -8,6 +8,8 @@ recorded measurement status that disagrees with the status derived from its chec
 from __future__ import annotations
 
 import json
+import math
+import re
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -62,9 +64,36 @@ def _concern(d: dict) -> Concern:
 
 
 UNMEASURED = ("not_applicable", "not_assessed")
+SESSION_RE = re.compile(r"^\d{4}_[A-Za-z]+(?:_[A-Za-z]+)*_Grand_Prix$")
 
 
-def _claim(d: dict) -> Claim:
+def _roster(owner: str, sessions, catalogue, *, unscoped: bool, required: bool):
+    """Review cycle 2, finding 13: canonical tags, membership of the declared catalogue,
+    and a declared roster unless the record is explicitly unscoped."""
+    sessions = list(sessions or ())
+    if required and not sessions and not unscoped:
+        raise RegistryError(f"{owner}: empty session roster; list the sessions or set "
+                            "unscoped")
+    for s in sessions:
+        if not isinstance(s, str) or not SESSION_RE.match(s):
+            raise RegistryError(f"{owner}: session {s!r} is not a canonical session tag "
+                                "(YYYY_Event_Name_Grand_Prix)")
+        if catalogue is not None and s not in catalogue:
+            raise RegistryError(f"{owner}: session {s!r} is not in the sessions catalogue")
+    return tuple(sessions)
+
+
+def _claim(d: dict, catalogue=None) -> Claim:
+    for k in ("sources", "sessions"):
+        if any(not isinstance(x, str) or not x.strip() for x in d.get(k, ())):
+            raise RegistryError(f"{d['id']}: blank entry in {k}")
+    if not str(d.get("analysis_version", "")).strip():
+        raise RegistryError(f"{d['id']}: blank analysis_version")
+    af = d.get("available_from")
+    if af is not None and not math.isfinite(float(af)):
+        raise RegistryError(f"{d['id']}: available_from must be a finite session time")
+    _roster(d["id"], d.get("sessions"), catalogue, unscoped=bool(d.get("unscoped")),
+            required=True)
     checks = tuple(Check(**c) for c in d.get("checks", ()))
     names = [c.name for c in checks]
     dup = sorted({n for n in names if names.count(n) > 1})
@@ -101,7 +130,7 @@ def _claim(d: dict) -> Claim:
                  hindsight=bool(d.get("hindsight", True)),
                  available_from=(float(d["available_from"]) if d.get("available_from")
                                  is not None else None),
-                 callout_text=text)
+                 callout_text=text, unscoped=bool(d.get("unscoped", False)))
 
 
 def _unique(items, what):
@@ -131,10 +160,15 @@ def _acyclic(deps: dict[str, Dependency]):
 
 
 def build_registry(data: dict, root: Path | None = None) -> Registry:
+    cat = data.get("sessions_catalogue")
+    if cat is not None:
+        cat = set(_roster("sessions_catalogue", cat, None, unscoped=True, required=False))
     try:
         deps = _unique((_dep(d) for d in data["dependencies"]), "dependency")
         concerns = _unique((_concern(d) for d in data["concerns"]), "concern")
-        claims = _unique((_claim(d) for d in data["claims"]), "claim")
+        for cn in concerns.values():
+            _roster(f"concern {cn.id}", cn.sessions, cat, unscoped=True, required=False)
+        claims = _unique((_claim(d, cat) for d in data["claims"]), "claim")
     except (KeyError, TypeError, ValueError) as ex:
         if isinstance(ex, RegistryError):
             raise

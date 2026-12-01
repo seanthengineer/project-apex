@@ -48,6 +48,7 @@ PROSPECTIVE = ((2018, "United States Grand Prix"), (2025, "Qatar Grand Prix"),
                (2022, "Emilia Romagna Grand Prix"), (2021, "Turkish Grand Prix"))
 M06_SCORES = ROOT / "docs" / "research" / "m06" / "results" / "cross_circuit" / "sessions"
 M08_SCORES = ROOT / "outputs" / "generated" / "m08" / "prospective"
+M08A_SCORES = ROOT / "outputs" / "generated" / "m08a" / "prospective"
 
 
 def load_store(year: int, event: str):
@@ -75,11 +76,12 @@ def k0_scores(year: int, event: str) -> pd.DataFrame:
     t = f"{tag(year, event)}_Q"
     p6 = M06_SCORES / t / "scores_sf.csv"
     p8 = M08_SCORES / t / "scores.csv"
+    p8a = M08A_SCORES / t / "scores.csv"           # the staged runner (reserve)
     if p6.exists():
         s = pd.read_csv(p6, float_precision="round_trip")
         s = s[s.method == "K0"]
-    elif p8.exists():
-        s = pd.read_csv(p8, float_precision="round_trip")
+    elif p8.exists() or p8a.exists():
+        s = pd.read_csv(p8 if p8.exists() else p8a, float_precision="round_trip")
         s = s[s.method.isin(["K0", "K0-scr"])]
     else:
         return pd.DataFrame()

@@ -25,10 +25,13 @@ No FastF1 or pickle loading here: this module moves bytes and records hashes.
 
 from __future__ import annotations
 
+import errno
 import hashlib
 import json
 import os
 import shutil
+import sys
+import threading
 import time
 import uuid
 from contextlib import contextmanager
@@ -73,32 +76,74 @@ def is_verified(fold_file: Path) -> bool:
         return False
 
 
+_THREAD_LOCKS: dict[str, threading.Lock] = {}
+_THREAD_LOCKS_GUARD = threading.Lock()
+
+
+def _try_os_lock(fd: int) -> bool:
+    """Non-blocking exclusive OS lock on the first byte of fd. The operating system releases
+    it when the holding process exits, so a killed holder cannot wedge the folder (review
+    cycle 2, finding 19). False means held by another process; other errors propagate."""
+    if sys.platform == "win32":
+        import msvcrt
+        try:
+            os.lseek(fd, 0, os.SEEK_SET)
+            msvcrt.locking(fd, msvcrt.LK_NBLCK, 1)
+            return True
+        except OSError as ex:
+            if ex.errno in (errno.EACCES, errno.EDEADLK):
+                return False
+            raise
+    import fcntl
+    try:
+        fcntl.flock(fd, fcntl.LOCK_EX | fcntl.LOCK_NB)
+        return True
+    except BlockingIOError:
+        return False
+
+
+def _os_unlock(fd: int):
+    if sys.platform == "win32":
+        import msvcrt
+        os.lseek(fd, 0, os.SEEK_SET)
+        msvcrt.locking(fd, msvcrt.LK_UNLCK, 1)
+    else:
+        import fcntl
+        fcntl.flock(fd, fcntl.LOCK_UN)
+
+
 @contextmanager
 def _locked(final_dir: Path, timeout_s: float = 120.0):
-    """Serialise publication and seeding per destination folder with an exclusive lock
-    file (O_CREAT | O_EXCL works on Windows and POSIX)."""
+    """Serialise publication and seeding per destination folder: a per-folder thread lock
+    inside the process, and an OS byte-range lock on a persistent `.foldcache.lock` file
+    across processes. The lock file is never deleted; the OS lock dies with its holder.
+    Contention is retried until timeout_s (TimeoutError); a failure to open the lock file
+    (for example access denied) is raised at once, never mistaken for contention."""
     final_dir.mkdir(parents=True, exist_ok=True)
     lock = final_dir / ".foldcache.lock"
+    key = str(lock.resolve())
+    with _THREAD_LOCKS_GUARD:
+        tl = _THREAD_LOCKS.setdefault(key, threading.Lock())
     t0 = time.monotonic()
-    while True:
-        try:
-            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
-            break
-        except (FileExistsError, PermissionError):
-            # Windows reports PermissionError while another holder's lock file is pending
-            # deletion; both mean "held by someone else", so wait and retry
-            if time.monotonic() - t0 > timeout_s:
-                raise TimeoutError(f"fold-cache lock held too long: {lock}") from None
-            time.sleep(0.01)
+    if not tl.acquire(timeout=timeout_s):
+        raise TimeoutError(f"fold-cache lock held too long in this process: {lock}")
     try:
-        os.write(fd, str(os.getpid()).encode())
-        os.close(fd)
-        yield
-    finally:
+        fd = os.open(lock, os.O_CREAT | os.O_RDWR)
         try:
-            lock.unlink()
-        except FileNotFoundError:
-            pass
+            if os.fstat(fd).st_size == 0:
+                os.write(fd, b"\0")
+            while not _try_os_lock(fd):
+                if time.monotonic() - t0 > timeout_s:
+                    raise TimeoutError(f"fold-cache lock held too long: {lock}")
+                time.sleep(0.01)
+            try:
+                yield
+            finally:
+                _os_unlock(fd)
+        finally:
+            os.close(fd)
+    finally:
+        tl.release()
 
 
 def staging_dir(final_root: Path) -> Path:
@@ -130,11 +175,13 @@ def seed_verified(final_dir: Path, stage_dir: Path) -> list[str]:
     return out
 
 
-def seed_checked(src_dirs, stage_dir: Path, check) -> list[str]:
-    """Copy into stage_dir the fold files of src_dirs that carry a verification record, or
-    that pass `check(path) -> bool` (the frozen consistency rule, supplied by the caller,
-    for legacy caches without records). A file that fails, cannot be read or raises is
-    never seeded."""
+def seed_checked(src_dirs, stage_dir: Path, check=None) -> list[str]:
+    """Copy fold files of src_dirs into stage_dir and keep a copy only if the STAGED bytes
+    (the bytes the frozen loader will read; review cycle 2, finding 18) either match the
+    source's verification record, or, when the caller supplies `check` for a declared
+    legacy cache without records, pass `check(staged_path) -> bool`. Without `check`, a
+    file without a valid record is never seeded. Anything that fails, cannot be read or
+    raises is removed from the stage."""
     stage_dir.mkdir(parents=True, exist_ok=True)
     out = []
     for d in src_dirs:
@@ -144,13 +191,21 @@ def seed_checked(src_dirs, stage_dir: Path, check) -> list[str]:
         for f in sorted(d.glob("folds_*.pkl")):
             if f.name.endswith((".unchecked.pkl", ".unverified.pkl")) or f.name in out:
                 continue
+            rec = _record(f)
+            dst = stage_dir / f.name
             try:
-                ok = is_verified(f) or bool(check(f))
+                shutil.copyfile(f, dst)
+                if rec is not None and rec.get("status") == "validated" \
+                        and rec.get("file") == f.name:
+                    ok = sha256(dst) == rec.get("sha256")
+                else:
+                    ok = check is not None and bool(check(dst))
             except Exception:  # noqa: BLE001 - any failure means "not checked"
                 ok = False
             if ok:
-                shutil.copyfile(f, stage_dir / f.name)
                 out.append(f.name)
+            elif dst.exists():
+                dst.unlink()
     return out
 
 

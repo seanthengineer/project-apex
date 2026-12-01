@@ -234,7 +234,7 @@ def test_a_failed_replace_leaves_no_temporary_file_and_keeps_the_old_pair(tmp_pa
 
 def test_staged_runner_restores_the_builder_and_failure_state(tmp_path, runner, monkeypatch):
     import m06_session
-    original = m06_session.build_folds
+    from apex.validation.harness import build_folds as original   # the frozen builder
     monkeypatch.setattr(runner, "prepare", fake_prepare_factory(runner.mp, error="FoldError"))
     _, _, pub = runner.staged_prepare(2018, "X", "Q", online=False, final_root=tmp_path,
                                       run_id="t")
@@ -255,11 +255,166 @@ def _fold_pickle(path, lengths):
 def test_r0_wrappers_seed_only_checked_folds(tmp_path):
     common = pytest.importorskip("m08a_r0_common")
     src = tmp_path / "m06" / "S_Q"
-    _fold_pickle(src / "folds_good.pkl", [5000.0, 5001.0, 5002.0])
-    _fold_pickle(src / "folds_bad.pkl", [5000.0, 6000.0, 5001.0])      # FoldError rule fails
+    _valid_fold_pickle(src / "folds_good.pkl", [5000.0, 5001.0, 5002.0])
+    _valid_fold_pickle(src / "folds_bad.pkl", [5000.0, 6000.0, 5001.0])  # FoldError rule fails
     (src / "folds_junk.pkl").write_bytes(b"not a pickle")
     stage = common.prepare_std_root(tmp_path / "gen", "S_Q", [src])
     assert sorted(p.name for p in (stage / "S_Q").glob("folds_*.pkl")) == ["folds_good.pkl"]
+
+
+def _valid_fold_pickle(path, lengths, stations=True):
+    import pickle
+    from types import SimpleNamespace
+    path.parent.mkdir(parents=True, exist_ok=True)
+    lines = SimpleNamespace(s1=1000.0, s2=2000.0) if stations else None
+    path.write_bytes(pickle.dumps({f"T{i}": (SimpleNamespace(length=L), lines)
+                                   for i, L in enumerate(lengths)}))
+    return path
+
+
+# ---- review cycle 2, findings 5, 18, 19, 20 (written before the fixes) ----
+
+def test_seed_checked_requires_records_when_no_legacy_check_is_given(tmp_path):
+    src = tmp_path / "pros" / "T"
+    write_fold(src, "folds_norec.pkl", b"unrecorded M08A-namespace file")
+    stage = fc.staging_dir(tmp_path / "pros")
+    assert fc.seed_checked([src], stage / "T", None) == []
+
+
+def test_seed_checked_judges_the_staged_bytes_not_the_source_path(tmp_path, monkeypatch):
+    """The bytes the frozen loader consumes are the bytes that were checked: a source
+    replaced between check and copy cannot slip through."""
+    src = tmp_path / "m06" / "T"
+    good = _valid_fold_pickle(src / "folds_x.pkl", [5000.0, 5001.0, 5002.0])
+    seen = []
+
+    def check(p):
+        seen.append(p)
+        return True
+    stage = fc.staging_dir(tmp_path / "gen")
+    fc.seed_checked([src], stage / "T", check)
+    assert seen and all(stage in Path(p).parents for p in seen)
+    assert good.exists()
+
+
+def test_legacy_fold_check_rejects_incomplete_payloads(tmp_path):
+    common = pytest.importorskip("m08a_r0_common")
+    ok = _valid_fold_pickle(tmp_path / "a.pkl", [5000.0, 5001.0, 5002.0])
+    no_lines = _valid_fold_pickle(tmp_path / "b.pkl", [5000.0, 5001.0, 5002.0], False)
+    nonpos = _valid_fold_pickle(tmp_path / "c.pkl", [0.0, 0.0, 0.0])
+    single = _valid_fold_pickle(tmp_path / "d.pkl", [5000.0])
+    assert common.frozen_fold_check(ok)
+    assert not common.frozen_fold_check(no_lines)
+    assert not common.frozen_fold_check(nonpos)
+    assert not common.frozen_fold_check(single)
+
+
+def test_r0_wrapper_copy_source_is_a_fresh_empty_folder_inside_the_stage(tmp_path,
+                                                                         monkeypatch):
+    common = pytest.importorskip("m08a_r0_common")
+    seen = {}
+
+    def fake_main():
+        seen["m06"] = common.tc.M06_SESS
+        seen["argv"] = list(common.sys.argv)
+        assert not any(Path(common.tc.M06_SESS).rglob("*"))
+    monkeypatch.setattr(common.tc, "main", fake_main)
+    common.run(["2020", "Russian Grand Prix", "--modes", "identity"], tmp_path / "gen",
+               lambda tag: [])
+    stage = Path(seen["argv"][seen["argv"].index("--std-root") + 1])
+    assert stage in Path(seen["m06"]).parents
+
+
+def test_a_killed_lock_holder_does_not_wedge_the_folder(tmp_path):
+    """The lock is released by the operating system when its holder dies."""
+    import subprocess
+    final = tmp_path / "root" / "T"
+    final.mkdir(parents=True)
+    code = ("import sys, time; sys.path.insert(0, r'%s'); "
+            "from apex.integrity import foldcache as fc; "
+            "cm = fc._locked(__import__('pathlib').Path(r'%s')); cm.__enter__(); "
+            "print('held', flush=True); time.sleep(60)") % (str(ROOT / "src"), str(final))
+    p = subprocess.Popen([sys.executable, "-c", code], stdout=subprocess.PIPE, text=True)
+    assert p.stdout.readline().strip() == "held"
+    p.kill()
+    p.wait()
+    t0 = time.monotonic()
+    with fc._locked(final, timeout_s=10):
+        pass
+    assert time.monotonic() - t0 < 5
+
+
+def test_a_lock_held_by_a_live_process_times_out(tmp_path):
+    final = tmp_path / "root" / "T"
+    final.mkdir(parents=True)
+    with fc._locked(final):
+        t = threading.Thread(target=lambda: None)
+        t.start()
+        t.join()
+        with pytest.raises(TimeoutError):
+            import concurrent.futures as cf
+            with cf.ThreadPoolExecutor(1) as ex:
+                ex.submit(lambda: fc._locked(final, timeout_s=0.3).__enter__()).result()
+
+
+def test_a_failure_between_payload_and_record_fails_closed(tmp_path, monkeypatch):
+    final = tmp_path / "root" / "T"
+    st = fc.staging_dir(tmp_path / "root")
+    write_fold(st / "T", payload=b"old")
+    fc.publish(st / "T", final, "validated")
+    st2 = fc.staging_dir(tmp_path / "root")
+    write_fold(st2 / "T", payload=b"new")
+    real = fc.os.replace
+
+    def failing(src, dst):
+        if str(dst).endswith(".verified.json"):
+            raise PermissionError("record replace failed")
+        return real(src, dst)
+    monkeypatch.setattr(fc.os, "replace", failing)
+    with pytest.raises(PermissionError):
+        fc.publish(st2 / "T", final, "validated")
+    monkeypatch.setattr(fc.os, "replace", real)
+    assert not fc.is_verified(final / "folds_abc123.pkl")       # new payload, old record
+    assert not list(final.glob(".*.tmp"))
+
+
+def test_overlapping_preparations_cannot_mix_their_failure_status(tmp_path, runner,
+                                                                  monkeypatch):
+    """Two staged preparations in one process: the first's FoldError must not be lost to the
+    second, and each publishes under its own status."""
+    import concurrent.futures as cf
+
+    def slow_fake(error, tag):
+        inner = fake_prepare_factory(runner.mp, error=error, tag=tag)
+
+        def f(*a, **k):
+            r = inner(*a, **k)
+            time.sleep(0.3)
+            return r
+        return f
+    calls = {"A": slow_fake("FoldError", "2018_A_Q"), "B": slow_fake("", "2019_B_Q")}
+    monkeypatch.setattr(runner, "prepare",
+                        lambda y, e, s, **k: calls[e](y, e, s, **k))
+    with cf.ThreadPoolExecutor(2) as ex:
+        fa = ex.submit(runner.staged_prepare, 2018, "A", "Q", online=False,
+                       final_root=tmp_path, run_id="a")
+        time.sleep(0.05)
+        fb = ex.submit(runner.staged_prepare, 2019, "B", "Q", online=False,
+                       final_root=tmp_path, run_id="b")
+        pa, pb = fa.result()[2], fb.result()[2]
+    assert pa["status"] == "diagnostic" and pb["status"] == "validated"
+
+
+def test_staging_creation_failure_leaves_no_patch_installed(tmp_path, runner, monkeypatch):
+    import m06_session
+    from apex.validation.harness import build_folds as original   # the frozen builder
+
+    def boom(_root):
+        raise OSError("cannot create staging")
+    monkeypatch.setattr(runner.foldcache, "staging_dir", boom)
+    with pytest.raises(OSError):
+        runner.staged_prepare(2018, "X", "Q", online=False, final_root=tmp_path, run_id="t")
+    assert m06_session.build_folds is original
 
 
 def test_r0_wrappers_refuse_a_caller_supplied_std_root(tmp_path):

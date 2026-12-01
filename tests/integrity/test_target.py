@@ -95,6 +95,16 @@ def test_feed_lag_needs_enough_usable_pairs(laps):
     assert np.isnan(lag) and np.isnan(corr)
 
 
+def test_unavailable_diagnostics_are_unassessed_not_clean(laps):
+    """Review cycle 2, finding 11: with too few laps the line and consensus statistics are
+    undefined; the lap is then 'not assessed', never an implicit pass."""
+    few = target_lap_integrity(laps[:3])
+    assert all(not r.assessed for r in few)
+    assert all(not r.truth_complete for r in few)
+    full = target_lap_integrity(laps)
+    assert all(r.assessed and r.truth_complete for r in full)
+
+
 def test_wilson_interval_reference_values():
     lo, hi = wilson_interval(0, 10)
     assert lo == 0.0 and abs(hi - 0.2775) < 1e-4

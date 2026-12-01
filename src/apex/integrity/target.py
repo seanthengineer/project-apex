@@ -159,10 +159,13 @@ class TargetLapIntegrity:
     flag_consensus: bool
     flag_lag: bool
     truth_displaced: bool
+    assessed: bool = False          # all four label-free statistics are defined
+    truth_complete: bool = False    # the evaluation truth is defined at BOTH interior lines
 
     @property
     def flagged(self) -> bool:
-        """Any label-free diagnostic flag (diagnostic only; never applied as an exclusion)."""
+        """Any label-free diagnostic flag (diagnostic only; never applied as an exclusion).
+        A lap that is not `assessed` has no integrity pass, whatever this says."""
         return self.flag_anchor or self.flag_kinematic or self.flag_consensus or self.flag_lag
 
 
@@ -196,7 +199,9 @@ def target_lap_integrity(raws: list[RawLap], cfg: TargetConfig = TargetConfig(),
             flag_kinematic=bool(np.isfinite(mx) and mx > cfg.drift_flag_m),
             flag_consensus=bool(np.isfinite(ms) and ms < cfg.support_flag),
             flag_lag=bool(np.isfinite(lag) and abs(lag) > cfg.lag_flag_s),
-            truth_displaced=bool(np.isfinite(idev) and idev > cfg.truth_flag_m)))
+            truth_displaced=bool(np.isfinite(idev) and idev > cfg.truth_flag_m),
+            assessed=bool(all(np.isfinite(v) for v in (adev, mx, ms, lag))),
+            truth_complete=bool(np.isfinite(i1[k]) and np.isfinite(i2[k]))))
     return out
 
 
