@@ -1,0 +1,7 @@
+population,circuit,n_cohort,successes,covered,coverage_conditional,coverage_unconditional,covered_f2,n_f2,coverage_f2,method
+m08_prospective_exposed,2018_United_States_Grand_Prix_Q,97,0,0,,0.0,,,,K0
+m08_prospective_exposed,2020_Eifel_Grand_Prix_Q,128,128,122,0.953125,0.953125,122.0,128.0,0.953125,K0
+m08_prospective_exposed,2021_Turkish_Grand_Prix_Q,140,140,136,0.9714285714285714,0.9714285714285714,136.0,140.0,0.9714285714285714,K0
+m08_prospective_exposed,2022_Emilia_Romagna_Grand_Prix_Q,134,134,127,0.9477611940298507,0.9477611940298507,127.0,134.0,0.9477611940298507,K0
+m08_prospective_exposed,2022_Miami_Grand_Prix_Q,142,142,136,0.9577464788732394,0.9577464788732394,136.0,142.0,0.9577464788732394,K0
+m08_prospective_exposed,2025_Qatar_Grand_Prix_Q,147,147,139,0.9455782312925171,0.9455782312925171,139.0,147.0,0.9455782312925171,K0

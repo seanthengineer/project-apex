@@ -111,6 +111,8 @@ REASONS: dict[str, tuple[str, str]] = {
                                                  "derived from laps is unknown"),
     "track_status_not_green": ("note", "a yellow was shown somewhere during a deciding lap"),
     "zone_times_unresolved": ("note", "corner time allocation unresolved"),
+    "calibration_screened": ("note", "calibration laps excluded by the M08 position-integrity "
+                                     "screen before the reference was built"),
 
 
 }
@@ -161,6 +163,8 @@ class QualifyingComparisonRequest:
     timing_check: bool = False          # opt-in diagnostic: leave-one-team-out timing-line
                                         # error of method D (about 15-25 min per session)
     legacy_m04: bool = False            # regression mode: the published M04 path exactly
+    position_screen: bool = False       # M08 opt-in: screen calibration laps for position
+                                        # integrity before the reference (off = M07 exactly)
     supplemental: tuple[ComparisonRequest, ...] = ()   # explicitly approved extras only
 
     def __post_init__(self):
@@ -170,6 +174,8 @@ class QualifyingComparisonRequest:
             raise TypeError("year must be an integer season")
         if isinstance(self.event, str) and not self.event.strip():
             raise ValueError("event must name a Grand Prix or give its round number")
+        if self.position_screen and self.legacy_m04:
+            raise ValueError("the M08 position screen is not defined for the legacy M04 replay")
 
     @property
     def battles(self) -> tuple[str, ...]:
@@ -230,7 +236,9 @@ class ComparisonResult:
         r = self.request
         return {"request": {"year": r.year, "event": r.event, "battle": r.battle,
                             "offline": r.offline, "legacy_m04": r.legacy_m04,
-                            "timing_check": r.timing_check},
+                            "timing_check": r.timing_check,
+                            # M08 opt-in, recorded only when on (M07 records unchanged)
+                            **({"position_screen": True} if r.position_screen else {})},
                 "status": self.status, "reasons": [x.to_dict() for x in self.reasons],
                 "session": self.session, "battles": [b.to_dict() for b in self.battles],
                 "output_dir": _rel(self.output_dir)}

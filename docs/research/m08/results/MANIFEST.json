@@ -1,0 +1,257 @@
+{
+ "git": {
+  "commit": "0b4baab21cb0f779e0296b169415ad4886e32339",
+  "branch": "feat/m08-timing-integrity",
+  "dirty_files": 36
+ },
+ "environment": {
+  "python": "3.13.17",
+  "numpy": "2.5.4",
+  "pandas": "2.3.3",
+  "fastf1": "3.9.2",
+  "machine": "AMD64",
+  "system": "Windows"
+ },
+ "files": {
+  "position/synthetic_detection.csv": {
+   "source": "outputs/generated/m08/reference/detect.csv",
+   "sha256": "8180c4ade6151de870a61e99556e72718c360281113d26037e2c802cee1c6868",
+   "bytes": 166773,
+   "rows": 1440
+  },
+  "position/synthetic_impact.csv": {
+   "source": "outputs/generated/m08/reference/impact.csv",
+   "sha256": "9b625f2b0be0ea832e26ef2890dbc77ef39c0a81f0af3f8f6025c6f32232377e",
+   "bytes": 10060,
+   "rows": 78
+  },
+  "position/real_references.csv": {
+   "source": "outputs/generated/m08/reference/real.csv",
+   "sha256": "9bfad35725d8edcd5932c9b067e0d276c884e3cc24e9ccbf4c636248c816c66b",
+   "bytes": 13328,
+   "rows": 60
+  },
+  "position/hockenheim_influence.csv": {
+   "source": "outputs/generated/m08/reference/influence.csv",
+   "sha256": "3e3710d87370c16175812590e80f0f30c0e23a1850b4816465a035dac9a269ea",
+   "bytes": 8953,
+   "rows": 76
+  },
+  "position/m07_with_and_without_screen.csv": {
+   "source": "outputs/generated/m08/m07_compare_status.csv",
+   "sha256": "fd0dbb8e0e89d8554bb715452960e764479495495a91e8b3ef56c917d265a32c",
+   "bytes": 3335,
+   "rows": 21
+  },
+  "position/m07_corner_deltas.csv": {
+   "source": "outputs/generated/m08/m07_compare_corner_deltas.csv",
+   "sha256": "f7673a945e32bd46983ebc5b6ce4554da093e72159b1a464ad3daa88b1ca3087",
+   "bytes": 21949,
+   "rows": 359
+  },
+  "r0/pathways.csv": {
+   "source": "outputs/generated/m08/r0_summary/pathways.csv",
+   "sha256": "37b370bc441db53477a97967943bac94a588dbf0393a2f0d8488d4b95f90a28b",
+   "bytes": 15333,
+   "rows": 42
+  },
+  "r0/absorption_pooled.csv": {
+   "source": "outputs/generated/m08/r0_summary/absorption_pooled.csv",
+   "sha256": "98543ca327e381d1d5ed534a97c70ec54a49bea7c27bb0685f3a6929469844be",
+   "bytes": 27643,
+   "rows": 72
+  },
+  "r0/absorption_by_session.csv": {
+   "source": "outputs/generated/m08/r0_summary/absorption_by_session.csv",
+   "sha256": "61282f791ea2d9cb4c05cc29391aff041168437dbc5f20fa603c44baed8a4f58",
+   "bytes": 47764,
+   "rows": 306
+  },
+  "r0/verdicts.csv": {
+   "source": "outputs/generated/m08/r0_summary/verdicts.csv",
+   "sha256": "29a4cd0cff8a64c72c3a32634f051e81117a777be1cf25ea4fe7999b7c63b776",
+   "bytes": 3788,
+   "rows": 8
+  },
+  "r0/scoring_contamination.csv": {
+   "source": "outputs/generated/m08/r0_summary/scoring_contamination.csv",
+   "sha256": "8f05dd46aa671e38609f4477bf84c35356019152eb4c9c0d7c67d4e155375970",
+   "bytes": 5313,
+   "rows": 34
+  },
+  "r0/s2only_transitions.csv": {
+   "source": "outputs/generated/m08/r0_summary/s2only_transitions.csv",
+   "sha256": "14f1a5a1e42ace1c9bb291f93116f1b810671d000dfd3bbdfc05321fa5a5028e",
+   "bytes": 639,
+   "rows": 8
+  },
+  "prospective/gates.csv": {
+   "source": "outputs/generated/m08/prospective_summary/gates.csv",
+   "sha256": "2c07d9af6e952c96059609e63e30018b51e8b93cd59b4e3829dfb8c3ee6f54aa",
+   "bytes": 3866,
+   "rows": 10
+  },
+  "prospective/session_table.csv": {
+   "source": "outputs/generated/m08/prospective_summary/session_table.csv",
+   "sha256": "e18819dafb95154386a680be80a049da0269aa5a37cf547663c1cfb48492e2c7",
+   "bytes": 5072,
+   "rows": 32
+  },
+  "prospective/circuit_table.csv": {
+   "source": "outputs/generated/m08/prospective_summary/circuit_table.csv",
+   "sha256": "a2f3485b06e36f9711000ce9c6d2319264a2d83fc96c3afec6fcd026751028d6",
+   "bytes": 1910,
+   "rows": 32
+  },
+  "prospective/circuit_table_common_success.csv": {
+   "source": "outputs/generated/m08/prospective_summary/circuit_table_common_success.csv",
+   "sha256": "1ff4e2697cce655c422082953ebe196866f40346200d0dbec42ef76b9a937346",
+   "bytes": 597,
+   "rows": 10
+  },
+  "prospective/retention.csv": {
+   "source": "outputs/generated/m08/prospective_summary/retention.csv",
+   "sha256": "18d9f4f49d524035b4146b7891bbb2e64d1834c314220188c53d184f325170be",
+   "bytes": 463,
+   "rows": 6
+  },
+  "prospective/target_lap_faults.csv": {
+   "source": "outputs/generated/m08/prospective_summary/target_lap_faults.csv",
+   "sha256": "9f64b3d3917da1d574573015d7956cddb44c3abc1f6e37e5e633ff854378177f",
+   "bytes": 4119,
+   "rows": 42
+  },
+  "prospective/summary.json": {
+   "source": "outputs/generated/m08/prospective_summary/summary.json",
+   "sha256": "2318ad530d9972ffd4dad79ed1e382ed9bc13957bdafd23e2c9598977a57783c",
+   "bytes": 2909
+  },
+  "prospective/sessions/2018_United_States_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2018_United_States_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "04a785fa2410857f4ddef878f8f1eabe14a95bb8b88c817cb0c35bc0c57b2153",
+   "bytes": 3128,
+   "rows": 10
+  },
+  "prospective/sessions/2018_United_States_Grand_Prix_Q/fold_checks.json": {
+   "source": "outputs/generated/m08/prospective/2018_United_States_Grand_Prix_Q/fold_checks.json",
+   "sha256": "a515460f3f0865c3891a5fdd54c5a69e13e1f11bca8439aa49237f8c52edaa32",
+   "bytes": 447
+  },
+  "prospective/sessions/2018_United_States_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2018_United_States_Grand_Prix_Q/gates.json",
+   "sha256": "52fbbe6c96a40fcce47d8067e82509ad141b02e7d228fab020410a455bfcc70a",
+   "bytes": 191
+  },
+  "prospective/sessions/2018_United_States_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2018_United_States_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "8ea9ae8d564e3668b4bf88ff54e13b32163f527a7d724b47c55a8169e34e9e9f",
+   "bytes": 1266
+  },
+  "prospective/sessions/2020_Eifel_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2020_Eifel_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "52f13a219650710ea077454deba6efee97a8ceedb34216743ff30092eef107d0",
+   "bytes": 725,
+   "rows": 10
+  },
+  "prospective/sessions/2020_Eifel_Grand_Prix_Q/fold_checks.json": {
+   "source": "outputs/generated/m08/prospective/2020_Eifel_Grand_Prix_Q/fold_checks.json",
+   "sha256": "e5e4a9263f88c8b5bddfbfcfa00892052e55aabb3ab6aec0be623738e17f6dc0",
+   "bytes": 87
+  },
+  "prospective/sessions/2020_Eifel_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2020_Eifel_Grand_Prix_Q/gates.json",
+   "sha256": "0dc6c213126c43cb79ee95fca2d53fd37d8467f77b38c116df06de5bca46642a",
+   "bytes": 193
+  },
+  "prospective/sessions/2020_Eifel_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2020_Eifel_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "dcc0b3f21e12c262ae22806fda975a0a53ac481d6c6894c64c831ccf0ebce92f",
+   "bytes": 1264
+  },
+  "prospective/sessions/2021_Turkish_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2021_Turkish_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "2e0ddc4531d47f7f7bd677bb1bba780f935b852f80ae3eec163f75e7da59149f",
+   "bytes": 718,
+   "rows": 10
+  },
+  "prospective/sessions/2021_Turkish_Grand_Prix_Q/fold_checks.json": {
+   "source": "outputs/generated/m08/prospective/2021_Turkish_Grand_Prix_Q/fold_checks.json",
+   "sha256": "e5e4a9263f88c8b5bddfbfcfa00892052e55aabb3ab6aec0be623738e17f6dc0",
+   "bytes": 87
+  },
+  "prospective/sessions/2021_Turkish_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2021_Turkish_Grand_Prix_Q/gates.json",
+   "sha256": "8c0353c390b88634ce8c1948a7ba021d18e04257217daf0457c56ca69afb093d",
+   "bytes": 193
+  },
+  "prospective/sessions/2021_Turkish_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2021_Turkish_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "fb2c3f1a999712da52ac8f1ac08157e0ea8db6147783b90847b56887fc5db059",
+   "bytes": 1261
+  },
+  "prospective/sessions/2022_Emilia_Romagna_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2022_Emilia_Romagna_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "83b053bd3f759d737fc5c70398d80e30c4ed10fdcc6557bd9f1829f4b8ff5022",
+   "bytes": 719,
+   "rows": 10
+  },
+  "prospective/sessions/2022_Emilia_Romagna_Grand_Prix_Q/fold_checks.json": {
+   "source": "outputs/generated/m08/prospective/2022_Emilia_Romagna_Grand_Prix_Q/fold_checks.json",
+   "sha256": "e5e4a9263f88c8b5bddfbfcfa00892052e55aabb3ab6aec0be623738e17f6dc0",
+   "bytes": 87
+  },
+  "prospective/sessions/2022_Emilia_Romagna_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2022_Emilia_Romagna_Grand_Prix_Q/gates.json",
+   "sha256": "a2b95f91798758698580253729d4865e2bcc012c8161936ba8f9e8d4c6770d39",
+   "bytes": 208
+  },
+  "prospective/sessions/2022_Emilia_Romagna_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2022_Emilia_Romagna_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "d5e9f67192436aedb6fae46118a3b24b0b70d90f541ee2fe96546076c0a045ea",
+   "bytes": 1285
+  },
+  "prospective/sessions/2022_Miami_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2022_Miami_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "c20c8f9d9dcde92cfe42e6af1647df9a83efabeb518da6d397aca488692e9e82",
+   "bytes": 719,
+   "rows": 10
+  },
+  "prospective/sessions/2022_Miami_Grand_Prix_Q/fold_checks.json": {
+   "source": "outputs/generated/m08/prospective/2022_Miami_Grand_Prix_Q/fold_checks.json",
+   "sha256": "e5e4a9263f88c8b5bddfbfcfa00892052e55aabb3ab6aec0be623738e17f6dc0",
+   "bytes": 87
+  },
+  "prospective/sessions/2022_Miami_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2022_Miami_Grand_Prix_Q/gates.json",
+   "sha256": "ce93e1330b0846da03210a23362abcb9f6b779c53f68b061710f32320d786cfa",
+   "bytes": 193
+  },
+  "prospective/sessions/2022_Miami_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2022_Miami_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "45ebe809aa9a83ebe805b5164a783529c97fca68c52060cf4d9e9a50cca614b1",
+   "bytes": 1258
+  },
+  "prospective/sessions/2025_Qatar_Grand_Prix_Q/screened_folds.csv": {
+   "source": "outputs/generated/m08/prospective/2025_Qatar_Grand_Prix_Q/screened_folds.csv",
+   "sha256": "9d2bd65a91f7583fae8b255583abf47d39adfebbae1be07c99288213c600777a",
+   "bytes": 718,
+   "rows": 10
+  },
+  "prospective/sessions/2025_Qatar_Grand_Prix_Q/gates.json": {
+   "source": "outputs/generated/m08/prospective/2025_Qatar_Grand_Prix_Q/gates.json",
+   "sha256": "bad6085b5a56f1dba77b3c9d6ed1ffb7ea399317a9888ec86ff8f9c90b8fda4d",
+   "bytes": 192
+  },
+  "prospective/sessions/2025_Qatar_Grand_Prix_Q/m08_manifest.json": {
+   "source": "outputs/generated/m08/prospective/2025_Qatar_Grand_Prix_Q/m08_manifest.json",
+   "sha256": "83e1696a328cd0ab1969c48322b7f50a32b502b191e5bfd182d3c11bd7b67aae",
+   "bytes": 1256
+  },
+  "position/survey_by_session.csv": {
+   "source": "committed with the protocol freeze (0b4baab)",
+   "sha256": "ad703733da1202fd277ee38c33d552103597ccc53aed5afe38f116b44e517c9e",
+   "bytes": 1233,
+   "rows": 20
+  }
+ }
+}

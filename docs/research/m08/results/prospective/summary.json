@@ -1,0 +1,106 @@
+{
+ "rfail_original": {
+  "laps_removed_all_failed": 97,
+  "circuits_all_failed": [
+   "2018_United_States_Grand_Prix_Q"
+  ],
+  "penalty_ms": {
+   "2020_Eifel_Grand_Prix_Q": 1437.006621673845,
+   "2021_Turkish_Grand_Prix_Q": 509.44523169346206,
+   "2022_Emilia_Romagna_Grand_Prix_Q": 988.8111092709551,
+   "2022_Miami_Grand_Prix_Q": 590.8564927649422,
+   "2025_Qatar_Grand_Prix_Q": 738.2272075747096
+  },
+  "circuits_removed": [
+   "2018_United_States_Grand_Prix_Q"
+  ],
+  "failures": {
+   "2021_Turkish_Grand_Prix_Q|D": 1,
+   "2021_Turkish_Grand_Prix_Q|D-LO": 1
+  }
+ },
+ "rfail_screened": {
+  "laps_removed_all_failed": 0,
+  "circuits_all_failed": [],
+  "penalty_ms": {
+   "2018_United_States_Grand_Prix_Q": 23258.393860305205,
+   "2020_Eifel_Grand_Prix_Q": 1437.006621673845,
+   "2021_Turkish_Grand_Prix_Q": 509.44523169346206,
+   "2022_Emilia_Romagna_Grand_Prix_Q": 988.8111092709551,
+   "2022_Miami_Grand_Prix_Q": 590.8564927649422,
+   "2025_Qatar_Grand_Prix_Q": 738.2272075747096
+  },
+  "circuits_removed": [],
+  "failures": {
+   "2021_Turkish_Grand_Prix_Q|D-scr": 1
+  }
+ },
+ "circuit_weighted_rms": {
+  "D": 76.67,
+  "D-LO": 93.63,
+  "D-scr": 343.95,
+  "K0": 75.5,
+  "K0-LO": 75.5,
+  "K0-scr": 318.82
+ },
+ "sessions": [
+  "2018_United_States_Grand_Prix_Q",
+  "2025_Qatar_Grand_Prix_Q",
+  "2022_Miami_Grand_Prix_Q",
+  "2020_Eifel_Grand_Prix_Q",
+  "2022_Emilia_Romagna_Grand_Prix_Q",
+  "2021_Turkish_Grand_Prix_Q"
+ ],
+ "coverage_k0": {
+  "2020_Eifel_Grand_Prix_Q": 0.953125,
+  "2021_Turkish_Grand_Prix_Q": 0.9714285714285714,
+  "2022_Emilia_Romagna_Grand_Prix_Q": 0.9477611940298507,
+  "2022_Miami_Grand_Prix_Q": 0.9577464788732394,
+  "2025_Qatar_Grand_Prix_Q": 0.9455782312925171
+ },
+ "fold_checks": {
+  "2018_United_States_Grand_Prix_Q": {
+   "original": 8,
+   "original_error": true,
+   "screened": 0,
+   "screened_build_errors": 0
+  },
+  "2025_Qatar_Grand_Prix_Q": {
+   "original": 0,
+   "original_error": false,
+   "screened": 0,
+   "screened_build_errors": 0
+  },
+  "2022_Miami_Grand_Prix_Q": {
+   "original": 0,
+   "original_error": false,
+   "screened": 0,
+   "screened_build_errors": 0
+  },
+  "2020_Eifel_Grand_Prix_Q": {
+   "original": 0,
+   "original_error": false,
+   "screened": 0,
+   "screened_build_errors": 0
+  },
+  "2022_Emilia_Romagna_Grand_Prix_Q": {
+   "original": 0,
+   "original_error": false,
+   "screened": 0,
+   "screened_build_errors": 0
+  },
+  "2021_Turkish_Grand_Prix_Q": {
+   "original": 0,
+   "original_error": false,
+   "screened": 0,
+   "screened_build_errors": 0
+  }
+ },
+ "rms_common_success_k0_minus_d": {
+  "2020_Eifel_Grand_Prix_Q": -1.2013246665355837,
+  "2021_Turkish_Grand_Prix_Q": 1.1973994856660681,
+  "2022_Emilia_Romagna_Grand_Prix_Q": -11.18389883088831,
+  "2022_Miami_Grand_Prix_Q": -11.498549466279776,
+  "2025_Qatar_Grand_Prix_Q": -8.168540244320567
+ }
+}

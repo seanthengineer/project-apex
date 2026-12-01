@@ -1,0 +1,50 @@
+{
+ "computation_m08_runner_vs_m06_original": {
+  "rows": 160,
+  "values": 480,
+  "text_identical_rows": 160,
+  "nonfinite_mismatch": 0,
+  "bitwise_equal": true,
+  "differing": 0
+ },
+ "computation_m08a_staged_vs_m06_original": {
+  "rows": 160,
+  "values": 480,
+  "text_identical_rows": 160,
+  "nonfinite_mismatch": 0,
+  "bitwise_equal": true,
+  "differing": 0
+ },
+ "serialization_published_vs_original": {
+  "scope": "Sochi 2020 Q, K0 and D, start/finish mask, 80 laps",
+  "values": 480,
+  "bitwise_equal": false,
+  "differing": 104,
+  "nonfinite_mismatch": 0,
+  "max_abs_ms": 2.842170943040401e-14,
+  "max_ulps": 15.0,
+  "arithmetic_bound_ms": 2.302998667375062e-09,
+  "t_max_s": 5185.891970112539,
+  "within_bound": true,
+  "verdict": "numerically equivalent within the justified tolerance"
+ },
+ "publication_replay": {
+  "lines": 801,
+  "identical": true
+ },
+ "recomputation_e_dur_vs_line_errors": {
+  "values": 160,
+  "max_abs_ms": 0.0,
+  "bound_ms": 4.605997334750124e-09,
+  "within_bound": true
+ },
+ "fold_rebuild_m08a_vs_m06_cache": {
+  "folds": 10,
+  "points": 23340,
+  "points_differing": 1,
+  "max_abs_m": 7.105427357601002e-15,
+  "max_ulps": 1.0
+ },
+ "literal_g2_exact_reproduction_of_published_scores": false,
+ "supplementary_verification": "PASS"
+}
