@@ -541,7 +541,7 @@ At COTA, 43 of 97 eligible laps fail the anchor or kinematic test, the same test
 | Analysis reproducibility | prospective and R0 analyses each run twice on the same inputs (seeded bootstraps) | byte-identical `gates.csv`, `summary.json`, `absorption_pooled.csv` and `verdicts.csv` |
 | Figures against tables | every number in the figure captions checked against the published tables; figures re-rendered after A3 | consistent |
 | Provenance | `results/MANIFEST.json`: SHA-256, source path and row count of 43 published files | complete |
-| GitHub CI (G5) | the pushed commit on `feat/m08-timing-integrity` | CI_PENDING |
+| GitHub CI (G5) | the pushed commit on `feat/m08-timing-integrity` | commit `d1b39cf`: success, Ruff clean, 581 passed and 10 skipped (cache-dependent) ([run](https://github.com/seanthengineer/project-apex/actions/runs/46654193757)); the documentation-only follow-up commit is checked the same way |
 
 **What these checks establish.** The software does what the protocol says, reproduces the frozen M06 scores and the published M07 records, and the published numbers trace to their inputs. They establish **software verification**, not research acceptance or validation (§10).
 
@@ -578,7 +578,7 @@ No threshold was changed after any result was seen.
 | G2 | software | runner reproduces M06's published scores (Sochi 2020 dry run) | 160 of 160 lap-method rows, unique keys, maximum difference 2.8 × 10⁻¹⁴ ms (floating point, not bit-exact) | **FAIL as written** (the frozen criterion says "exactly"); numerical agreement to 3 × 10⁻¹⁴ ms |
 | G3 | software, development | M07 without the screen reproduces published statuses | 21 of 21 battle statuses | **PASS** |
 | G4 | software | `position_screen=False` leaves records byte-identical | Suzuka 2025, default path at the base commit `a20fe46` and on this branch, same machine and cache: 78 of 80 files byte-identical; `session.json` differs only in runtime, and `manifest.json` in timestamp, commit, branch, dirty flag and the hash of `session.json`. Request serialisation tested | **FAIL as written** (byte identity of every record); output parity apart from run metadata |
-| G5 | software | GitHub CI passes on the pushed commit | G5_RESULT | G5_VERDICT |
+| G5 | software | GitHub CI passes on the pushed commit | `d1b39cf`: success ([run](https://github.com/seanthengineer/project-apex/actions/runs/46654193757)) | **PASS** |
 
 **Three different statuses, kept separate:**
 - **Software verification.**
