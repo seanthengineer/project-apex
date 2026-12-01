@@ -115,8 +115,17 @@ def session_rows(year: int, event: str, role: str, cfg: TargetConfig) -> pd.Data
     return d
 
 
-def run(cfg: TargetConfig):
+def run(cfg: TargetConfig, only=None):
+    """All 26 sessions, or one session (`only` = (year, event)) written to its own table
+    (protocol v2 section 4.1: the reserve's post-hoc evaluation truth)."""
     GEN.joinpath("target").mkdir(parents=True, exist_ok=True)
+    if only is not None:
+        y, e = only
+        d = session_rows(y, e, "reserve", cfg)
+        d.to_csv(GEN / "target" / f"laps_{tag(y, e)}.csv", index=False)
+        print(f"{tag(y, e)}: laps {len(d)} flagged {int(d.flagged.sum())} truth "
+              f"{int(d.truth_displaced.sum())}")
+        return
     frames = []
     for role, sessions in (("development", DEVELOPMENT), ("prospective_exposed", PROSPECTIVE)):
         for y, e in sessions:
@@ -232,8 +241,10 @@ def analyse():
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("--analyse", action="store_true")
+    ap.add_argument("--session", nargs=2, metavar=("YEAR", "EVENT"),
+                    help="one session only (for example the reserve), own output table")
     a = ap.parse_args()
     if a.analyse:
         analyse()
     else:
-        run(TargetConfig())
+        run(TargetConfig(), (int(a.session[0]), a.session[1]) if a.session else None)

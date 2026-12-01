@@ -205,7 +205,9 @@ def test_communication_contract():
     assert not d["n"].allowed and "C6" in d["n"].reason
     assert not d["v"].allowed and "C5" in d["v"].reason
     assert not d["c"].allowed and "C1" in d["c"].reason
-    assert callout_decision(r.claims["n"], authorize(r.claims["n"], r), numeric=False).allowed
+    # review cycle 1, finding 14: no free-text path; a registered qualitative form is needed
+    assert not callout_decision(r.claims["n"], authorize(r.claims["n"], r),
+                                numeric=False).allowed
     with pytest.raises(ValueError):
         callout_decision(r.claims["s"], authorize(r.claims["t"], r))
 

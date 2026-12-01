@@ -29,7 +29,7 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 
 **M08A outcome:**
 - **Claim-level qualification.** Every registered finding now carries separate software, measurement, inference and application records. An open problem restricts only the claims that depend on it ([evidence governance](../engineering/evidence-governance.md)).
-- **Measurements.** Target-lap position faults explain COTA 2018's residual errors. M08's two regression gaps were serialization and run-metadata effects. The provider-label question R0 is still unresolved.
+- **Measurements.** COTA 2018's largest errors after reference repair are concentrated on laps whose own position stream disagrees with the official timing line. M08's two regression gaps were serialization and run-metadata effects. The provider-label question R0 is still unresolved.
 - **Reserve check.** It could not run, because the live-timing service now requires authorisation. All M08 verdicts are unchanged.
 
 ## Questions and evidence

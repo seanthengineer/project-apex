@@ -47,22 +47,26 @@ OUT_ROOT = ROOT / "outputs" / "generated" / "m08a" / "prospective"
 
 def staged_prepare(year, event, session, *, online, final_root: Path, run_id: str):
     """Frozen preparation inside a private staging namespace; returns (P, final_out, pub)."""
+    original_builder = m06_session.build_folds
     mp.FOLD_STATUS.clear()
     m06_session.build_folds = mp.build_folds_recording         # amendment A1 (records only)
     stage = foldcache.staging_dir(final_root)
     guess = f"{year}_{event.replace(' ', '_')}_{session}"
-    seeded = foldcache.seed_verified(final_root / guess, stage / guess)
     try:
+        seeded = foldcache.seed_verified(final_root / guess, stage / guess)
         P = prepare(year, event, session, online=online, out_root=stage)
+        err = mp.FOLD_STATUS.get("error", "")
         final_out = final_root / P["tag"]
         final_out.mkdir(parents=True, exist_ok=True)
-        err = mp.FOLD_STATUS.get("error", "")
         pub = foldcache.publish(P["out"], final_out, "diagnostic" if err else "validated",
                                 run_id=run_id, error=err)
         for f in ("cohort.csv", "run.log"):
             if (P["out"] / f).exists():
                 shutil.copyfile(P["out"] / f, final_out / f)
     finally:
+        # review cycle 1, finding 6: no patch or failure state outlives the preparation
+        m06_session.build_folds = original_builder
+        mp.FOLD_STATUS.clear()
         foldcache.discard(stage)
     pub["seeded"] = seeded
     return P, final_out, pub
@@ -88,7 +92,7 @@ def main():
             fh.write(msg + "\n")
 
     P["out"], P["log"] = out, log
-    fold_error = mp.FOLD_STATUS.get("error", "")
+    fold_error = pub["error"]                  # recorded by staged_prepare before its reset
     (out / "fold_publication.json").write_text(json.dumps(pub, indent=1))
     marker = out / "fold_failure.json"
     if fold_error:

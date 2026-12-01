@@ -18,7 +18,8 @@ A claim's eligibility is the most restrictive of the ceilings set by:
   R6 concerns     every concern that is not closed and reaches the claim through its
                   dependency closure (and matches its class and sessions) caps it at the
                   concern's ceiling, or at its mitigated ceiling when the claim records the
-                  concern's mitigation check as passed
+                  concern's mitigation check as passed. A claim without a session roster
+                  is treated as reaching every session-scoped concern
 
 Restriction is dependency-local: a concern on the sector-label pathway never reaches a claim
 whose dependencies do not include that pathway.
@@ -157,7 +158,8 @@ def authorize(c: Claim, reg: Registry) -> Authorization:
             continue
         if cn.classes and c.claim_class not in cn.classes:
             continue
-        if cn.sessions and not set(cn.sessions) & set(c.sessions):
+        # a claim without a session roster cannot show it avoids a session-scoped concern
+        if cn.sessions and c.sessions and not set(cn.sessions) & set(c.sessions):
             continue
         path = dependency_path(reg, c.depends_on, cn.affects)
         if path is None:

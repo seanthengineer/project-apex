@@ -167,6 +167,8 @@ class Claim:
     gate: str = ""
     scope: str = ""
     hindsight: bool = True          # derived after the session from the whole session
+    available_from: float | None = None   # session time (s) from which the claim is knowable
+    callout_text: str = ""          # registered qualitative form (no digits) for a callout
 
     def check(self, name: str) -> str | None:
         for c in self.checks:

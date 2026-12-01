@@ -49,6 +49,8 @@ USE_REQUIREMENTS: dict[str, tuple[str, ...]] = {
     # method-level measurements (errors at withheld official lines)
     "heldout_timing_error": ("official_record", "position_reference_integrity"),
     "position_feed_diagnosis": ("car_feed_continuity",),
+    # label-error counterfactual responses (the identity control must be exact)
+    "counterfactual_response": ("counterfactual_identity",),
 }
 
 FLAG_PREFIX = "flag:"     # a check named flag:<text> passes with a recorded limitation

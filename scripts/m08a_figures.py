@@ -91,11 +91,11 @@ def fig_line_displacement(d: pd.DataFrame):
                frameon=False, bbox_to_anchor=(0.5, 0.995))
     explain(fig, "Real telemetry · development and previously exposed M08 sessions · FastF1 "
             "3.9.2 · the line positions read official interior times (evaluation only)",
-            "where the position stream puts the car at the official S1/S2 time, relative to "
-            "the other laps, predicts K0's error at that line (r about 0.92; symmetric-log "
-            "axes, linear within +/-100 ms).",
-            "which of the two records is displaced (position clock or official time), or a "
-            "cause of the unexplained ~40 ms term; an association only.", y=0.01)
+            "a consistency check on shared inputs: the displacement implied by the position "
+            "stream at the official S1/S2 time tracks K0's error at that line (r about 0.92; "
+            "symmetric-log axes, linear within +/-100 ms).",
+            "independent evidence, which record is displaced (position clock or official "
+            "time), or a cause of the unexplained ~40 ms term.", y=0.01)
     save(fig, "m08a_01_line_displacement.png")
 
 
@@ -123,10 +123,11 @@ def fig_cota(d: pd.DataFrame):
     ax.legend(fontsize=7, loc="upper left", frameon=False)
     explain(fig, "Real telemetry · COTA 2018, previously exposed M08 prospective session · "
             "post-hoc diagnostic",
-            "the repaired reference leaves the target laps whose own position stream is "
-            "displaced; the label-free flags miss 3 of those 13 laps.",
-            "that the repaired reference corrects target-lap timing, or that the flags "
-            "would make a valid exclusion policy (TL-1 is defined but not evaluated).")
+            "after reference screening the largest errors sit on the 13 laps with large "
+            "position-versus-official-line disagreement; the label-free flags miss 3 of them "
+            "and flag 34 of the other 84.",
+            "that the repaired reference corrects target-lap timing, why the flags fire on "
+            "the 34, or a valid exclusion policy (TL-1 is defined but not evaluated).")
     save(fig, "m08a_02_cota_target_laps.png")
 
 
@@ -152,9 +153,9 @@ def fig_d_response(cond: pd.DataFrame):
     axes[0].legend(fontsize=7, frameon=False, loc="lower right")
     explain(fig, "Real telemetry · development counterfactuals (FastF1 re-derives the laps "
             "from rewritten TimingData) · seed 20261130",
-            "D's duration moves at every error level, with the same sign for positive and "
-            "negative errors, so its fitted slope (+0.18 and -0.15) summarises a "
-            "non-proportional response; K0 does not move.",
+            "in the target-only condition D's duration moves at every error level, with the "
+            "same sign for positive and negative errors, so its fitted slope (+0.18 and "
+            "-0.15) summarises a non-proportional response; K0 moves by at most 0.21 ms.",
             "how often such label errors occur in real provider data, or that they "
             "contaminated M06's K0 against D contrast.")
     save(fig, "m08a_03_d_response.png")

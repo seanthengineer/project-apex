@@ -66,24 +66,42 @@ def text_rows(p: Path) -> dict:
     return out
 
 
+EXPECTED_ROWS = 160          # the 80 cohort laps of Sochi 2020 Q x {K0, D}
+
+
+def paired(a: Path, b: Path):
+    """Outer-joined keyed tables; refuses duplicate keys, unequal key sets or an incomplete
+    roster (review cycle 1, finding 2), so a partial comparison cannot be certified."""
+    x, y = read(a), read(b)
+    for name, t in (("a", x), ("b", y)):
+        if t.duplicated(KEY).any():
+            raise SystemExit(f"duplicate keys in {name}")
+    j = x.merge(y, on=KEY, suffixes=("_a", "_b"), how="outer", indicator=True)
+    if (j._merge != "both").any() or len(j) != EXPECTED_ROWS:
+        raise SystemExit(f"key sets differ or roster incomplete: {len(j)} rows, "
+                         f"{int((j._merge != 'both').sum())} unmatched")
+    return j
+
+
 def boundary(a: Path, b: Path) -> dict:
     ta, tb = text_rows(a), text_rows(b)
     same_text = sum(ta[k] == tb.get(k) for k in ta)
-    x, y = read(a), read(b)
-    j = x.merge(y, on=KEY, suffixes=("_a", "_b"), validate="one_to_one")
+    j = paired(a, b)
     va = j[[c + "_a" for c in COLS]].to_numpy(float).ravel()
     vb = j[[c + "_b" for c in COLS]].to_numpy(float).ravel()
     rep = equivalence(va, vb, atol=0.0)
     return dict(rows=len(j), values=rep.n, text_identical_rows=same_text,
+                nonfinite_mismatch=rep.nonfinite_mismatch,
                 bitwise_equal=rep.bitwise_equal, differing=rep.differing)
 
 
 def t_max_s() -> float:
-    """Largest official event time (s, session clock) among the session's scored laps, from
-    the label columns the R0 runner recorded for the same session and cohort."""
+    """Largest magnitude among ALL operands of the error arithmetic (review cycle 1,
+    finding 3): the official event times and the predicted crossings h1, h2 of K0 and D,
+    as recorded by the R0 runner for the same session and cohort."""
     p = pd.read_csv(ROOT / "outputs/generated/m08/r0" / TAG / "consistent" / "predictions.csv")
-    p = p[p.cond == "std"]
-    return float(np.nanmax(p[["label_t1", "label_t2"]].to_numpy(float)))
+    p = p[(p.cond == "std") & p.method.isin(["K0", "D"])]
+    return float(np.nanmax(np.abs(p[["label_t1", "label_t2", "h1", "h2"]].to_numpy(float))))
 
 
 def fold_rebuild() -> dict:
@@ -112,15 +130,18 @@ def main() -> int:
                                                               ORIG / "scores.csv")
     tmax = t_max_s()
     atol = forward_error_bound_ms(tmax, 4)
-    x, y = read(PUB), read(ORIG / "scores.csv")
-    j = x.merge(y, on=KEY, suffixes=("_pub", "_orig"), validate="one_to_one")
-    va = j[[c + "_pub" for c in COLS]].to_numpy(float).ravel()
-    vb = j[[c + "_orig" for c in COLS]].to_numpy(float).ravel()
+    j = paired(PUB, ORIG / "scores.csv")
+    va = j[[c + "_a" for c in COLS]].to_numpy(float).ravel()
+    vb = j[[c + "_b" for c in COLS]].to_numpy(float).ravel()
     rep = equivalence(va, vb, atol=atol)
+    # The serialization result rests on the exact publication replay (below); the arithmetic
+    # bound is a supplementary materiality check, not the explanation of the difference.
     res["serialization_published_vs_original"] = dict(
+        scope="Sochi 2020 Q, K0 and D, start/finish mask, 80 laps",
         values=rep.n, bitwise_equal=rep.bitwise_equal, differing=rep.differing,
-        max_abs_ms=rep.max_abs, max_ulps=rep.max_ulps, atol_ms=atol, t_max_s=tmax,
-        within_tolerance=rep.within_tolerance, verdict=rep.verdict)
+        nonfinite_mismatch=rep.nonfinite_mismatch, max_abs_ms=rep.max_abs,
+        max_ulps=rep.max_ulps, arithmetic_bound_ms=atol, t_max_s=tmax,
+        within_bound=rep.within_tolerance, verdict=rep.verdict)
     s = pd.read_csv(ORIG / "scores.csv")
     buf = io.StringIO()
     s[s["mask"] == "sf"].to_csv(buf, index=False)
@@ -138,7 +159,7 @@ def main() -> int:
         res["serialization_published_vs_original"]["bitwise_equal"]
     ok = (res["computation_m08a_staged_vs_m06_original"]["bitwise_equal"]
           and res["computation_m08_runner_vs_m06_original"]["bitwise_equal"]
-          and res["serialization_published_vs_original"]["within_tolerance"]
+          and res["serialization_published_vs_original"]["within_bound"]
           and res["publication_replay"]["identical"]
           and res["recomputation_e_dur_vs_line_errors"]["within_bound"])
     res["supplementary_verification"] = "PASS" if ok else "FAIL"

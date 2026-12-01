@@ -78,8 +78,9 @@ A measurement is **never qualified merely because it is directly observed**. Eac
 | sector duration | official record, clock alignment |
 | zone time allocation | all spatial checks, plus timing resolving power |
 | held-out timing error | official record, position-reference integrity |
+| label-error counterfactual response | an exact identity control |
 
-A missing check means **not assessed**. A failed check means **disqualified**. A passed check with a recorded limitation means **qualified with flags**.
+A missing check means **not assessed**. A measured status (qualified, qualified with flags, disqualified) is always derived from a named use and its checks, never asserted, and each check name may appear only once in a record. A failed check means **disqualified**. A passed check with a recorded limitation means **qualified with flags**.
 
 ## 5. Dependency model
 
@@ -111,7 +112,7 @@ A claim's eligibility is the most restrictive ceiling set by these rules:
 | **R3 measurement** | disqualified: prohibited · not assessed: exploratory · qualified with flags: conditional |
 | **R4 inference** | FAIL, WITHDRAWN, NOT RESOLVED: prohibited (the claim asserts what the test did not establish). INCONCLUSIVE: prohibited for comparisons, temporal advantages and predictive claims, so no winner may be declared; exploratory otherwise. NOT EVALUABLE, UNTESTED: exploratory. REDUCED: conditional |
 | **R5 validation** | predictive claims: independent, no ceiling · development, prospective development or synthetic: conditional · none: exploratory |
-| **R6 concerns** | every concern that is not closed and reaches the claim imposes its ceiling, or its mitigated ceiling when the claim passed the mitigation check |
+| **R6 concerns** | every concern that is not closed and reaches the claim imposes its ceiling, or its mitigated ceiling when the claim passed the mitigation check. A claim without a session roster is treated as reaching every session-scoped concern |
 
 **What the levels mean:**
 - **Supported:** may be presented as a finding at the precision its uncertainty allows.
@@ -146,13 +147,14 @@ Any downstream interface, including the planned Race Radio, is a **read-only con
 |---|---|
 | C1 | only supported and conditional claims may be voiced; exploratory and prohibited claims are suppressed |
 | C2 | causal interpretations are never voiced. Predictive-performance claims are voiced only when supported (independent validation), which none currently is |
-| C3 | a conditional claim is voiced only together with its conditions |
+| C3 | a conditional claim is voiced only together with its concrete limitations: its conditional ceilings, its scope and every limitation flag recorded in its checks |
 | C4 | an estimated temporal advantage is voiced only as its interval |
-| C5 | provenance is mandatory: claim id, analysis version, sources, sessions and time basis. Without them the callout is suppressed |
-| C6 | numeric precision follows the uncertainty. The value is rounded to the decimal place of the first significant figure of the half-width, or two figures when that digit is 1. A number without an uncertainty is suppressed |
-| C7 | hindsight: a claim derived from the whole session, such as which lap decided pole, may be voiced during playback only after the moment the information existed, or labelled as post-session analysis |
+| C5 | provenance is mandatory: claim id, analysis version, sources, sessions and a recognised time basis (session clock, car-feed time or official classification). Without them the callout is suppressed |
+| C6 | numbers travel only through the numeric path. A finite estimate inside a finite, ordered interval is required, and the value is rounded to the decimal place of the first significant figure of the half-width, or two figures when that digit is 1. A callout without a number must use the claim's registered qualitative form, which may contain no digit; there is no free-text path |
+| C7 | hindsight: a claim with an availability time is suppressed before that time during playback. A hindsight claim without one is voiced only labelled "post-session analysis" |
+| C8 | a position-dependent measurement (speed, gear or minimum speed at a station, an event location, a zone time) is voiced only when the lap's own position-integrity check passed |
 
-**Playback alignment.** A callout is anchored to the claim's own time basis: the session clock for timing events, car-feed time for telemetry. Its station basis is reference metres, with the registration uncertainty. A position-dependent callout is suppressed for a lap whose own position integrity is flagged or not assessed.
+**Playback alignment.** A callout is anchored to the claim's own time basis: the session clock for timing events, car-feed time for telemetry. Its station basis is reference metres, with the registration uncertainty.
 
 **Historical-knowledge limits.** A callout states what the measurements show. It never states driver intent, car set-up or causes, and never extrapolates beyond the sessions in the claim.
 

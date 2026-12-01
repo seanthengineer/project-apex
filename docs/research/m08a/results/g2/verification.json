@@ -3,6 +3,7 @@
   "rows": 160,
   "values": 480,
   "text_identical_rows": 160,
+  "nonfinite_mismatch": 0,
   "bitwise_equal": true,
   "differing": 0
  },
@@ -10,18 +11,21 @@
   "rows": 160,
   "values": 480,
   "text_identical_rows": 160,
+  "nonfinite_mismatch": 0,
   "bitwise_equal": true,
   "differing": 0
  },
  "serialization_published_vs_original": {
+  "scope": "Sochi 2020 Q, K0 and D, start/finish mask, 80 laps",
   "values": 480,
   "bitwise_equal": false,
   "differing": 104,
+  "nonfinite_mismatch": 0,
   "max_abs_ms": 2.842170943040401e-14,
   "max_ulps": 15.0,
-  "atol_ms": 2.302977364365688e-09,
-  "t_max_s": 5185.844,
-  "within_tolerance": true,
+  "arithmetic_bound_ms": 2.302998667375062e-09,
+  "t_max_s": 5185.891970112539,
+  "within_bound": true,
   "verdict": "numerically equivalent within the justified tolerance"
  },
  "publication_replay": {
@@ -31,7 +35,7 @@
  "recomputation_e_dur_vs_line_errors": {
   "values": 160,
   "max_abs_ms": 0.0,
-  "bound_ms": 4.605954728731376e-09,
+  "bound_ms": 4.605997334750124e-09,
   "within_bound": true
  },
  "fold_rebuild_m08a_vs_m06_cache": {

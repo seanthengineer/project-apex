@@ -171,3 +171,98 @@ def test_staged_runner_resets_the_failure_status_between_runs(tmp_path, runner, 
     _, out, pub = runner.staged_prepare(2019, "Y", "Q", online=False, final_root=tmp_path,
                                         run_id="2")
     assert pub["status"] == "validated" and fc.is_verified(out / "folds_0123456789ab.pkl")
+
+
+# ---- review cycle 1, findings 5 and 6 (written before the fixes) ----
+
+def test_interleaved_publishers_leave_a_consistent_verified_pair(tmp_path):
+    final = tmp_path / "root" / "T"
+    errors = []
+
+    def worker(k):
+        try:
+            for i in range(15):
+                st = fc.staging_dir(tmp_path / "root")
+                write_fold(st / "T", payload=f"generation {k}-{i}".encode() * 1000)
+                fc.publish(st / "T", final, "validated", run_id=f"{k}-{i}")
+                fc.discard(st)
+        except Exception as ex:  # noqa: BLE001
+            errors.append(ex)
+
+    ts = [threading.Thread(target=worker, args=(k,)) for k in range(4)]
+    for t in ts:
+        t.start()
+    for t in ts:
+        t.join()
+    assert not errors
+    assert fc.is_verified(final / "folds_abc123.pkl")
+    assert not list(final.glob(".*.tmp"))
+
+
+@pytest.mark.parametrize("record", ['["not", "a", "dict"]', '{"status": "validated"}', "{"])
+def test_is_verified_never_raises_on_malformed_records(tmp_path, record):
+    f = write_fold(tmp_path, payload=b"x")
+    fc.record_path(f).write_text(record)
+    assert fc.is_verified(f) is False
+    f.unlink()
+    assert fc.is_verified(f) is False
+
+
+def test_a_failed_replace_leaves_no_temporary_file_and_keeps_the_old_pair(tmp_path,
+                                                                           monkeypatch):
+    final = tmp_path / "root" / "T"
+    st = fc.staging_dir(tmp_path / "root")
+    write_fold(st / "T", payload=b"old")
+    fc.publish(st / "T", final, "validated")
+    st2 = fc.staging_dir(tmp_path / "root")
+    write_fold(st2 / "T", payload=b"new")
+    real = fc.os.replace
+
+    def failing(src, dst):
+        if str(dst).endswith(".pkl"):
+            raise PermissionError("destination held open without delete sharing")
+        return real(src, dst)
+
+    monkeypatch.setattr(fc.os, "replace", failing)
+    with pytest.raises(PermissionError):
+        fc.publish(st2 / "T", final, "validated")
+    monkeypatch.setattr(fc.os, "replace", real)
+    assert not list(final.glob(".*.tmp"))
+    assert fc.is_verified(final / "folds_abc123.pkl")
+    assert (final / "folds_abc123.pkl").read_bytes() == b"old"
+
+
+def test_staged_runner_restores_the_builder_and_failure_state(tmp_path, runner, monkeypatch):
+    import m06_session
+    original = m06_session.build_folds
+    monkeypatch.setattr(runner, "prepare", fake_prepare_factory(runner.mp, error="FoldError"))
+    _, _, pub = runner.staged_prepare(2018, "X", "Q", online=False, final_root=tmp_path,
+                                      run_id="t")
+    assert pub["status"] == "diagnostic" and pub["error"] == "FoldError"
+    assert m06_session.build_folds is original
+    assert runner.mp.FOLD_STATUS == {}
+
+
+def _fold_pickle(path, lengths):
+    import pickle
+    from types import SimpleNamespace
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_bytes(pickle.dumps({f"T{i}": (SimpleNamespace(length=L), None)
+                                   for i, L in enumerate(lengths)}))
+    return path
+
+
+def test_r0_wrappers_seed_only_checked_folds(tmp_path):
+    common = pytest.importorskip("m08a_r0_common")
+    src = tmp_path / "m06" / "S_Q"
+    _fold_pickle(src / "folds_good.pkl", [5000.0, 5001.0, 5002.0])
+    _fold_pickle(src / "folds_bad.pkl", [5000.0, 6000.0, 5001.0])      # FoldError rule fails
+    (src / "folds_junk.pkl").write_bytes(b"not a pickle")
+    stage = common.prepare_std_root(tmp_path / "gen", "S_Q", [src])
+    assert sorted(p.name for p in (stage / "S_Q").glob("folds_*.pkl")) == ["folds_good.pkl"]
+
+
+def test_r0_wrappers_refuse_a_caller_supplied_std_root(tmp_path):
+    common = pytest.importorskip("m08a_r0_common")
+    with pytest.raises(SystemExit):
+        common.check_argv(["2020", "Russian Grand Prix", "--std-root", str(tmp_path)])

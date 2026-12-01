@@ -1,26 +1,30 @@
 """Evidence-to-communication contract for downstream read-only consumers (governance
 specification v1.0, section 8; the future Race Radio interface is one such consumer).
 
-A consumer never computes a scientific quantity. It receives a claim, its authorization and
-an optional value already present in the claim's record, and asks `callout_decision` whether
-and how the claim may be voiced. Suppression is the default: anything not explicitly
-permitted is withheld with a stated reason.
+A consumer never computes a scientific quantity. It receives a claim and its authorization,
+and asks `callout_decision` whether and how the claim may be voiced. Suppression is the
+default: anything not explicitly permitted is withheld with a stated reason.
 
 Rules
   C1  only SUPPORTED and CONDITIONAL claims may be communicated; EXPLORATORY and PROHIBITED
       claims are suppressed
   C2  causal interpretations are never communicated; predictive-performance claims only when
       SUPPORTED (independent validation), which no APEX claim currently is
-  C3  a CONDITIONAL claim is voiced only with its qualifier (its conditions, in words)
+  C3  a CONDITIONAL claim is voiced only with its concrete limitations: the conditional
+      ceilings, the claim's scope and every limitation flag recorded in its checks
   C4  an estimated temporal advantage is voiced only as its interval, never a point value
   C5  provenance is mandatory: claim id, analysis version, source references, sessions and
-      a time basis for playback alignment; a claim missing any of them is suppressed
-  C6  numeric precision follows the uncertainty: the value is rounded to the decimal place
-      of the first significant figure of the half-width (two figures when that digit is 1);
-      a numeric value without an uncertainty is suppressed
-  C7  hindsight: a claim derived from the whole session (for example, which lap decided
-      pole) carries `hindsight=True` and may be voiced during playback only after
-      `available_from`, or labelled as post-session analysis
+      a recognised time basis for playback alignment (TIME_BASES)
+  C6  numbers travel only through the numeric path: the estimate and a finite, ordered
+      interval are required, and the value is rounded to the decimal place of the first
+      significant figure of the half-width (two figures when that digit is 1). A callout
+      without a number must use the claim's registered qualitative form (callout_text,
+      which the registry checks contains no digit); there is no free-text path
+  C7  hindsight: a claim with an availability time is suppressed before that time during
+      playback; a hindsight claim without one is voiced only labelled "post-session
+      analysis"
+  C8  a position-dependent measurement (POSITION_USES) is voiced only when the lap's own
+      position integrity check passed
 """
 
 from __future__ import annotations
@@ -29,12 +33,14 @@ import math
 from dataclasses import dataclass, field
 
 from apex.evidence.authorize import Authorization
+from apex.evidence.measurement import FLAG_PREFIX
 from apex.evidence.model import Claim, ClaimClass, Eligibility
 
-QUALIFIER = {
-    Eligibility.SUPPORTED: "",
-    Eligibility.CONDITIONAL: "conditionally",
-}
+QUALIFIER = {Eligibility.SUPPORTED: "", Eligibility.CONDITIONAL: "conditionally"}
+TIME_BASES = ("session clock (s)", "car-feed time (s)", "official classification")
+POSITION_USES = ("speed_at_station", "minimum_speed", "gear_at_station", "event_location",
+                 "zone_time_allocation")
+POST_SESSION = "post-session analysis"
 
 
 def display_decimals(half_width: float) -> int:
@@ -45,10 +51,6 @@ def display_decimals(half_width: float) -> int:
     exp = math.floor(math.log10(half_width))
     lead = int(half_width / 10 ** exp)
     return -exp + (1 if lead == 1 else 0)
-
-
-def round_to(value: float, decimals: int) -> float:
-    return round(value, decimals) if decimals >= 0 else round(value, decimals)
 
 
 @dataclass(frozen=True)
@@ -63,6 +65,8 @@ class CalloutDecision:
     interval: tuple[float, float] | None = None
     unit: str = ""
     decimals: int | None = None
+    text: str = ""
+    label: str = ""
     provenance: dict = field(default_factory=dict)
     hindsight: bool = True
 
@@ -73,8 +77,19 @@ def _provenance(c: Claim) -> dict:
                 space_basis=c.basis.get("space", ""))
 
 
-def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True) -> CalloutDecision:
-    """Whether and how claim `c` may be communicated. `numeric` asks for its value."""
+def limitations(c: Claim, auth: Authorization) -> tuple[str, ...]:
+    """Concrete limitations to voice with a conditional claim (C3)."""
+    out = list(auth.conditions)
+    if c.scope:
+        out.append(c.scope)
+    out += [k.name[len(FLAG_PREFIX):] for k in c.checks if k.name.startswith(FLAG_PREFIX)]
+    return tuple(dict.fromkeys(out))
+
+
+def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
+                     playback_time: float | None = None) -> CalloutDecision:
+    """Whether and how claim `c` may be communicated. `numeric` asks for its value;
+    `playback_time` is the session time (s) at which a playback would voice it."""
     def no(reason):
         return CalloutDecision(c.id, False, auth.eligibility, reason, hindsight=c.hindsight)
 
@@ -88,22 +103,38 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True) -> 
             auth.eligibility != Eligibility.SUPPORTED:
         return no("C2: predictive performance without independent validation")
     prov = _provenance(c)
-    missing = [k for k in ("analysis_version", "sources", "sessions", "time_basis")
-               if not prov[k]]
+    missing = [k for k in ("analysis_version", "sources", "sessions") if not prov[k]]
+    if prov["time_basis"] not in TIME_BASES:
+        missing.append("recognised time basis")
     if missing:
         return no(f"C5: provenance incomplete ({', '.join(missing)})")
-    out = dict(qualifier=QUALIFIER[auth.eligibility], conditions=auth.conditions,
-               provenance=prov, hindsight=c.hindsight)
+    if c.measurement_use in POSITION_USES and c.check("position_target_integrity") != "pass":
+        return no("C8: the lap's own position integrity is flagged or not assessed")
+    label = ""
+    if c.available_from is not None:
+        if playback_time is not None and playback_time < c.available_from:
+            return no("C7: the information did not exist yet at this playback time")
+    elif c.hindsight:
+        label = POST_SESSION
+    out = dict(qualifier=QUALIFIER[auth.eligibility],
+               conditions=limitations(c, auth) if auth.eligibility == Eligibility.CONDITIONAL
+               else (), provenance=prov, hindsight=c.hindsight, label=label)
     if not numeric:
-        return CalloutDecision(c.id, True, auth.eligibility, "permitted without a value", **out)
+        if not c.callout_text:
+            return no("C6: no registered qualitative form; numbers need the numeric path")
+        return CalloutDecision(c.id, True, auth.eligibility, "qualitative form",
+                               text=c.callout_text, **out)
     u = c.uncertainty
-    if u is None or u.estimate is None or u.half_width is None or not u.half_width > 0:
-        return no("C6: a numeric value needs an estimate and an uncertainty interval")
+    vals = (u.estimate, u.low, u.high) if u is not None else (None,)
+    if u is None or any(v is None or not math.isfinite(v) for v in vals) or \
+            not (u.low <= u.estimate <= u.high) or not u.high > u.low:
+        return no("C6: a numeric value needs a finite estimate inside a finite, ordered "
+                  "interval")
     dec = display_decimals(u.half_width)
-    lo, hi = round_to(u.low, dec), round_to(u.high, dec)
+    lo, hi = round(u.low, dec), round(u.high, dec)
     if c.claim_class == ClaimClass.ESTIMATED_TEMPORAL_ADVANTAGE:
         return CalloutDecision(c.id, True, auth.eligibility, "C4: interval only",
                                interval=(lo, hi), unit=u.unit, decimals=dec, **out)
     return CalloutDecision(c.id, True, auth.eligibility, "permitted",
-                           value=round_to(u.estimate, dec), interval=(lo, hi), unit=u.unit,
+                           value=round(u.estimate, dec), interval=(lo, hi), unit=u.unit,
                            decimals=dec, **out)

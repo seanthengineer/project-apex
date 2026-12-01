@@ -6,7 +6,7 @@ All four figures use real FastF1 telemetry, with one exception: M08A-04 summaris
 
 [![K0 per-line error against the position displacement at the official line time](figures/m08a_01_line_displacement.png)](figures/m08a_01_line_displacement.png)
 
-On 2,433 scored laps, K0's error at a withheld timing line tracks the error predicted from where the position stream places the car at the official time (r ≈ 0.92). The blue points are laps where that displacement is under 50 m; the orange crosses are COTA 2018 laps displaced by more than 50 m.
+On 2,433 scored laps, K0's error at a withheld timing line tracks the error implied by where the position stream places the car at the official time (r ≈ 0.92). Both sides share the official time and the position feed, so this is a consistency check, not independent evidence. The blue points are laps where that displacement is under 50 m; the orange crosses are COTA 2018 laps displaced by more than 50 m.
 - **Shows:** most of K0's per-line error is a disagreement between two records, the position stream and the official timing.
 - **Does not establish:** which record is wrong, or what causes the unexplained ~40 ms term. The line positions read official interior times, so they serve for evaluation only.
 
@@ -15,14 +15,14 @@ On 2,433 scored laps, K0's error at a withheld timing line tracks the error pred
 [![COTA 2018 K0 duration errors on screened folds, by the lap's own position integrity](figures/m08a_02_cota_target_laps.png)](figures/m08a_02_cota_target_laps.png)
 
 With M08's screened folds, K0's duration error is 74 ms RMS on the 84 laps whose own position stream is clean, and 4,190 ms RMS on the 13 laps whose stream is displaced. The triangles mark the label-free target-lap flags.
-- **Shows:** the residual errors are target-lap corruption, which a repaired reference cannot fix.
+- **Shows:** after reference screening, the largest errors are concentrated on laps with large position-versus-official-line disagreement; a repaired reference does not correct those target laps.
 - **Does not establish:** a valid exclusion policy. The flags miss 3 displaced laps and flag 40 % of the clean ones in this session.
 
 ## M08A-03: how D and K0 respond to a provider label error
 
 [![Mean change of D's and K0's predicted duration per applied label error at Portimão and Paul Ricard](figures/m08a_03_d_response.png)](figures/m08a_03_d_response.png)
 
-Label errors are written into the raw TimingData, and FastF1 re-derives the laps from it. D's predicted duration then moves by the same sign at every error size: down at Portimão, up at Paul Ricard. K0 does not move.
+Label errors are written into the raw TimingData, and FastF1 re-derives the laps from it. In the target-only condition, D's predicted duration then moves by the same sign at every error size: down at Portimão, up at Paul Ricard. K0 moves by at most 0.21 ms.
 - **Shows:** D's per-circuit slopes of about ±0.17 summarise a non-proportional response through the re-derived lap boundaries, and that response cancels when circuits are pooled.
 - **Does not establish:** how often such errors occur in real data, or that M06's contrast was contaminated.
 
