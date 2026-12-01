@@ -209,7 +209,7 @@ The pooled linear label pathway is bounded. R0 is not closed.
 - **Protected data.** No protected session was ever requested. The local caches contain none.
 - **Provenance.** Every published table carries a SHA-256 in `MANIFEST.json`, and each analysis reproduces byte for byte when re-run.
 - **Independent review.** Three read-only review rounds recomputed the key results. They led to corrections in code and text. The final round did not confirm closure: it asked for the literal gate wording now used, and for the cache window now disclosed. Details are in the [technical report](../../docs/research/m08/report.md#8-independent-review).
-- **Continuous integration.** CI_PUBLIC_PENDING
+- **Continuous integration.** GitHub Actions passed on the M08 commit `d1b39cf` (lint clean; 581 tests passed, 10 cache-dependent tests skipped): [run](https://github.com/seanthengineer/project-apex/actions/runs/46654193757).
 
 ## What remains unresolved
 
