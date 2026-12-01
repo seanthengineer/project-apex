@@ -43,6 +43,14 @@ def delta(a, b, col):
     return (sec(b[col]) - sec(a[col])).to_numpy()
 
 
+def same(a, b, col):
+    """Identical values AND identical missingness (review cycle 1, finding 8: a lost value
+    must not pass as 'no change')."""
+    x, y = sec(a[col]).to_numpy(), sec(b[col]).to_numpy()
+    return len(x) == len(y) and bool(np.array_equal(np.isnan(x), np.isnan(y))) and \
+        bool(np.all((x == y) | np.isnan(x)))
+
+
 def label(df):
     return (sec(df.Sector2SessionTime) - sec(df.Sector1SessionTime)).to_numpy()
 
@@ -67,14 +75,26 @@ def test_row23_receipt_time_alone_moves_nothing_while_the_chain_is_earlier(lat, 
     receipt (row 8), so a receipt delay alone reaches no boundary and no label."""
     a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + which, 0.05))
     for c in ("Time", "Sector1SessionTime", "Sector2SessionTime", "LapTime"):
-        assert np.nanmax(np.abs(delta(a, b, c))) == 0.0
+        assert same(a, b, c)
 
 
 @pytest.mark.parametrize("lat", [L1, L2])
-def test_row23_a_late_s2_write_after_the_finish_message_stays_with_its_lap(lat):
+def test_row23_a_late_s2_write_within_five_seconds_of_the_finish_stays_with_its_lap(lat):
+    """25 s after its true time is 4.5-4.7 s after the finish message: inside the parser's
+    previous-lap assignment window, so the value stays with its lap."""
     a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + 1, 25.0))
-    for c in ("Time", "Sector2Time", "Sector2SessionTime"):
-        assert np.nanmax(np.abs(delta(a, b, c))) == 0.0
+    for c in ("Time", "Sector2Time", "Sector2SessionTime", "LapTime"):
+        assert same(a, b, c)
+
+
+@pytest.mark.parametrize("lat", [L1, L2])
+def test_row23_a_late_s2_write_beyond_the_window_is_lost_from_its_lap(lat):
+    """27 s: beyond the window the write no longer reaches its lap; lap 2 loses its S2 time,
+    so its label becomes unavailable (a selection pathway, not a value change)."""
+    a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + 1, 27.0))
+    assert pd.notna(a.Sector2SessionTime.iloc[1])
+    assert pd.isna(b.Sector2SessionTime.iloc[1])
+    assert np.isnan(label(b)[1]) and np.isfinite(label(a)[1])
 
 
 def test_row24_a_negative_s3_value_error_moves_three_lap_ends_but_no_label():
@@ -103,7 +123,7 @@ def test_row24_a_positive_s3_value_error_drops_laptime_and_moves_the_label(lat, 
 def test_row24_an_s3_receipt_delay_alone_moves_nothing(lat):
     a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + 2, 0.05))
     for c in ("Time", "Sector1SessionTime", "Sector2SessionTime", "LapTime"):
-        assert np.nanmax(np.abs(delta(a, b, c))) == 0.0
+        assert same(a, b, c)
 
 
 @pytest.mark.parametrize("lat", [L1, L2])
@@ -144,6 +164,31 @@ def test_row27_a_label_error_on_the_last_lap_chains_back_two_lap_ends():
     np.testing.assert_allclose(delta(a, b, "Time"), [-0.05, -0.05, -0.05], atol=1e-6)
     c = build(L1, [tuple(x) for x in rep])                   # L1: the S3 receipt wins
     np.testing.assert_allclose(delta(build(L1), c, "Time"), 0.0, atol=1e-6)
+
+
+def _rfail_table(d_errors):
+    rows = []
+    for lap, (eK, eD) in enumerate(zip((10.0, 12.0, np.nan), d_errors), start=1):
+        for m, e in (("K0", eK), ("D", eD)):
+            rows.append(dict(circuit="c", session="c", driver="X", lap_number=lap, method=m,
+                             e=e, fail="" if np.isfinite(e) else "R-cross"))
+    return pd.DataFrame(rows)
+
+
+def _k0_penalty(d):
+    return float(d[(d.method == "K0") & (d.lap_number == 3)].e_scored.iloc[0])
+
+
+def test_row22_rfail_penalty_follows_the_change_of_the_largest_d_error():
+    """The penalty is 2 x max |e_D| over the circuit's retained laps. A label error that
+    makes a DIFFERENT lap the new maximum changes every failed lap's penalty by
+    2 x (new maximum - old maximum), not by 2 x the label error (review cycle 1, finding 8)."""
+    base, _ = apply_rfail(_rfail_table((20.0, 30.0, 25.0)))
+    pert, _ = apply_rfail(_rfail_table((20.0 + 30.0, 30.0, 25.0)))    # lap 1 becomes the max
+    small, _ = apply_rfail(_rfail_table((20.0 + 5.0, 30.0, 25.0)))     # max unchanged
+    assert _k0_penalty(base) == pytest.approx(60.0)
+    assert _k0_penalty(pert) - _k0_penalty(base) == pytest.approx(2 * (50.0 - 30.0))
+    assert _k0_penalty(small) == pytest.approx(_k0_penalty(base))
 
 
 def test_row22_rfail_carries_one_lap_label_into_every_failed_laps_penalty():

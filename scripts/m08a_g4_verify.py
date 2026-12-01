@@ -36,7 +36,18 @@ SESSIONS = ("2019/german-grand-prix", "2025/japanese-grand-prix")
 COMMITS = {"base": "a20fe46", "head1": "d180815", "head2": "d180815"}
 META_FILES = ("session.json", "manifest.json")
 SESSION_META = (("session", "runtime_s"),)
-MANIFEST_META = ("generated_utc", "git")
+MANIFEST_META = ("generated_utc",)          # git.commit is removed separately; branch and
+                                            # dirty must agree (review cycle 1, finding 4)
+
+
+def runtime_versions() -> dict:
+    """Library versions of the environment that produced the runs (same .venv)."""
+    import fastf1
+    import matplotlib
+    import numpy
+    import pandas
+    return dict(numpy=numpy.__version__, pandas=pandas.__version__,
+                matplotlib=matplotlib.__version__, fastf1=fastf1.__version__)
 
 
 def sha(p: Path) -> str:
@@ -59,6 +70,7 @@ def strip_manifest(d: dict) -> dict:
     d = json.loads(json.dumps(d))
     for k in MANIFEST_META:
         d.pop(k, None)
+    d.get("git", {}).pop("commit", None)
     d["outputs"] = [{k: v for k, v in o.items() if not (o["path"] in META_FILES
                                                         and k in ("sha256", "bytes"))}
                     for o in d.get("outputs", [])]
@@ -124,8 +136,15 @@ def provenance(run: str, s: str) -> dict:
     problems = []
     if not m["git"]["commit"].startswith(COMMITS[run]):
         problems.append(f"commit {m['git']['commit'][:7]} != {COMMITS[run]}")
-    if m["git"].get("dirty"):
-        problems.append("tree recorded dirty")
+    if m["git"].get("dirty") is not False:
+        problems.append(f"tree not recorded clean (dirty={m['git'].get('dirty')!r})")
+    env = runtime_versions()
+    for k, v in env.items():
+        if m.get("versions", {}).get(k) != v:
+            problems.append(f"version {k}: manifest {m.get('versions', {}).get(k)!r}, "
+                            f"environment {v!r}")
+    if not m["inputs"].get("fastf1_cache"):
+        problems.append("no FastF1 input recorded")
     for o in m["outputs"]:
         p = base / o["path"]
         if o["path"] == "manifest.json":
@@ -140,7 +159,7 @@ def provenance(run: str, s: str) -> dict:
         problems.append(f"outputs not in manifest: {unlisted}")
     for i in m["inputs"]["fastf1_cache"]:
         p = CACHE / i["path"]
-        if not p.exists() or sha(p) != i["sha256"]:
+        if not p.exists() or p.stat().st_size != i["bytes"] or sha(p) != i["sha256"]:
             problems.append(f"input mismatch {i['path']}")
     return dict(provenance_correct=not problems, provenance_problems=problems,
                 commit=m["git"]["commit"][:12], dirty=m["git"].get("dirty"),

@@ -1,7 +1,12 @@
 {
  "description": "M08A published records",
- "base_commit": "d180815ae748852eabd44e0a5e632ac6290b1520",
+ "base_commit": "37155258fb13bab8ccb8a3953dc8c6ee9828c16b",
  "files": [
+  {
+   "path": "docs/research/m08a/dataset-ledger.freeze.md",
+   "bytes": 2743,
+   "sha256": "925f8e2075de5cfaca728b124a72113a4fe77aabe67408e099cedabc070ea506"
+  },
   {
    "path": "docs/research/m08a/dataset-ledger.md",
    "bytes": 4388,
@@ -9,28 +14,28 @@
   },
   {
    "path": "docs/research/m08a/evidence/registry.json",
-   "bytes": 41433,
-   "sha256": "b2378840a13e3e4434a501e434ab872791b9df603450326dc75b25a6105597e2"
+   "bytes": 56559,
+   "sha256": "d1c9487bdeb7b8486814e102687fbab0c5d5dcdf52930a6afe329bd506791356"
   },
   {
    "path": "docs/research/m08a/figures/m08a_01_line_displacement.png",
-   "bytes": 310765,
-   "sha256": "5a21ebb58987f2a00180c0155b029470005168754a67a91b1b3d0211f1ddecb9"
+   "bytes": 310805,
+   "sha256": "75d124a511145eeb1b82b1b954aa00957ceda8b9d9818af7636d3f124cea840d"
   },
   {
    "path": "docs/research/m08a/figures/m08a_02_cota_target_laps.png",
-   "bytes": 110490,
-   "sha256": "c35fe30feff24554bf3954c8d3eb8731dd81ebd81ecf401cb2bb67115da44017"
+   "bytes": 114339,
+   "sha256": "75f090bd3baf2db5f156316648646aed4010d76da0da9db456a0262d6be39758"
   },
   {
    "path": "docs/research/m08a/figures/m08a_03_d_response.png",
-   "bytes": 154002,
-   "sha256": "3050dd4ed12eb0720ceba200c11204de72a581435ca120e64e74eec4bbb7a112"
+   "bytes": 157837,
+   "sha256": "fd26fcb921ca76be0a8b24c232103fe9e34d2bfe5b41ec86cfdc3f6259e9dc19"
   },
   {
    "path": "docs/research/m08a/figures/m08a_04_claim_matrix.png",
-   "bytes": 418645,
-   "sha256": "9fe819d5dbeff3bf05e57bd4d39301d378b2ca451666478e146c1a26ffd37080"
+   "bytes": 426886,
+   "sha256": "3670b38c1aca9ccff5d315e3acc735dd9d4ad1ca60ccc1c59fa830a16023b31f"
   },
   {
    "path": "docs/research/m08a/protocol-v2.md",
@@ -44,28 +49,28 @@
   },
   {
    "path": "docs/research/m08a/README.md",
-   "bytes": 3665,
-   "sha256": "58c472254d559e2c6b91fde1309137cc508e86265293c41caa5a68aa19a01321"
+   "bytes": 3915,
+   "sha256": "7a1c6a4f4459dce76a43816c717da8e1333a3b00ac9e95f7f93ca810e124c044"
   },
   {
    "path": "docs/research/m08a/report.md",
-   "bytes": 31440,
-   "sha256": "2b9feebc666f04399066233263df2e140cf02d2ad7c423693843cef9d6db9cfb"
+   "bytes": 40471,
+   "sha256": "84e4c71fc9b2d672483bfbbd17f342789160e5016e7d8e6b0a49f687f35da033"
   },
   {
    "path": "docs/research/m08a/results/claims/claims.csv",
-   "bytes": 18890,
-   "sha256": "57a3ccaf6d6af799b5c0703a910970a4c18bcb8b476ba65f9af3c54c541378db"
+   "bytes": 20181,
+   "sha256": "02353e27a1ce45e269c1d669f838f9674f2a949fb191e70084447e155f7bc4ee"
   },
   {
    "path": "docs/research/m08a/results/claims/claims.md",
-   "bytes": 10323,
-   "sha256": "82914fd6ba3bd4bd2a98ca470ec53bd9c46727a885d6996cfaf9da82d4d527ed"
+   "bytes": 10679,
+   "sha256": "9f75e3387f0abc0662e5b8c4bc82028bc59542fb7efd53feb592ffcf793e878f"
   },
   {
    "path": "docs/research/m08a/results/claims/dependency_matrix.csv",
-   "bytes": 5562,
-   "sha256": "5de31343d2dd3f7afb9020a0f118c23e2b66d226cd198e52619769a4d5f4d9aa"
+   "bytes": 5997,
+   "sha256": "c3914bf4665ffd58cc1def61b54067e5a6024751f72b02bb64c19aba4f3bcc67"
   },
   {
    "path": "docs/research/m08a/results/foldcache/audit.csv",
@@ -74,13 +79,13 @@
   },
   {
    "path": "docs/research/m08a/results/foldcache/summary.json",
-   "bytes": 189,
-   "sha256": "daf521d5deba0f50ecb535fdef52cecd41b77ac91610fc6b9abc782a6d94cf8e"
+   "bytes": 305,
+   "sha256": "b12de5553f691d2158adf90f8cc6ca475b83814a316ffb3d5c3374b685596224"
   },
   {
    "path": "docs/research/m08a/results/g2/verification.json",
-   "bytes": 1144,
-   "sha256": "e1d1ae2f89339a20630d312e5572d69c7f5cfbcac1fc64874e4b0855fb502618"
+   "bytes": 1311,
+   "sha256": "3ec22396ac6bc580718936f71a4f0a10c492a534cdda3666c76223828c51c70d"
   },
   {
    "path": "docs/research/m08a/results/g4/comparisons.csv",
@@ -105,7 +110,7 @@
   {
    "path": "docs/research/m08a/results/prospective_v2/semantics.csv",
    "bytes": 4409,
-   "sha256": "bd2700cb63d6db93b0e4e9c5169f0fed63c8e79793780179a7d6589fbfc0a441"
+   "sha256": "56d198031cf1c12dd95363bd4c7fab83d0ce5cff01c7e9e6a05481ac3992ca79"
   },
   {
    "path": "docs/research/m08a/results/prospective_v2/summary.json",
@@ -129,8 +134,8 @@
   },
   {
    "path": "docs/research/m08a/results/r0/d_decomposition.csv",
-   "bytes": 11487,
-   "sha256": "ba81b728e69ab099e454140d06a8a76a277baee7e02e8b1202358d81792510d5"
+   "bytes": 11929,
+   "sha256": "5264a2338d4a4c603ebe41ae9be7d604942ec91b9f2121ac97626490e9d4cf7e"
   },
   {
    "path": "docs/research/m08a/results/r0/pool_turnover.json",
@@ -214,8 +219,8 @@
   },
   {
    "path": "engineering/evidence-governance.md",
-   "bytes": 13839,
-   "sha256": "a9576bc4090cfe05da07855b335c4c16ab2922418afdd86347f3b6a896454133"
+   "bytes": 14553,
+   "sha256": "5b4049187767a9a1ace813874e607c961af441327efca3c8eb8da5e8a36ec69b"
   }
  ]
 }

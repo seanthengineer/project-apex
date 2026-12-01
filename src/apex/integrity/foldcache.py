@@ -29,7 +29,9 @@ import hashlib
 import json
 import os
 import shutil
+import time
 import uuid
+from contextlib import contextmanager
 from pathlib import Path
 
 RECORD_SUFFIX = ".verified.json"
@@ -50,18 +52,53 @@ def record_path(fold_file: Path) -> Path:
     return fold_file.with_name(fold_file.name + RECORD_SUFFIX)
 
 
+def _record(fold_file: Path) -> dict | None:
+    try:
+        rec = json.loads(record_path(fold_file).read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return None
+    return rec if isinstance(rec, dict) else None
+
+
 def is_verified(fold_file: Path) -> bool:
     """True only for a fold file at a validated path whose record says 'validated' and whose
-    SHA-256 matches the record."""
-    rp = record_path(fold_file)
-    if not (fold_file.is_file() and rp.is_file()):
+    SHA-256 matches the record. Never raises: a missing, malformed or vanishing file is
+    simply not verified."""
+    rec = _record(Path(fold_file))
+    if rec is None or rec.get("status") != "validated" or rec.get("file") != fold_file.name:
         return False
     try:
-        rec = json.loads(rp.read_text(encoding="utf-8"))
-    except (OSError, ValueError):
+        return rec.get("sha256") == sha256(fold_file)
+    except OSError:
         return False
-    return rec.get("status") == "validated" and rec.get("sha256") == sha256(fold_file) \
-        and rec.get("file") == fold_file.name
+
+
+@contextmanager
+def _locked(final_dir: Path, timeout_s: float = 120.0):
+    """Serialise publication and seeding per destination folder with an exclusive lock
+    file (O_CREAT | O_EXCL works on Windows and POSIX)."""
+    final_dir.mkdir(parents=True, exist_ok=True)
+    lock = final_dir / ".foldcache.lock"
+    t0 = time.monotonic()
+    while True:
+        try:
+            fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY)
+            break
+        except (FileExistsError, PermissionError):
+            # Windows reports PermissionError while another holder's lock file is pending
+            # deletion; both mean "held by someone else", so wait and retry
+            if time.monotonic() - t0 > timeout_s:
+                raise TimeoutError(f"fold-cache lock held too long: {lock}") from None
+            time.sleep(0.01)
+    try:
+        os.write(fd, str(os.getpid()).encode())
+        os.close(fd)
+        yield
+    finally:
+        try:
+            lock.unlink()
+        except FileNotFoundError:
+            pass
 
 
 def staging_dir(final_root: Path) -> Path:
@@ -77,29 +114,64 @@ def seed_verified(final_dir: Path, stage_dir: Path) -> list[str]:
     out = []
     if not Path(final_dir).is_dir():
         return out
-    for f in sorted(Path(final_dir).glob("folds_*.pkl")):
-        if f.name.endswith(".unchecked.pkl") or f.name.endswith(".unverified.pkl"):
-            continue
-        if is_verified(f):
-            shutil.copyfile(f, stage_dir / f.name)
-            if not is_verified(f) or sha256(stage_dir / f.name) != \
-                    json.loads(record_path(f).read_text(encoding="utf-8"))["sha256"]:
-                (stage_dir / f.name).unlink()              # changed while copying
+    with _locked(Path(final_dir)):                 # no publication can interleave
+        for f in sorted(Path(final_dir).glob("folds_*.pkl")):
+            if f.name.endswith((".unchecked.pkl", ".unverified.pkl")):
+                continue
+            rec = _record(f)
+            if rec is None or not is_verified(f):
+                continue
+            dst = stage_dir / f.name
+            shutil.copyfile(f, dst)
+            if sha256(dst) != rec.get("sha256"):           # defensive: copy must match
+                dst.unlink()
                 continue
             out.append(f.name)
     return out
 
 
+def seed_checked(src_dirs, stage_dir: Path, check) -> list[str]:
+    """Copy into stage_dir the fold files of src_dirs that carry a verification record, or
+    that pass `check(path) -> bool` (the frozen consistency rule, supplied by the caller,
+    for legacy caches without records). A file that fails, cannot be read or raises is
+    never seeded."""
+    stage_dir.mkdir(parents=True, exist_ok=True)
+    out = []
+    for d in src_dirs:
+        d = Path(d)
+        if not d.is_dir():
+            continue
+        for f in sorted(d.glob("folds_*.pkl")):
+            if f.name.endswith((".unchecked.pkl", ".unverified.pkl")) or f.name in out:
+                continue
+            try:
+                ok = is_verified(f) or bool(check(f))
+            except Exception:  # noqa: BLE001 - any failure means "not checked"
+                ok = False
+            if ok:
+                shutil.copyfile(f, stage_dir / f.name)
+                out.append(f.name)
+    return out
+
+
 def _atomic_copy(src: Path, dst: Path):
     tmp = dst.with_name(f".{dst.name}.{uuid.uuid4().hex[:8]}.tmp")
-    shutil.copyfile(src, tmp)
-    os.replace(tmp, dst)
+    try:
+        shutil.copyfile(src, tmp)
+        os.replace(tmp, dst)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def _atomic_write(dst: Path, text: str):
     tmp = dst.with_name(f".{dst.name}.{uuid.uuid4().hex[:8]}.tmp")
-    tmp.write_text(text, encoding="utf-8")
-    os.replace(tmp, dst)
+    try:
+        tmp.write_text(text, encoding="utf-8")
+        os.replace(tmp, dst)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def publish(stage_dir: Path, final_dir: Path, status: str, *, run_id: str = "",
@@ -108,13 +180,25 @@ def publish(stage_dir: Path, final_dir: Path, status: str, *, run_id: str = "",
 
     validated   -> final_dir/folds_<id>.pkl, then its record (atomic replace each)
     diagnostic  -> final_dir/diagnostic/folds_<id>.unchecked.pkl (never the validated path)
+
+    Publication holds the destination's lock, so concurrent publishers cannot interleave a
+    payload with another's record. A failed replace (for example a destination held open
+    without delete sharing on Windows) removes its temporary file and raises; the previous
+    pair is then either intact or, if only the payload changed, fails its hash check (a
+    reader sees it as unverified, never as validated).
     """
     if status not in STATUSES:
         raise ValueError(f"status must be one of {STATUSES}")
     final_dir = Path(final_dir)
     final_dir.mkdir(parents=True, exist_ok=True)
+    with _locked(final_dir):
+        moved = _publish(Path(stage_dir), final_dir, status, run_id, error)
+    return dict(status=status, error=error, files=moved)
+
+
+def _publish(stage_dir: Path, final_dir: Path, status: str, run_id: str, error: str):
     moved = []
-    for f in sorted(Path(stage_dir).glob("folds_*.pkl")):
+    for f in sorted(stage_dir.glob("folds_*.pkl")):
         digest = sha256(f)
         if status == "validated":
             dst = final_dir / f.name
@@ -132,7 +216,7 @@ def publish(stage_dir: Path, final_dir: Path, status: str, *, run_id: str = "",
                 file=dst.name, status="diagnostic", sha256=digest, run_id=run_id,
                 error=error), indent=1))
         moved.append(dict(file=f.name, status=status, sha256=digest, dest=str(dst)))
-    return dict(status=status, files=moved)
+    return moved
 
 
 def discard(stage_dir: Path):

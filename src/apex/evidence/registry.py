@@ -61,9 +61,23 @@ def _concern(d: dict) -> Concern:
                    evidence=_tuple(d.get("evidence")), note=d.get("note", ""))
 
 
+UNMEASURED = ("not_applicable", "not_assessed")
+
+
 def _claim(d: dict) -> Claim:
     checks = tuple(Check(**c) for c in d.get("checks", ()))
+    names = [c.name for c in checks]
+    dup = sorted({n for n in names if names.count(n) > 1})
+    if dup:
+        raise RegistryError(f"{d['id']}: duplicate check names {dup}")
+    text = d.get("callout_text", "")
+    if any(ch.isdigit() for ch in text):
+        raise RegistryError(f"{d['id']}: callout_text must not contain a digit (numbers "
+                            "travel only through the uncertainty-limited numeric path)")
     use = d.get("measurement_use", "")
+    if not use and d.get("measurement", "not_applicable") not in UNMEASURED:
+        raise RegistryError(f"{d['id']}: measurement status {d['measurement']!r} needs a "
+                            "measurement use whose checks derive it")
     if use:
         derived = qualify(use, checks)
         if "measurement" in d and MeasurementStatus(d["measurement"]) != derived:
@@ -84,7 +98,10 @@ def _claim(d: dict) -> Claim:
                  uncertainty=Uncertainty(**u) if u else None, measurement_use=use,
                  checks=checks, original_verdict=d.get("original_verdict", ""),
                  gate=d.get("gate", ""), scope=d.get("scope", ""),
-                 hindsight=bool(d.get("hindsight", True)))
+                 hindsight=bool(d.get("hindsight", True)),
+                 available_from=(float(d["available_from"]) if d.get("available_from")
+                                 is not None else None),
+                 callout_text=text)
 
 
 def _unique(items, what):

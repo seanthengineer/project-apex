@@ -12,8 +12,8 @@ M08A is an additive amendment:
 
 | Question | Answer |
 |---|---|
-| Implementation | complete: claim-level governance (`apex.evidence`), target-lap diagnostics (`apex.integrity.target`), fold-cache isolation (`apex.integrity.foldcache`), staged runners, G2 and G4 supplementary verification, R0 supplementary analysis, v2 failure semantics |
-| Software verification | G2 supplementary: **PASS** (bitwise at the computation boundary). G4 supplementary: **PASS** (payload, schema, provenance and repeat identity). Fold-cache isolation: adversarial tests pass, and the impact audit finds no contaminated result. Suite, Ruff and CI in §13 |
+| Implementation | the planned components exist, each with the verified scope stated in its section: claim-level governance (`apex.evidence`), target-lap diagnostics (`apex.integrity.target`), fold-cache isolation (`apex.integrity.foldcache`, staged runners, checked R0 wrappers), G2 and G4 supplementary verification, R0 supplementary analysis, v2 failure semantics |
+| Software verification | G2 supplementary: **PASS** on Sochi 2020 Q (K0 and D, start/finish), bitwise at the computation boundary. G4 supplementary: **PASS** on Hockenheim 2019 Q and Suzuka 2025 Q (offline default path, `--no-figures`). Fold-cache isolation: adversarial tests pass; every surviving validated-path fold file passes the frozen check. Suite, Ruff and CI in §13 |
 | Historical verdicts | unchanged: G2 and G4 **FAIL as written**; T1 and T1c INCONCLUSIVE; T3 full panel NOT EVALUABLE; R0 **NOT RESOLVED** for K0, D, K0-LO and D-LO |
 | Measurement qualification | per claim and per use (§5). Target-lap position integrity is now measured, as metadata |
 | Research hypothesis acceptance | no new acceptance. The reserve re-evaluation (R1) is **NOT EVALUABLE**: the reserve could not be acquired, because the provider's live-timing service now requires authorisation (§8) |
@@ -39,7 +39,7 @@ The [specification](../../../engineering/evidence-governance.md) separates four 
   - a 25-node provenance graph;
   - 12 concerns;
   - six eligibility rules (R1–R6);
-  - a seven-rule communication contract (C1–C7).
+  - an eight-rule communication contract (C1–C8).
 - **Locality.** Restriction is dependency-local. An open concern restricts only claims that reach it through their dependencies, and the path is reported.
 - **Guard.** The registry's eligibilities are reviewed values that a test recomputes.
 
@@ -51,19 +51,19 @@ M08 reported that its prospective runner reproduced M06's published Sochi 2020 s
 
 | Check | Result |
 |---|---|
-| M08 runner against M06's **original** run output | 480 of 480 values bitwise identical, every row text-identical |
+| M08 runner against M06's **original** run output | the complete roster (160 rows: 80 laps × K0 and D, unique keys, equal key sets): 480 of 480 values bitwise identical, every row text-identical |
 | M08A staged runner against the same | 480 of 480 bitwise identical |
-| M06 **published** copy against the original | 104 of 480 values differ, by at most 2.8 × 10⁻¹⁴ ms (up to 15 ULP on values near zero) |
-| Justified tolerance | 1000 × 4 × u × T_max = 2.3 × 10⁻⁹ ms (u = 2⁻⁵³; T_max = 5,185.8 s, the session's latest official event): **within** |
-| Replay of M06's publication step | `scripts/m06_publish_results.sh` line 36 reads the original with pandas' default (fast, not correctly rounded) float parser and writes it again. Replaying it reproduces the published file line for line (801 lines) |
-| Recomputation | e_dur equals e_s2 − e_s1 exactly on all 160 rows, within the forward-error bound of 4.6 × 10⁻⁹ ms |
+| M06 **published** copy against the original | 104 of 480 values differ, by at most 2.8 × 10⁻¹⁴ ms (up to 15 ULP on values near zero); no nonfinite mismatch |
+| Replay of M06's publication step (**the root cause**) | `scripts/m06_publish_results.sh` line 36 reads the original with pandas' default (fast, not correctly rounded) float parser and writes it again. Replaying it reproduces the published file line for line (801 lines) |
+| Materiality bound (supplementary) | the published-to-original differences lie far below 1000 × 4 × u × T_max = 2.3 × 10⁻⁹ ms (u = 2⁻⁵³; T_max = 5,185.9 s, the largest operand among the official event times and predicted crossings). The bound concerns arithmetic roundoff; it shows the difference is immaterial, while the replay above is what explains it |
+| Recomputation | e_dur equals e_s2 − e_s1 exactly on all 160 rows |
 | Fold rebuild in a fresh process | 1 of 23,340 reference points differs, by 7.1 × 10⁻¹⁵ m (1 ULP), with no effect on any score |
 
 **Disposition.**
 - **The cause.** The discrepancy is a serialization artefact of M06's publication step, not a computation difference.
 - **The frozen G2 verdict stands:** FAIL as written, because the published scores are not reproduced exactly.
-- **Supplementary verification: PASS.** Bitwise at the computation boundary, numerically equivalent at the serialization boundary within a justified bound.
-- **Practice from now on.** Read numerical CSVs with `float_precision="round_trip"`. The M08A scripts do.
+- **Supplementary verification: PASS**, for Sochi 2020 Q, K0 and D, start/finish scores. Bitwise at the computation boundary; at the serialization boundary the difference is reproduced exactly by the publication replay.
+- **Practice from now on.** Read numerical CSVs with `float_precision="round_trip"`. The M08A scripts that compare or score values (`m08a_g2_verify.py`, `m08a_target_laps.py`, `m08a_reserve_analyse.py`) do.
 
 ### 3.2 G4: four properties instead of one
 
@@ -74,13 +74,13 @@ I re-ran the M07 default path (no screen, offline, same cache, `--no-figures`) f
 | Literal byte identity of every file (the frozen G4 wording) | **not met**: 20 of 22 and 78 of 80 files identical. `session.json` differs only in `session.runtime_s`; `manifest.json` only in `generated_utc`, `git.commit` and the hash of `session.json` |
 | Scientific payload identity | **met**, M07 head against M08 head, both sessions |
 | Serialized schema (CSV headers, JSON key structure) | **met** |
-| Provenance correctness | **met**: each manifest names its producing commit and a clean tree, and the SHA-256 and size of every output and every FastF1 input match the files |
+| Provenance correctness | **met**: each manifest names its producing commit and records `dirty: false`; its library versions equal the environment's; the SHA-256 and size of every output and of every listed FastF1 input (ten per session) match the files. The completeness of the input list itself is not independently checked |
 | Repeat reproducibility (two runs, same commit) | **met**: payload identical, with the same two metadata-only differences |
 
 **Disposition.**
 - **The frozen G4 verdict stands:** FAIL as written. No reproduced run can satisfy it while run records embed their runtime.
-- **Supplementary verification: PASS.** Disabling `position_screen` preserves every scientific output of the M07 head.
-- **Separate finding.** The published Suzuka run snapshot (`docs/research/m07/runs/suzuka-2025`, commit `425ee82`) differs in 31 files from the final M07 head too. It predates M07's final corrections, so this is documentation drift inside M07, not an M08 effect.
+- **Supplementary verification: PASS.** The offline default path with `--no-figures` reproduced the scientific payload and serialized schema on Hockenheim 2019 Q and Suzuka 2025 Q. Figures and other sessions were not re-run.
+- **Separate finding.** Of the 79 files in the published Suzuka run snapshot (`docs/research/m07/runs/suzuka-2025`, commit `425ee82`), 23 match the re-runs, 31 differ and 25 (figures and the runtime manifest) were not produced by `--no-figures` runs. The 31 differ from the final M07 head too: the snapshot predates M07's final corrections, so this is documentation drift inside M07, not an M08 effect.
 
 ## 4. Fold-cache isolation
 
@@ -94,27 +94,30 @@ I re-ran the M07 default path (no screen, offline, same cache, `--no-figures`) f
 
 The M08 completion-record guard skipped folders holding a stale `fold_checks.json`, and it built its path from the command line.
 
-**Remedy, at the namespace boundary; the frozen code is unchanged.** `apex.integrity.foldcache` with `scripts/m08a_prospective.py` and `scripts/m08a_r0_reserve.py`:
+**Remedy, at the namespace boundary; the frozen code is unchanged.** `apex.integrity.foldcache` with `scripts/m08a_prospective.py`, and `scripts/m08a_r0_common.py` behind both R0 wrappers (`m08a_r0_reserve.py`, `m08a_r0_rerun.py`):
 - the frozen preparation writes only into a process-unique staging folder that no consumer reads;
-- the staging folder is seeded only with fold files carrying a matching SHA-256 verification record;
-- validated folds are published atomically, with their record written last;
+- the staging folder is seeded only with fold files carrying a matching SHA-256 verification record or, for legacy M06 caches without records, passing the frozen M06 consistency rule on load;
+- publication and seeding hold a per-folder lock, so concurrent publishers cannot pair one payload with another's record; a failed replace removes its temporary file and leaves at most a payload that fails its hash check (read as unverified);
 - diagnostic folds go only to `diagnostic/*.unchecked.pkl`;
 - the output folder is named from the preparation's own session tag;
-- the failure status is reset for every preparation.
+- the A1 builder patch is removed and the failure status reset after every preparation.
 
-The adversarial tests (`tests/integrity/test_foldcache.py`, 11 tests) cover:
+**A bypass found by the first review, then fixed.** The frozen R0 runner copies M06's cached fold files into its `--std-root` without checking them. The first version of the M08A wrappers seeded a verified folder and then let that copy run. The wrappers now refuse a caller-supplied `--std-root`, point the runner's copy at an empty folder, and seed only checked files. The 12 development re-runs (§7.2) were made before this fix. Their standard folds came from M06's own runs, which never used the A1 patch, and every one of them passes the frozen check in the audit below.
+
+The adversarial tests (`tests/integrity/test_foldcache.py`, 19 tests) cover:
 - a concurrent reader polling the validated path during a diagnostic build;
-- a crash after the folds are written;
-- stale completion records, and tampered or unrecorded files;
-- a mismatched command-line event name;
-- parallel runs;
-- failure status left over from an earlier session.
+- four publishers interleaving on one folder;
+- a crash after the folds are written, and a replace that fails as a held-open Windows file does;
+- malformed, tampered, unrecorded and vanishing files;
+- stale completion records and a mismatched command-line event name;
+- the builder patch and failure status after a preparation;
+- the R0 wrappers' checked seeding and their refusal of `--std-root`.
 
 **Equivalence.** The staged runner's Sochi 2020 dry run is byte-identical to the M08 dry run in `scores.csv`, `screened_folds.csv`, `line_only_boundaries.csv`, `position_survey.csv`, `cohort.csv` and `gates.json`. Its fold pool identity (`68b9f9afafb1`) equals M06's.
 
 **Impact audit** ([summary.json](results/foldcache/summary.json)):
 - **Coverage.** 62 fold files across the M06, M08 and M08A scratch roots: 61 at validated paths and 1 quarantined (COTA's diagnostic folds).
-- **Result.** Every validated-path file passes the frozen fold-length rule, and none equals the diagnostic file. **No completed result read unchecked folds.**
+- **Result.** All 61 surviving validated-path files pass the frozen fold-length check, none matches the surviving quarantined file, and none is unreadable or empty. Historical fold reads were not recorded, so this is a snapshot of the files that exist, not a log of what each completed run read.
 
 **Residual risk.** The M08 runners themselves are unchanged, because they are historical records. A new run must use the M08A runners. The legacy runners still carry the window, and the risk register records that.
 
@@ -184,9 +187,9 @@ The [registry](evidence/registry.json) holds 41 claims from M01 to M08A ([claims
   - a new **feed lag**: the time shift that maximises the correlation between the position-implied mean speed and the car's mean speed over 1 s windows. A constant time displacement keeps the stream kinematically consistent, so the drift test cannot see it, but the lag estimate does (synthetic test).
 - **Evaluation-only truth.** The lap's position at the official S1 and S2 times, against the other laps. It reads interior labels, so it is never used to exclude a lap; doing so would open a new label pathway.
 
-### 6.2 False flags on an unselected population
+### 6.2 False flags against an interior-line proxy
 
-Every eligible lap of the 20 development sessions was assessed, 2,948 in all, with no preselection by any screen outcome ([confusion.csv](results/target_laps/confusion.csv), [per_session.csv](results/target_laps/per_session.csv)).
+All M07-eligible laps in the 20 selected development sessions were assessed, 2,948 in all ([confusion.csv](results/target_laps/confusion.csv), [per_session.csv](results/target_laps/per_session.csv)). No lap was prefiltered by these flags or by any screen outcome. The population is still conditioned on M05 cleaning and M07 eligibility, and the leave-one-out comparisons share each session's baseline.
 
 | Diagnostic | False-flag rate (truth clean) | Sensitivity (truth displaced, 17 laps) |
 |---|---|---|
@@ -197,21 +200,21 @@ Every eligible lap of the 20 development sessions was assessed, 2,948 in all, wi
 | **any flag** | **1.6 % [1.2, 2.2]** | **16 / 17** |
 
 Intervals are Wilson intervals. Laps share sessions and drivers, so they are descriptive, not clustered.
-- **Where the displaced laps are.** All 17 are at Hockenheim 2019.
-- **Where the flags are.** 14 of the 20 sessions have no flag at all. The 48 false flags sit in six sessions: Hockenheim, and four 2026 sessions with 1 to 7 laps each.
+- **Where the displaced laps are.** All 17 are at Hockenheim 2019, so the sensitivity describes one circuit and is not a cross-circuit estimate.
+- **Where the flags are.** 14 of the 20 sessions have no flag at all. Of the 48 false flags, 35 are at Hockenheim; the other 13 are in five 2026 sessions (Australia, Azerbaijan, Canada, Mexico City, Singapore) with 1 to 7 laps each.
 - **Session offset.** Real sessions show a session-level feed lag of +0.15 to +0.23 s. Hockenheim (−0.43 s) and COTA (−0.33 s) are offset as whole sessions.
 
 **The truth is itself imperfect.** It misses a fault that leaves the stream correct at both interior lines, and the Hockenheim start-line pattern is exactly such a fault. These rates therefore describe agreement with an interior-line truth, not absolute error rates.
 
 ### 6.3 Prediction consequences
 
-On 2,433 scored development and prospective laps, K0's error at each withheld line tracks the error predicted from where the position stream places the car at the official line time, −along/v ([consequences.csv](results/target_laps/consequences.csv); [M08A-01](figures/m08a_01_line_displacement.png)).
+On 2,433 scored development and prospective laps, K0's error at each withheld line tracks the error implied by where the position stream places the car at the official line time, −along/v ([consequences.csv](results/target_laps/consequences.csv); [M08A-01](figures/m08a_01_line_displacement.png)).
 - **S1:** r = 0.92, residual RMS 28.8 ms, against an error RMS of 65.0 ms.
 - **S2:** r = 0.91, residual RMS 29.7 ms.
 
 This holds on laps whose displacement is below the 50 m truth threshold.
 
-**What this does and does not show.** It is an **association**. It shows that most of K0's per-line error is a disagreement between the position stream and the official timing at the line. It does not identify which record is displaced, and it does not explain the ~40 ms term (registered as an untested, prohibited causal claim).
+**What this does and does not show.** The two quantities share their inputs: the official line time and the position feed. For a crossing that K0 locates from position, converting the position at the official time into time by dividing by speed approximates the very discrepancy K0 is scored on. This is therefore a **consistency check on shared inputs**, not independent evidence. It is consistent with most of K0's per-line error being a disagreement between the position stream and the official timing at the line. It does not identify which record is displaced, and it does not explain the ~40 ms term (registered as an untested, prohibited causal claim).
 
 [![Line displacement against K0 error](figures/m08a_01_line_displacement.png)](figures/m08a_01_line_displacement.png)
 
@@ -219,9 +222,9 @@ This holds on laps whose displacement is below the 50 m truth threshold.
 
 COTA 2018 is a previously exposed session, analysed post hoc ([cota_laps.csv](results/target_laps/cota_laps.csv); [M08A-02](figures/m08a_02_cota_target_laps.png)).
 - **Where the error sits.** With M08's screened folds, K0's duration RMS is **74 ms on the 84 laps** whose own position is clean at S1 and S2. It is **4,190 ms on the 13 laps** whose position is displaced by more than 50 m.
-- **The repair worked; the target laps did not.** The repaired reference behaves like other circuits'. The residual seconds belong to target-lap corruption, which the reference repair cannot fix.
-- **What explains the 13 laps.** Their errors follow the displacement-predicted error: S1 r = 0.97, slope 0.94.
-- **Label-free flags on COTA.** They catch 10 of the 13 displaced laps. They also flag 34 of the 84 clean ones (40 %), because the whole session's stream is offset.
+- **Where the largest errors sit.** After reference screening, the largest COTA errors were concentrated on the laps with large position-versus-official-line disagreement. On the other laps the repaired reference behaves like other circuits'. A repaired reference does not correct target-lap timing.
+- **The 13 laps.** Their errors follow the displacement-implied error (S1 r = 0.97, slope 0.94), which is the shared-input consistency of §6.3, not an independent explanation.
+- **Label-free flags on COTA.** They catch 10 of the 13 displaced laps. They also flag 34 of the 84 laps that are clean by the proxy (40 %); none of those 34 carries the feed-lag flag, so they come from the anchor and kinematic checks. Why those checks fire on them is not established.
 - **Not an acceptable screen as it stands.** TL-1 (protocol v2 §5) defines the frozen evaluation such a policy would need, and it is not evaluable on current data.
 
 [![COTA target laps](figures/m08a_02_cota_target_laps.png)](figures/m08a_02_cota_target_laps.png)
@@ -232,21 +235,22 @@ The frozen M08 R0 verdict, **NOT RESOLVED** for K0, D, K0-LO and D-LO, is unchan
 
 ### 7.1 Source audit: pathways M08 had not isolated
 
-`tests/integrity/test_fastf1_pathways_m08a.py` (19 executed tests) forces FastF1 3.9.2's own parser through the routes M08's audit left open. Rows are numbered as in [M08 report §6.1](../m08/report.md#61-where-a-label-can-travel-the-source-audit).
+`tests/integrity/test_fastf1_pathways_m08a.py` (22 executed tests) forces FastF1 3.9.2's own parser through the routes M08's audit left open. Rows are numbered as in [M08 report §6.1](../m08/report.md#61-where-a-label-can-travel-the-source-audit). Every assertion compares values **and** missingness, so a lost value cannot pass as "no change".
 
 | Row | Pathway | Executed result |
 |---|---|---|
-| 23 | S1, S2 or S3 receipt-time change alone, including an S2 write arriving after the lap's finish message | no boundary, label or LapTime moves, whenever the forward chain (previous end + sector values) is earlier than the receipt, as it is with positive latency |
+| 23 | S1, S2 or S3 receipt-time change alone | no boundary, label or LapTime moves, whenever the forward chain (previous end + sector values) is earlier than the receipt, as it is with positive latency |
+| 23 | an S2 write arriving after the lap's finish message | within about 5 s of the finish (the parser's previous-lap window) it stays with its lap; **beyond the window it is lost: the lap's S2 time and its label become unavailable** (a selection pathway) |
 | 24 | S3T value error | negative error, when the S2 + S3T candidate wins: **the ends of three consecutive laps move by e, and no S1–S2 label moves**. Positive error: the sector sum breaks, LapTime is dropped, interior times fall back to receipts, and **the S1–S2 label moves by the receipt-latency difference (−0.10 s or +0.25 s)** |
 | 25 | missing S2 write | not imputed, because the imputation branch needs equality with the previous lap; the label becomes unavailable |
 | 25 | repeated S2 write with a changed value | the last value wins, LapTime is dropped, and **the label moves by 0.40 or 0.75 s**, far more than the 50 ms value change |
 | 27 | multi-lap chaining | a label error on the last lap moves the ends of the two preceding laps |
-| 22 | R-fail scoring | an error in one lap's label that becomes D's largest error changes every failed lap's penalty, for every method, by twice the error |
+| 22 | R-fail scoring | the penalty is twice the largest \|e\| of D on the circuit's retained laps. A label error changes every failed lap's penalty, for every method, by twice the change of that maximum: by twice the error when the largest lap's own label moves, by twice (new maximum − old maximum) when another lap becomes the maximum, and not at all when the maximum is unchanged |
 
 **Still not isolated:**
 - row 12, deletion propagation through `_set_laps_deleted_from_rcm`, which needs a full Session;
 - row 26, `_align_laps` GapToLeader offsets and red-flag or pit-out start overrides, which need several drivers;
-- pseudo-outlap removal and renumbering.
+- successful same-value imputation, the terminal-lap and PitInTime fallbacks, pseudo-outlap removal and renumbering.
 
 The audit is therefore still **not shown to be complete**, and R0 condition (a) remains unmet.
 
@@ -270,21 +274,23 @@ I re-ran consistent mode on M06's 12 development circuits with the unchanged A2 
 | D-LO | 0 | −0.008 [−0.012, −0.006] | −0.008 [−0.012, −0.006] |
 | controls | D-all 1.000; D-leak 0.414 [0.238, 0.615]; planted +0.05 detected | | |
 
-K0's whole full-pipeline response comes through calibration; its target-lap β is exactly 0.
+K0's target-only slope is close to zero (−2.6 × 10⁻⁶), with changes up to 0.21 ms; calibration accounts for nearly all of its pooled linear response. K0-LO and D-LO have exactly zero target-only change in these runs.
 
 ### 7.3 Conditional absorption and D at Portimão and Paul Ricard
 
 Results by circuit, sign and size are in [conditional.csv](results/r0/conditional.csv), [sign_slopes.csv](results/r0/sign_slopes.csv), [d_decomposition.csv](results/r0/d_decomposition.csv) and [boundary_moves.csv](results/r0/boundary_moves.csv).
 - **The derived boundaries do move.** FastF1's re-derivation from the counterfactual stream moves the lap start on 41 to 80 % of paired laps, and the end similarly.
-  - **K0's target-lap duration is unaffected** (β = 0; it moves on 6–25 % of laps, by at most 0.21 ms).
+  - **K0's target-lap duration barely moves**: it changes by more than 1 × 10⁻⁶ ms on 6–25 % of laps, by at most 0.21 ms, with a target-only slope of −2.6 × 10⁻⁶.
   - **D's moves on 43–82 % of laps.**
-- **D's per-circuit slopes run through the target lap, not calibration.**
-  - Portimão: β_target +0.176 against β_calib −0.005.
-  - Paul Ricard: β_target −0.147 against β_calib −0.023.
+- **D's target-only slope is larger in magnitude than its calibration-only slope** on both circuits. On common complete cases (laps with all three conditions):
+  - Portimão: β_target +0.176, β_calib −0.004, β_full +0.172;
+  - Paul Ricard: β_target −0.147, β_calib −0.023, β_full −0.170.
+
+  The interaction, fitted to each lap's own difference (full − target − calibration), is about zero on both.
 - **The response is not proportional** ([M08A-03](figures/m08a_03_d_response.png)).
-  - At Portimão, D's mean duration change is **negative at every error level**, −88 ms at e = −150 and −22 ms at e = +150. At Paul Ricard it is **positive at every level**.
-  - Split by sign, the full-pipeline slopes through the origin are +0.50 for negative errors and −0.13 for positive at Portimão, and the mirror image at Paul Ricard (−0.44 and +0.08).
-  - A single linear β therefore misrepresents D. Pooled over circuits, these opposing responses cancel, which is the failure mode the pooled statistic cannot detect.
+  - In the **target-only** condition, D's mean duration change at Portimão is **negative at every error level**: −88 ms at e = −150 and −22 ms at e = +150. At Paul Ricard it is **positive at every level**. Full-pipeline means differ, for example −3.9 ms at Paul Ricard at e = +50.
+  - Split by sign, the **full-pipeline** slopes through the origin are +0.50 for negative errors and −0.13 for positive at Portimão, and the mirror image at Paul Ricard (−0.44 and +0.08).
+  - A single linear β therefore misrepresents D's response on these circuits. The pooled slopes (K0 −0.008, D −0.013 in the full pipeline) are linear and panel-specific summaries. Individual changes reach 90 ms for K0 and 423 ms for D, and opposing per-circuit responses can cancel in a pooled slope.
 - **Per fold** (held-out team), Portimão's full-pipeline slope ranges from −0.04 to +0.57. The response is concentrated in some teams' laps, consistent with lap-specific candidate selection in FastF1's boundary derivation.
 - **The M06 contrast** RMS(K0) − RMS(D) changes per circuit by −6.9 to +11.7 ms in cf_target, −7.4 to +4.7 ms in cf_calib, and −5.2 to +12.7 ms in cf_full ([contrast.csv](results/r0/contrast.csv)). This measures **sensitivity**. It does **not** show that M06's contrast was contaminated, because how often provider label errors occur is unknown.
 
@@ -293,7 +299,7 @@ Results by circuit, sign and size are in [conditional.csv](results/r0/conditiona
 ### 7.4 Residual uncertainty and verdict
 
 **What has been established:**
-- **K0's target lap is invariant**, exactly, to consistent label errors. Its calibration response is small and inside ±0.05 on every circuit.
+- **K0's target-lap response to consistent label errors is negligible** (slope −2.6 × 10⁻⁶, changes up to 0.21 ms). Its calibration response is small and inside ±0.05 on every circuit.
 - **D carries a real, circuit-specific, sign-asymmetric dependence** on FastF1's label-derived boundaries.
 - **New label-reaching routes** exist through S3 values and repeated writes. They act through LapTime nulling and the receipt-time fallback, and are executed in fixtures. Their real-world frequency is unmeasured.
 
@@ -319,7 +325,8 @@ Results by circuit, sign and size are in [conditional.csv](results/r0/conditiona
 - **Istanbul and D.** D's reliability there is 0.993. Its conditional RMS (41.4 ms) and R-fail RMS (59.6 ms) differ because of one failed lap. Under v2 that is a reliability difference, not an accuracy one.
 
 **The reserve.** Selected by M08's frozen rule: the 2023 Spanish Grand Prix qualifying, Barcelona 2023 layout. Its unopened status was verified, and its ledger row was written before any request.
-- **What happened.** The acquisition on 1 December 2026 at 17:22 UTC **failed**. The F1 live-timing service answered every request with **HTTP 401**. A static file of a session M08 had downloaded on 30 November now returns 401 as well, so the provider began requiring authorisation after the M08 downloads.
+- **What happened.** The unauthenticated reserve load on 1 December 2026 at 17:22 UTC **failed**: FastF1 reported that it could not sign in and loaded no session data. A subsequent request to a previously acquired session endpoint (2020 Russian GP Q, downloaded by M08 on 30 November) was also answered with **HTTP 401**. When the provider changed its access policy is not established.
+- **Ledger at the freeze.** The ledger as it stood when protocol v2 was frozen is preserved byte for byte as [`dataset-ledger.freeze.md`](dataset-ledger.freeze.md); its SHA-256 equals the one recorded in `protocol-v2.sha256`.
 - **No credentials.** Obtaining credentials is outside the assignment, and none was used.
 - **No replacement.** Under v2 §2, none was attempted.
 - **What was retrieved.** Only the jolpica qualifying classification of 2023 round 7 (FastF1's results fallback). I did not examine it, and it is disclosed in the [ledger](dataset-ledger.md). No timing, lap, car, position or race-control data was obtained.
@@ -364,7 +371,7 @@ The contract is in [specification §8](../../../engineering/evidence-governance.
 | 4 | Reserve classification cached | disclosed | a future use of the 2023 Spanish GP must disclose the exposure |
 | 5 | Target-lap faults | open | the diagnostics miss 3 of 13 displaced COTA laps and flag 40 % of COTA's clean laps; TL-1 undecided; position-dependent claims need the lap's own check |
 | 6 | Position-against-official displacement dominates K0 per-line error | open, association | the ~40 ms term stays unexplained; causal claims prohibited |
-| 7 | Legacy M08 runners still carry the fold-cache window | mitigated | use the M08A runners; impact audit clean |
+| 7 | Legacy M08 runners still carry the fold-cache window; the frozen R0 runner copies M06 folds unchecked | mitigated | use the M08A runners and the checked R0 wrappers; the audit of surviving files is clean, but historical reads were not recorded |
 | 8 | G2 and G4 literal verdicts | FAIL as written (historical) | supplementary verification passed |
 | 9 | Fold rebuild not bitwise (1 ULP at 1 of 23,340 points) | minor | scores bitwise; the source of the floating-point nondeterminism is not identified |
 | 10 | v2 failure semantics have only retrospective application | open | needs an unopened circuit |
@@ -373,7 +380,39 @@ The contract is in [specification §8](../../../engineering/evidence-governance.
 
 ## 12. Independent review
 
-*Recorded after the review (below).*
+An independent, read-only technical review examined the code, statistics, tables and claims, and recomputed the key numbers from the files. The reviewer was asked to challenge the work, not to approve it.
+
+**Round 1: closure not confirmed, with 17 findings.** The reviewer reproduced:
+- the G2 boundary and the publication replay;
+- the G4 byte counts;
+- the target-lap confusion table and the COTA split;
+- the D slopes;
+- the 0.955 and 0.796 coverages;
+- the registry totals.
+
+The findings were classified, and the verified defects fixed test-first. The regression tests are in `tests/evidence/test_evidence_review1.py`, `tests/integrity/test_foldcache.py`, `tests/integrity/test_m08a_reserve.py` and `tests/integrity/test_fastf1_pathways_m08a.py`.
+
+| # | Class, severity | Finding | Disposition |
+|---|---|---|---|
+| 1 | documentation, low | the erratum asserted that every round named the open routes | reworded to what the record shows (three rounds; routes identified across them) |
+| 2 | defect, medium | the G2 verifier could certify an incomplete comparison | outer join, unique keys, the full 160-row roster required; nonfinite mismatches can never be "within tolerance" |
+| 3 | concern, medium | the arithmetic bound was presented as the serialization explanation | the replay is the explanation; the bound is a materiality check, with T_max over all operands |
+| 4 | defect, medium | G4 provenance checks narrower than claimed | input sizes, explicit `dirty: false` and runtime versions now checked; only the commit is stripped; the claim is scoped to the runs made |
+| 5 | defect, **high** | the M08A R0 wrappers could load unverified folds through the frozen runner's M06 copy | checked staging root, unchecked copy disabled, `--std-root` refused (§4) |
+| 6 | defect, **high** | fold publication could race; malformed records could raise; the builder patch outlived a preparation | per-folder lock; `is_verified` never raises; temporary files removed on failure; patch and status restored |
+| 7 | documentation, medium | "no completed result read unchecked folds" exceeded a snapshot audit | reworded; unreadable files counted |
+| 8 | defect, medium | fixture assertions could miss a lost value; the "late" write was inside the 5 s window; the R-fail statement was too general | missingness compared; both sides of the window tested (beyond it the label is lost); R-fail stated as the change of the maximum |
+| 9 | defect, medium | "K0's target-lap β is exactly 0" | corrected: slope −2.6 × 10⁻⁶, changes up to 0.21 ms |
+| 10 | concern, medium | D decomposition on different rows; condition of the sign figures unnamed | refitted on common complete cases with a per-lap interaction; conditions named |
+| 11 | concern, medium | target rates describe a clustered proxy | population, Hockenheim concentration and session counts stated |
+| 12 | defect, medium | line-displacement and COTA claims exceeded the measurement | described as a shared-input consistency check; no explanation asserted for the 34 flags |
+| 13 | defect, **high** | registry accepted duplicate checks, asserted statuses without a use, and claims without rosters | rejected at load; empty rosters reach session-scoped concerns; rosters and the T2, F2 and D statements corrected |
+| 14 | defect, **high** | the communication contract did not enforce C3–C7 | concrete limitations, no free-text numeric path, recognised time bases, availability and post-session labelling, interval validation, C8 position check |
+| 15 | documentation, medium | freeze record and provider-timing wording | freeze-time ledger recovered byte for byte; wording limited to what was observed |
+| 16 | defect, **high** | the reserve evaluator was not bound to the frozen reserve and could crash on an all-failure table | bound to the frozen tag, provenance validated, all-failure handled, single-session target study wired |
+| 17 | documentation, low | "implementation complete" wording | replaced by the verified scope of each component |
+
+The reviewer's R0 verdict was **NOT RESOLVED** for K0, D, K0-LO and D-LO.
 
 ## 13. Verification
 

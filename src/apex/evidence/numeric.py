@@ -85,4 +85,4 @@ def equivalence(a, b, *, atol: float, rtol: float = 0.0) -> EquivalenceReport:
         max_abs=float(diff.max()) if len(diff) else 0.0,
         max_ulps=float(np.nanmax(u)) if len(u) else 0.0,
         nonfinite_mismatch=nonfinite_mismatch, atol=atol, rtol=rtol,
-        within_tolerance=bool(np.all(diff <= tol)))
+        within_tolerance=bool(np.all(diff <= tol)) and nonfinite_mismatch == 0)

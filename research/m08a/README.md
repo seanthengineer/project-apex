@@ -26,12 +26,12 @@ Treating a milestone as simply "accepted" or "not accepted" hides what that reco
   - The M07 backend's scientific outputs are identical with the screen disabled; only the run time and commit identity differ.
   - Both gates keep their original FAIL-as-written verdicts.
 - **Position faults also corrupt the scored laps.**
-  - At COTA 2018 the repaired reference works: K0 errs by 74 ms RMS on laps whose own position stream is clean, but by 4.2 s on the 13 laps whose stream is displaced.
-  - Across 2,948 unselected development laps, the new diagnostics catch 16 of 17 displaced laps, with a 1.6 % false-flag rate.
+  - At COTA 2018, after the reference was repaired, the largest errors were concentrated on laps whose position stream disagrees with the official line: K0 errs by 4.2 s RMS on those 13 laps and by 74 ms on the other 84.
+  - Across all 2,948 M07-eligible laps in the 20 development sessions, the new diagnostics catch 16 of 17 displaced laps (all at Hockenheim), with a 1.6 % false-flag rate against that proxy.
   - They are recorded as metadata. They are not yet an exclusion rule.
-- **The position feed and the official timing disagree at the line.** Where the position stream puts the car at the official line time predicts most of K0's error at that line (r ≈ 0.92). This is an association. Which record is displaced is not known.
-- **Timing labels reach method D, not K0.**
-  - When provider label errors are simulated, FastF1 re-derives lap boundaries that K0 ignores and D follows. At Portimão and Paul Ricard, D shifts by tens of milliseconds whatever the sign of the error, and pooling over circuits hides this.
+- **The position feed and the official timing disagree at the line.** Where the position stream puts the car at the official line time tracks K0's error at that line (r ≈ 0.92). Both share their inputs, so this is a consistency check, not independent evidence, and which record is displaced is not known.
+- **Timing labels reach method D far more than K0.**
+  - When provider label errors are simulated, FastF1 re-derives lap boundaries. K0's target-lap prediction moves by at most 0.21 ms; D's follows the boundaries. At Portimão and Paul Ricard, D shifts by tens of milliseconds whatever the sign of the error, and pooling over circuits hides this.
   - New executed tests show labels can also move through S3 values and repeated messages.
   - The question R0 remains **NOT RESOLVED**.
 - **The reserve re-evaluation could not run.** The F1 live-timing service began refusing unauthenticated requests (HTTP 401) after the M08 downloads, and I do not use credentials. The check is **NOT EVALUABLE** and remains outstanding.

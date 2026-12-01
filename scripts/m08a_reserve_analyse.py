@@ -45,11 +45,40 @@ FAMILIES = {"original": ("K0", "D", "K0-LO", "D-LO"), "screened": ("K0-scr", "D-
 PIPELINE_REASONS = ("fold failure",)
 
 
+def check_tag(tag: str) -> str:
+    """Review cycle 1, finding 16: R1 binds to the frozen reserve (protocol v2 section 2)."""
+    if tag != RESERVE_TAG:
+        raise SystemExit(f"R1 is defined only for the frozen reserve {RESERVE_TAG}, not {tag}")
+    return tag
+
+
+def run_problems(run_dir: Path, tag: str) -> list[str]:
+    """Provenance of a reserve run: the staged M08A runner, this session, complete files."""
+    out = []
+    for f in ("scores.csv", "gates.json", "m08_manifest.json"):
+        if not (run_dir / f).exists():
+            out.append(f"missing {f}")
+    if out:
+        return out
+    m = json.loads((run_dir / "m08_manifest.json").read_text())
+    if m.get("session") != tag:
+        out.append(f"manifest session {m.get('session')!r} is not {tag!r}")
+    if not str(m.get("runner", "")).startswith("m08a_prospective"):
+        out.append("not produced by the staged M08A runner")
+    s = pd.read_csv(run_dir / "scores.csv")
+    if s.empty or "K0" not in set(s.get("method", [])):
+        out.append("no K0 rows in scores.csv")
+    return out
+
+
 def load(root: Path, tag: str) -> pd.DataFrame:
-    d = pd.read_csv(root / tag / "scores.csv")
+    d = pd.read_csv(root / tag / "scores.csv", float_precision="round_trip")
     d = d[d["mask"] == "sf"].copy()
+    for c in ("e_dur", "q_s1", "q_s2"):           # an all-failure table has none of these
+        if c not in d:
+            d[c] = np.nan
     d["session"] = d["circuit"] = tag
-    d["e"] = d["e_dur"]
+    d["e"] = d["e_dur"].astype(float)
     d["fail"] = d["fail"].fillna("").astype(str)
     return d
 
@@ -159,7 +188,7 @@ def evaluate(root: Path, tags, label: str):
 
 
 def main():
-    tag = sys.argv[1] if len(sys.argv) > 1 else RESERVE_TAG
+    tag = check_tag(sys.argv[1] if len(sys.argv) > 1 else RESERVE_TAG)
     OUT.mkdir(parents=True, exist_ok=True)
     frames = {"semantics": [], "coverage": [], "paired": []}
     _, s6, c6, p6 = evaluate(GEN / "prospective", pa.EXPECTED_TAGS,
@@ -168,7 +197,10 @@ def main():
         frames[k].append(v)
     gates, verdict = None, None
     rdir = M08A_PROS / tag
-    if (rdir / "scores.csv").exists():
+    problems = run_problems(rdir, tag) if rdir.is_dir() else ["reserve not acquired or not run"]
+    if problems and (rdir / "scores.csv").exists():
+        raise SystemExit(f"reserve run fails its provenance checks: {problems}")
+    if not problems:
         gates = json.loads((rdir / "gates.json").read_text())
         _, sr, cr, prr = evaluate(M08A_PROS, [tag], "reserve")
         for k, v in zip(frames, (sr, cr, prr)):

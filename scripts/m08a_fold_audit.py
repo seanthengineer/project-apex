@@ -78,7 +78,10 @@ def main():
                    validated_path_failing_fold_check=int(
                        v.passes_frozen_fold_check.eq(False).sum()),
                    validated_path_equal_to_diagnostic=int(v.equals_a_diagnostic_file.sum()),
-                   validated_path_with_m08a_record=int(v.verified.sum()))
+                   validated_path_with_m08a_record=int(v.verified.sum()),
+                   unreadable_or_empty=int(((d.load_error != "") | (d.folds == 0)).sum()),
+                   note="a snapshot of the surviving files; historical fold reads were not "
+                        "recorded")
     (OUT / "summary.json").write_text(json.dumps(summary, indent=1) + "\n")
     print(d[["root", "path", "namespace", "verified", "folds", "passes_frozen_fold_check",
              "equals_a_diagnostic_file"]].to_string(index=False))
