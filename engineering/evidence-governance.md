@@ -124,7 +124,7 @@ A claim's eligibility is the most restrictive ceiling set by these rules:
 
 These are executed in `tests/evidence/test_evidence.py` and seen in the [registry figure](../docs/research/m08a/figures/m08a_04_claim_matrix.png):
 - **Speed is not reached by the label pathway.** The unresolved provider-label pathway (C-R0) restricts held-out timing accuracy, method comparisons and temporal advantages. It does not reach the cleaned speed trace, the T16 gear observation or the official classification. Those are direct observations, outside the classes C-R0 restricts, and the classification has no path to the sector labels at all.
-- **A corrupted reference restricts only its own session.** The Hockenheim 2019 reference fault prohibits spatial claims from the unscreened Hockenheim reference only. With the opt-in screen, battle A's deciding laps, whose own position streams are clean, become conditional. Battle B's brake-onset locations stay prohibited, because a deciding lap fails the target-lap integrity check.
+- **A corrupted reference restricts only its own session.** The Hockenheim 2019 reference fault prohibits spatial claims from the unscreened Hockenheim reference only. With the opt-in screen, battle A's deciding laps, which carry no label-free target-lap flag, become conditional. Battle B's brake-onset locations stay prohibited, because a deciding lap fails the target-lap integrity check.
 - **An inconclusive superiority test declares no winner.** M08 T1 (K0 against D) prohibits a winner claim, but each method's measured per-circuit error remains conditional.
 - **A verified implementation of a failed hypothesis stays failed.** The claim is prohibited, and its bitwise software verification is still recorded.
 
@@ -141,7 +141,7 @@ These are executed in `tests/evidence/test_evidence.py` and seen in the [registr
 
 ## 8. Evidence-to-communication contract (downstream read-only consumers)
 
-Any downstream interface, including the planned Race Radio, is a **read-only consumer** of qualified findings. It never computes a scientific quantity and never composes a conclusion that is not a registered claim. `apex.evidence.communication.callout_decision` returns a structured decision for one claim, and `callout_record` is the only form a consumer receives. Anything not explicitly permitted is suppressed, with a reason.
+Any downstream interface, including the planned Race Radio, is a **read-only consumer** of qualified findings. It never computes a scientific quantity and never composes a conclusion that is not a registered claim. `apex.evidence.communication.callout_decision` returns a structured decision for one claim, and `callout_record` is the only form a consumer receives. Within the rules it checks, anything not explicitly permitted is suppressed with a reason; the limits below say what it does not check.
 
 **Limits of the current implementation.** It judges one claim at a time, from that claim's recorded checks. C8 trusts the claim's position-integrity check to state its lap coverage; it does not re-derive per-lap integrity. C7 needs the consumer to supply a finite playback time. Nothing in it renders or voices a message.
 
@@ -156,7 +156,7 @@ Any downstream interface, including the planned Race Radio, is a **read-only con
 | C7 | hindsight: a claim with an availability time is suppressed before that time during playback. A hindsight claim without one is voiced only labelled "post-session analysis" |
 | C8 | a position-dependent measurement (speed, gear or minimum speed at a station, an event location, a zone time) is voiced only when the lap's own position-integrity check passed |
 
-**Playback alignment.** A callout is anchored to the claim's own time basis: the session clock for timing events, car-feed time for telemetry. Its station basis is reference metres, with the registration uncertainty.
+**Playback alignment (required of the consumer).** A callout is to be anchored to the claim's own time basis; the record carries the time basis, sessions and availability time, but the API cannot bind playback to a session clock: the session clock for timing events, car-feed time for telemetry. Its station basis is reference metres, with the registration uncertainty.
 
 **Historical-knowledge limits.** A callout states what the measurements show. It never states driver intent, car set-up or causes, and never extrapolates beyond the sessions in the claim.
 

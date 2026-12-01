@@ -24,4 +24,5 @@ M08A_R0 = ROOT / "outputs" / "generated" / "m08a" / "r0dev"
 M06_SESS = ROOT / "outputs" / "generated" / "m06" / "sessions_v2"
 
 if __name__ == "__main__":
-    common.run(sys.argv[1:], M08A_R0, lambda tag: [M06_SESS / tag])
+    # review cycle 3, item 18: no legacy seeding; without a record the frozen builder rebuilds
+    common.run(sys.argv[1:], M08A_R0, lambda tag: [M06_SESS / tag], legacy=False)

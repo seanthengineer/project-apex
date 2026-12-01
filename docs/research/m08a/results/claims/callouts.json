@@ -27,7 +27,8 @@
    "time_basis": "official classification",
    "space_basis": ""
   },
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-TIE-CANADA-2024",
@@ -43,7 +44,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M01-SPEED-TRACE",
@@ -59,7 +61,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M05-T16-GEAR",
@@ -75,7 +78,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M05-T2-T15-SPEED",
@@ -91,7 +95,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M05-T16-DOWNSTREAM",
@@ -107,7 +112,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M05-T11-T12-REVERSAL",
@@ -123,7 +129,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M05-T16-GEAR-CAUSES-GAIN",
@@ -139,7 +146,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M04-Z3-LAW-BOR",
@@ -155,7 +163,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M04-D-REPLICATES-AT-BAKU",
@@ -171,7 +180,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M02B-D-BEATS-EPATH-SUZUKA",
@@ -187,7 +197,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M02B-40MS-CAUSE",
@@ -203,7 +214,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M06-K0-BEATS-D",
@@ -219,7 +231,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M06-BAND-AVERAGE",
@@ -235,7 +248,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M06-INDEPENDENTLY-VALIDATED",
@@ -251,7 +265,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-BENCHMARK",
@@ -267,7 +282,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-COMPLETION-COUNT",
@@ -283,7 +299,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-BAKU-A-MIN-SPEEDS",
@@ -299,7 +316,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-ZONE-TIMES",
@@ -315,7 +333,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M07-HOCK-A-UNSCREENED",
@@ -331,7 +350,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-HOCK-A-SCREENED",
@@ -347,7 +367,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-HOCK-B-EVENT-LOCATIONS",
@@ -363,7 +384,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-HOCK-DIAGNOSIS",
@@ -379,7 +401,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-P1-DETECTION",
@@ -395,7 +418,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-P5-NO-HARM",
@@ -411,7 +435,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-T1-K0-WINS",
@@ -427,7 +452,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-K0-RMS-LOSAIL",
@@ -443,7 +469,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-T2-K0-BOUNDARY-INVARIANT",
@@ -459,7 +486,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-T3-BAND-CALIBRATED",
@@ -475,7 +503,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-R0-RESOLVED-K0",
@@ -491,7 +520,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-K0-POOLED-ABSORPTION",
@@ -507,7 +537,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-COTA-SCREENED-FOLDS",
@@ -523,7 +554,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08-COTA-TIMING-CORRECTED",
@@ -539,7 +571,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-COTA-RESIDUALS-ARE-TARGET-LAPS",
@@ -555,7 +588,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-TARGET-DIAGNOSTIC-RATES",
@@ -571,7 +605,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-K0-LINE-ERROR-TRACKS-POSITION",
@@ -587,7 +622,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-POSITION-JITTER-CAUSES-40MS",
@@ -603,7 +639,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-D-PER-CIRCUIT-PATHWAY",
@@ -619,7 +656,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-R1-T3-REPLICATED",
@@ -635,7 +673,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-G2-BITWISE",
@@ -651,7 +690,8 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  },
  {
   "claim_id": "M08A-G4-PAYLOAD",
@@ -667,6 +707,7 @@
   "decimals": null,
   "label": "",
   "provenance": {},
-  "hindsight": true
+  "hindsight": true,
+  "available_from": null
  }
 ]

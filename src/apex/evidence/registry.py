@@ -74,8 +74,12 @@ def _roster(owner: str, sessions, catalogue, *, unscoped: bool, required: bool):
     if required and not sessions and not unscoped:
         raise RegistryError(f"{owner}: empty session roster; list the sessions or set "
                             "unscoped")
+    if required and sessions and unscoped:
+        raise RegistryError(f"{owner}: unscoped and a session roster are mutually exclusive")
+    if len(set(sessions)) != len(sessions):
+        raise RegistryError(f"{owner}: duplicate session entries")
     for s in sessions:
-        if not isinstance(s, str) or not SESSION_RE.match(s):
+        if not isinstance(s, str) or not SESSION_RE.fullmatch(s):
             raise RegistryError(f"{owner}: session {s!r} is not a canonical session tag "
                                 "(YYYY_Event_Name_Grand_Prix)")
         if catalogue is not None and s not in catalogue:
@@ -89,6 +93,10 @@ def _claim(d: dict, catalogue=None) -> Claim:
             raise RegistryError(f"{d['id']}: blank entry in {k}")
     if not str(d.get("analysis_version", "")).strip():
         raise RegistryError(f"{d['id']}: blank analysis_version")
+    if not isinstance(d.get("unscoped", False), bool):
+        raise RegistryError(f"{d['id']}: unscoped must be a boolean")
+    if not str(d.get("id", "")).strip():
+        raise RegistryError("a claim has a blank id")
     af = d.get("available_from")
     if af is not None and not math.isfinite(float(af)):
         raise RegistryError(f"{d['id']}: available_from must be a finite session time")
@@ -200,4 +208,7 @@ def load_registry(path: Path, root: Path | None = None) -> Registry:
     if data.get("schema") != SCHEMA_VERSION:
         raise RegistryError(f"registry schema {data.get('schema')!r}, expected "
                             f"{SCHEMA_VERSION!r}")
+    # review cycle 3, item 26: a published registry with scoped claims needs its catalogue
+    if "sessions_catalogue" not in data and any(c.get("sessions") for c in data["claims"]):
+        raise RegistryError("a published registry with scoped claims needs sessions_catalogue")
     return build_registry(data, root)

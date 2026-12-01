@@ -27,6 +27,7 @@ Run:  python scripts/m08a_reserve_analyse.py [reserve_tag]
 from __future__ import annotations
 
 import hashlib
+import io
 import json
 import sys
 from pathlib import Path
@@ -66,59 +67,113 @@ def acquisition_recorded(ledger: Path = LEDGER) -> bool:
     return False
 
 
-def run_problems(run_dir: Path, tag: str) -> list[str]:
-    """Review cycle 2, finding 22: a reserve run is evaluated only if it is the staged M08A
-    runner's COMPLETED run of this session (completion record written last, every bound file
-    unchanged), with unique cohort keys, every method present for every cohort lap, and a
-    cohort size equal to the manifest's."""
+BOUND = ("scores.csv", "gates.json", "m08_manifest.json", "cohort.csv")
+
+
+def snapshot(run_dir: Path) -> dict:
+    """Read every bound file ONCE; validation and scoring then use these same bytes
+    (review cycle 3, item 25)."""
+    out = {}
+    for f in BOUND + ("run_complete.json",):
+        p = Path(run_dir) / f
+        out[f] = p.read_bytes() if p.is_file() else None
+    return out
+
+
+def _json(b):
+    try:
+        v = json.loads(b.decode("utf-8"))
+        return v if isinstance(v, dict) else None
+    except (AttributeError, UnicodeDecodeError, ValueError):
+        return None
+
+
+def _scores(b) -> pd.DataFrame:
+    s = pd.read_csv(io.BytesIO(b), float_precision="round_trip")
+    return s[s["mask"] == "sf"] if "mask" in s else s
+
+
+def snapshot_problems(snap: dict, tag: str) -> list[str]:
+    """Reviews 2 and 3 (items 22, 25): a reserve run is evaluated only if it is the staged
+    runner's COMPLETED run of this session: a well-formed completion record with a run id and
+    the hash of every bound file; manifest and record naming this session; typed, agreeing
+    gate records (passed is True in both); unique (driver, lap, method) keys; every method on
+    every scored lap; the scored laps equal to the cohort file's cohort keys; the cohort size
+    equal in the manifest, the completion record and the scores."""
+    missing = [f for f, b in snap.items() if b is None]
+    if missing:
+        return [f"missing {f}" for f in missing]
     out = []
-    for f in ("scores.csv", "gates.json", "m08_manifest.json", "run_complete.json"):
-        if not (run_dir / f).exists():
-            out.append(f"missing {f}")
-    if out:
-        return out
-    done = json.loads((run_dir / "run_complete.json").read_text())
-    for f in ("scores.csv", "gates.json", "m08_manifest.json"):
-        h = hashlib.sha256((run_dir / f).read_bytes()).hexdigest()
-        if done.get("files", {}).get(f) != h:
+    done, m, g = _json(snap["run_complete.json"]), _json(snap["m08_manifest.json"]), \
+        _json(snap["gates.json"])
+    if done is None or m is None or g is None:
+        return ["malformed completion record, manifest or gates"]
+    for f in BOUND:
+        if (done.get("files") or {}).get(f) != hashlib.sha256(snap[f]).hexdigest():
             out.append(f"{f} differs from the completion record")
-    m = json.loads((run_dir / "m08_manifest.json").read_text())
+    if not str(done.get("run_id", "")).strip():
+        out.append("completion record has no run id")
     for name, val in (("manifest", m.get("session")), ("completion record",
                                                        done.get("session"))):
         if val != tag:
             out.append(f"{name} session {val!r} is not {tag!r}")
     if not str(m.get("runner", "")).startswith("m08a_prospective"):
         out.append("not produced by the staged M08A runner")
-    s = pd.read_csv(run_dir / "scores.csv")
-    s = s[s["mask"] == "sf"] if "mask" in s else s
+    if g.get("passed") is not True or (m.get("gates") or {}).get("passed", True) is not True:
+        out.append("gates not recorded as passed (True) in both the gate file and manifest")
+    try:
+        s = _scores(snap["scores.csv"])
+        c = pd.read_csv(io.BytesIO(snap["cohort.csv"]))
+    except (ValueError, KeyError) as ex:
+        return out + [f"unreadable table: {type(ex).__name__}"]
     key = ["driver", "lap_number", "method"]
     if s.empty or s.duplicated(key).any():
-        out.append("empty score table or duplicate (driver, lap, method) keys")
-        return out
-    laps = s[["driver", "lap_number"]].drop_duplicates()
+        return out + ["empty score table or duplicate (driver, lap, method) keys"]
+    laps = {(str(d), int(n)) for d, n in s[["driver", "lap_number"]].drop_duplicates()
+            .itertuples(index=False)}
     for meth in RUN_METHODS:
-        got = s[s.method == meth][["driver", "lap_number"]].drop_duplicates()
-        if len(got) != len(laps):
+        got = {(str(d), int(n)) for d, n in s[s.method == meth][["driver", "lap_number"]]
+               .itertuples(index=False)}
+        if got != laps:
             out.append(f"method {meth} covers {len(got)} of {len(laps)} cohort laps")
-    if int(m.get("cohort", -1)) != len(laps):
-        out.append(f"manifest cohort {m.get('cohort')} differs from {len(laps)} scored laps")
+    coh = c[c["cohort"].astype(str) == "True"] if "cohort" in c else c.iloc[0:0]
+    ckeys = {(str(d), int(n)) for d, n in coh[["driver", "lap_number"]]
+             .itertuples(index=False)}
+    if ckeys != laps:
+        out.append(f"scored laps ({len(laps)}) differ from the cohort file ({len(ckeys)})")
+    for name, val in (("manifest", m.get("cohort")), ("completion record",
+                                                      done.get("cohort"))):
+        if not isinstance(val, int) or val != len(laps):
+            out.append(f"{name} cohort {val!r} differs from {len(laps)} scored laps")
     return out
 
 
+def run_problems(run_dir: Path, tag: str) -> list[str]:
+    return snapshot_problems(snapshot(run_dir), tag)
+
+
 def evaluate_reserve(root: Path, tag: str) -> dict:
-    """R1 through its single entry point: provenance first, then gates, then coverage."""
-    rdir = Path(root) / tag
-    problems = run_problems(rdir, tag)
+    """R1 through its single entry point: frozen tag, ledger acquisition, then the snapshot's
+    provenance, and the coverage scored from the SAME snapshot."""
+    if tag != RESERVE_TAG:
+        return dict(verdict="NOT EVALUABLE", reason=f"{tag} is not the frozen reserve")
+    if not acquisition_recorded(LEDGER):
+        return dict(verdict="NOT EVALUABLE", reason="the ledger records no acquisition")
+    snap = snapshot(Path(root) / tag)
+    problems = snapshot_problems(snap, tag)
     if problems:
         return dict(verdict="NOT EVALUABLE", reason="run provenance: " + "; ".join(problems))
-    gates = json.loads((rdir / "gates.json").read_text())
-    _, _, cr, _ = evaluate(Path(root), [tag], "reserve")
-    return reserve_verdict(cr, gates, tag)
+    d = frame(_scores(snap["scores.csv"]), tag)
+    return reserve_verdict(coverage(d, "K0"), _json(snap["gates.json"]), tag)
 
 
 def load(root: Path, tag: str) -> pd.DataFrame:
     d = pd.read_csv(root / tag / "scores.csv", float_precision="round_trip")
-    d = d[d["mask"] == "sf"].copy()
+    return frame(d[d["mask"] == "sf"], tag)
+
+
+def frame(d: pd.DataFrame, tag: str) -> pd.DataFrame:
+    d = d.copy()
     for c in ("e_dur", "q_s1", "q_s2"):           # an all-failure table has none of these
         if c not in d:
             d[c] = np.nan

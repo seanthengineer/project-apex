@@ -25,15 +25,17 @@ def write_run(root: Path, tag: str, rows, *, session=None, cohort=None, passed=T
     d.mkdir(parents=True)
     pd.DataFrame(rows).to_csv(d / "scores.csv", index=False)
     (d / "gates.json").write_text(json.dumps(dict(passed=passed)))
-    laps = {(r["driver"], r["lap_number"]) for r in rows}
+    laps = sorted({(r["driver"], r["lap_number"]) for r in rows})
+    pd.DataFrame(dict(driver=[k[0] for k in laps], lap_number=[k[1] for k in laps],
+                      cohort=[True] * len(laps))).to_csv(d / "cohort.csv", index=False)
     (d / "m08_manifest.json").write_text(json.dumps(dict(
         session=session or tag, runner=runner,
         cohort=len(laps) if cohort is None else cohort)))
     if complete:
         files = {f: hashlib.sha256((d / f).read_bytes()).hexdigest()
-                 for f in ("scores.csv", "gates.json", "m08_manifest.json")}
-        (d / "run_complete.json").write_text(json.dumps(dict(session=session or tag,
-                                                             files=files)))
+                 for f in ("scores.csv", "gates.json", "m08_manifest.json", "cohort.csv")}
+        (d / "run_complete.json").write_text(json.dumps(dict(
+            session=session or tag, run_id="t", cohort=len(laps), files=files)))
     if tamper:
         (d / "gates.json").write_text(json.dumps(dict(passed=True, note="edited")))
     return d
@@ -61,7 +63,10 @@ def test_an_all_failure_run_is_not_evaluable_through_the_entry_point(tmp_path):
     assert v["verdict"] == "NOT EVALUABLE"
 
 
-def test_a_complete_run_can_be_evaluated(tmp_path):
+def test_a_complete_run_can_be_evaluated(tmp_path, monkeypatch):
+    led = tmp_path / "ledger.md"
+    led.write_text("| R1 | x | rule | development | purpose | downloaded | passed |\n")
+    monkeypatch.setattr(ra, "LEDGER", led)
     write_run(tmp_path, TAG, ok_rows())
     assert ra.run_problems(tmp_path / TAG, TAG) == []
     assert ra.evaluate_reserve(tmp_path, TAG)["verdict"] in ("REPLICATED", "NOT REPLICATED")

@@ -41,6 +41,10 @@ TIME_BASES = ("session clock (s)", "car-feed time (s)", "official classification
 POSITION_USES = ("speed_at_station", "minimum_speed", "gear_at_station", "event_location",
                  "zone_time_allocation")
 POST_SESSION = "post-session analysis"
+NUMBER_WORDS = frozenset(
+    "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen "
+    "fifteen sixteen seventeen eighteen nineteen twenty thirty forty fifty sixty seventy "
+    "eighty ninety hundred thousand million half quarter third dozen percent".split())
 
 
 def display_decimals(half_width: float) -> int:
@@ -69,6 +73,7 @@ class CalloutDecision:
     label: str = ""
     provenance: dict = field(default_factory=dict)
     hindsight: bool = True
+    available_from: float | None = None     # carried so a consumer can enforce C7
 
 
 def callout_record(d: CalloutDecision) -> dict:
@@ -79,7 +84,7 @@ def callout_record(d: CalloutDecision) -> dict:
                 text=d.text, value=d.value,
                 interval=list(d.interval) if d.interval is not None else None,
                 unit=d.unit, decimals=d.decimals, label=d.label, provenance=d.provenance,
-                hindsight=d.hindsight)
+                hindsight=d.hindsight, available_from=d.available_from)
 
 
 def _provenance(c: Claim) -> dict:
@@ -114,7 +119,10 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
             auth.eligibility != Eligibility.SUPPORTED:
         return no("C2: predictive performance without independent validation")
     prov = _provenance(c)
-    missing = [k for k in ("analysis_version", "sources", "sessions") if not prov[k]]
+    missing = [k for k in ("claim_id", "analysis_version", "sources", "sessions")
+               if not prov[k] or (isinstance(prov[k], str) and not prov[k].strip())]
+    if c.available_from is not None and not math.isfinite(c.available_from):
+        missing.append("finite availability time")
     if prov["time_basis"] not in TIME_BASES:
         missing.append("recognised time basis")
     if missing:
@@ -134,12 +142,16 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
         label = POST_SESSION
     out = dict(qualifier=QUALIFIER[auth.eligibility],
                conditions=limitations(c, auth) if auth.eligibility == Eligibility.CONDITIONAL
-               else (), provenance=prov, hindsight=c.hindsight, label=label)
+               else (), provenance=prov, hindsight=c.hindsight, label=label,
+               available_from=c.available_from)
     if not numeric:
         if c.claim_class == ClaimClass.ESTIMATED_TEMPORAL_ADVANTAGE:
             return no("C4: a temporal advantage is voiced only as its numeric interval")
         if not c.callout_text:
             return no("C6: no registered qualitative form; numbers need the numeric path")
+        words = set(c.callout_text.lower().replace("-", " ").split())
+        if words & NUMBER_WORDS:
+            return no("C6: a qualitative form may not state a quantity in words")
         return CalloutDecision(c.id, True, auth.eligibility, "qualitative form",
                                text=c.callout_text, **out)
     u = c.uncertainty
@@ -151,11 +163,17 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
     width = u.high - u.low
     if not (math.isfinite(width) and width > 0):
         return no("C6: the interval width is not a finite positive number")
-    dec = display_decimals(width / 2)
-    lo, hi = round(u.low, dec), round(u.high, dec)
+    try:
+        dec = display_decimals(width / 2)
+        lo, hi = round(u.low, dec), round(u.high, dec)
+        est = round(u.estimate, dec)
+        if not all(math.isfinite(v) for v in (lo, hi, est)):
+            raise OverflowError
+    except (ValueError, OverflowError):
+        return no("C6: the value cannot be rounded safely to its uncertainty")
     if c.claim_class == ClaimClass.ESTIMATED_TEMPORAL_ADVANTAGE:
         return CalloutDecision(c.id, True, auth.eligibility, "C4: interval only",
                                interval=(lo, hi), unit=u.unit, decimals=dec, **out)
     return CalloutDecision(c.id, True, auth.eligibility, "permitted",
-                           value=round(u.estimate, dec), interval=(lo, hi), unit=u.unit,
+                           value=est, interval=(lo, hi), unit=u.unit,
                            decimals=dec, **out)

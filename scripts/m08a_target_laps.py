@@ -54,7 +54,11 @@ M08A_SCORES = ROOT / "outputs" / "generated" / "m08a" / "prospective"
 def load_store(year: int, event: str):
     """M07 lap store (cleaning and eligibility). M08 stores are reused read-only; prospective
     stores are built once into the M08A scratch area. The firewall runs inside open_session
-    before any data request."""
+    before any data request, and (review cycle 3, item 29) the protected-circuit check runs
+    BEFORE any cached store is reused."""
+    from apex.validation.catalogue import reserved_circuit
+    if reserved_circuit(event):
+        raise PermissionError(f"{year} {event}: protected circuit; no store is reused")
     p8 = ROOT / "outputs" / "generated" / "m08" / "stores" / f"{tag(year, event)}.pkl"
     if p8.exists():
         return pickle.loads(p8.read_bytes())
@@ -86,6 +90,11 @@ def k0_scores(year: int, event: str) -> pd.DataFrame:
     else:
         return pd.DataFrame()
     s = s[s["mask"] == "sf"] if "mask" in s else s
+    if s.duplicated(["driver", "lap_number", "method"]).any():
+        raise ValueError(f"{t}: duplicate (driver, lap, method) score keys")
+    for c in ("e_s1", "e_s2", "e_dur"):            # an all-failure table has none of these
+        if c not in s:
+            s = s.assign(**{c: np.nan})
     w = s.pivot_table(index=["driver", "lap_number"], columns="method",
                       values=["e_s1", "e_s2", "e_dur"], aggfunc="first")
     w.columns = [f"{m}_{v}" for v, m in w.columns]
@@ -123,7 +132,8 @@ def run(cfg: TargetConfig, only=None):
     GEN.joinpath("target").mkdir(parents=True, exist_ok=True)
     if only is not None:
         y, e = only
-        d = session_rows(y, e, "reserve", cfg)
+        role = "reserve" if f"{tag(y, e)}_Q" == "2023_Spanish_Grand_Prix_Q" else "single_session"
+        d = session_rows(y, e, role, cfg)
         d.to_csv(GEN / "target" / f"laps_{tag(y, e)}.csv", index=False)
         print(f"{tag(y, e)}: laps {len(d)} flagged {int(d.flagged.sum())} truth "
               f"{int(d.truth_displaced.sum())}")
@@ -145,7 +155,12 @@ DIAGS = ("flag_anchor", "flag_kinematic", "flag_consensus", "flag_lag", "flagged
 def confusion(d: pd.DataFrame) -> pd.DataFrame:
     """Each label-free diagnostic against the evaluation truth, on laps where the truth is
     defined. Rates with Wilson intervals (descriptive: laps share sessions and drivers)."""
-    t = d[np.isfinite(d.interior_dev_m)]
+    # review cycle 3, item 28: only assessed laps with a complete truth enter the counts;
+    # the rest are reported as unassessed, never as true negatives
+    full = d["assessed"].astype(bool) & d["truth_complete"].astype(bool) \
+        if {"assessed", "truth_complete"} <= set(d.columns) else np.isfinite(d.interior_dev_m)
+    t = d[full & np.isfinite(d.interior_dev_m)]
+    unassessed = int(len(d) - len(t))
     rows = []
     for g in DIAGS:
         tp = int((t[g] & t.truth_displaced).sum())
@@ -154,7 +169,8 @@ def confusion(d: pd.DataFrame) -> pd.DataFrame:
         tn = int((~t[g] & ~t.truth_displaced).sum())
         fl, fh = wilson_interval(fp, fp + tn)
         sl, sh = wilson_interval(tp, tp + fn)
-        rows.append(dict(diagnostic=g, laps=len(t), true_pos=tp, false_pos=fp, false_neg=fn,
+        rows.append(dict(diagnostic=g, laps=len(t), unassessed=unassessed, true_pos=tp,
+                         false_pos=fp, false_neg=fn,
                          true_neg=tn, false_flag_rate=fp / max(fp + tn, 1),
                          false_flag_lo=fl, false_flag_hi=fh,
                          sensitivity=tp / (tp + fn) if tp + fn else np.nan,

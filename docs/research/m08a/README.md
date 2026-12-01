@@ -6,7 +6,7 @@ All four figures use real FastF1 telemetry, with one exception: M08A-04 summaris
 
 [![K0 per-line error against the position displacement at the official line time](figures/m08a_01_line_displacement.png)](figures/m08a_01_line_displacement.png)
 
-On 2,433 scored laps, K0's error at a withheld timing line tracks the error implied by where the position stream places the car at the official time (r ≈ 0.92). Both sides share the official time and the position feed, so this is a consistency check, not independent evidence. The blue points are laps where that displacement is under 50 m; the orange crosses are COTA 2018 laps displaced by more than 50 m.
+On 2,433 scored laps, K0's error at a withheld timing line tracks the error implied by where the position stream places the car at the official time (r ≈ 0.92). Both sides share the official time and the position feed, so this is a consistency check, not independent evidence. The blue points are laps where that displacement is under 50 m; the orange crosses are COTA 2018 laps whose position disagrees with the official line by more than 50 m at either proxy line.
 - **Shows:** on the evaluated laps, K0's per-line error tracks the discrepancy implied by the position at the official line time. Both measurements use the position feed and the official timing.
 - **Does not establish:** which record is wrong, or what causes the unexplained ~40 ms term. The line positions read official interior times, so they serve for evaluation only.
 
@@ -15,7 +15,7 @@ On 2,433 scored laps, K0's error at a withheld timing line tracks the error impl
 [![COTA 2018 K0 duration errors on screened folds, by the lap's own position integrity](figures/m08a_02_cota_target_laps.png)](figures/m08a_02_cota_target_laps.png)
 
 With M08's screened folds, K0's duration error is 74 ms RMS on the 84 laps whose position at the official S1 and S2 times lies at or below the 50 m proxy threshold, and 4,190 ms RMS on the 13 laps above it. The triangles mark the label-free target-lap flags.
-- **Shows:** after reference screening, the largest errors are concentrated on laps with large position-versus-official-line disagreement; a repaired reference does not correct those target laps.
+- **Shows:** after reference screening, the largest errors are concentrated on laps with large position-versus-official-line disagreement; large residuals remain on those laps after the reference was screened.
 - **Does not establish:** a valid exclusion policy. The flags miss 3 of the 13 laps above the threshold and flag 34 of the 84 at or below it.
 
 ## M08A-03: how D and K0 respond to a provider label error

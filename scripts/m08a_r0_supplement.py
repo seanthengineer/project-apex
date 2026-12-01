@@ -216,6 +216,13 @@ def reserve(tag: str) -> dict:
         out.update(ra.identity_check(idd, info))
     cd = RESERVE / tag / "consistent"
     rows = []
+    if not out.get("identity_exact"):
+        # protocol v2 section 4.4 (review cycle 3, item 28): without an exact identity
+        # control the consistent-mode results are not interpreted
+        out["withheld"] = "consistent-mode slopes withheld: identity control absent or not exact"
+        pd.DataFrame(rows).to_csv(OUT / "reserve_absorption.csv", index=False)
+        (OUT / "reserve_r0.json").write_text(json.dumps(out, indent=1, default=str) + "\n")
+        return out
     if cd.is_dir():
         out["pathways"] = ra.pathways(cd, tag, "consistent")
         D = ra.deltas(cd, "consistent")
