@@ -4,7 +4,7 @@ I investigate whether two measurement foundations of Project APEX can be trusted
 - the circuit reference that every corner comparison is registered to;
 - the official timing labels that every held-out timing error is scored against.
 
-I designed the methods on development data, froze a protocol before opening any new session, evaluated the frozen method definitions on six previously unopened qualifying sessions, and had the work reviewed independently twice. COTA 2018's first run stopped at a fold failure and was re-run once under amendment A1. The gate analysis includes the corrections of amendments A2 and A3, and one diagnostic labelled exploratory. Every number below comes from real FastF1 telemetry, except where a figure or table says that a fault was planted.
+I designed the methods on development data, froze a protocol before opening any new session, evaluated the frozen method definitions on six previously unopened qualifying sessions, and had the work reviewed independently in three rounds (§8). COTA 2018's first run stopped at a fold failure and was re-run once under amendment A1. The gate analysis includes the corrections of amendments A2 and A3, and one diagnostic labelled exploratory. Every number below comes from real FastF1 telemetry, except where a figure or table says that a fault was planted.
 
 **Navigate:** [research overview](../../../research/m08/README.md) · [figure gallery](README.md) · [frozen protocol and amendments](protocol.md) · [dataset ledger](dataset-ledger.md) · [result tables](results/)
 
@@ -567,7 +567,7 @@ No threshold was changed after any result was seen.
 | R0 (b) | development counterfactual | pooled β CI inside ±0.05, target and full, per method | K0, D, K0-LO, D-LO all inside, every session in every estimate; D outside on single circuits | **PASS** (pooled, all four methods) |
 | R0 (c) | prospective counterfactual | the same on the six prospective sessions | inside on 5 of 6; COTA cannot be counterfactualised (FoldError) | **NOT EVALUABLE** (5 of 6 sessions) |
 | R0 (d) | development counterfactual | selection pathway measured and reported | s2only: cohort and pool to 0 on all 4 circuits, transitions by sign published; consistent: no cohort change. Pool membership turnover was recorded only on runs after A2 | **PASS** (for the interventions run) |
-| R0 (e) | independent review | the review finds no unresolved pathway | both reviews name routes the experiments do not isolate (§6.1 rows 12, 22–27) | **FAIL** (not met) |
+| R0 (e) | independent review | the review finds no unresolved pathway | all three review rounds name routes the experiments do not isolate (§6.1 rows 12, 22–27) | **FAIL** (not met) |
 | **R0 verdict** | rule §6.6 | | (a), (c) and (e) not met | **NOT RESOLVED** for K0, D, K0-LO and D-LO |
 | T1 | prospective | CI below 0 and K0 lower on ≥ 5 circuits | −1.2 [−10.7, +13.2] ms; 4 of 5 | **INCONCLUSIVE** |
 | T1c | prospective | the same on laps both complete | −6.2 [−10.7, −1.6] ms; 4 of 5 | **INCONCLUSIVE** |
@@ -698,3 +698,9 @@ python scripts/m08_publish_results.py
 - **Runtimes (Ryzen 3 7320U, up to seven concurrent processes):**
   - one development counterfactual with its folds rebuilt: 10–25 min;
   - one prospective session: about 20–35 min.
+
+## Corrections after publication
+
+**1 December 2026 (M08A).**
+- **Review count.** This report first said the work was "reviewed independently twice", and its R0 (e) row said "both reviews". Both statements conflicted with §8, which records three read-only review rounds: before the prospective results, after them, and as a closure check. Each of the three rounds named routes that the experiments do not isolate. The two sentences now say "three rounds" and "all three review rounds". No result, verdict or gate changed.
+- **Later evidence.** The M08A amendment ([`../m08a/report.md`](../m08a/report.md)) adds supplementary evidence without changing any M08 verdict.
