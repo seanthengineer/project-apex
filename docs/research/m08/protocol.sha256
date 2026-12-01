@@ -1,0 +1,19 @@
+b6c59da5be25b33619764a166cd0f119f5e020a32c645dc200fc98971bd32385  protocol.md
+# M08 protocol v1.0, frozen 30 November 2026 before any prospective download.
+# Code identity at the freeze (SHA-256 of the working-tree files that implement the frozen methods):
+# 2b6107f011b259a9abebcf853727124b9d74a393fd6067987a67162954b8b64d  src/apex/integrity/position.py
+# ad1c2bc13dd27fc09c5481603ee7ee31baa4413a247618fb147c5f10d777c971  src/apex/integrity/timing.py
+# 9ddb8536d34da5d2d8cb1ddf4e34d9a47d4db5230dea8d72426e72bfacdad44b  src/apex/comparison/calibration.py
+# 58f25ca2e9d0ea999ffa1646437889eed0454235da0f4183d58fc23703d8fe0c  src/apex/validation/harness.py
+# 8dbb06f208c0c6d30cc47fbdf72d614ec8207b1ed87ec56556c0f8e021d8e915  src/apex/validation/heldout.py
+# 173e050d3a08feddd00a3acd13c2f6430e3da3716b24511eba055d73c5298b72  src/apex/validation/stats.py
+# 5a3bf031471a03d8b963c1a50dcbec7c8cc155a80b96da36574e5f318dd23927  src/apex/validation/fastf1_adapter.py
+# c4b7616a6cc7004f1ee530ae1eb1838fad4c6de713be2e3c160a7c62145b3cb0  src/apex/validation/catalogue.py
+# f1a15ce807398a91c7886fe85c84219da842f2c2c90e555b7b498583eb1a4285  src/apex/alignment/session.py
+# 6b094a2c85cddd990eeecb70dfe62fcc8d5fff326c76f8bc27d81d03a58acd41  scripts/m06_session.py
+# aec9703a26ba634e08847ba95c9cd0d032df1a325056b4d50ce415cb931d8843  scripts/m08_common.py
+# 64f296f706f14eafd5726100e4014d4bd6adaad5bcfa3d43ba4cad0c0f04ef2b  scripts/m08_select.py
+# 2a5a1b36200e6bad2966842b1ee1acf1a63c426240e372189d4be0154af256ee  scripts/m08_prospective.py
+# f67e92ea8a05bf61456f34d8dcada8751d0576cce77bf0758a3282b217fe1a6d  scripts/m08_prospective_analyse.py
+# 772bca747e4db414d7ee50008678f4c7dea05dba9d474bfe4d8b28b8c58c01d2  scripts/m08_timing_counterfactual.py
+# bcd0564d9f674a16a1877852a4e3fcbc9aa595d414e6e8bc22025c7a0b359c8a  scripts/m08_r0_analyse.py

@@ -1,0 +1,5 @@
+session,run_a,run_b,comparison,files,byte_identical,metadata_only,payload_differs,missing,payload_identical,schema_compatible,schema_differs
+2019/german-grand-prix,base,head1,M07 published head vs M08 head,22,20,manifest.json;session.json,,,True,True,
+2019/german-grand-prix,head1,head2,"repeat execution, same commit",22,20,manifest.json;session.json,,,True,True,
+2025/japanese-grand-prix,base,head1,M07 published head vs M08 head,80,78,manifest.json;session.json,,,True,True,
+2025/japanese-grand-prix,head1,head2,"repeat execution, same commit",80,78,manifest.json;session.json,,,True,True,

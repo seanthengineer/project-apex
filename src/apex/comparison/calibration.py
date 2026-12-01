@@ -81,6 +81,45 @@ def calibration_for(store: LapStore, exclude_teams) -> dict:
                 n_geometry=len(geom), n_profile=len(prof), **seed)
 
 
+def screen_calibration(store: LapStore, calib: dict, screen: str = "combined") -> dict:
+    """M08 opt-in position-integrity screen of a battle's calibration set
+    (apex.integrity.position.apply_screen; default off in the M07 backend).
+
+    Flagged geometry laps are removed from both the geometry and the profile sets; the M06
+    seed rule is re-applied to what remains; the record lists every excluded lap and why.
+    Raises CalibrationError when fewer than two laps or MIN_CALIBRATION_TEAMS teams remain."""
+    from apex.integrity.position import apply_screen
+
+    geom = list(calib["geometry"])
+    _, kept, res = apply_screen([store.laps[k].raw for k in geom], screen)
+    keep = [geom[i] for i in kept]
+    excluded = []
+    for i, k in enumerate(geom):
+        if i in kept:
+            continue
+        r = res[i] if res is not None else None
+        why = ([w for w, f in (("anchor", r.flagged_anchor), ("kinematic", r.flagged_kinematic),
+                                ("consensus", r.flagged_consensus)) if f] if r else [])
+        excluded.append(dict(driver=k[0], lap_number=k[1], team=store.team_of(k), reasons=why,
+                             anchor_dev_m=None if r is None else round(r.anchor_dev_m, 1),
+                             max_drift_m=None if r is None else round(r.max_drift_m, 1)))
+    teams = sorted({store.team_of(k) for k in keep})
+    if len(keep) < 2 or len(teams) < MIN_CALIBRATION_TEAMS:
+        raise CalibrationError(f"after the position-integrity screen {len(keep)} calibration "
+                               f"laps from {len(teams)} team(s) remain")
+    out = dict(calib)
+    seed = {}
+    if not store.legacy:
+        keep, seed = seed_first(keep, store)
+    gone = {(e["driver"], e["lap_number"]) for e in excluded}
+    out.update(geometry=keep, profile=[k for k in calib["profile"] if k not in gone],
+               teams=teams, drivers=sorted({k[0] for k in keep}), n_geometry=len(keep),
+               n_profile=len([k for k in calib["profile"] if k not in gone]),
+               position_screen=dict(screen=screen, excluded=excluded,
+                                    screened=len(geom)), **seed)
+    return out
+
+
 def build_battle_circuit(store: LapStore, calib: dict, markers: dict, *, gaps=None):
     """(CircuitModel, zones, calibration events, check record). Raises
     ReferenceDivergenceError when the reference length is inconsistent. gaps: the M05 gap

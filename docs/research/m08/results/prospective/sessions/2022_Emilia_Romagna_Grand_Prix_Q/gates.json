@@ -1,0 +1,9 @@
+{
+ "cohort_laps": 134,
+ "cohort_teams": 10,
+ "interior_times_frac": 1.0,
+ "median_pos_cadence_s": 0.24000000000006594,
+ "wet_frac": 0.1691542288557214,
+ "removed_samples_total": 622,
+ "passed": true
+}

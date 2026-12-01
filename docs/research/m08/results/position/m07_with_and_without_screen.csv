@@ -1,0 +1,22 @@
+year,event,battle,published,unscreened,screened,reproduces_published,limits_unscreened,limits_screened,reference_unscreened_m,reference_screened_m,ratio_screened,geometry_laps_unscreened,geometry_laps_screened,excluded,excluded_laps
+2019,german-grand-prix,A,rejected,rejected,limited,True,reference_divergent,telemetry_gaps,,4570.593,1.0077,,48,29,RAI 2;RAI 4;RAI 5;RAI 17;GRO 3;GRO 7;SAI 3;SAI 4;SAI 8;PER 11;HUL 2;HUL 5;LEC 2;GIO 2;GIO 4;RIC 5;RIC 8;KVY 3;KVY 4;KVY 8;KVY 14;NOR 3;NOR 8;ALB 2;ALB 3;ALB 4;RUS 3;KUB 3;KUB 10
+2019,german-grand-prix,B,rejected,rejected,limited,True,reference_divergent,partial_coverage,,4570.5603,1.0078,,48,26,HAM 3;HAM 4;BOT 12;GAS 5;GRO 3;GRO 7;SAI 3;SAI 4;SAI 8;HUL 2;HUL 5;LEC 2;RIC 5;RIC 8;KVY 3;KVY 4;KVY 8;KVY 14;NOR 3;NOR 8;ALB 2;ALB 3;ALB 4;RUS 3;KUB 3;KUB 10
+2019,german-grand-prix,C,rejected,rejected,complete,True,reference_divergent,,,4570.5991,1.0078,,51,21,HAM 3;HAM 4;BOT 12;GAS 5;RAI 2;RAI 4;RAI 5;RAI 17;GRO 3;GRO 7;PER 11;HUL 2;HUL 5;LEC 2;GIO 2;GIO 4;RIC 5;RIC 8;RUS 3;KUB 3;KUB 10
+2025,japanese-grand-prix,A,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,5775.9779,5775.9779,1.0045,78.0,78,0,
+2025,japanese-grand-prix,B,complete,complete,complete,True,,,5776.0493,5776.0493,1.0046,80.0,80,0,
+2025,japanese-grand-prix,C,complete,complete,complete,True,,,5775.9354,5775.9354,1.0045,84.0,84,0,
+2026,australian-grand-prix,A,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,5242.1164,5242.1115,1.0041,150.0,149,1,BEA 9
+2026,australian-grand-prix,B,complete,complete,complete,True,,,5242.2198,5242.2154,1.004,145.0,144,1,BEA 9
+2026,australian-grand-prix,C,limited,limited,limited,True,telemetry_gaps;telemetry_gaps;partial_coverage,telemetry_gaps;telemetry_gaps;partial_coverage,5242.2063,5242.2063,1.004,137.0,137,0,
+2026,azerbaijan-grand-prix,A,complete,complete,complete,True,,,5960.4903,5960.4823,1.004,130.0,129,1,BOR 3
+2026,azerbaijan-grand-prix,B,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,5960.5449,5960.5373,1.0042,134.0,133,1,BOR 3
+2026,azerbaijan-grand-prix,C,complete,complete,complete,True,,,5960.5341,5960.5341,1.0041,144.0,144,0,
+2026,canadian-grand-prix,A,complete,complete,complete,True,,,4358.3512,4359.0579,1.015,236.0,232,4,SAI 3;SAI 4;BEA 5;BOT 4
+2026,canadian-grand-prix,B,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,4321.8122,4320.256,1.0058,212.0,205,7,RUS 3;RUS 12;ANT 3;SAI 3;SAI 4;BEA 5;BOT 4
+2026,canadian-grand-prix,C,limited,limited,limited,True,partial_coverage,partial_coverage,4319.21,4319.1904,1.0055,218.0,212,6,RUS 3;RUS 12;ANT 3;SAI 3;SAI 4;BOT 4
+2026,mexico-city-grand-prix,A,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,4246.1786,4246.1745,1.005,97.0,96,1,BOR 12
+2026,mexico-city-grand-prix,B,complete,complete,complete,True,,,4246.1312,4246.1312,1.0052,112.0,112,0,
+2026,mexico-city-grand-prix,C,complete,complete,complete,True,,,4246.2288,4246.2258,1.0051,115.0,114,1,BOR 12
+2026,singapore-grand-prix,A,complete,complete,complete,True,,,4863.3938,4863.3871,1.0041,97.0,95,2,STR 4;PER 4
+2026,singapore-grand-prix,B,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,4863.2928,4863.2838,1.0041,103.0,101,2,STR 4;PER 4
+2026,singapore-grand-prix,C,limited,limited,limited,True,telemetry_gaps,telemetry_gaps,4863.3009,4863.2956,1.0039,111.0,110,1,PER 4
