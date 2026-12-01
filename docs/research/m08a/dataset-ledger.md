@@ -34,7 +34,7 @@ This ledger lists every session M08A touched, with its role and purpose. The res
 ### Outcome of the acquisition attempt (recorded after it, 1 December 2026)
 
 - **What failed.** FastF1 3.9.2 requested session info, driver list, session status, track status, timing data, car data, position data and race-control messages. Each request failed, and FastF1 reported that it could not sign in to an F1 account.
-- **Cause.** A direct request for a static file of a session that M08 downloaded on 30 November (2020 Russian GP Q, `SessionInfo.jsonStream`) now also returns **HTTP 401**. The provider began requiring authorisation for its live-timing archive after the M08 downloads, whose logs carry no authentication warning.
+- **Observation.** A later unauthenticated request for a static file of a session that M08 downloaded on 30 November (2020 Russian GP Q, `SessionInfo.jsonStream`) also returned **HTTP 401**. The M08 download logs carry no authentication warning. When the provider changed its access policy is not established.
 - **No credentials.** Obtaining or supplying credentials is outside this assignment ("Do not ... retrieve credentials"), so none was entered.
 - **What the attempt retrieved.** Only the jolpica (Ergast-compatible) qualifying classification of 2023 round 7, which FastF1 fetches as its results fallback: driver list, classified positions and Q1–Q3 times.
   - No timing message, lap, car or position sample, or race-control message was obtained.

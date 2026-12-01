@@ -14,6 +14,7 @@ Run:  python scripts/m08a_claims.py
 from __future__ import annotations
 
 import csv
+import json
 import sys
 from pathlib import Path
 
@@ -21,7 +22,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 
 from apex.evidence.authorize import authorize  # noqa: E402
-from apex.evidence.communication import callout_decision  # noqa: E402
+from apex.evidence.communication import callout_decision, callout_record  # noqa: E402
 from apex.evidence.registry import load_registry  # noqa: E402
 
 REG = ROOT / "docs" / "research" / "m08a" / "evidence" / "registry.json"
@@ -31,10 +32,11 @@ OUT = ROOT / "docs" / "research" / "m08a" / "results" / "claims"
 def main():
     r = load_registry(REG, root=ROOT)
     OUT.mkdir(parents=True, exist_ok=True)
-    rows, dep = [], []
+    rows, dep, records = [], [], []
     for c in r.claims.values():
         a = authorize(c, r)
         d = callout_decision(c, a, numeric=c.uncertainty is not None)
+        records.append(callout_record(d))
         rows.append(dict(
             claim=c.id, chapter=c.chapter, statement=c.statement, claim_class=c.claim_class.value,
             software=c.software.value, measurement=c.measurement.value,
@@ -43,13 +45,17 @@ def main():
             eligibility=a.eligibility.value,
             binding="; ".join(f"{x.rule} {x.source}" for x in a.binding),
             conditions="; ".join(a.conditions),
-            downstream_callout="permitted" if d.allowed else f"suppressed ({d.reason})"))
+            downstream_callout=("permitted (structured record in callouts.json)"
+                                if d.allowed else f"suppressed ({d.reason})")))
         reached = {x.source.split(":", 1)[1]: x for x in a.reasons if x.rule == "R6"}
         rec = dict(claim=c.id)
         for k in r.concerns:
             x = reached.get(k)
             rec[k] = "" if x is None else f"{x.ceiling.value} via {' > '.join(x.path)}"
         dep.append(rec)
+    # the downstream record: the complete structured decision, never the research statement
+    (OUT / "callouts.json").write_text(json.dumps(records, indent=1, ensure_ascii=False) + "\n",
+                                       encoding="utf-8")
     for name, data in (("claims.csv", rows), ("dependency_matrix.csv", dep)):
         with open(OUT / name, "w", newline="", encoding="utf-8") as fh:
             w = csv.DictWriter(fh, fieldnames=list(data[0]))

@@ -71,6 +71,17 @@ class CalloutDecision:
     hindsight: bool = True
 
 
+def callout_record(d: CalloutDecision) -> dict:
+    """The structured record a downstream consumer receives (and nothing else): decision,
+    reason, the approved text or numbers, qualifier, conditions, label and provenance."""
+    return dict(claim_id=d.claim_id, allowed=d.allowed, eligibility=d.eligibility.value,
+                reason=d.reason, qualifier=d.qualifier, conditions=list(d.conditions),
+                text=d.text, value=d.value,
+                interval=list(d.interval) if d.interval is not None else None,
+                unit=d.unit, decimals=d.decimals, label=d.label, provenance=d.provenance,
+                hindsight=d.hindsight)
+
+
 def _provenance(c: Claim) -> dict:
     return dict(claim_id=c.id, analysis_version=c.analysis_version, sources=list(c.sources),
                 sessions=list(c.sessions), time_basis=c.basis.get("time", ""),
@@ -108,9 +119,14 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
         missing.append("recognised time basis")
     if missing:
         return no(f"C5: provenance incomplete ({', '.join(missing)})")
-    if c.measurement_use in POSITION_USES and c.check("position_target_integrity") != "pass":
-        return no("C8: the lap's own position integrity is flagged or not assessed")
+    if c.measurement_use in POSITION_USES:
+        pos = [k for k in c.checks if k.name == "position_target_integrity"]
+        if not pos or pos[0].outcome != "pass" or not pos[0].value.strip():
+            return no("C8: the voiced laps' own position integrity is flagged, not assessed "
+                      "or not stated per lap")
     label = ""
+    if playback_time is not None and not math.isfinite(playback_time):
+        return no("C7: playback time must be a finite session time")
     if c.available_from is not None:
         if playback_time is not None and playback_time < c.available_from:
             return no("C7: the information did not exist yet at this playback time")
@@ -120,6 +136,8 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
                conditions=limitations(c, auth) if auth.eligibility == Eligibility.CONDITIONAL
                else (), provenance=prov, hindsight=c.hindsight, label=label)
     if not numeric:
+        if c.claim_class == ClaimClass.ESTIMATED_TEMPORAL_ADVANTAGE:
+            return no("C4: a temporal advantage is voiced only as its numeric interval")
         if not c.callout_text:
             return no("C6: no registered qualitative form; numbers need the numeric path")
         return CalloutDecision(c.id, True, auth.eligibility, "qualitative form",
@@ -130,7 +148,10 @@ def callout_decision(c: Claim, auth: Authorization, *, numeric: bool = True,
             not (u.low <= u.estimate <= u.high) or not u.high > u.low:
         return no("C6: a numeric value needs a finite estimate inside a finite, ordered "
                   "interval")
-    dec = display_decimals(u.half_width)
+    width = u.high - u.low
+    if not (math.isfinite(width) and width > 0):
+        return no("C6: the interval width is not a finite positive number")
+    dec = display_decimals(width / 2)
     lo, hi = round(u.low, dec), round(u.high, dec)
     if c.claim_class == ClaimClass.ESTIMATED_TEMPORAL_ADVANTAGE:
         return CalloutDecision(c.id, True, auth.eligibility, "C4: interval only",

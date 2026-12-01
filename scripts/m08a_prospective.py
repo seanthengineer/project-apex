@@ -22,8 +22,10 @@ from __future__ import annotations
 
 import argparse
 import json
+import hashlib
 import shutil
 import sys
+import threading
 import time
 from pathlib import Path
 
@@ -43,31 +45,38 @@ from apex.integrity.target import TargetConfig, target_lap_integrity  # noqa: E4
 from apex.validation import fastf1_adapter as va  # noqa: E402
 
 OUT_ROOT = ROOT / "outputs" / "generated" / "m08a" / "prospective"
+_PREPARE_LOCK = threading.Lock()
 
 
 def staged_prepare(year, event, session, *, online, final_root: Path, run_id: str):
     """Frozen preparation inside a private staging namespace; returns (P, final_out, pub)."""
-    original_builder = m06_session.build_folds
-    mp.FOLD_STATUS.clear()
-    m06_session.build_folds = mp.build_folds_recording         # amendment A1 (records only)
-    stage = foldcache.staging_dir(final_root)
-    guess = f"{year}_{event.replace(' ', '_')}_{session}"
-    try:
-        seeded = foldcache.seed_verified(final_root / guess, stage / guess)
-        P = prepare(year, event, session, online=online, out_root=stage)
-        err = mp.FOLD_STATUS.get("error", "")
-        final_out = final_root / P["tag"]
-        final_out.mkdir(parents=True, exist_ok=True)
-        pub = foldcache.publish(P["out"], final_out, "diagnostic" if err else "validated",
-                                run_id=run_id, error=err)
-        for f in ("cohort.csv", "run.log"):
-            if (P["out"] / f).exists():
-                shutil.copyfile(P["out"] / f, final_out / f)
-    finally:
-        # review cycle 1, finding 6: no patch or failure state outlives the preparation
-        m06_session.build_folds = original_builder
-        mp.FOLD_STATUS.clear()
-        foldcache.discard(stage)
+    # Review cycle 2, finding 20: the A1 builder patch and its status are module-global in
+    # the frozen code, so overlapping preparations in one process are serialised; the patch
+    # is installed and removed, and the status captured, entirely inside the lock.
+    with _PREPARE_LOCK:
+        original_builder = m06_session.build_folds
+        stage = None
+        try:
+            mp.FOLD_STATUS.clear()
+            m06_session.build_folds = mp.build_folds_recording   # amendment A1 (records only)
+            stage = foldcache.staging_dir(final_root)
+            guess = f"{year}_{event.replace(' ', '_')}_{session}"
+            seeded = foldcache.seed_verified(final_root / guess, stage / guess)
+            P = prepare(year, event, session, online=online, out_root=stage)
+            err = mp.FOLD_STATUS.get("error", "")
+            final_out = final_root / P["tag"]
+            final_out.mkdir(parents=True, exist_ok=True)
+            pub = foldcache.publish(P["out"], final_out,
+                                    "diagnostic" if err else "validated",
+                                    run_id=run_id, error=err)
+            for f in ("cohort.csv", "run.log"):
+                if (P["out"] / f).exists():
+                    shutil.copyfile(P["out"] / f, final_out / f)
+        finally:
+            m06_session.build_folds = original_builder
+            mp.FOLD_STATUS.clear()
+            if stage is not None:
+                foldcache.discard(stage)
     pub["seeded"] = seeded
     return P, final_out, pub
 
@@ -149,6 +158,17 @@ def main():
         screen_config=ScreenConfig().__dict__, target_config=TargetConfig().__dict__,
         runner="m08a_prospective (staged fold namespace)"), indent=1, default=str))
     log(f"prospective {P['tag']} done ({time.time() - t0:.0f} s)")
+    # Review cycle 2, findings 20 and 22: a completion record written LAST binds the run's
+    # outputs by hash; an evaluator accepts a run only with a matching record.
+    done = {f: hashlib.sha256((out / f).read_bytes()).hexdigest()
+            for f in RUN_FILES if (out / f).exists()}
+    (out / "run_complete.json").write_text(json.dumps(dict(
+        session=P["tag"], run_id=run_id, cohort=len(keys), files=done), indent=1))
+
+
+RUN_FILES = ("scores.csv", "gates.json", "m08_manifest.json", "cohort.csv",
+             "fold_checks.json", "fold_publication.json", "screened_folds.csv",
+             "line_only_boundaries.csv", "position_survey.csv", "target_integrity.csv")
 
 
 if __name__ == "__main__":

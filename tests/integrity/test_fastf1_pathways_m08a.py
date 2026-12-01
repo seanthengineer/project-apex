@@ -83,6 +83,7 @@ def test_row23_a_late_s2_write_within_five_seconds_of_the_finish_stays_with_its_
     """25 s after its true time is 4.5-4.7 s after the finish message: inside the parser's
     previous-lap assignment window, so the value stays with its lap."""
     a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + 1, 25.0))
+    assert list(a.NumberOfLaps) == list(b.NumberOfLaps)            # same keyed laps
     for c in ("Time", "Sector2Time", "Sector2SessionTime", "LapTime"):
         assert same(a, b, c)
 
@@ -92,9 +93,15 @@ def test_row23_a_late_s2_write_beyond_the_window_is_lost_from_its_lap(lat):
     """27 s: beyond the window the write no longer reaches its lap; lap 2 loses its S2 time,
     so its label becomes unavailable (a selection pathway, not a value change)."""
     a, b = build(lat), build(lat, mutate=delayed(S1_LAP2 + 1, 27.0))
-    assert pd.notna(a.Sector2SessionTime.iloc[1])
-    assert pd.isna(b.Sector2SessionTime.iloc[1])
-    assert np.isnan(label(b)[1]) and np.isfinite(label(a)[1])
+    assert list(a.NumberOfLaps) == list(b.NumberOfLaps)            # same keyed laps
+    lap2 = int(np.flatnonzero(b.NumberOfLaps.to_numpy() == 2)[0])
+    assert pd.notna(a.Sector2SessionTime.iloc[lap2])
+    assert pd.isna(b.Sector2SessionTime.iloc[lap2])
+    assert np.isnan(label(b)[lap2]) and np.isfinite(label(a)[lap2])
+    # the lost value is not reassigned: every other lap keeps its own S2 value
+    others = b.NumberOfLaps.to_numpy() != 2
+    np.testing.assert_array_equal(sec(a.Sector2Time).to_numpy()[others],
+                                  sec(b.Sector2Time).to_numpy()[others])
 
 
 def test_row24_a_negative_s3_value_error_moves_three_lap_ends_but_no_label():

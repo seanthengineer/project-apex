@@ -3,7 +3,7 @@
  "reserve_gates": null,
  "r1": {
   "verdict": "NOT EVALUABLE",
-  "reason": "reserve not acquired or not run"
+  "reason": "the ledger records no acquisition of the reserve"
  },
  "m08_six_k0_reliability_mean": 0.8333333333333334,
  "m08_six_k0_pipeline_failures": 1,

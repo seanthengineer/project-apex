@@ -6,18 +6,22 @@ Sochi 2020 Q, K0 and D, start/finish mask. Five checks:
                             M06's ORIGINAL run output (outputs/generated/m06/sessions_v2/...):
                             text and bitwise identity of every score
   2. serialization boundary M06's PUBLISHED copy (scores_sf.csv) against the original, read with
-                            a correctly rounded parser: ULP distance and the justified tolerance
+                            a correctly rounded parser: the observed per-value differences
+                            (count, maximum, ULP distance), reported, not gated
   3. publication replay     the M06 publication step (scripts/m06_publish_results.sh, line 36:
                             pandas.read_csv with its default fast parser, then to_csv) re-run on
-                            the original output reproduces the published file line for line
+                            the original output reproduces the published file line for line;
+                            this exact replay is what the serialization result rests on
   4. recomputation          e_dur against e_s2 - e_s1 (both from the same crossings): the
                             difference must lie within the forward-error bound for session-time
                             operands (apex.evidence.numeric.forward_error_bound_ms)
   5. fold rebuild           folds rebuilt from scratch by the staged runner against M06's
                             cached folds: maximum coordinate difference
-Tolerance (check 2): |a - b| <= forward_error_bound_ms(T_max, 4), T_max = the largest session
-time of a scored lap's official events, in s. It bounds four roundings of session-time
-operands and is independent of the observed differences.
+Arithmetic bound (reported beside check 2; review cycle 2, finding 3): forward_error_bound_ms(
+T_max, 4), T_max = the largest magnitude among the official event times and predicted
+crossings of the scored laps. It concerns arithmetic roundoff, not serialization, and does not
+enter the PASS condition. All comparisons require the full roster: 80 laps, each with exactly
+K0 and D, unique keys and equal key sets.
 
 Run:  python scripts/m08a_g2_verify.py   (writes docs/research/m08a/results/g2/)
 """
@@ -76,6 +80,10 @@ def paired(a: Path, b: Path):
     for name, t in (("a", x), ("b", y)):
         if t.duplicated(KEY).any():
             raise SystemExit(f"duplicate keys in {name}")
+        per_lap = t.groupby(["driver", "lap_number"]).method.agg(lambda s: tuple(sorted(s)))
+        if len(per_lap) != EXPECTED_ROWS // 2 or (per_lap != ("D", "K0")).any():
+            raise SystemExit(f"roster of {name}: expected {EXPECTED_ROWS // 2} laps each with "
+                             "exactly K0 and D (review cycle 2, finding 2)")
     j = x.merge(y, on=KEY, suffixes=("_a", "_b"), how="outer", indicator=True)
     if (j._merge != "both").any() or len(j) != EXPECTED_ROWS:
         raise SystemExit(f"key sets differ or roster incomplete: {len(j)} rows, "
@@ -159,7 +167,7 @@ def main() -> int:
         res["serialization_published_vs_original"]["bitwise_equal"]
     ok = (res["computation_m08a_staged_vs_m06_original"]["bitwise_equal"]
           and res["computation_m08_runner_vs_m06_original"]["bitwise_equal"]
-          and res["serialization_published_vs_original"]["within_bound"]
+          and res["serialization_published_vs_original"]["nonfinite_mismatch"] == 0
           and res["publication_replay"]["identical"]
           and res["recomputation_e_dur_vs_line_errors"]["within_bound"])
     res["supplementary_verification"] = "PASS" if ok else "FAIL"

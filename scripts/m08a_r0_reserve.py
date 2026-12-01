@@ -26,4 +26,5 @@ PROS = ROOT / "outputs" / "generated" / "m08a" / "prospective"
 OUT = ROOT / "outputs" / "generated" / "m08a" / "r0reserve"
 
 if __name__ == "__main__":
-    common.run(sys.argv[1:], OUT, lambda tag: [PROS / tag])
+    # reserve folds come from the staged runner and must carry a verification record
+    common.run(sys.argv[1:], OUT, lambda tag: [PROS / tag], legacy=False)

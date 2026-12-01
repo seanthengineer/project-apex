@@ -1,6 +1,35 @@
 {
  "schema": "1.0",
  "version": "APEX evidence registry 1.0 (M08A, 1 December 2026)",
+ "sessions_catalogue": [
+  "2018_United_States_Grand_Prix",
+  "2019_German_Grand_Prix",
+  "2020_Eifel_Grand_Prix",
+  "2020_Russian_Grand_Prix",
+  "2020_Sakhir_Grand_Prix",
+  "2021_Portuguese_Grand_Prix",
+  "2021_Russian_Grand_Prix",
+  "2021_Turkish_Grand_Prix",
+  "2022_Emilia_Romagna_Grand_Prix",
+  "2022_French_Grand_Prix",
+  "2022_Miami_Grand_Prix",
+  "2023_Austrian_Grand_Prix",
+  "2023_Dutch_Grand_Prix",
+  "2023_Spanish_Grand_Prix",
+  "2024_Abu_Dhabi_Grand_Prix",
+  "2024_British_Grand_Prix",
+  "2024_Canadian_Grand_Prix",
+  "2024_Chinese_Grand_Prix",
+  "2025_Japanese_Grand_Prix",
+  "2025_Qatar_Grand_Prix",
+  "2025_Saudi_Arabian_Grand_Prix",
+  "2026_Australian_Grand_Prix",
+  "2026_Azerbaijan_Grand_Prix",
+  "2026_Canadian_Grand_Prix",
+  "2026_Las_Vegas_Grand_Prix",
+  "2026_Mexico_City_Grand_Prix",
+  "2026_Singapore_Grand_Prix"
+ ],
  "dependencies": [
   {
    "id": "feed.car",
@@ -979,7 +1008,8 @@
    "basis": {
     "time": "session clock (s)"
    },
-   "expected_eligibility": "prohibited"
+   "expected_eligibility": "prohibited",
+   "unscoped": true
   },
   {
    "id": "M07-BENCHMARK",
@@ -1235,7 +1265,8 @@
     },
     {
      "name": "position_target_integrity",
-     "outcome": "pass"
+     "outcome": "pass",
+     "value": "HAM lap 15 and VER lap 13: no label-free target-lap flag"
     }
    ],
    "verdict": "DESCRIPTIVE",

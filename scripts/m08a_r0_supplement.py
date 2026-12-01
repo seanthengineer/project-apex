@@ -131,13 +131,16 @@ def decomposition(D: pd.DataFrame) -> pd.DataFrame:
             g0 = D[(D.session == s) & (D.method == m)]
             g = g0.dropna(subset=["dur_target", "dur_calib", "dur_full", "e_ms"])
             b = {c: ols(g[f"dur_{c}"], g.e_ms) for c in ("target", "calib", "full")}
-            inter = ols(g.dur_full - g.dur_target - g.dur_calib, g.e_ms)
+            resid = g.dur_full - g.dur_target - g.dur_calib
+            inter = ols(resid, g.e_ms)
             rows.append(dict(session=s, method=m, fold="all", laps=len(g),
                              laps_target=int(g0.dur_target.notna().sum()),
                              laps_calib=int(g0.dur_calib.notna().sum()),
                              laps_full=int(g0.dur_full.notna().sum()),
                              beta_target=b["target"], beta_calib=b["calib"],
                              beta_full=b["full"], interaction=inter,
+                             interaction_rms_ms=float(np.sqrt(np.mean(resid ** 2)))
+                             if len(g) else np.nan,
                              mean_abs_full_change_ms=float(g.dur_full.abs().mean()),
                              mean_abs_calib_change_ms=float(g.dur_calib.abs().mean())))
             for team, h in g.groupby("team"):

@@ -59,16 +59,19 @@ def main():
             if isinstance(L, dict) and L:
                 v = np.array(list(L.values()))
                 ok = bool(np.all(np.abs(v / np.median(v) - 1.0) <= FOLD_LENGTH_TOL))
-            rows.append(dict(root=r, **a, sha256=fc.sha256(p),
+            try:
+                digest = fc.sha256(p)
+            except OSError as ex:          # unreadable or removed since enumeration
+                digest, L = "", f"read failure: {type(ex).__name__}"
+                ok = None
+            rows.append(dict(root=r, **a, sha256=digest,
                              folds=len(L) if isinstance(L, dict) else 0,
                              load_error="" if isinstance(L, dict) else L,
                              passes_frozen_fold_check=ok,
                              min_fold_m=min(L.values()) if isinstance(L, dict) and L else None,
                              max_fold_m=max(L.values()) if isinstance(L, dict) and L else None))
     d = pd.DataFrame(rows)
-    diag = set(d[d.namespace == "quarantined"].sha256) | set(
-        fc.sha256(p) for r in ROOTS for p in (ROOT / r).rglob("folds_*.unchecked.pkl")
-        if (ROOT / r).is_dir())
+    diag = {h for h in d[d.namespace == "quarantined"].sha256 if h}
     d["equals_a_diagnostic_file"] = d.sha256.isin(diag) & (d.namespace == "validated_path")
     OUT.mkdir(parents=True, exist_ok=True)
     d.to_csv(OUT / "audit.csv", index=False)

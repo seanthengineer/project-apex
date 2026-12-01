@@ -26,6 +26,7 @@ Run:  python scripts/m08a_reserve_analyse.py [reserve_tag]
 
 from __future__ import annotations
 
+import hashlib
 import json
 import sys
 from pathlib import Path
@@ -52,23 +53,67 @@ def check_tag(tag: str) -> str:
     return tag
 
 
+RUN_METHODS = ("K0", "D", "K0-LO", "D-LO", "K0-scr", "D-scr")
+LEDGER = ROOT / "docs" / "research" / "m08a" / "dataset-ledger.md"
+
+
+def acquisition_recorded(ledger: Path = LEDGER) -> bool:
+    """The R1 ledger row records an acquisition (not pending, not failed)."""
+    for ln in Path(ledger).read_text(encoding="utf-8").splitlines():
+        if ln.startswith("| R1 |"):
+            low = ln.lower()
+            return "pending" not in low and "failed" not in low
+    return False
+
+
 def run_problems(run_dir: Path, tag: str) -> list[str]:
-    """Provenance of a reserve run: the staged M08A runner, this session, complete files."""
+    """Review cycle 2, finding 22: a reserve run is evaluated only if it is the staged M08A
+    runner's COMPLETED run of this session (completion record written last, every bound file
+    unchanged), with unique cohort keys, every method present for every cohort lap, and a
+    cohort size equal to the manifest's."""
     out = []
-    for f in ("scores.csv", "gates.json", "m08_manifest.json"):
+    for f in ("scores.csv", "gates.json", "m08_manifest.json", "run_complete.json"):
         if not (run_dir / f).exists():
             out.append(f"missing {f}")
     if out:
         return out
+    done = json.loads((run_dir / "run_complete.json").read_text())
+    for f in ("scores.csv", "gates.json", "m08_manifest.json"):
+        h = hashlib.sha256((run_dir / f).read_bytes()).hexdigest()
+        if done.get("files", {}).get(f) != h:
+            out.append(f"{f} differs from the completion record")
     m = json.loads((run_dir / "m08_manifest.json").read_text())
-    if m.get("session") != tag:
-        out.append(f"manifest session {m.get('session')!r} is not {tag!r}")
+    for name, val in (("manifest", m.get("session")), ("completion record",
+                                                       done.get("session"))):
+        if val != tag:
+            out.append(f"{name} session {val!r} is not {tag!r}")
     if not str(m.get("runner", "")).startswith("m08a_prospective"):
         out.append("not produced by the staged M08A runner")
     s = pd.read_csv(run_dir / "scores.csv")
-    if s.empty or "K0" not in set(s.get("method", [])):
-        out.append("no K0 rows in scores.csv")
+    s = s[s["mask"] == "sf"] if "mask" in s else s
+    key = ["driver", "lap_number", "method"]
+    if s.empty or s.duplicated(key).any():
+        out.append("empty score table or duplicate (driver, lap, method) keys")
+        return out
+    laps = s[["driver", "lap_number"]].drop_duplicates()
+    for meth in RUN_METHODS:
+        got = s[s.method == meth][["driver", "lap_number"]].drop_duplicates()
+        if len(got) != len(laps):
+            out.append(f"method {meth} covers {len(got)} of {len(laps)} cohort laps")
+    if int(m.get("cohort", -1)) != len(laps):
+        out.append(f"manifest cohort {m.get('cohort')} differs from {len(laps)} scored laps")
     return out
+
+
+def evaluate_reserve(root: Path, tag: str) -> dict:
+    """R1 through its single entry point: provenance first, then gates, then coverage."""
+    rdir = Path(root) / tag
+    problems = run_problems(rdir, tag)
+    if problems:
+        return dict(verdict="NOT EVALUABLE", reason="run provenance: " + "; ".join(problems))
+    gates = json.loads((rdir / "gates.json").read_text())
+    _, _, cr, _ = evaluate(Path(root), [tag], "reserve")
+    return reserve_verdict(cr, gates, tag)
 
 
 def load(root: Path, tag: str) -> pd.DataFrame:
@@ -195,19 +240,18 @@ def main():
                              "m08_prospective_exposed")
     for k, v in zip(frames, (s6, c6, p6)):
         frames[k].append(v)
-    gates, verdict = None, None
+    gates = None
     rdir = M08A_PROS / tag
-    problems = run_problems(rdir, tag) if rdir.is_dir() else ["reserve not acquired or not run"]
-    if problems and (rdir / "scores.csv").exists():
-        raise SystemExit(f"reserve run fails its provenance checks: {problems}")
-    if not problems:
-        gates = json.loads((rdir / "gates.json").read_text())
-        _, sr, cr, prr = evaluate(M08A_PROS, [tag], "reserve")
-        for k, v in zip(frames, (sr, cr, prr)):
-            frames[k].append(v)
-        verdict = reserve_verdict(cr, gates, tag)
+    if not acquisition_recorded():
+        verdict = dict(verdict="NOT EVALUABLE",
+                       reason="the ledger records no acquisition of the reserve")
     else:
-        verdict = reserve_verdict(pd.DataFrame(), None, tag)
+        verdict = evaluate_reserve(M08A_PROS, tag)
+        if not run_problems(rdir, tag):
+            gates = json.loads((rdir / "gates.json").read_text())
+            _, sr, cr, prr = evaluate(M08A_PROS, [tag], "reserve")
+            for k, v in zip(frames, (sr, cr, prr)):
+                frames[k].append(v)
     for k, v in frames.items():
         pd.concat(v, ignore_index=True).to_csv(OUT / f"{k}.csv", index=False)
     # circuit-weighted summaries of the exposed six under both readings (descriptive)

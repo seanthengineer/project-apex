@@ -122,3 +122,28 @@ None at the freeze.
 
 - **Ledger.** The acquisition outcome was appended to [`dataset-ledger.md`](dataset-ledger.md) after the request, as the ledger requires. The hash in `protocol-v2.sha256` is that of the ledger at the freeze.
 - **Output folder.** In `scripts/m08a_target_laps.py`, the published output folder was renamed from `results/target/` to `results/target_laps/`, because the repository's `.gitignore` excludes every folder named `target/`. Only that path and the docstring changed. The script's hash therefore differs from the freeze record. No reserve data existed when the change was made.
+
+### Amendment V2-A2 (1 December 2026, after two independent review rounds; no definition, threshold or decision rule changed; no reserve data exists)
+
+The original freeze record (`protocol-v2.sha256`) is kept unchanged. The current SHA-256 of every implementing file is recorded in [`protocol-v2-A2.sha256`](protocol-v2-A2.sha256). Implementation changes since the freeze:
+- **Evaluator** (`scripts/m08a_reserve_analyse.py`). R1 is evaluated only through a single entry point, and only for the frozen reserve. It also needs:
+  - a ledger row recording an acquisition;
+  - a completed run of the staged runner, whose completion record (`run_complete.json`, written last) binds the scores, gates and manifest by hash;
+  - unique cohort keys, every method present for every cohort lap, and a cohort size equal to the manifest's.
+
+  Otherwise R1 is NOT EVALUABLE. This only narrows when a verdict can be given. A score table in which every lap failed now reaches NOT EVALUABLE instead of an error.
+- **Runner** (`scripts/m08a_prospective.py`):
+  - it writes the completion record;
+  - it serialises overlapping preparations in one process;
+  - it never leaves the A1 builder patch installed.
+
+  Its scientific steps are unchanged.
+- **Fold cache** (`src/apex/integrity/foldcache.py`):
+  - a lock released by the operating system when its holder dies;
+  - seeding that judges the staged bytes;
+  - records required unless a legacy check is supplied.
+- **R0 wrappers** (`scripts/m08a_r0_common.py`, new; `scripts/m08a_r0_reserve.py`):
+  - a fresh checked standard-fold root, with the frozen runner's own copy pointed at an empty folder inside it;
+  - for the reserve, records only.
+- **Target diagnostics** (`src/apex/integrity/target.py`, `scripts/m08a_target_laps.py`). New fields `assessed` (all four label-free statistics defined) and `truth_complete` (truth defined at both lines). The flag definitions and thresholds of §5 are unchanged. The study can run one session and attach the staged runner's scores.
+- **R0 analysis** (`scripts/m08a_r0_supplement.py`). The decomposition now uses common complete cases, with the per-lap interaction and its RMS.
