@@ -413,3 +413,25 @@ Completing M09 does not depend on any hypothesis passing.
 - **Expected effect, stated before regeneration.** Every value, status, eligibility, H1 to H3 item and verdict, cohort verdict and claim is identical to the M09-A2 output. Only the added provenance columns differ.
 - **Not changed.** Everything listed as not changed under M09-A2. The row-level `protocol_version` and `analysis_version` strings remain the frozen constants of `contracts.py`; the amendment state of each session is recorded in its `manifest.json`.
 - **Freeze extent.** `protocol-A3.sha256` covers the same files as A1.6.
+
+### M09-A4 (3 December 2026): withheld-comparison provenance after review cycle 2
+
+- **Status and timing.**
+  - Written during M09.6 after independent review cycle 2, with every M09.5, A2 and A3 result seen.
+  - Frozen ([`protocol-A4.sha256`](protocol-A4.sha256)) before the panel tables were regenerated.
+- **Trigger.** The reviewer found that the 367 deciding-lap phase comparison rows withheld because one side has no measurement had blank identity, basis, status and versions. These are derived quantities and absent events.
+- **What changed** (`phases.py`, provenance fields only): a withheld comparison row carries:
+  - the session and the partner;
+  - its use, unit and claim class (conditional comparison);
+  - a basis;
+  - measurement status "not applicable";
+  - a note "not compared: A …, B …";
+  - the protocol and analysis versions.
+
+  Its eligibility stays empty: no comparison was made.
+- **Scope of the A2.2 readers, stated explicitly.**
+  - The M09 exit-acceleration mask applies to the M09 M07-reader path only.
+  - The underlying M04/M07 descriptor (`apex.corners.descriptors`, frozen with M07) is unchanged and still differences across interior gaps when called directly. M07's own outputs are not M09 evidence.
+  - The zone-end guard of A2.2 is defensive. The gap-aware descriptor already withholds any full-throttle sustain that crosses removed data or an interval over 0.6 s, which is why the guard never fires on the panel. It is tested directly.
+- **Expected effect, stated before regeneration.** Provenance columns of withheld comparison rows only. No value, status of a measured row, eligibility, item, verdict or claim changes.
+- **Freeze extent.** `protocol-A4.sha256` covers the same files as A1.6.

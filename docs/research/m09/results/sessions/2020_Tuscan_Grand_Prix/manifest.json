@@ -1,7 +1,29 @@
 {
  "session": "2020_Tuscan_Grand_Prix",
  "slot": "P1",
- "protocol": "M09 protocol v1.0 + M09-A1 + M09-A2",
+ "protocol": "M09 protocol v1.0 + M09-A1, M09-A2, M09-A3, M09-A4",
+ "implementation": {
+  "sha256": {
+   "docs/research/m09/protocol.md": "2220578c6d3796bee46bf5de3641138fc7ce3c0afa368df916148e33321ce997",
+   "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+   "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+   "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+   "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+   "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
+   "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
+   "src/apex/corner_analysis/phases.py": "1b0f97fdcf53d174c5e7a1e961627cdd3da7a846ad5880c5b73078dbbd480956",
+   "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
+   "src/apex/corner_analysis/downstream.py": "b4315b4d711f96e5155a002553e301e28c882ae15703e35e04d70b26f807e700",
+   "src/apex/corner_analysis/pipeline.py": "746050bd74e6d83edd0409c81228b1189e424c182ed55a649a2456034895837b",
+   "src/apex/corner_analysis/hypotheses.py": "c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b"
+  },
+  "matches_freeze_record": "protocol-A4.sha256",
+  "uncommitted": [
+   "docs/research/m09/protocol.md",
+   "src/apex/corner_analysis/phases.py"
+  ]
+ },
+ "tables_generated_utc": "2026-12-03T15:12:20Z",
  "fastf1_version": "3.9.2",
  "cache": {
   "location": "data/cache (FastF1 cache, git-ignored; not committed)",
@@ -47,8 +69,8 @@
   "E-path"
  ],
  "primary_method": "D",
- "analysis_code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
- "manifest_code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
+ "analysis_head_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+ "manifest_head_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
  "freeze_records": {
   "protocol.sha256": {
    "record_sha256": "83c7de9945e4a32cb4ff841e33ee4a32c9a359d3a407d6d6bc8736eaf03ec0d9",
@@ -106,6 +128,23 @@
     "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
     "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
     "src/apex/corner_analysis/phases.py": "b470bc2721884dacdb6e9132d360318448c3844b7ca62b6e48c38d058284e6d0",
+    "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
+    "src/apex/corner_analysis/downstream.py": "b4315b4d711f96e5155a002553e301e28c882ae15703e35e04d70b26f807e700",
+    "src/apex/corner_analysis/pipeline.py": "746050bd74e6d83edd0409c81228b1189e424c182ed55a649a2456034895837b",
+    "src/apex/corner_analysis/hypotheses.py": "c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b"
+   }
+  },
+  "protocol-A4.sha256": {
+   "record_sha256": "8790e1365e5506cbb20e0360e9651301914c4ab2cb97d170471ac297379212dd",
+   "files": {
+    "docs/research/m09/protocol.md": "2220578c6d3796bee46bf5de3641138fc7ce3c0afa368df916148e33321ce997",
+    "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+    "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+    "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+    "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+    "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
+    "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
+    "src/apex/corner_analysis/phases.py": "1b0f97fdcf53d174c5e7a1e961627cdd3da7a846ad5880c5b73078dbbd480956",
     "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
     "src/apex/corner_analysis/downstream.py": "b4315b4d711f96e5155a002553e301e28c882ae15703e35e04d70b26f807e700",
     "src/apex/corner_analysis/pipeline.py": "746050bd74e6d83edd0409c81228b1189e424c182ed55a649a2456034895837b",

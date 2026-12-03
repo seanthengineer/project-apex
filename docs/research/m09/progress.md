@@ -63,7 +63,7 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 
 **Corrections.**
 - **M09-A2** (`111f8a5`): minimum-search domain, derived readers, row provenance, freeze verification, evidence counts.
-  - Effect: 260 minimum speeds and 260 gears moved from supported to conditional.
+  - Effect: 260 minimum speeds and 260 gears now carry the limitation; 259 of each moved from supported to conditional (one of each was already conditional).
   - No H1 to H3 item or verdict changed.
 - **M09-A3:** G.1 provenance completed on downstream reads, downstream comparisons and rows outside the gate.
   - Frozen before regeneration.
@@ -77,4 +77,16 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 - [`README.md`](README.md): a gallery of the seven figures.
 - [`results/README.md`](results/README.md): counts corrected to 1 / 10 / 7.
 
-**Cycle 2:** pending at the time of this record; outcome appended below.
+**Independent review, cycle 2** (Codex, read-only): "CLOSURE: NOT CONFIRMED".
+- **Confirmed fixed:** V1, V3, V9, V10. **Acceptably disclosed:** V2, V6 (the reviewer derived an origin-independent lower bound of 0.984 for the lowest support, so no flag can change on this panel) and M2. The A3 freeze chronology was reproduced.
+- **Partly fixed:** V4, V5, V7, V8, F.3, D1, M1, D2. Dispositions are in [`report.md`](report.md) section 9.1.
+
+**Cycle 2 corrections.**
+- **M09-A4:** provenance for the 367 deciding-lap quantities that are not compared (one lap lacks the value). Frozen before regeneration (`protocol-A4.sha256`). Against the A3 output, only those 367 rows changed, in provenance columns; every compared row, H1 to H3 item and verdict is identical.
+- **V4:** the zone-end test now asserts withholding; a direct test exercises the guard; the A2.2 scope is stated in the protocol and the report.
+- **V5:** `m09_evidence.py` counts cohort contrasts (1,170 corner phase contrasts: 1,128 judged, 76 separating; 248 downstream: 246 judged, 27 separating); per-use totals recomputed.
+- **V8:** manifests record the SHA-256 of the protocol and implementation files and the freeze record they match (`protocol-A4.sha256`); the commit fields are renamed to say what they are.
+- **F.3:** clause-level scan in which a limitation must apply to the matched assertion; the reviewer's adversarial sentences are planted failures; the rendered text of every figure (`figures/figure_text.json`) is scanned; the inventory is asserted. New test: every claim's eligibility against its source row (F.2, F.11).
+- **Documents and figures:** D1, M1 and D2 corrections in the report, both READMEs and figures C, D, F and G. Report section 9.2 assesses F.1 to F.12.
+
+**Cycle 3:** pending at the time of this record; outcome appended below.

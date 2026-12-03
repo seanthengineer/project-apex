@@ -467,8 +467,18 @@ def pair_comparisons(a: LapPhases, b: LapPhases, zones, *, target_a=None,
                         label=q.label, driver_a=a.key[0], lap_a=int(a.key[1]),
                         driver_b=b.key[0], lap_b=int(b.key[1]))
             if ma is None or mb is None:
-                rows.append(base | dict(observation=f"A {oa}, B {ob}", comparison="",
-                                        eligibility="", direction=0))
+                # G.1 identity and applicability of a withheld comparison (amendment M09-A4)
+                sess = str(a.records.session.iloc[0]) if len(a.records) else ""
+                rows.append(base | dict(
+                    observation=f"A {oa}, B {ob}", comparison="", eligibility="", direction=0,
+                    unit=q.unit, session=sess, other=f"{b.key[0]} lap {int(b.key[1])}",
+                    use=q.use, claim_class=ClaimClass.CONDITIONAL_COMPARISON.value,
+                    basis=f"A minus B of {q.label} ({q.unit})", support_method="",
+                    alignment="", checks="", binding="", material="",
+                    measurement_status="not_applicable",
+                    notes=f"not compared: A {oa}, B {ob}",
+                    protocol_version=PROTOCOL_VERSION, analysis_version=ANALYSIS_VERSION,
+                    spatial_step_m=None))
                 continue
             # the comparison is between the same quantity of the same zone
             mb = Measurement(MeasurementKey(mb.key.session, mb.key.driver, mb.key.lap,

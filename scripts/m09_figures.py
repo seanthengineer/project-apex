@@ -51,7 +51,9 @@ ELIG_COL = {"supported": "#2e6b3a", "conditional": "#8fbf6a", "exploratory": "#e
 # eligibility greens of Figure F (Codex cycle 1, D2)
 COMP_COL = {"robust": "#2f5f98", "alignment_sensitive": "#9dbbdc",
             "within_resolution": "#d4d4cf", "reversed": "#7a4f8f", "unsupported": "#ffffff"}
-VERSION = "protocol v1.0 + M09-A1 + M09-A2"
+from m09_manifest import protocol_label  # noqa: E402  (amendments read from the freeze records)
+
+VERSION = protocol_label().removeprefix("M09 ")
 UNIT_TXT = {"km/h": "km/h", "gear": "gear", "m": "m"}
 FOOT = ("REAL TELEMETRY (FastF1, Formula 1 live-timing archive), development analysis, not "
         "independently validated. Corner and zone time differences are not findings and are "
@@ -93,6 +95,7 @@ class M09Ctx(Ctx):
 
     def save(self, fig, name):
         p = self.dir / f"m09_{name}.png"
+        record_text(fig, name)
         fig.savefig(p, dpi=f7.DPI)
         plt.close(fig)
         return p
@@ -114,9 +117,21 @@ def plain(body_h, title, subtitle, foot=FOOT):
     return fig, 1 - head / H, footh / H + 0.035
 
 
+# Every rendered string of every figure, written beside the PNGs as figure_text.json so the
+# publication language scan (tests/corner_analysis/test_m09_publication.py) reads exactly
+# what a reader sees, including legends, tick labels and computed captions.
+TEXTS: dict[str, list[str]] = {}
+
+
+def record_text(fig, name):
+    from matplotlib.text import Text
+    TEXTS[f"m09_{name}"] = [t.get_text() for t in fig.findobj(Text) if t.get_text().strip()]
+
+
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     p = FIG / f"m09_{name}.png"
+    record_text(fig, name)
     fig.savefig(p, dpi=f7.DPI)
     plt.close(fig)
     return p
@@ -333,7 +348,7 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     tx.text(0, 1, "quantity: A-B (method D) [range over methods]\n   alignment outcome / "
             "eligibility", fontsize=7.8, fontweight="bold", color=INK, va="top")
     unresolved = {"within_resolution": "not resolved", "reversed": "direction reverses "
-                  "between methods", "alignment_sensitive": "direction depends on the method",
+                  "between methods", "alignment_sensitive": "resolved under some methods only",
                   "unsupported": "a method unsupported"}
     for i, r in enumerate(pz.itertuples()):
         rng = (f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}] {r.unit}"
@@ -342,7 +357,9 @@ def fig_c(c: M09Ctx, laps, pair, tag):
             dd = f"{r.delta:+.1f} {r.unit} {rng.rsplit(' ', 1)[0]}"
         else:
             dd = f"{unresolved.get(r.comparison, r.comparison)} {rng}"
-        tx.text(0, 0.93 - i * 0.068, f"{r.label}: {dd}\n   "
+        # the minimum sampled speed is the difference of the sampled minima, not a method value
+        lab = (f"{r.label} (sampled minima)" if r.quantity == "min_speed_kmh" else r.label)
+        tx.text(0, 0.93 - i * 0.068, f"{lab}: {dd}\n   "
                 f"{r.comparison.replace('_', ' ')} / {r.eligibility}", fontsize=7.2,
                 color=INK if r.comparison == "robust" else MUTED, va="top")
     return c.save(fig, f"{tag}_C_corner_anatomy_Z{z.zone_id}")
@@ -356,10 +373,11 @@ def fig_d(c: M09Ctx, sid, b, tag):
     if not len(long):
         return None
     zs = sorted(long.zone_id.unique())
+    far = int(long.d_m.max())             # the plotted station range, not the protocol maximum
     fig, top, bottom = c.figure(
         4.6, "From corner exit onto the following straight",
-        f"{c.pair_line()}. Speed at the reference exit and at +50 to +800 m (where the straight "
-        "is long enough), method D, every eligible lap of both drivers (thin) and the deciding "
+        f"{c.pair_line()}. Speed at the reference exit and at stations up to +{far} m after it "
+        "(where the straight is long enough), method D, every eligible lap of both drivers (thin) and the deciding "
         "laps (thick). Markers above each panel: the cohort contrast at that station under all "
         "four methods.",
         "Filled marker (colour of the higher driver): laps separate under every method; open: "
@@ -469,8 +487,9 @@ def fig_f(rec):
     slots = list(dict.fromkeys(r.slot))
     fig, top, bottom = plain(
         6.6, "Measurement integrity across the panel",
-        "Top: eligibility of every per-lap corner measurement (deciding and cohort laps) by "
-        "session and analytical use. Bottom left: the target-lap position check of every "
+        "Top: eligibility of every measured or unsupported per-lap corner measurement (deciding "
+        "and cohort laps) by session and analytical use; absent and model-derived rows are not "
+        "shown (they are counted in evidence_counts.csv). Bottom left: the target-lap position check of every "
         "analysed lap. Bottom right: the H2 items (one per session, driver, lap, zone and event)"
         ": share whose registration methods disagree beyond their sampling brackets, by local "
         "event speed.",
@@ -557,8 +576,9 @@ def fig_g():
     t = pd.DataFrame(rows)
     fig, top, bottom = plain(
         6.4, "Cross-circuit overview: what each session supports",
-        "Left: every battle of every panel session with its M07 status, its deciding-lap "
-        "comparisons by alignment outcome (robust = same direction under all four methods; an "
+        "Left: every battle of every panel session with its M07 status, its compared deciding-lap "
+        "quantities by alignment outcome (quantities not compared because a lap lacks the "
+        "measurement are omitted; they are counted in evidence_counts.csv) (robust = same direction under all four methods; an "
         "alignment outcome, not an eligibility) and the cohort outcome (contrasts separating "
         "under all four methods). Right: the pre-registered hypotheses with their 95 % "
         "cluster-bootstrap intervals; H3 has no interval because it was not evaluable.",
@@ -579,7 +599,7 @@ def fig_g():
         ax.text(left[i] + 1, i, f"{r.status}; cohort {r.cohort}{extra}", va="center",
                 fontsize=7.2, color=INK2)
     ax.invert_yaxis()
-    ax.set_xlabel("deciding-lap comparisons (by alignment outcome)")
+    ax.set_xlabel("compared deciding-lap quantities (by alignment outcome)")
     ax.tick_params(axis="y", labelsize=7.6)
     ax.legend(fontsize=7.4, frameon=False, ncol=5, loc="upper left",
               bbox_to_anchor=(-0.35, -0.06))
@@ -624,6 +644,8 @@ def main() -> int:
     for p in made:
         if p is not None:
             print(p.relative_to(ROOT))
+    (FIG / "figure_text.json").write_text(json.dumps(TEXTS, indent=1, sort_keys=True),
+                                          encoding="utf-8")
     return 0
 
 

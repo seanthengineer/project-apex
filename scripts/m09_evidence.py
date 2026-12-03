@@ -5,12 +5,14 @@
 Reads the generated panel tables (outputs/generated/m09/panel/<session>/tables/<battle>/) and
 writes, to docs/research/m09/results/:
 
-  evidence_counts.csv  every measurement and comparison row of every session, battle, source
-                       (deciding laps, cohort laps), table (corner phases, downstream
-                       stations) and use, counted by eligibility, with withheld rows (not
-                       assessed, unsupported, not applicable) counted, not dropped. This is
-                       the F.9 table; evidence_summary.csv (written by the frozen panel runner)
-                       covers the corner-phase measurement rows only.
+  evidence_counts.csv  every row of every session, battle, source (deciding laps, cohort laps),
+                       table (corner phases, downstream stations) and use, at three levels:
+                       measurements, deciding-lap comparisons and cohort contrasts (verdict
+                       rows, with judged / separating / not-judged counts). Rows are counted by
+                       eligibility, with withheld rows (not assessed, unsupported, not
+                       applicable, not judged) counted, not dropped. This is the F.9 table;
+                       evidence_summary.csv (written by the frozen panel runner) covers the
+                       corner-phase measurement rows only.
   h1_strata.csv        H1 items by quantity and alignment class, and by the size of the
                        method-D deciding-lap difference: descriptive only (Codex cycle 1, M1)
   h2_strata.csv        H2 items by method-D bracket width and by event type: descriptive only
@@ -39,7 +41,23 @@ TABLES = (  # (file, level, source, table)
     ("downstream_cohort_lap_records", "measurement", "cohort", "downstream stations"),
     ("phase_pair", "comparison", "deciding", "corner phases"),
     ("downstream_pair", "comparison", "deciding", "downstream stations"),
+    # cohort contrasts (M09.6 cycle 2, V5): every judged and unjudged contrast row
+    ("cohort_verdicts", "cohort contrast", "cohort", "corner phases"),
+    ("downstream_cohort_verdicts", "cohort contrast", "cohort", "downstream stations"),
 )
+JUDGED = ("exceeds", "overlapping")
+
+
+def _use(d: pd.DataFrame, table: str) -> pd.Series:
+    """Evidence use of each row; cohort verdict tables carry a descriptor instead."""
+    if "use" in d:
+        return d["use"]
+    if "descriptor" in d and table == "corner phases":
+        from apex.corner_analysis.phases import QUANTITY
+        return d["descriptor"].map(lambda q: QUANTITY[q].use if q in QUANTITY else "")
+    if table == "downstream stations" and "verdict" in d:
+        return pd.Series("speed_at_station", index=d.index)
+    return pd.Series("", index=d.index)
 
 
 def sessions() -> list[str]:
@@ -59,9 +77,12 @@ def evidence_counts(sids: list[str]) -> pd.DataFrame:
                 d = _read(bdir / f"{name}.csv")
                 if not len(d):
                     continue
-                use = d["use"] if "use" in d else pd.Series("", index=d.index)
-                use = use.fillna("").replace("", "derived or not observed")
-                el = d["eligibility"].fillna("").replace("", "not applicable")
+                use = _use(d, table).fillna("").replace("", "derived or not observed")
+                vd = d["verdict"].fillna("") if "verdict" in d else None
+                # downstream cohort contrasts carry no eligibility (no gate is applied to
+                # them; they are H3 inputs): counted as not applicable, never dropped
+                el = (d["eligibility"].fillna("") if "eligibility" in d else
+                      pd.Series("", index=d.index)).replace("", "not applicable")
                 st = d["measurement_status"].fillna("") if "measurement_status" in d else \
                     pd.Series("", index=d.index)
                 ob = d["observation"].fillna("") if "observation" in d else \
@@ -74,6 +95,10 @@ def evidence_counts(sids: list[str]) -> pd.DataFrame:
                     r["not_assessed"] = int((st[k] == "not_assessed").sum())
                     r["disqualified"] = int((st[k] == "disqualified").sum())
                     r["unsupported_observation"] = int((ob[k] == "unsupported").sum())
+                    if vd is not None:      # cohort contrasts: judged, separating, not judged
+                        r["judged"] = int(vd[k].isin(JUDGED).sum())
+                        r["separating"] = int((vd[k] == "exceeds").sum())
+                        r["not_judged"] = int((~vd[k].isin(JUDGED)).sum())
                     rows.append(r)
     out = pd.DataFrame(rows)
     assert (out[list(ELIG)].sum(axis=1) == out.rows).all(), "every row is counted once"
@@ -140,7 +165,8 @@ def main() -> int:
     ev.to_csv(RES / "evidence_counts.csv", index=False)
     h1_strata(sids).to_csv(RES / "h1_strata.csv", index=False)
     h2_strata(sids).to_csv(RES / "h2_strata.csv", index=False)
-    tot = ev.groupby(["level", "table"])[list(ELIG) + ["rows"]].sum()
+    extra = [c for c in ("judged", "separating", "not_judged") if c in ev]
+    tot = ev.groupby(["level", "table"])[list(ELIG) + ["rows"] + extra].sum()
     print(tot.to_string())
     return 0
 

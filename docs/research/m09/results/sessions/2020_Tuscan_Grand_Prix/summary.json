@@ -164,7 +164,7 @@
   },
   "slot": "P1",
   "protocol": "M09 protocol v1.0 + M09-A1",
-  "code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
-  "analysed_utc": "2026-12-03T14:30:28Z",
-  "runtime_s": 21.2
+  "code_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+  "analysed_utc": "2026-12-03T15:12:20Z",
+  "runtime_s": 8.4
 }
