@@ -268,6 +268,7 @@ def run_qualifying_comparison(year: int | None = None, event=None, battle: str =
         log(f"  [{r.battle}] {r.title}: {r.status}"
             + "".join(f"\n      {x.severity}: {x.code}: {x.message[:160]}" for x in r.reasons))
     out = ComparisonResult(req, info, results, session_reasons, out_dir)
+    out.context = ctx                   # in memory only (M09 reuses the prepared session)
     info["runtime_s"] = round(time.time() - t0, 1)
     _write(out, disc, store, heldout, log)
     log(f"  done in {time.time() - t0:.0f} s -> {out_dir}")
