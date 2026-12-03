@@ -40,4 +40,17 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 - Target-lap integrity is therefore diagnosed per analysed lap, against the unchanged eligible panel (`PreparedSession.target_for`).
 - Without that, every location measurement of the deciding laps was "not assessed".
 
-**Not started:** M09.5 (dataset panel, figures) and M09.6.
+## M09.5 (3 December 2026): checkpoint
+
+**Completed.**
+- **M09.5A:** amendment M09-A1 frozen before any panel request (`c37b547`, `protocol-A1.sha256`).
+- **M09.5B:** prospective panel and ledger frozen (`4e08b8b`, `panel.sha256`); acquisition in the frozen order, P6 primary rejected by M07 and the pre-specified fallback used (`ba1c42a`).
+- **Analysis and hypotheses:** 6 sessions, 18 battles (all limited); H1 PASS, H2 PASS, H3 NOT EVALUABLE. See [`results/README.md`](results/README.md).
+- **M09.5C:** figures A to E (showcase: Mugello battle A, Z1), F and G in `figures/`.
+- **Claims:** 638 traceable claims, none above conditional.
+
+**Unfinished.** M09.6 (independent review, F.12) has not started and needs a new assignment. No chapter `README.md` or `report.md` gallery yet.
+
+**Blockers.** None. The F1 TV token is valid until 5 December 2026.
+
+**Next exact action.** Owner review of this branch; then the M09.6 assignment.

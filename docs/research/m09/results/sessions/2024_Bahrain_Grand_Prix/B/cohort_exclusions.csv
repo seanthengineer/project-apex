@@ -1,0 +1,8 @@
+driver,lap_number,zone_id,descriptor,status
+PIA,5,5,lift,not_assessed
+TSU,2,4,lift,not_assessed
+TSU,5,4,lift,not_assessed
+PIA,5,5,decel_onset,disqualified
+TSU,2,4,decel_onset,disqualified
+TSU,5,4,decel_onset,disqualified
+PIA,8,4,exit_ref_speed_kmh,disqualified

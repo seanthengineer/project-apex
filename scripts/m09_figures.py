@@ -247,8 +247,9 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     x1 = (z.exit_ref_m if np.isfinite(z.exit_ref_m) else z.end_m) + 250
     x0, x1 = z.start_m - 60, min(z.end_m, x1)
     fig, top, bottom = c.figure(
-        7.4, f"Corner-phase anatomy of Z{z.zone_id} {z.name}: the largest reference speed "
-        "drop",
+        7.4, f"Corner-phase anatomy of Z{z.zone_id}"
+        + (f" ({z.name})" if z.name and z.name != f"Z{z.zone_id}" else "")
+        + ": the largest reference speed drop",
         f"{c.pair_line()}. Speed, throttle and brake through the zone; below, every event "
         "located under each registration method as its sampling bracket (the event happened "
         "somewhere inside the bar; four bars per driver: B, C, D (solid), E-path). Right: the "
@@ -441,7 +442,9 @@ def fig_f(rec):
         "analysed lap. Bottom right: share of event locations whose registration methods "
         "disagree beyond their sampling brackets, by local event speed (the H2 quantity).",
         FOOT + " Locations are at most conditional because the target-lap diagnostics have "
-        "incomplete sensitivity (M08A).")
+        "incomplete sensitivity (M08A). The disagreement share is judged against sampling "
+        "brackets, which widen with speed (speed x sample interval), so it falls with speed even "
+        "for a constant registration offset in metres.")
     h = top - bottom
     w = 0.9 / len(uses)
     ax = None
@@ -465,7 +468,7 @@ def fig_f(rec):
                frameon=False, bbox_to_anchor=(0.5, bottom + 0.52 * h))
     loc = r[r.use == "event_location"].drop_duplicates(["session", "driver", "lap"])
     st = loc.checks.str.extract(r"position_target_integrity=(\w+)")[0].fillna("missing")
-    ax = fig.add_axes([0.06, bottom + 0.05 * h, 0.4, 0.36 * h])
+    ax = fig.add_axes([0.06, bottom + 0.1 * h, 0.4, 0.31 * h])
     left = np.zeros(len(slots))
     for k, col in (("pass", "#2e6b3a"), ("fail", "#b5483c"), ("not_assessed", "#e0b84d"),
                    ("missing", "#c9c9c4")):
@@ -475,7 +478,7 @@ def fig_f(rec):
     ax.invert_yaxis()
     ax.set_xlabel("analysed laps")
     ax.set_title("Target-lap position integrity (label-free diagnostics)", fontsize=9.2)
-    ax.legend(fontsize=7.6, frameon=False, ncol=4, loc="lower right")
+    ax.legend(fontsize=7.6, frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0, -0.42))
     _clean_ax(ax, grid_y=False)
     ax = fig.add_axes([0.56, bottom + 0.05 * h, 0.41, 0.36 * h])
     e = r[(r.use == "event_location") & r.alignment.isin(["agree", "spread_disclosed"])
@@ -547,7 +550,7 @@ def fig_g():
               bbox_to_anchor=(-0.35, -0.06))
     ax.set_xlim(0, (max(left) if len(left) else 1) * 1.7)
     _clean_ax(ax, grid_y=False)
-    ax = fig.add_axes([0.74, bottom + 0.35 * h, 0.16, 0.5 * h])
+    ax = fig.add_axes([0.70, bottom + 0.35 * h, 0.15, 0.5 * h])
     keys = sorted(hyp)
     for i, k in enumerate(keys):
         v = hyp[k]
@@ -555,7 +558,7 @@ def fig_g():
             ax.plot([v["low"], v["high"]], [i, i], color=INK, lw=2)
         if v.get("estimate") is not None:
             ax.plot(v["estimate"], i, "o", color=INK)
-        ax.text(1.04, i, f"{k}: {v['verdict']}\n{v['n_class1']} vs {v['n_class0']} items, "
+        ax.text(1.04, i, f"{k}: {v['verdict']}\n{v['n_class1']} vs {v['n_class0']}\n"
                 f"{v['n_clusters']} clusters", va="center", fontsize=7.6,
                 transform=ax.get_yaxis_transform(), color=INK)
     ax.axvline(0, color=MUTED, lw=0.8)
