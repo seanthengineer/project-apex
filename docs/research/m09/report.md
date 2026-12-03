@@ -458,7 +458,16 @@ The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to
 | M1 "largely explained", "beyond sampling", strata as measures | concern | **fixed**: wording softened (6.1, 6.2, 10) |
 | D2 C zone-end label, D station range, F and G populations | documentation | **fixed** in the figure script and regenerated |
 
-The outcome of cycle 3, the last allowed, is recorded in [`progress.md`](progress.md) and in 9.2.
+**Cycle 3, the last allowed, returned "CLOSURE: NOT CONFIRMED".** It verified V4, V5, V7 and V8 as fixed. It reproduced the A4 change: exactly 367 of 2,250 phase comparison rows changed, in provenance columns only, and every classified comparison and hypothesis item was identical. It also reproduced the evidence totals, H1 to H3 and the M07 and M05 regression references. The findings below remain **open**. No review cycle remains, so they are recorded here and not corrected without review:
+
+| Finding | Class | Open issue |
+|---|---|---|
+| F.3 | verified defect, major | The scan still passes some explicit time findings and causal wording that the reviewer wrote. Examples: "With no debate HAM gains 40 ms in Z3", "HAM gained 0.04 seconds at Z3", "The earlier lift explains the speed gap at T16", and findings split across sentences. The inventory check does not fail when `evidence_counts.csv` or a battle directory is missing, and `figure_text.json` omits some tick labels (Figure G's battle labels, Figure D's distance ticks). The reviewer found no such statement in the current figures or prose. The automated safeguard is incomplete. |
+| F.2 | verified defect, major | Figure D's filled markers name the higher driver for separated downstream cohort contrasts (Mugello Z4 exit and +50 m, Z5 exit). These contrasts carry no claim-level eligibility, so the claim checks never reach them. They need their single-session scope and an eligibility, or the direction must be withheld. |
+| M1 | concern, moderate | Section 6.2 says the bracket definition "does not account for the whole difference". Residual bracket-width and event-mix differences within each band mean the strata cannot establish that; the explanation should stay unresolved. |
+| D1 | documentation, minor | The 367 not-compared rows are described as "one lap lacks the value". That fits the 67 event locations; the other 300 are model-derived quantities with no evidence use, which never enter the comparison gate. |
+| D2 | documentation, minor | Figure E and the gallery say every eligible lap contributes, but a cell can use fewer (Mugello Z6 entry gear: HAM 4, BOT 2) without annotation. Figure C's range combines sampling brackets with the spread over methods, but its heading names only the methods. Figure G repeats the D1 wording. |
+| V8-doc | documentation, minor | `results/README.md` implies every CSV schema carries the G.1 fields (cohort verdicts and profiles do not). The legacy `code_commit` and protocol fields in `hypotheses.json` name the runner's HEAD and the frozen rules, not the A4 implementation, which the manifests identify. |
 
 ### 9.2 Completion criteria (protocol F)
 
@@ -467,17 +476,17 @@ Engineering completion, measurement qualification and development findings are s
 | Criterion | Status | Evidence |
 |---|---|---|
 | F.1 G provenance on every row | met | A2.3, A3, A4; `test_m09_phases.py`, `test_m09_publication.py` |
-| F.2 every statement gated, none above eligibility | met | `claims.json`; each claim's eligibility is tested against its source row (`test_m09_publication.py`) |
-| F.3 no time finding or causal wording | met (strengthened scan) | `test_m09_publication.py` |
+| F.2 every statement gated, none above eligibility | **unmet** | the 638 registered claims are within their source-row eligibility (tested), but Figure D's directional downstream cohort markers carry no eligibility (review cycle 3) |
+| F.3 no time finding or causal wording | **unmet** | no such statement found in the current outputs by either author or reviewer, but the automated scan has reproducible false negatives and inventory gaps (review cycle 3) |
 | F.4 nothing read across removed samples | met for the M09 reader path | A2.2; the shared M04 descriptor is unchanged (3.2) |
 | F.5 default M07 path unchanged | met | no M04, M05, M07, M08 or M08A test file changed since the M09 base; one 5-line documented context field in the M07 engine |
 | F.6 regression references reproduced | met locally | M07 Baku tables to 7.1 × 10⁻¹⁵; M05 11 of 156; cache-dependent tests skip in CI (M2) |
-| F.7 tests, Ruff, CI | see `progress.md` for the final commit | |
+| F.7 tests, Ruff, CI | met | 1,024 tests passed locally and Ruff clean on `4d223a6`; CI succeeded on `4d223a6` (run 47140556698); the final documentation commit's CI is in `progress.md` |
 | F.8 panel of 6 sessions, 3 new circuits, 2 eras, layout mix | met under the configuration definition frozen in the ledger | two new venues under a venue-only reading (2.2) |
 | F.9 counts per session and use, withheld included | met | `evidence_counts.csv` (3.3) |
 | F.10 H1 to H3 verdicts | met | H1 PASS, H2 PASS, H3 NOT EVALUABLE |
 | F.11 every claim within its gate eligibility | met | 638 claims: 634 conditional, 4 exploratory |
-| F.12 independent technical review closes M09 | see `progress.md` (cycle 3) | unmet unless cycle 3 confirms closure |
+| F.12 independent technical review closes M09 | **unmet** | cycle 3 of 3: "CLOSURE: NOT CONFIRMED" (F.2 and F.3 open) |
 
 ## 10. Conclusions and future questions
 

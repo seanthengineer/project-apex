@@ -89,4 +89,14 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 - **F.3:** clause-level scan in which a limitation must apply to the matched assertion; the reviewer's adversarial sentences are planted failures; the rendered text of every figure (`figures/figure_text.json`) is scanned; the inventory is asserted. New test: every claim's eligibility against its source row (F.2, F.11).
 - **Documents and figures:** D1, M1 and D2 corrections in the report, both READMEs and figures C, D, F and G. Report section 9.2 assesses F.1 to F.12.
 
-**Cycle 3:** pending at the time of this record; outcome appended below.
+Commit `4d223a6`: 1,024 tests passed locally, Ruff clean, freeze verification OK; CI success ([run 47140556698](https://github.com/seanthengineer/project-apex/actions/runs/47140556698)).
+
+**Independent review, cycle 3 of 3** (Codex, read-only, on `4d223a6`): "CLOSURE: NOT CONFIRMED".
+- **Verified fixed:** V4, V5, V7, V8. Reproduced: A4 changed exactly 367 of 2,250 phase comparison rows, provenance columns only; all classified comparisons and hypothesis items identical; evidence totals; H1 to H3; M07 Baku (maximum error 7.11 × 10⁻¹⁵) and M05 (11 of 156) references.
+- **Open, verified defects (major):** F.3 (the wording scan has reproducible false negatives, inventory gaps and incomplete rendered-text capture) and F.2 (Figure D's directional downstream cohort markers carry no eligibility).
+- **Open, minor:** M1 (one H2 sentence in 6.2), D1 (the reason given for the 300 model-derived withheld rows), D2 (Figure E per-cell counts, Figure C range heading, Figure G wording), V8-doc (results README schema scope; legacy fields in `hypotheses.json`).
+- **Disposition:** no review cycle remains, so these are recorded in [`report.md`](report.md) sections 9.1 and 9.2 and not corrected without review. **F.12 is unmet**, and F.2 and F.3 are assessed unmet.
+
+**Unfinished.** The open cycle-3 findings above; V2 (frozen runner exception handling) before the runner is reused; M2 (cache-dependent regression parity in CI).
+
+**Next exact action.** Owner decision on the open findings and on merging. The branch is not merged.
