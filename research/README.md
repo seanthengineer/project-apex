@@ -36,7 +36,7 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 **M09 outcome:**
 - **Corner measurements.** About a quarter of deciding-lap corner comparisons hold one direction under all four registration methods. Across each pair's laps, the repeats are speeds and gears; no braking, lift, pickup or full-throttle location separates in any cohort.
 - **Hypotheses.** H1 and H2 PASS as associations on the development panel; H3 is not evaluable.
-- **Publication.** Results are labelled by evidence level under the [publication policy v2.0](../engineering/publication-policy.md), with [measurement-specific uncertainty](../engineering/measurement-uncertainty.md). No corner-time gain or causal explanation is presented as a finding.
+- **Publication.** I released M09 into `main` through [PR #9](https://github.com/seanthengineer/project-apex/pull/9) as an owner-approved engineering milestone. Results are labelled by evidence level under [publication policy v2.0](../engineering/publication-policy.md), with [measurement-specific uncertainty](../engineering/measurement-uncertainty.md). The earlier independent review findings remain recorded, and the results are development evidence, not independently validated. No corner-time gain or causal explanation is presented as a finding.
 - **R0.** The provider-label question is retired, still unresolved ([record](../docs/research/archive/r0-retired.md)).
 
 ## Engineering archive
