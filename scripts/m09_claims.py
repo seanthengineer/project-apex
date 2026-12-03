@@ -23,7 +23,7 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "research" / "m09" / "results"
-VERSION = "M09 protocol v1.0 + M09-A1 + M09-A2; apex.corner_analysis (M09.6)"
+VERSION = "M09 protocol v1.0 + M09-A1 to M09-A4; apex.corner_analysis (M09.6)"
 STATUS_TEXT = {"qualified": "qualified", "qualified_with_flags": "qualified with flags",
                "not_assessed": "not assessed", "disqualified": "disqualified"}
 
@@ -111,8 +111,9 @@ def hypothesis_claims(hyp: dict, f: Path) -> list[dict]:
                   "differences classified alignment-sensitive or within resolution",
             "H2": "event locations whose registration methods disagree beyond their sampling "
                   "brackets are more frequent at below-median local speed than at or above it",
-            "H3": "a separated cohort exit speed is followed by a separated +200 m speed more "
-                  "often than a non-separated exit speed"}
+            "H3": "a separated cohort exit speed is followed by a +200 m speed that separates "
+                  "in the same direction more often than a non-separated exit speed is "
+                  "followed by a separated +200 m speed"}
     lead = {"PASS": "the panel shows the predicted association: ",
             "FAIL": "the panel shows the opposite association to the prediction that ",
             "INCONCLUSIVE": "the panel neither supports nor contradicts the prediction that ",

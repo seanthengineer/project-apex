@@ -203,9 +203,41 @@ def test_full_throttle_sustain_to_an_unobserved_zone_end_is_flagged():
     tab = lap_table(cut, stations(cut), [short])
     lp = qualify_lap(tab, [short], ("AAA", 1), SESSION, target=tli(), ref_check=REF)
     ft = row(lp, "full_throttle")
-    if ft.observation == "measured":
-        assert "flag:zone end lies in unobserved data" in ft.checks
+    # the gap-aware M04 descriptor already withholds a sustain that crosses unobserved data, so
+    # the location is never reported as measured here (M09-A4 test correction: no skipped branch)
+    assert ft.observation == "unsupported" and ft.eligibility in ("exploratory", "prohibited")
+    assert pd.isna(ft.value)
     assert "zone end lies" not in row(phases(tel, target=tli()), "full_throttle").checks
+
+
+def test_zone_end_guard_flags_only_an_unobserved_end():
+    """The M09-A2 guard itself (_domain_support), on a crafted measured row: the flag is set
+    when the zone end lies in an unobserved interval reached by the sustain, and not when the
+    end is observed (control)."""
+    from apex.corner_analysis.phases import _domain_support
+    from apex.corners.descriptors import EventThresholds
+    from apex.corners.gaps import GapPolicy
+    tel, _ = make_lap()
+    t = tel.car_t
+    cut = drop_samples(tel, (t > 13.3) & (t < 13.7))          # 13.5 s removed
+    st = stations(cut)["D"]
+    row_ = dict(zone_id=1, status="ok", removed_intervals=0, max_gap_s=0.25,
+                full_throttle_t_hi=13.25, min_speed_t=12.5)
+    gp, thr = GapPolicy(), EventThresholds()
+
+    def guard(end_t, lap):
+        z = CornerZone(zone_id=1, start_m=ZONE.start_m, end_m=s_at(S_REF, end_t),
+                       apex_ref_m=ZONE.apex_ref_m, v_min_ref_kmh=100.0,
+                       v_start_ref_kmh=300.0, v_end_ref_kmh=200.0, prominence_kmh=200.0,
+                       entry_ref_m=ZONE.entry_ref_m, exit_ref_m=s_at(S_REF, T_B + 2.75))
+        d = pd.DataFrame([row_])
+        _domain_support(d, lap, stations(lap)["D"], [z], thr, gp, mask_accel=True)
+        return bool(d.zone_end_gap.iloc[0])
+
+    assert len(st) == len(cut.car_t)
+    assert guard(13.5, cut)                  # end inside the removed interval, sustain reaches it
+    assert not guard(13.5, tel)              # control: same end, observed
+    assert not guard(20.0, cut)              # control: end observed, far after the sustain
 
 
 @pytest.mark.parametrize("target,loc,spd", [
@@ -273,6 +305,23 @@ def test_every_phase_row_carries_g1_provenance():
     absent = row(phases(flat, target=tli()), "brake_on")
     assert absent.claim_class == "derived_descriptor"
     assert row(phases(tel, target=tli()), "peak_decel_g").claim_class == "derived_descriptor"
+
+
+def test_not_compared_pair_rows_carry_identity_and_versions():
+    """Amendment M09-A4: a comparison withheld because a side is not measured (derived
+    quantity, absent event) still carries its identity, applicability and versions."""
+    a, _ = make_lap()
+    b, _ = make_lap(T_B + 0.5, driver="BBB", lap=2)
+    pc = pair_comparisons(phases(a, target=tli()), phases(b, target=tli()), [ZONE],
+                          target_a=tli(), target_b=tli())
+    nc = pc[pc.comparison == ""]
+    assert len(nc) and set(nc.quantity) >= {"peak_decel_g", "exit_accel_ms2"}
+    for c in ("session", "unit", "claim_class", "basis", "measurement_status", "notes",
+              "protocol_version", "analysis_version"):
+        assert all(_filled(x) for x in nc[c]), c
+    assert set(nc.measurement_status) == {"not_applicable"}
+    assert (nc.session == SESSION).all() and (nc.claim_class == "conditional_comparison").all()
+    assert nc.notes.str.startswith("not compared").all()
 
 
 def test_downstream_rows_carry_spatial_step_and_pair_provenance():

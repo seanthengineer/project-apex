@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1, M09-A2 and M09-A3 ([`protocol.md`](protocol.md)). Branch `feat/m09-corner-analysis`, not merged.
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Branch `feat/m09-corner-analysis`, not merged.
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -127,14 +127,17 @@ In addition, every battle carries `zone_times_unresolved` by M07 design.
 | Amendment | Written | Changes | Effect on results |
 |---|---|---|---|
 | **M09-A1** | before any panel request | fixed the operational details of H1 to H3 and the showcase selection rule | defines the evaluation |
-| **M09-A2** | **after** every M09.5 result had been seen; frozen before the re-analysis | corrected three verified defects against requirements already in the protocol: the minimum-search domain (C.3), derived readers across removed data (F.4), provenance (G.1) | 260 minimum speeds and 260 gears moved from supported to conditional (a recorded limitation: the search domain was partly unobserved); no H1 to H3 item or verdict changed |
+| **M09-A2** | **after** every M09.5 result had been seen; frozen before the re-analysis | corrected three verified defects against requirements already in the protocol: the minimum-search domain (C.3), derived readers across removed data (F.4), provenance (G.1) | 260 minimum speeds and 260 gears now carry the limitation "search domain partly unobserved"; 259 of each moved from supported to conditional (one of each was already conditional for another reason); no H1 to H3 item or verdict changed |
 | **M09-A3** | after the A2 results; frozen before regeneration | completed the G.1 provenance on downstream reads, downstream comparisons and rows that never reach the gate | provenance columns only; no value, status, eligibility, item or verdict changed |
+| **M09-A4** | after the A3 results (review cycle 2); frozen before regeneration | gave the 367 deciding-lap rows that are not compared (a value missing on one lap) their session, other lap, use, claim class, unit, basis and versions | provenance columns of those 367 rows only; every compared row, H1 to H3 item and verdict unchanged |
+
+**Scope of A2.2.** The gap mask for derived readers covers the M09 reader path. The shared M04 descriptor module (`apex.corners.descriptors`) is unchanged and still differences across gaps when it is called directly; M09 never calls it that way. The A2.2 zone-end guard is defensive: on this panel the gap-aware descriptor already withholds any full-throttle sustain that crosses removed data, so the guard never fires. It is tested directly.
 
 No threshold, definition, hypothesis, item rule or decision rule was changed after results were seen.
 
 ### 3.3 What the panel supports (F.9)
 
-Every measurement and comparison row is counted, including those withheld. Per session, battle and use, see [`results/evidence_counts.csv`](results/evidence_counts.csv).
+Every measurement, comparison and cohort contrast row is counted, including those withheld, and the script asserts that each row is counted exactly once. Per session, battle and use, see [`results/evidence_counts.csv`](results/evidence_counts.csv).
 
 | Level | Table | Rows | Supported | Conditional | Exploratory | Prohibited | Not applicable |
 |---|---|---|---|---|---|---|---|
@@ -142,16 +145,22 @@ Every measurement and comparison row is counted, including those withheld. Per s
 | measurement | downstream stations | 2,941 | 1,603 | 1,286 | 0 | 52 | 0 |
 | comparison | corner phases | 2,250 | 0 | 558 | 325 | 1,000 | 367 |
 | comparison | downstream stations | 355 | 0 | 114 | 103 | 138 | 0 |
+| cohort contrast | corner phases | 1,170 | 0 | 76 | 42 | 1,052 | 0 |
+| cohort contrast | downstream stations | 248 | 0 | 0 | 0 | 0 | 248 |
 
-How each use fares, measurements and comparisons together:
+- **Cohort contrasts, corner phases:** 1,128 judged, of which 76 separate under all four methods; 42 not judged (too few laps).
+- **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable.
+- **Not applicable comparisons:** the 367 deciding-lap quantities that are not compared because one lap lacks the value (300 model-derived quantities and 67 locations).
+
+How each use fares, measurements and deciding-lap comparisons together:
 
 | Use | Rows | Supported | Notes |
 |---|---|---|---|
-| speed at a station | 7,993 | 4,433 | |
+| speed at a station | 8,348 | 4,433 | |
 | gear at a station | 2,526 | 1,915 | |
 | minimum speed | 1,263 | 853 | |
-| event location | 7,511 | 0 | locations are at most conditional (6,236), see 3.4 |
-| derived quantities | 2,948 | 0 | peak deceleration and exit acceleration (D.6) have no evidence use and are at most exploratory |
+| event location | 7,578 | 0 | locations are at most conditional (6,236), see 3.4 |
+| derived quantities | 2,526 | 0 | peak deceleration and exit acceleration (D.6) have no evidence use and are at most exploratory |
 
 ### 3.4 Target-lap position integrity
 
@@ -178,13 +187,13 @@ M08's R0 question, whether official timing-label construction leaks into lap bou
 
 **What the deciding laps show at Z1** (Figure C). HAM's lap 10 and BOT's lap 8 are compared. Of 13 quantities, three are robust; all three are conditional:
 
-| Quantity | A minus B under D | Range over the four methods | Plain reading |
+| Quantity | A minus B | Range over the four methods | Plain reading |
 |---|---|---|---|
-| minimum sampled speed | +7.0 km/h | [+7.0, +7.6] | HAM higher |
-| full-throttle point | +26.5 m | [+12.4, +39.0] | HAM's further along the reference |
-| speed at the reference exit | −3.9 km/h | [−3.9, −3.2] | BOT higher |
+| minimum sampled speed | +7.0 km/h (difference of the sampled minima; the method values are all +7.28) | [+7.0, +7.6] | HAM higher |
+| full-throttle point | +26.5 m (method D) | [+12.4, +39.0] | HAM's further along the reference |
+| speed at the reference exit | −3.9 km/h (method D) | [−3.9, −3.2] | BOT higher |
 
-The other ten are not resolved: nine within resolution, and the speed at the zone end depends on the method. The braking onset, lift and deceleration onset brackets of the two laps overlap under the method range (−25.8 to +15.0 m), so no braking-point difference is stated.
+The other ten are not resolved. Nine are within resolution. The speed at the zone end is resolved under some methods only: its range (−2.9 to −1.3 km/h) is negative under all four, but not every method resolves it, so it is alignment-sensitive and exploratory. The braking onset, lift and deceleration onset brackets of the two laps overlap under the method range (−25.8 to +15.0 m), so no braking-point difference is stated.
 
 **Across the panel** (2,250 deciding-lap phase comparisons):
 
@@ -213,7 +222,9 @@ A robust deciding-lap difference describes those two laps. It is one lap pair, n
 | limited | 10 |
 | unsupported (a driver with fewer than 3 eligible laps) | 7 |
 
-Of 1,170 judged cohort contrasts, 76 separate under all four methods. 1,052 overlap, and 42 have too few laps.
+There are 1,170 cohort contrasts. 1,128 were judged, and 76 of those separate under all four methods; 1,052 overlap. The other 42 were not judged (too few laps).
+
+These published cohorts include the deciding laps. The H1 items in section 6 use cohorts with the deciding laps removed, so the two can differ.
 
 **Where the 76 sit:**
 
@@ -245,7 +256,7 @@ There are 51 cohort zone profiles, classified by the M05 rule:
 | reverses | 2 | |
 | persists intermittently | 1 | |
 
-Across all downstream stations, 27 of 252 judged station contrasts separate.
+Across all downstream stations there are 248 cohort station contrasts: 246 judged, of which 27 separate, and 2 not judged.
 
 A downstream speed difference is an observation at a station. It is not evidence that the corner exit produced it. The "emerges" profiles show that downstream differences often appear without any separated exit speed.
 
@@ -261,7 +272,7 @@ All three are associations on a development panel. The decision rule:
 |---|---|---|---|---|---|
 | H1 | robust deciding-lap differences repeat in the drivers' other laps more often than non-robust ones | **PASS** | +0.208 [+0.132, +0.275] | 338 vs 708 | 11 battles |
 | H2 | registration disagreement beyond the sampling brackets is more frequent at below-median event speed | **PASS** | +0.344 [+0.231, +0.430] | 2,604 vs 2,616 | 6 sessions |
-| H3 | a separated cohort exit speed is followed by a separated +200 m speed more often than a non-separated one | **NOT EVALUABLE** | none | 3 vs 47 | 6 sessions |
+| H3 | a separated cohort exit speed is followed by a +200 m speed that separates in the same direction more often than a non-separated exit speed is followed by a separated +200 m speed | **NOT EVALUABLE** | none | 3 vs 47 | 6 sessions |
 
 The reviewer reproduced every item and every count independently.
 
@@ -277,9 +288,9 @@ The reviewer reproduced every item and every count independently.
 | alignment-sensitive | 4 of 150 (2.7 %) |
 | within resolution | 4 of 558 (0.7 %) |
 
-**Is H1 explained by resolution?** Largely, yes, and I do not claim otherwise.
+**Could resolution explain H1?** The strata cannot settle it either way. They describe what the two classes contain; they do not measure how much of the association comes from difference size.
 
-1. The non-robust class is dominated by within-resolution items: 558 of 708. A difference too small to resolve on the deciding laps can hardly separate across laps.
+1. The non-robust class is dominated by within-resolution items: 558 of 708. A difference too small to resolve on the deciding laps can hardly separate across laps. Yet removing them changes the gap little: robust against alignment-sensitive alone is 21.9 % against 2.7 %, a gap of 19.2 percentage points against 20.8 for the full classes.
 2. Gears supply 30 of the 74 robust repeats. Every robust gear difference is at least one gear, and no equal-gear item can repeat (0 of 133).
 3. In the smallest size band of station speeds (|Δ| up to 2 km/h), the classes repeat at similar rates:
 
@@ -293,11 +304,11 @@ The reviewer reproduced every item and every count independently.
 
 **What the PASS supports.** A deciding-lap difference that survives all four registrations is more likely to recur in the same drivers' other laps. The robust versus alignment-sensitive contrast alone (21.9 % against 2.7 %) carries the same sign.
 
-**What it does not support.** That the robustness classification adds information beyond the size of the difference relative to resolution. The strata cannot separate the two, and I did not pre-register a test that could.
+**What it does not support.** That the robustness classification adds information beyond the size of the difference relative to resolution, or that it does not. The strata cannot separate the two (the alignment-sensitive class has only 150 items and 4 repeats), and I did not pre-register a test that could.
 
 ### 6.2 H2: does it follow mechanically from the bracket definition?
 
-**Partly, and the strata show how much.** A location bracket is the distance between two samples, so its width is roughly the speed times the sample interval. A fixed disagreement in metres therefore exceeds a narrow low-speed bracket more easily than a wide high-speed one. That part of H2 follows from the definition.
+**Partly.** The strata describe the composition of the two classes; they do not measure how much of H2 the definition accounts for. A location bracket is the distance between two samples, so its width is roughly the speed times the sample interval. A fixed disagreement in metres therefore exceeds a narrow low-speed bracket more easily than a wide high-speed one. That part of H2 follows from the definition.
 
 **Disagreement within bracket-width bands** ([`results/h2_strata.csv`](results/h2_strata.csv)):
 
@@ -308,7 +319,7 @@ The reviewer reproduced every item and every count independently.
 | 15–20 m | 12 of 262 (4.6 %) | 3 of 1,252 (0.2 %) |
 | over 20 m | 0 of 233 | 0 of 845 |
 
-Within each band, low-speed events still disagree more often, so H2 is not purely mechanical. But most high-speed items sit in the wide bands, where disagreement is almost never disclosed.
+In each band up to 20 m, low-speed events disagree more often. Above 20 m neither class shows any disagreement (0 of 233 and 0 of 845). Most high-speed items sit in the wide bands, where disagreement is almost never disclosed. So the definition does not account for the whole difference, but the strata do not say how much of it remains.
 
 **Event type is a second confound.** Throttle pickups and minimum locations dominate the low-speed class; lifts and braking onsets dominate the high-speed class. Within one event type the low-speed rate is still higher:
 
@@ -317,16 +328,16 @@ Within each band, low-speed events still disagree more often, so H2 is not purel
 | braking onset | 43 of 138 (31.2 %) | 9 of 742 (1.2 %) |
 | full-throttle point | 175 of 741 | 2 of 116 |
 
-**What the PASS supports.** At low local speed the four registrations disagree, beyond what sampling explains, more often than at high speed, even at matched bracket width.
+**What the PASS supports.** At low local speed the four registrations disagree beyond their sampling brackets more often than at high speed, and the same direction holds within each bracket-width band up to 20 m.
 
-**What it does not support.** A claim about absolute registration error in metres, or that low speed itself is the mechanism.
+**What it does not support.** A claim about absolute registration error in metres, a measure of how much of H2 the bracket definition or the event mix accounts for, or that low speed itself is the mechanism.
 
 ### 6.3 H3: not evaluable
 
 Only three cohort exit speeds separate: Mugello A Z4 and Z5, and Jeddah C Z2. The rule needs 20 per class.
 
-- **Separated exits:** 1 of 3 are followed by a separated +200 m speed.
-- **Non-separated exits:** 5 of 47 are.
+- **Separated exits:** 1 of 3 are followed by a +200 m speed that separates in the same direction.
+- **Non-separated exits:** 5 of 47 are followed by a separated +200 m speed.
 
 No verdict is drawn. The descriptive proportions are not evidence either way.
 
@@ -382,7 +393,7 @@ python scripts/m09_protocol_freeze.py --verify     # panel record and latest pro
 
 **Tests.**
 - `tests/corner_analysis/` covers known-answer phases, gap rules, the gate, the cohorts, the hypotheses, the freeze records and the Baku regression.
-- It also includes the F.3 publication scan and the G.1/G.2 record checks (`test_m09_publication.py`).
+- It also includes the F.3 publication scan and the G.1/G.2 record checks (`test_m09_publication.py`). The scan reads the report, both READMEs, every results table and JSON file, the figure script's strings and the rendered text of every figure (`figures/figure_text.json`), and asserts that inventory. A limitation word excuses a match only when it applies to the matched assertion itself; planted adversarial sentences test this.
 
 **Results.**
 - [`results/`](results/README.md) holds per-session summaries and manifests, per-battle tables, hypothesis items and verdicts, evidence counts, strata, the grid audit and 638 claims.
@@ -393,7 +404,10 @@ python scripts/m09_protocol_freeze.py --verify     # panel record and latest pro
 - [`protocol-A1.sha256`](protocol-A1.sha256)
 - [`protocol-A2.sha256`](protocol-A2.sha256)
 - [`protocol-A3.sha256`](protocol-A3.sha256)
+- [`protocol-A4.sha256`](protocol-A4.sha256)
 - [`panel.sha256`](panel.sha256)
+
+Each session's `manifest.json` records the SHA-256 of the protocol and implementation files the tables were generated from and the freeze record they match (`protocol-A4.sha256` for the published tables). `analysis_head_commit` is the commit checked out when the frozen runner wrote the tables; the implementation hashes, not that commit, identify the code when the tree had uncommitted amendment changes. The `protocol_version` and `analysis_version` columns on each row name the base protocol and the analysis package; the amendments in force are identified by the manifest and the figure footers, which read them from the freeze records.
 
 **Determinism.**
 - The bootstrap seed and cluster order are fixed, and claim iteration is sorted.
@@ -415,21 +429,55 @@ The independent review (OpenAI Codex, read-only) worked from the protocol, the a
 | Finding | Class | Disposition |
 |---|---|---|
 | V1 freeze verification exited 0 on a panel mismatch | defect, major | **fixed**: verification fails on a missing or mismatched panel record and requires the implementation files in amendment records (tests added) |
-| V2 broad exception handling in the frozen panel runner | defect, minor | **disclosed**: the runner is frozen; the actual fallback followed the rule (confirmed by the reviewer) |
+| V2 broad exception handling in the frozen panel runner | defect, minor | **disclosed, not fixed**: the runner is frozen; the actual fallback followed the rule (confirmed by the reviewer). It must be fixed before the runner is reused |
 | V3 minimum-search domain holes not flagged | defect, major | **fixed** under M09-A2 (A2.1) |
-| V4 exit acceleration read across removed data; unobserved zone end | defect, major | **fixed** under M09-A2 (A2.2) |
-| V5 F.9 counts omitted 2,941 downstream rows | defect, major | **fixed**: `scripts/m09_evidence.py` counts every table and asserts each row is counted once |
-| V6 consensus grid origin depends on the target lap | defect, major | **disclosed and audited** (3.4): frozen M08 code; no flag changes on this panel; needs an M08A amendment |
-| V7 claim wording | defect, major | **fixed**: claims carry measurement status, eligibility and source rows; hypothesis text matches the tested prediction |
-| V8 G.1/G.2 provenance gaps; weak F.3 test | defect, major | **fixed**: A2.3 and A3 (row provenance), `manifest.json` per session (G.2), F.3 scan and record tests |
+| V4 exit acceleration read across removed data; unobserved zone end | defect, major | **fixed** under M09-A2 (A2.2); scope and test completed in cycle 2 |
+| V5 F.9 counts omitted 2,941 downstream rows | defect, major | **fixed** in cycle 1 for measurements; cohort contrasts and per-use totals completed in cycle 2 |
+| V6 consensus grid origin depends on the target lap | defect, major | **disclosed and audited** (3.4): frozen M08 code; no flag changes on this panel (the reviewer derived an origin-independent lower bound of 0.984 for the lowest support); needs an M08A amendment |
+| V7 claim wording | defect, major | **fixed**; the H3 same-direction requirement added in cycle 2 |
+| V8 G.1/G.2 provenance gaps; weak F.3 test | defect, major | **fixed**: A2.3, A3 and A4 (row provenance), `manifest.json` per session (G.2), F.3 scan and record tests, strengthened in cycle 2 |
 | V9 Figure A labelled display stations "supported"; Figure C printed prohibited directions | defect, major | **fixed**: A is labelled display-only; C states a direction only for robust comparisons |
 | V10 Figure F weighting; vacuous masking test | defect, minor | **fixed** |
-| M1 H1/H2 stratifications | concern | **reported** (6.1, 6.2) beside the frozen verdicts |
+| M1 H1/H2 stratifications | concern | **reported** (6.1, 6.2) beside the frozen verdicts; wording softened in cycle 2 |
 | M2 cache-dependent regression parity | concern | **disclosed** (section 7); a committed fixture needs owner approval |
 | D1 cohort counts and the robust location repeat | documentation | **fixed** (1 / 10 / 7; one robust location repeat) |
 | D2 figure captions and legends | documentation | **fixed** (cohort scope, units, legends, alignment against eligibility) |
 
-The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to H3 item or verdict. The outcome of the follow-up review cycle is recorded in [`progress.md`](progress.md).
+The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to H3 item or verdict.
+
+**Cycle 2 returned "CLOSURE: NOT CONFIRMED".** It confirmed V1, V3, V9 and V10 as fixed and V2, V6 and M2 as acceptably disclosed, and reproduced the A3 freeze chronology (record 14:29:18 UTC, first regenerated table 14:30:24, hypotheses 14:34:08). Its remaining findings and their disposition:
+
+| Finding | Class | Disposition |
+|---|---|---|
+| V4 the zone-end test was vacuous; A2.2 scope unstated | defect | **fixed**: the test now asserts that the sustain is withheld, a direct test exercises the guard, and the scope is stated (3.2) |
+| V5 per-use totals wrong; cohort contrasts not counted | defect | **fixed**: cohort contrast level added (3.3); totals recomputed from `evidence_counts.csv` |
+| V7 H3 text lacked the same-direction requirement | documentation | **fixed** in the claims, this report and the README |
+| V8 367 not-compared rows lacked provenance; manifests named A2 and a stale commit as the code | defect | **fixed**: amendment M09-A4 (provenance only, frozen before regeneration); manifests now record implementation hashes and the matching freeze record |
+| F.3 scan excused any limitation word anywhere in a sentence | defect | **fixed**: clause-level scan where the limitation must apply to the matched assertion; seconds and "quicker in Z" patterns; the reviewer's adversarial sentences are planted failures; rendered figure text is scanned; the inventory is asserted |
+| D1 260 against 259; Z1 minimum value; cohort and downstream counts; scope of the 76 | documentation | **fixed** (3.2, 4, 5.1, 5.2) |
+| M1 "largely explained", "beyond sampling", strata as measures | concern | **fixed**: wording softened (6.1, 6.2, 10) |
+| D2 C zone-end label, D station range, F and G populations | documentation | **fixed** in the figure script and regenerated |
+
+The outcome of cycle 3, the last allowed, is recorded in [`progress.md`](progress.md) and in 9.2.
+
+### 9.2 Completion criteria (protocol F)
+
+Engineering completion, measurement qualification and development findings are separate from independent review, and none of them is independent scientific validation.
+
+| Criterion | Status | Evidence |
+|---|---|---|
+| F.1 G provenance on every row | met | A2.3, A3, A4; `test_m09_phases.py`, `test_m09_publication.py` |
+| F.2 every statement gated, none above eligibility | met | `claims.json`; each claim's eligibility is tested against its source row (`test_m09_publication.py`) |
+| F.3 no time finding or causal wording | met (strengthened scan) | `test_m09_publication.py` |
+| F.4 nothing read across removed samples | met for the M09 reader path | A2.2; the shared M04 descriptor is unchanged (3.2) |
+| F.5 default M07 path unchanged | met | no M04, M05, M07, M08 or M08A test file changed since the M09 base; one 5-line documented context field in the M07 engine |
+| F.6 regression references reproduced | met locally | M07 Baku tables to 7.1 × 10⁻¹⁵; M05 11 of 156; cache-dependent tests skip in CI (M2) |
+| F.7 tests, Ruff, CI | see `progress.md` for the final commit | |
+| F.8 panel of 6 sessions, 3 new circuits, 2 eras, layout mix | met under the configuration definition frozen in the ledger | two new venues under a venue-only reading (2.2) |
+| F.9 counts per session and use, withheld included | met | `evidence_counts.csv` (3.3) |
+| F.10 H1 to H3 verdicts | met | H1 PASS, H2 PASS, H3 NOT EVALUABLE |
+| F.11 every claim within its gate eligibility | met | 638 claims: 634 conditional, 4 exploratory |
+| F.12 independent technical review closes M09 | see `progress.md` (cycle 3) | unmet unless cycle 3 confirms closure |
 
 ## 10. Conclusions and future questions
 
@@ -438,7 +486,7 @@ The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to
 2. **A panel-wide picture of resolving power** on six sessions in three regulation eras.
    - Station speeds and gears resolve and repeat.
    - Located events (braking, lift, pickup, full throttle) mostly do not resolve between drivers and essentially never repeat.
-3. **H1 PASS and H2 PASS, with bounds.** Both pre-registered associations hold, but the strata show that resolution (H1), and the bracket definition and event mix (H2), account for much of each.
+3. **H1 PASS and H2 PASS, with bounds.** Both pre-registered associations hold on this panel. The descriptive strata show that the H1 classes differ strongly in difference size, and the H2 classes in bracket width and event mix; they do not measure how much of either association these account for.
 4. **H3 not evaluable.** Too few separated exits on this panel.
 
 **What M09 does not establish:**

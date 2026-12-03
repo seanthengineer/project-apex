@@ -29,7 +29,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 GEN = ROOT / "outputs" / "generated" / "m09" / "panel"
 M09 = ROOT / "docs" / "research" / "m09"
 RES = M09 / "results"
-PROTOCOL = "M09 protocol v1.0 + M09-A1 + M09-A2"
+PROTOCOL = "M09 protocol v1.0 (amendments: see protocol_label)"
 
 
 def _commit() -> str:
@@ -38,6 +38,39 @@ def _commit() -> str:
                               text=True, check=True).stdout.strip()
     except Exception:  # noqa: BLE001 - a manifest without a commit is still useful
         return "unknown"
+
+
+def _dirty(paths) -> list[str]:
+    """Implementation files with uncommitted changes when the manifest was written."""
+    try:
+        out = subprocess.run(["git", "status", "--porcelain", "--", *paths], cwd=ROOT,
+                             capture_output=True, text=True, check=True).stdout
+    except Exception:  # noqa: BLE001
+        return ["unknown"]
+    return [ln[3:] for ln in out.splitlines() if ln.strip()]
+
+
+def implementation() -> dict:
+    """SHA-256 of the frozen protocol and implementation files as they are now, the latest
+    freeze record they match exactly, and any uncommitted file. The tables are generated from
+    these files; a HEAD commit alone does not identify them when the tree is not clean."""
+    from m09_protocol_freeze import FILES, IMPLEMENTATION, digest, parse, records
+    files = tuple(dict.fromkeys(FILES + IMPLEMENTATION))
+    now = {p: digest(ROOT / p) for p in files}
+    match = None
+    for rec in records():
+        listed = parse(rec)
+        if all(now.get(p) == h for p, h in listed.items() if p in now) and \
+                set(IMPLEMENTATION) <= set(listed):
+            match = rec.name
+    return dict(sha256=now, matches_freeze_record=match, uncommitted=_dirty(files))
+
+
+def protocol_label() -> str:
+    from m09_protocol_freeze import records
+    amend = [r.name.removeprefix("protocol-").removesuffix(".sha256") for r in records()
+             if r.name != "protocol.sha256"]
+    return "M09 protocol v1.0" + (" + " + ", ".join(f"M09-{a}" for a in amend) if amend else "")
 
 
 def freeze_records() -> dict:
@@ -83,14 +116,17 @@ def battle_manifest(ps, key: str) -> dict:
     return out
 
 
-def session_manifest(sid: str, acq: dict, freeze: dict, commit: str) -> dict:
+def session_manifest(sid: str, acq: dict, freeze: dict, commit: str,
+                     impl: dict | None = None, label: str = PROTOCOL) -> dict:
     from apex.corners.registration import METHODS
     ps = pickle.loads((GEN / sid / "prepared.pkl").read_bytes())
     summ = json.loads((RES / "sessions" / sid / "summary.json").read_text(encoding="utf-8"))
     info = ps.result.session
     a = acq.get(sid, {})
     return dict(
-        session=sid, slot=summ.get("slot"), protocol=PROTOCOL,
+        session=sid, slot=summ.get("slot"), protocol=label,
+        implementation=impl or {},
+        tables_generated_utc=summ.get("analysed_utc"),
         fastf1_version=info.get("fastf1"),
         cache=dict(location="data/cache (FastF1 cache, git-ignored; not committed)",
                    acquired_utc=a.get("attempted_utc"), outcome=a.get("outcome"),
@@ -102,7 +138,9 @@ def session_manifest(sid: str, acq: dict, freeze: dict, commit: str) -> dict:
                                               "fia_status", "circuit")),
         clock=info.get("clock"),
         registration_methods=list(METHODS), primary_method="D",
-        analysis_code_commit=summ.get("code_commit"), manifest_code_commit=commit,
+        # HEAD when the frozen runner wrote the tables and when this manifest was written;
+        # with uncommitted implementation changes, `implementation` identifies the code
+        analysis_head_commit=summ.get("code_commit"), manifest_head_commit=commit,
         freeze_records=freeze,
         battles=[battle_manifest(ps, k) for k in sorted(summ.get("battles", {}))])
 
@@ -110,12 +148,15 @@ def session_manifest(sid: str, acq: dict, freeze: dict, commit: str) -> dict:
 def main() -> int:
     st = json.loads((GEN / "state.json").read_text(encoding="utf-8"))
     acq, freeze, commit = _acquisition(), freeze_records(), _commit()
+    impl, label = implementation(), protocol_label()
+    print("implementation matches", impl["matches_freeze_record"], "; uncommitted:",
+          impl["uncommitted"])
     n = 0
     for d in st["slots"].values():
         sid = d.get("session")
         if not sid or not (GEN / sid / "prepared.pkl").exists():
             continue
-        m = session_manifest(sid, acq, freeze, commit)
+        m = session_manifest(sid, acq, freeze, commit, impl, label)
         (RES / "sessions" / sid / "manifest.json").write_text(
             json.dumps(m, indent=1, default=str), encoding="utf-8")
         n += 1

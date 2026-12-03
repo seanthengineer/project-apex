@@ -19,18 +19,18 @@
   Mugello and Madrid are new venues for APEX. Sakhir counts as new as a *configuration* (the Grand Prix layout; only the Outer layout had been studied), not as a new venue.
 - **Battles.** Pole, Q3 cut and Q2 cut in every session: 18 battles. All 18 are `limited`, mainly because no FIA classification document is registered for these sessions.
 - **What resolves.** About a quarter of deciding-lap corner comparisons keep one direction under all four registration methods. They are mostly speeds and gears.
-- **What repeats.** Across the drivers' other laps, 76 cohort contrasts separate, all speeds and gears. **No braking, lift, pickup or full-throttle location separates in any cohort.**
+- **What repeats.** Across each pair's eligible laps (deciding laps included), 76 of 1,128 judged cohort contrasts separate, all speeds and gears. **No braking, lift, pickup or full-throttle location separates in any cohort.**
 - **Hypotheses.** These are pre-registered associations:
 
   | Hypothesis | Verdict | Bound |
   |---|---|---|
-  | H1 | PASS | largely carried by difference size relative to resolution |
-  | H2 | PASS | partly a consequence of how sampling brackets scale with speed |
+  | H1 | PASS | the classes also differ strongly in difference size; the strata cannot separate the two |
+  | H2 | PASS | brackets widen with speed, which accounts for part of it; the strata do not say how much |
   | H3 | NOT EVALUABLE | too few separated exits |
 
   Report section 6 gives the details.
 - **Governance.** 638 traceable claims, none above *conditional*.
-  - Three disclosed amendments, the last two written after results were seen and changing no verdict.
+  - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
   - An independent technical review, whose findings and dispositions are in report section 9.1.
 
 ## The figures
@@ -67,7 +67,7 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 
   | Quantity | A minus B | Range over the methods |
   |---|---|---|
-  | minimum sampled speed | +7.0 km/h | [+7.0, +7.6] |
+  | minimum sampled speed | +7.0 km/h (difference of the sampled minima) | [+7.0, +7.6] |
   | full-throttle point | +26.5 m | [+12.4, +39.0] |
   | exit speed | −3.9 km/h | [−3.9, −3.2] |
 
@@ -101,7 +101,7 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 [![Panel-wide bars of measurement eligibility by session and use, the target-lap position check for every analysed lap, and the share of registration disagreement against local event speed per session](figures/m09_F_measurement_integrity.png)](figures/m09_F_measurement_integrity.png)
 
 - **What it shows.**
-  - *Top:* the eligibility of every per-lap corner measurement by session (P1 to P6) and use.
+  - *Top:* the eligibility of every measured or unsupported per-lap corner measurement by session (P1 to P6) and use. Absent and model-derived rows are not drawn; they are counted in `results/evidence_counts.csv`.
     - Locations are never *supported*, only conditional or below.
     - Speeds, minimum speeds and gears are mostly supported.
   - *Bottom left:* all 115 analysed laps pass the label-free target-lap position check.
@@ -113,9 +113,9 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 [![Bars for all 18 battles showing deciding-lap comparisons by alignment outcome and the cohort outcome, beside the three hypotheses with their 95 % cluster-bootstrap intervals](figures/m09_G_cross_circuit.png)](figures/m09_G_cross_circuit.png)
 
 - **What it shows.**
-  - *Left:* every battle with its M07 status (all `limited`), its deciding-lap comparisons by alignment outcome, and its cohort outcome. The alignment outcomes are robust, alignment-sensitive, within resolution, reversed and unsupported. An alignment outcome is not an eligibility.
+  - *Left:* every battle with its M07 status (all `limited`), its compared deciding-lap quantities by alignment outcome (the 367 quantities not compared because one lap lacks the value are omitted), and its cohort outcome. The alignment outcomes are robust, alignment-sensitive, within resolution, reversed and unsupported. An alignment outcome is not an eligibility.
   - *Right:* H1 and H2 with their 95 % cluster-bootstrap intervals, both above zero. H3 has no interval because it could not be evaluated.
-- **Uncertainty.** H1 clusters are 11 battles and H2 and H3 clusters are 6 sessions, so the intervals are wide relative to a single-session result. Both PASS verdicts are bounded by the strata in report section 6.
+- **Uncertainty.** H1 clusters are 11 battles and H2 and H3 clusters are 6 sessions, so the intervals are wide relative to a single-session result. Both PASS verdicts should be read with the descriptive strata in report section 6.
 
 ## Methods and results
 
@@ -123,11 +123,11 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 |---|---|
 | Research question, phases and hypotheses | [`report.md` sections 1 and 6](report.md), [`protocol.md` section A](protocol.md) |
 | Dataset selection, freeze chronology, Bahrain as a configuration | [`report.md` section 2](report.md), [`dataset-ledger.md`](dataset-ledger.md) |
-| Measurement chain, evidence gate, amendments A1 to A3 | [`report.md` section 3](report.md), [`protocol.md` sections B to D, H](protocol.md) |
+| Measurement chain, evidence gate, amendments A1 to A4 | [`report.md` section 3](report.md), [`protocol.md` sections B to D, H](protocol.md) |
 | Evidence counts (every row, withheld included) | [`results/evidence_counts.csv`](results/evidence_counts.csv) |
 | H1 and H2 strata | [`results/h1_strata.csv`](results/h1_strata.csv), [`results/h2_strata.csv`](results/h2_strata.csv) |
 | Hypothesis verdicts and items | [`results/hypotheses.json`](results/hypotheses.json), [`results/h1_items.csv`](results/h1_items.csv), [`h2_items.csv`](results/h2_items.csv), [`h3_items.csv`](results/h3_items.csv) |
 | Claims | [`results/claims.json`](results/claims.json) |
 | Session manifests (G.2) | `results/sessions/<session>/manifest.json` |
-| Limitations, alternative explanations, review dispositions | [`report.md` sections 7 to 9](report.md) |
+| Limitations, alternative explanations, review dispositions, completion criteria F.1 to F.12 | [`report.md` sections 7 to 9](report.md) |
 | Stage record | [`progress.md`](progress.md) |
