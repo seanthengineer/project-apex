@@ -156,6 +156,57 @@ def test_removed_samples_are_never_bridged():
         assert "flag:event bracket widened" in lift.checks
 
 
+def test_minimum_search_domain_hole_is_flagged_not_supported():
+    """M09-A2 (Codex cycle 1, V3): a removed sample inside the minimum-search domain but not
+    next to the sampled minimum (12.5 s) leaves the true minimum possibly unobserved."""
+    tel, _ = make_lap()
+    intact = phases(tel, target=tli())
+    assert row(intact, "min_speed_kmh").eligibility == "supported"
+    assert "minimum-search domain" not in row(intact, "min_speed_kmh").checks
+    t = tel.car_t
+    cut = phases(drop_samples(tel, np.isclose(t, 11.5)), target=tli())
+    mn = row(cut, "min_speed_kmh")
+    assert mn.value_D == pytest.approx(100.0)
+    assert "flag:minimum-search domain partly unobserved" in mn.checks
+    assert mn.eligibility == "conditional"
+    for q in ("min_speed", "gear_at_min"):
+        assert "flag:minimum-search domain partly unobserved" in row(cut, q).checks
+
+
+@pytest.mark.parametrize("cut_t", [12.75, 13.0])
+def test_exit_acceleration_never_read_across_removed_data(cut_t):
+    """M09-A2 (V4): 1 s after the minimum (12.5 s) is 13.5 s; a removed sample between them
+    leaves the exit acceleration unsupported instead of 11.111 m/s2 across the hole."""
+    tel, _ = make_lap()
+    full = lap_table(tel, stations(tel), [ZONE])
+    assert full[full.method == "D"].exit_accel_ms2.iloc[0] == pytest.approx(40 / 3.6)
+    cut = drop_samples(tel, np.isclose(tel.car_t, cut_t))
+    d = lap_table(cut, stations(cut), [ZONE])
+    r = d[d.method == "D"].iloc[0]
+    assert not np.isfinite(r.exit_accel_ms2) and r.exit_accel_support == "bridged"
+    m05 = lap_table(cut, stations(cut), [ZONE], reader="m05")   # historical replay unchanged
+    assert np.isfinite(m05[m05.method == "D"].exit_accel_ms2.iloc[0])
+
+
+def test_full_throttle_sustain_to_an_unobserved_zone_end_is_flagged():
+    """M09-A2 (V4): a sustain that reaches the zone end inside removed data is flagged; one
+    completed well before the zone end is not."""
+    tel, s = make_lap()
+    z_end = s_at(S_REF, 13.5)                        # full throttle from 13.25 s, sustain 0.5 s
+    short = CornerZone(zone_id=1, start_m=ZONE.start_m, end_m=z_end,
+                       apex_ref_m=ZONE.apex_ref_m, v_min_ref_kmh=100.0, v_start_ref_kmh=300.0,
+                       v_end_ref_kmh=200.0, prominence_kmh=200.0, entry_ref_m=ZONE.entry_ref_m,
+                       exit_ref_m=s_at(S_REF, T_B + 2.75), name="Z1")
+    t = tel.car_t
+    cut = drop_samples(tel, (t > 13.3) & (t < 13.7))
+    tab = lap_table(cut, stations(cut), [short])
+    lp = qualify_lap(tab, [short], ("AAA", 1), SESSION, target=tli(), ref_check=REF)
+    ft = row(lp, "full_throttle")
+    if ft.observation == "measured":
+        assert "flag:zone end lies in unobserved data" in ft.checks
+    assert "zone end lies" not in row(phases(tel, target=tli()), "full_throttle").checks
+
+
 @pytest.mark.parametrize("target,loc,spd", [
     (None, "exploratory", "supported"),
     (tli(), "conditional", "supported"),
@@ -238,7 +289,17 @@ def test_downstream_known_speeds_gaps_and_cohort():
     long = long_table({("AAA", 1): sp2}, pd.DataFrame(dict(driver=["AAA"], lap_number=[1],
                                                            segment=["Q1"])))
     masked, ex = mask_unfit_speeds(long, recs2)
-    assert len(ex) == 0 or (ex.d_m == 50.0).all()
+    assert len(ex) == 0                     # the +50 m reads are already missing: nothing to blank
+    assert masked[masked.d_m == 50.0].speed_kmh.isna().all()
+    # an unfit measurement over finite reads is blanked under every method and reported
+    intact = long_table({("AAA", 1): sp}, pd.DataFrame(dict(driver=["AAA"], lap_number=[1],
+                                                            segment=["Q1"])))
+    unfit = recs.copy()
+    unfit.loc[unfit.d_m == 100.0, "measurement_status"] = "disqualified"
+    masked, ex = mask_unfit_speeds(intact, unfit)
+    assert ex.d_m.tolist() == [100.0]
+    assert masked[masked.d_m == 100.0].speed_kmh.isna().all()
+    assert masked[masked.d_m != 100.0].speed_kmh.equals(intact[intact.d_m != 100.0].speed_kmh)
 
 
 def test_downstream_cohort_contrast_known_answer():

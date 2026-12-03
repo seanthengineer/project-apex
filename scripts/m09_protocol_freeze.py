@@ -30,6 +30,14 @@ FILES = (
 )
 
 
+# every amendment record must also cover the measurement and hypothesis implementation
+# (amendment M09-A1, A1.6); the panel record must cover the ledger copy and its runner (M09.5B)
+IMPLEMENTATION = tuple(f"src/apex/corner_analysis/{m}.py" for m in
+                       ("session", "phases", "cohort", "downstream", "pipeline", "hypotheses"))
+PANEL_RECORD = "panel.sha256"
+PANEL_FILES = ("docs/research/m09/dataset-ledger.freeze.md", "scripts/m09_panel.py")
+
+
 def digest(path: Path) -> str:
     return hashlib.sha256(path.read_bytes().replace(b"\r\n", b"\n")).hexdigest()
 
@@ -63,8 +71,22 @@ def verify(record: Path | None = None) -> list[str]:
             return ["no freeze record"]
         record = rs[-1]
     want = parse(record)
-    bad = [f"{p}: not in {record.name}" for p in FILES if p not in want]
+    need = FILES + (IMPLEMENTATION if record.name != ORIGINAL else ())
+    bad = [f"{p}: not in {record.name}" for p in need if p not in want]
     return bad + check(record)
+
+
+def verify_panel(record_dir: Path | None = None) -> list[str]:
+    """Mismatches of the panel record(s); a missing panel.sha256 or a missing required path
+    is itself a mismatch."""
+    d = record_dir or RECORD_DIR
+    main = d / PANEL_RECORD
+    if not main.exists():
+        return [f"{PANEL_RECORD}: missing"]
+    bad = [f"{p}: not in {PANEL_RECORD}" for p in PANEL_FILES if p not in parse(main)]
+    for rec in sorted(d.glob("panel*.sha256")):
+        bad += check(rec)
+    return bad
 
 
 def check(record: Path) -> list[str]:
@@ -110,15 +132,17 @@ def main(argv=None) -> int:
     a = ap.parse_args(argv)
     if a.write:
         print(f"wrote {write(*a.write, extra=tuple(a.extra))}")
-    for rec in sorted(RECORD_DIR.glob("panel*.sha256")):
-        for b in check(rec):
-            print(b)
-        print(f"{rec.name}: " + ("OK" if not check(rec) else "MISMATCH"))
+    pbad = verify_panel()
+    for b in pbad:
+        print(b)
+    print("panel record: " + ("OK" if not pbad else "MISMATCH"))
     bad = verify()
     for b in bad:
         print(b)
-    print("freeze record: " + ("OK" if not bad else "MISMATCH"))
-    return 1 if bad else 0
+    rs = records()
+    print(f"freeze record ({rs[-1].name if rs else 'none'}): " + ("OK" if not bad
+                                                                  else "MISMATCH"))
+    return 1 if bad or pbad else 0
 
 
 if __name__ == "__main__":
