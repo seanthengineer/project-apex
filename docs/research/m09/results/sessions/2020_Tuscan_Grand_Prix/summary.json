@@ -1,0 +1,170 @@
+{
+  "session": "2020_Tuscan_Grand_Prix",
+  "battles": {
+    "A": {
+      "title": "Pole position battle",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "HAM",
+          10
+        ],
+        "B": [
+          "BOT",
+          8
+        ]
+      },
+      "eligibility": {
+        "conditional": 78,
+        "supported": 76,
+        "exploratory": 24,
+        "prohibited": 2
+      },
+      "pair": {
+        "within_resolution": 51,
+        "robust": 21,
+        "": 12,
+        "alignment_sensitive": 5,
+        "unsupported": 1
+      },
+      "cohort": {
+        "battle": "A",
+        "drivers": [
+          "HAM",
+          "BOT"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "HAM": 4,
+          "BOT": 3
+        },
+        "analysed_laps": {
+          "HAM": 4,
+          "BOT": 3
+        },
+        "verdicts": {
+          "overlapping": 72,
+          "exceeds": 5,
+          "too few laps": 1
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['HAM', 'BOT']; 0 common segment(s) with >= 2 laps each"
+        ],
+        "eligibility": {
+          "prohibited": 72,
+          "conditional": 5,
+          "exploratory": 1
+        }
+      }
+    },
+    "B": {
+      "title": "Q3 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "SAI",
+          11
+        ],
+        "B": [
+          "NOR",
+          11
+        ]
+      },
+      "eligibility": {
+        "supported": 76,
+        "conditional": 76,
+        "exploratory": 25,
+        "": 2,
+        "prohibited": 1
+      },
+      "pair": {
+        "within_resolution": 54,
+        "robust": 18,
+        "": 13,
+        "alignment_sensitive": 4,
+        "unsupported": 1
+      },
+      "cohort": {
+        "battle": "B",
+        "drivers": [
+          "SAI",
+          "NOR"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "SAI": 5,
+          "NOR": 4
+        },
+        "analysed_laps": {
+          "SAI": 5,
+          "NOR": 4
+        },
+        "verdicts": {
+          "overlapping": 77,
+          "too few laps": 1
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['NOR']; 2 common segment(s) with >= 2 laps each (Q1, Q2)"
+        ],
+        "eligibility": {
+          "prohibited": 77,
+          "exploratory": 1
+        }
+      }
+    },
+    "C": {
+      "title": "Q2 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "VET",
+          5
+        ],
+        "B": [
+          "GAS",
+          5
+        ]
+      },
+      "eligibility": {
+        "conditional": 81,
+        "supported": 75,
+        "exploratory": 24
+      },
+      "pair": {
+        "within_resolution": 38,
+        "robust": 34,
+        "": 12,
+        "alignment_sensitive": 6
+      },
+      "cohort": {
+        "battle": "C",
+        "drivers": [
+          "VET",
+          "GAS"
+        ],
+        "status": "unsupported",
+        "feasibility": "C",
+        "eligible_laps": {
+          "VET": 4,
+          "GAS": 2
+        },
+        "analysed_laps": {
+          "VET": 0,
+          "GAS": 0
+        },
+        "verdicts": {},
+        "reasons": [
+          "feasibility C: fewer than 3 eligible laps for ['GAS']",
+          "no cohort contrasts: the M05 feasibility gate is not met"
+        ]
+      }
+    }
+  },
+  "slot": "P1",
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "code_commit": "ba1c42aaa6a5af568690696db846b86dc2332a2b",
+  "analysed_utc": "2026-12-03T10:07:06Z",
+  "runtime_s": 22.7
+}

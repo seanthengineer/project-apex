@@ -1,0 +1,182 @@
+{
+  "session": "2021_Saudi_Arabian_Grand_Prix",
+  "battles": {
+    "A": {
+      "title": "Pole position battle",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "HAM",
+          22
+        ],
+        "B": [
+          "BOT",
+          23
+        ]
+      },
+      "eligibility": {
+        "conditional": 93,
+        "supported": 86,
+        "exploratory": 28,
+        "": 3
+      },
+      "pair": {
+        "within_resolution": 50,
+        "robust": 31,
+        "": 16,
+        "alignment_sensitive": 6,
+        "reversed": 2
+      },
+      "cohort": {
+        "battle": "A",
+        "drivers": [
+          "HAM",
+          "BOT"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "HAM": 3,
+          "BOT": 7
+        },
+        "analysed_laps": {
+          "HAM": 3,
+          "BOT": 7
+        },
+        "verdicts": {
+          "overlapping": 86,
+          "exceeds": 3,
+          "too few laps": 2
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['HAM']; 1 common segment(s) with >= 2 laps each (Q3)"
+        ],
+        "eligibility": {
+          "prohibited": 86,
+          "conditional": 3,
+          "exploratory": 2
+        }
+      }
+    },
+    "B": {
+      "title": "Q3 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "GIO",
+          14
+        ],
+        "B": [
+          "RIC",
+          15
+        ]
+      },
+      "eligibility": {
+        "conditional": 97,
+        "supported": 79,
+        "exploratory": 30,
+        "": 2,
+        "prohibited": 2
+      },
+      "pair": {
+        "robust": 36,
+        "within_resolution": 28,
+        "alignment_sensitive": 21,
+        "": 16,
+        "unsupported": 4
+      },
+      "cohort": {
+        "battle": "B",
+        "drivers": [
+          "GIO",
+          "RIC"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "GIO": 6,
+          "RIC": 3
+        },
+        "analysed_laps": {
+          "GIO": 6,
+          "RIC": 3
+        },
+        "verdicts": {
+          "overlapping": 79,
+          "exceeds": 10,
+          "too few laps": 2
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['RIC']; 1 common segment(s) with >= 2 laps each (Q1)"
+        ],
+        "eligibility": {
+          "prohibited": 79,
+          "conditional": 10,
+          "exploratory": 2
+        }
+      }
+    },
+    "C": {
+      "title": "Q2 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "ALO",
+          9
+        ],
+        "B": [
+          "LAT",
+          8
+        ]
+      },
+      "eligibility": {
+        "conditional": 94,
+        "supported": 85,
+        "exploratory": 28,
+        "": 3
+      },
+      "pair": {
+        "within_resolution": 39,
+        "robust": 33,
+        "": 16,
+        "alignment_sensitive": 15,
+        "reversed": 2
+      },
+      "cohort": {
+        "battle": "C",
+        "drivers": [
+          "ALO",
+          "LAT"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "ALO": 4,
+          "LAT": 3
+        },
+        "analysed_laps": {
+          "ALO": 4,
+          "LAT": 3
+        },
+        "verdicts": {
+          "overlapping": 78,
+          "exceeds": 11,
+          "too few laps": 2
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['ALO', 'LAT']; 1 common segment(s) with >= 2 laps each (Q1)"
+        ],
+        "eligibility": {
+          "prohibited": 78,
+          "conditional": 11,
+          "exploratory": 2
+        }
+      }
+    }
+  },
+  "slot": "P5",
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "code_commit": "ba1c42aaa6a5af568690696db846b86dc2332a2b",
+  "analysed_utc": "2026-12-03T10:08:55Z",
+  "runtime_s": 42.7
+}

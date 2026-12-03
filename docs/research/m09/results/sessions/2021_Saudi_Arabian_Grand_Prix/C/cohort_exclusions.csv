@@ -1,0 +1,3 @@
+driver,lap_number,zone_id,descriptor,status
+ALO,4,3,full_throttle,not_assessed
+ALO,2,5,end_speed_kmh,disqualified

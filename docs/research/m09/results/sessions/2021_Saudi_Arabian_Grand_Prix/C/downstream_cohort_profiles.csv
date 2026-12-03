@@ -1,0 +1,8 @@
+zone_id,zone,classification,delta_exit_kmh,exit_verdict,delta_far_kmh,d_far_m,last_separated_d_m,unsupported_stations
+1,T1–T2,emerges,13.969055075641847,overlapping,2.0162490377454105,200.0,200.0,
+2,T4–T5,persists-intermittent,7.320662410897285,exceeds,1.9814949270673026,200.0,200.0,
+3,T9,emerges,11.254890594308591,overlapping,0.6940627273695554,400.0,50.0,
+4,T13,emerges,0.014748554547793447,overlapping,5.5,400.0,400.0,
+5,T16,emerges,7.197135011575966,overlapping,6.044898911652012,800.0,800.0,
+6,T22,unresolved,0.41527982369751726,overlapping,-1.3505231126311514,800.0,,
+7,T27,unresolved,4.740222587196797,overlapping,-0.8558988535708068,400.0,,
