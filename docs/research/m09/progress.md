@@ -82,7 +82,7 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 - **Partly fixed:** V4, V5, V7, V8, F.3, D1, M1, D2. Dispositions are in [`report.md`](report.md) section 9.1.
 
 **Cycle 2 corrections.**
-- **M09-A4:** provenance for the 367 deciding-lap quantities that are not compared (one lap lacks the value). Frozen before regeneration (`protocol-A4.sha256`). Against the A3 output, only those 367 rows changed, in provenance columns; every compared row, H1 to H3 item and verdict is identical.
+- **M09-A4:** provenance for the 367 deciding-lap quantities that are not compared (300 model-derived quantities with no evidence use and 67 event locations absent on a lap; this reason was misstated as "one lap lacks the value" until M09.7). Frozen before regeneration (`protocol-A4.sha256`). Against the A3 output, only those 367 rows changed, in provenance columns; every compared row, H1 to H3 item and verdict is identical.
 - **V4:** the zone-end test now asserts withholding; a direct test exercises the guard; the A2.2 scope is stated in the protocol and the report.
 - **V5:** `m09_evidence.py` counts cohort contrasts (1,170 corner phase contrasts: 1,128 judged, 76 separating; 248 downstream: 246 judged, 27 separating); per-use totals recomputed.
 - **V8:** manifests record the SHA-256 of the protocol and implementation files and the freeze record they match (`protocol-A4.sha256`); the commit fields are renamed to say what they are.
@@ -97,6 +97,16 @@ Commit `4d223a6`: 1,024 tests passed locally, Ruff clean, freeze verification OK
 - **Open, minor:** M1 (one H2 sentence in 6.2), D1 (the reason given for the 300 model-derived withheld rows), D2 (Figure E per-cell counts, Figure C range heading, Figure G wording), V8-doc (results README schema scope; legacy fields in `hypotheses.json`).
 - **Disposition:** no review cycle remains, so these are recorded in [`report.md`](report.md) sections 9.1 and 9.2 and not corrected without review. **F.12 is unmet**, and F.2 and F.3 are assessed unmet.
 
-**Unfinished.** The open cycle-3 findings above; V2 (frozen runner exception handling) before the runner is reused; M2 (cache-dependent regression parity in CI).
+**State at the end of M09.6.** The open cycle-3 findings above; V2 (frozen runner exception handling) before the runner is reused; M2 (cache-dependent regression parity in CI). Next action then: owner decision on the open findings and on merging.
 
-**Next exact action.** Owner decision on the open findings and on merging. The branch is not merged.
+## M09.7: final corrections and exceptional closure audit (3 December 2026)
+
+The owner authorised one more correction pass, one exceptional independent audit beyond the three planned cycles, and the merge into `main` if every closure condition holds. No new hypothesis, method, session or experiment was introduced, and no frozen file changed.
+
+**Corrections** (dispositions in [`report.md`](report.md) section 9.1):
+- **F.2:** Figure D draws separated downstream stations as neutral markers and states no direction. Figures C and E state a direction only for rows whose recorded eligibility is at least conditional.
+- **F.3:** the scanner moved to `scripts/m09_wording.py`, with excuses bound to the assertion they qualify. Every demonstrated bypass (19 sentences) is planted as a failure, alongside 29 further variants. The scan now covers every text file of the chapter, the inventory is derived from the hypothesis record and session summaries, and figure text (with tick labels) is captured after drawing. Report section 9.3 records the manual reading.
+- **M1, D1, D2, V8-doc:** report sections 3.2, 3.3, 4, 5.2, 6.2 and 9, both READMEs, and Figures C, E and G.
+- **Figures:** C, D, E and G regenerated; A, B and F byte-identical.
+
+**Unfinished, disclosed, outside M09.7:** V2 before the runner is reused; M2 (cache-dependent regression parity skips in CI); V6 (the M08A consensus grid needs an M08A amendment); R0 and the unexplained timing error term.

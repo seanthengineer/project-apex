@@ -31,7 +31,7 @@
   Report section 6 gives the details.
 - **Governance.** 638 traceable claims, none above *conditional*.
   - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
-  - An independent technical review, whose findings and dispositions are in report section 9.1.
+  - Independent technical review in three cycles plus an exceptional closure audit; findings and dispositions are in report section 9.1.
 
 ## The figures
 
@@ -63,9 +63,9 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 - **What it shows.**
   - *Lower panel:* every event (lift, brake on, deceleration onset, minimum-speed location, pickup, full throttle) drawn as its sampling bracket under each method. The event happened somewhere inside the bar.
   - *Right:* every comparison of the zone.
-- **Robust comparisons.** A direction is stated only where all four methods agree. Three of 13 qualify, all conditional:
+- **Robust comparisons.** A direction is stated only where all four methods agree and the evidence gate makes the comparison at least conditional. Three of 13 qualify, all conditional:
 
-  | Quantity | A minus B | Range over the methods |
+  | Quantity | A minus B | Envelope over every method's sampling bracket |
   |---|---|---|
   | minimum sampled speed | +7.0 km/h (difference of the sampled minima) | [+7.0, +7.6] |
   | full-throttle point | +26.5 m | [+12.4, +39.0] |
@@ -76,19 +76,20 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 
 ### D. From corner exit onto the following straight
 
-[![Four panels for Mugello zones Z3 to Z6: speed from the reference exit to up to 400 m downstream for every eligible lap of HAM and BOT, deciding laps thick, with markers showing where the cohort contrast separates](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)
+[![Four panels for Mugello zones Z3 to Z6: speed from the reference exit to up to 400 m downstream for every eligible lap of HAM and BOT, deciding laps thick, with neutral markers showing the stations where the two drivers' laps separate, without stating which driver is higher](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)
 
 - **What it shows.**
-  - Speed at the reference exit and at +50 to +400 m, for every eligible lap of both drivers (HAM 4, BOT 3) and the deciding laps.
-  - Markers show where all the laps of one driver lie beyond all the laps of the other under every method.
+  - Speed at the reference exit and at +50 to +400 m, for every eligible lap of both drivers in this one session (HAM 4, BOT 3) and the deciding laps.
+  - A filled marker shows a station where all the laps of one driver lie beyond all the laps of the other under every method: the Z4 exit, Z4 +50 m and the Z5 exit.
+  - **The markers state no direction.** These downstream cohort contrasts have no eligibility determination (they are H3 inputs and descriptive profiles), so the figure does not say which driver is higher. The lap traces are the measurements themselves.
   - Each straight is classified by the M05 profile rule (unresolved, fades).
-- **Uncertainty.** Lines only join discrete station reads. A higher downstream speed is an observation, not evidence that the corner exit produced it.
+- **Uncertainty.** One session: laps share runs, tyre sets and session time, so a separation is a descriptive repeat, not a p-value. Lines only join discrete station reads. A higher downstream speed is an observation, not evidence that the corner exit produced it.
 
 ### E. Repeated laps: which differences hold across the drivers' eligible laps
 
 [![Grid of 13 corner measures by six zones at Mugello; five cells are coloured where every lap of one driver lies beyond every lap of the other under all four methods, the rest grey or not judged](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)
 
-- **What it shows.** Every eligible lap of HAM (4) and BOT (3) compared with the M05 rule. Five contrasts separate:
+- **What it shows.** The eligible laps of HAM (4) and BOT (3) compared with the M05 rule, using every lap that has a usable value. A cell that uses fewer laps shows the count, A v B: for example the Z6 entry gear uses HAM 4 v BOT 2, because one of BOT's laps has no usable gear read there. Five contrasts separate, each conditional, and only these take a driver's colour:
   - the Z1 minimum speed;
   - the exit speeds at Z2, Z4 and Z5;
   - the Z6 entry gear.
@@ -113,7 +114,7 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 [![Bars for all 18 battles showing deciding-lap comparisons by alignment outcome and the cohort outcome, beside the three hypotheses with their 95 % cluster-bootstrap intervals](figures/m09_G_cross_circuit.png)](figures/m09_G_cross_circuit.png)
 
 - **What it shows.**
-  - *Left:* every battle with its M07 status (all `limited`), its compared deciding-lap quantities by alignment outcome (the 367 quantities not compared because one lap lacks the value are omitted), and its cohort outcome. The alignment outcomes are robust, alignment-sensitive, within resolution, reversed and unsupported. An alignment outcome is not an eligibility.
+  - *Left:* every battle with its M07 status (all `limited`), its compared deciding-lap quantities by alignment outcome, and its cohort outcome. The 367 quantities that are not compared are omitted: 300 model-derived quantities with no evidence use, and 67 event locations where the event is absent on at least one lap. The alignment outcomes are robust, alignment-sensitive, within resolution, reversed and unsupported. An alignment outcome is not an eligibility.
   - *Right:* H1 and H2 with their 95 % cluster-bootstrap intervals, both above zero. H3 has no interval because it could not be evaluated.
 - **Uncertainty.** H1 clusters are 11 battles and H2 and H3 clusters are 6 sessions, so the intervals are wide relative to a single-session result. Both PASS verdicts should be read with the descriptive strata in report section 6.
 
