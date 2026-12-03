@@ -2,6 +2,8 @@
 
 **Version 2.0, 3 December 2026 (M09 finalization).** Decided by the project owner. Version 1 is the set of presentation rules listed in section 6, which this version supersedes for publication and release. The [archive](../docs/research/archive/README.md) keeps every earlier version readable.
 
+*Correction, 3 December 2026 (release review B1):* a deciding-lap comparison with no paired value under any registration method is Unavailable, not Exploratory (section 3). The section 3 mapping originally counted such comparisons as Exploratory.
+
 This policy governs how APEX research text, figures and tables present results. It does not change any measurement, eligibility rule, frozen protocol or registered claim: the evidence gate and the M08A [evidence governance](evidence-governance.md) still produce the records, and this policy decides how those records are shown.
 
 ## 1. Priorities
@@ -45,9 +47,10 @@ An invalid or failed calculation is never relabelled as Exploratory: it is Unava
 | Record | Level | What is shown |
 |---|---|---|
 | A lap's measurement is disqualified (it failed a required check) | Unavailable | no value |
+| Deciding-lap comparison with no paired A−B value under any registration method | Unavailable | no value |
 | Deciding-lap comparison, robust under all four registration methods, eligibility at least conditional | Measured | A−B (method D) and its envelope |
 | Deciding-lap comparison within resolution under every method | Measured (no resolved difference) | no direction; a range only when it includes zero |
-| Deciding-lap comparison that is alignment-sensitive, lacks a method value, reverses between methods, or is exploratory at the gate | Exploratory | the envelope, labelled with its sensitivity |
+| Deciding-lap comparison with at least one paired value that is alignment-sensitive, lacks a value under some method, reverses between methods, or is exploratory at the gate | Exploratory | the envelope, labelled with its sensitivity |
 | Cohort contrast separating under all four methods (M05 rule), eligibility at least conditional | Supported (within one session) | median A−B, higher driver |
 | Downstream station contrast separating under all four methods (no gate determination) | Exploratory (within one session) | higher driver, labelled |
 | Hypothesis PASS under its pre-registered rule | Supported (association on the development panel) | estimate and interval |

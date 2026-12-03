@@ -146,6 +146,20 @@ def test_deciding_lap_levels_follow_the_publication_policy():
         assert lvl(comp, "exploratory", "not_assessed") == "Exploratory"
     for comp in ("robust", "alignment_sensitive", "unsupported", "within_resolution"):
         assert lvl(comp, "prohibited", "disqualified") == "Unavailable"
+    # release review B1: a comparison with no paired value under any method is not a
+    # meaningful comparison, so it is Unavailable, never Exploratory
+    assert lvl("unsupported", "exploratory", "not_assessed", has_value=False) == "Unavailable"
+
+
+def test_a_comparison_without_any_paired_value_is_withheld():
+    nan = float("nan")
+    row = _row("unsupported", "exploratory", "not_assessed", lo=nan, hi=nan, delta=nan)
+    level, text = mf.deciding_lap_entry(row)
+    assert level == "Unavailable" and "no paired value" in text
+    assert not any(ch.isdigit() for ch in text)
+    # one method value is enough for an Exploratory comparison
+    row["delta_C"] = -1.5
+    assert mf.deciding_lap_entry(row)[0] == "Exploratory"
 
 
 def test_figure_c_entries_never_sign_a_difference_they_do_not_resolve():

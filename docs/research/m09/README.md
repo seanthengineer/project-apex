@@ -32,7 +32,7 @@
 - **Governance.** 638 traceable claims, none above *conditional*.
   - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
   - Independent technical review in three cycles plus an exceptional closure audit, none of which confirmed closure under the original criteria. Their findings and dispositions are kept in report section 9.1.
-  - M09 was then released under the revised publication policy v2.0 and one bounded release review (report section 9.4).
+  - The single bounded release review under the revised publication policy v2.0 returned "REVISED M09 RELEASE: BLOCKED" on two corrections, since applied but not re-reviewed. M09 is a release candidate, not merged (report section 9.4).
 
 ## The figures
 
@@ -74,7 +74,7 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 
 - **What is not resolved.**
   - Nine comparisons are Measured with no resolved difference. These include the braking, lift and deceleration onsets, whose brackets overlap, so no braking-point difference is stated.
-  - The zone-end speed is Exploratory: BOT is higher under some methods only (−2.9 to −1.3 km/h).
+  - The zone-end speed is Exploratory: all four methods put BOT higher (−2.9 to −1.3 km/h), but the difference exceeds the 2 km/h resolution under method B only.
 - **Uncertainty.** The envelope spans every method's sampling bracket, so it combines sampling and registration sensitivity; it is not a statistical interval. Bars that differ between methods show registration uncertainty, not a different driving event. One lap pair is not repeatable behaviour.
 
 ### D. From corner exit onto the following straight

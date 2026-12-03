@@ -315,6 +315,31 @@ def test_figure_c_states_a_level_for_every_comparison_and_signs_only_resolved_on
             assert not re.search(r"\d", value.split(": ", 1)[1]), s
 
 
+def test_the_published_panel_level_split_follows_the_level_rule():
+    """Report section 9.4 and the policy state the panel split by evidence level. It is
+    recomputed here from every phase_pair record with the figure code's own level rule
+    (release review B1: 29 comparisons with no paired value are Unavailable)."""
+    import pandas as pd
+    from collections import Counter
+    from m09_figures import deciding_lap_level, has_paired_value
+    pair = pd.concat([pd.read_csv(f) for f in sorted((RES / "sessions").glob("*/*/phase_pair.csv"))])
+    pair = pair.rename(columns=lambda c: c.replace("-", "_"))
+    split = Counter()
+    for r in pair.itertuples():
+        if r.observation != "measured":
+            split["not compared"] += 1
+            continue
+        level = deciding_lap_level(r.comparison, r.eligibility, r.measurement_status,
+                                   has_value=has_paired_value(r))
+        if level == "Measured":
+            level += " (within resolution)" if r.comparison == "within_resolution" else ""
+        split[level] += 1
+    assert split == {"Measured": 558, "Measured (within resolution)": 943, "Exploratory": 324,
+                     "Unavailable": 58, "not compared": 367}
+    report = (M09 / "report.md").read_text(encoding="utf-8")
+    assert "558 / 943 / 324 / 58 / 367" in report
+
+
 def test_figure_d_labels_downstream_separations_exploratory_and_one_session():
     d = " ".join(" ".join(s.split()) for s in _figure_lines("_D_exit_to_straight"))
     assert "Exploratory" in d and "one session" in d

@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Under the original criteria, independent closure was **not confirmed** (three review cycles and one exceptional closure audit); that record is preserved. M09 was then released under publication policy v2.0 (section 9.4).
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Under the original criteria, independent closure was **not confirmed** (three review cycles and one exceptional closure audit); that record is preserved. The single bounded release review under publication policy v2.0 returned "REVISED M09 RELEASE: BLOCKED" on two corrections, which were then applied but not re-reviewed. M09 is a release candidate, not merged (section 9.4).
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -149,7 +149,7 @@ Every measurement, comparison and cohort contrast row is counted, including thos
 | cohort contrast | downstream stations | 248 | 0 | 0 | 0 | 0 | 248 |
 
 - **Cohort contrasts, corner phases:** 1,128 judged, of which 76 separate under all four methods; 42 not judged (too few laps).
-- **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable. For the same reason no figure or text names the higher driver for any of them (5.2).
+- **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable. Under publication policy v2.0 the higher driver of a separated downstream station is named only as an Exploratory, one-session observation (Figure D and 5.2).
 - **Not applicable comparisons:** the 367 deciding-lap quantities that are not compared, for two different reasons:
   - 300 are model-derived quantities (peak deceleration and exit acceleration, D.6, 150 each). These quantities have no evidence use, so they never enter the comparison gate. In most of them both laps have a value; 12 of the 150 peak-deceleration comparisons lack one on a lap.
   - 67 are event locations where the event is absent on at least one of the two laps.
@@ -586,8 +586,8 @@ Figures C and D were regenerated. Figures A, B, E, F and G are byte-identical to
 |---|---|---|
 | Measured, direction | 558 | robust, conditional |
 | Measured, no resolved difference | 943 | within resolution |
-| Exploratory | 353 | 253 alignment-sensitive, 71 a method unsupported, 28 reversed, 1 robust but exploratory at the gate |
-| Unavailable | 29 | measurement disqualified |
+| Exploratory | 324 | 253 alignment-sensitive, 42 a method unsupported, 28 reversed, 1 robust but exploratory at the gate |
+| Unavailable | 58 | 29 measurement disqualified, 29 with no paired value under any method |
 | Not compared | 367 | 300 model-derived quantities, 67 events absent on a lap |
 
 **Criteria under v2.0** (policy section 6):
@@ -606,7 +606,7 @@ Figures C and D were regenerated. Figures A, B, E, F and G are byte-identical to
   - Figures C and D as rendered.
 - **Checks.**
   - Every stated direction matches its level.
-  - Every number in the new text matches the result tables: the 558 / 943 / 353 / 29 / 367 split, the Mugello separations and their directions in both Figure D and Figure E, and the 12 peak-deceleration rows.
+  - Every number in the new text matches the result tables: the split (558 / 943 / 353 / 29 / 367 as first published; 558 / 943 / 324 / 58 / 367 after the release review correction B1), the Mugello separations and their directions in both Figure D and Figure E, and the 12 peak-deceleration rows.
   - No precise corner-time or corner-decides-the-result statement appears, and every interpretation is kept apart from the measured results.
 - **Scanner over the new documents.** These documents are outside the chapter inventory, so I also ran the scanner over them as an aid. It flags 8 clauses, and each was read in context:
 - negations, two of them the known subject-negation case;
@@ -616,7 +616,27 @@ Figures C and D were regenerated. Figures A, B, E, F and G are byte-identical to
 - the R0 record's note that an accuracy problem at COTA 2018 remains unexplained.
 - **Result.** No unsupported statement was found.
 
-**Release record.** The release checks and the release review verdict are recorded in `progress.md` (M09 finalization).
+**Release review (3 December 2026).** One bounded, read-only independent review (OpenAI Codex) of commit `8677b33` against the policy's release checklist (section 7). **Verdict: "REVISED M09 RELEASE: BLOCKED".** It found two release blockers and four advisories:
+
+| ID | Class | Finding | Disposition (applied after the review, not re-reviewed) |
+|---|---|---|---|
+| B1 | blocker (§7.6) | 29 of the 71 "a method unsupported" comparisons have no paired value under any method, yet the mapping counted them as Exploratory | Applied: the level rule and policy section 3 make a comparison with no paired value Unavailable. The split becomes 558 / 943 / 324 / 58 / 367, recomputed by a regression test from every `phase_pair.csv`. No Figure C row is affected. |
+| B2 | blocker (§7.1) | the uncertainty specification and the R0 record labelled M06's 61.5 ms (K0) and 91.1 ms (D) as errors at a withheld line; they are circuit-weighted RMS errors of the withheld S1→S2 duration | Applied: both documents now name the quantity scored, separately from the Suzuka and Baku line-crossing SDs |
+| A1 | advisory | the R0 record and the public chapter overstated what lies outside R0's reach | Applied: comparisons depend on R0 indirectly, through lap eligibility and the reference, already covered by the conditional ceiling (protocol, R0 section) |
+| A2 | advisory | Figure C's caption compresses three range constructions; the gear specification groups two different gear reads | Not applied; recorded as a known caption and specification limitation |
+| A3 | advisory | the zone-end difference resolves under method B only; section 3.3 still said no figure names a higher downstream driver | Applied: gallery wording and section 3.3 corrected |
+| A4 | advisory | several pages said M09 was released before a verdict existed | Applied: status wording now states the blocked verdict and release-candidate status |
+
+The reviewer confirmed:
+- every Figure C row against the source;
+- Figure D's markers and its agreement with Figure E;
+- the 559 robust count, the D1 count of 12, the hypothesis figures and the historical timing magnitudes;
+- the freeze verification;
+- that no frozen file, result table, claim or `src/` file changed and the history is preserved.
+
+Its check of the published conclusions against the limits in policy section 2 raised no finding.
+
+**Release decision.** The assignment authorised one review and no further cycle. Under its rule ("If a genuine release blocker remains, do not merge"), M09 was **not merged**. The corrections above are on the branch, not independently re-reviewed. Whether to merge them as they stand, or after a confirmation review, is the owner's decision. The release checks are recorded in `progress.md` (M09 finalization).
 
 ## 10. Conclusions and future questions
 
