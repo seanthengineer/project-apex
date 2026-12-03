@@ -26,7 +26,14 @@ import numpy as np
 import pandas as pd
 
 from apex.comparison.analysis import GAPS, MIN_PHASE_LAPS, SPEED_RESOLUTION_KMH, speed_on, state_on
-from apex.corner_analysis.contracts import Measurement, MeasurementKey, MethodReading
+from apex.corner_analysis.contracts import (
+    ANALYSIS_VERSION,
+    PROTOCOL_VERSION,
+    USE_CLASS,
+    Measurement,
+    MeasurementKey,
+    MethodReading,
+)
 from apex.corner_analysis.evidence_gate import (
     qualify_comparison,
     qualify_measurement,
@@ -37,7 +44,7 @@ from apex.corners.gaps import GapPolicy, removed_between
 from apex.corners.registration import METHODS, PRIMARY_METHOD
 from apex.corners.telemetry import G0
 from apex.evidence.measurement import FLAG_PREFIX
-from apex.evidence.model import Check
+from apex.evidence.model import Check, ClaimClass
 
 NO_CADENCE = GapPolicy(max_dt_s=np.inf)        # M05 station reads (regression only)
 OBSERVED = ("observed", "widened")              # event supports that locate an event
@@ -383,7 +390,7 @@ def build_measurements(table: pd.DataFrame, zones, key: tuple, session: str, *,
 
 
 def _row(q: Quantity, zone, key, obs, meas, rec: dict | None, table_rows: dict) -> dict:
-    base = dict(session=rec["session"] if rec else "", driver=key[0], lap=int(key[1]),
+    base: dict = dict(session=rec["session"] if rec else "", driver=key[0], lap=int(key[1]),
                 zone_id=zone.zone_id, zone=zone.name, phase=q.phase, quantity=q.name,
                 label=q.label, observation=obs)
     if rec is None:
@@ -393,6 +400,16 @@ def _row(q: Quantity, zone, key, obs, meas, rec: dict | None, table_rows: dict) 
             "exploratory" if obs == "derived" else ""), measurement_status="not_applicable",
             notes=("protocol D.6: derived quantity, no evidence use" if obs == "derived"
                    else "event absent under every method"))
+        # G.1 provenance of rows that never reach the gate (amendment M09-A3): a model-derived
+        # quantity or an absent event is a derived descriptor; no check is run on either
+        base.update(other="", claim_class=USE_CLASS.get(q.use, ClaimClass.DERIVED_DESCRIPTOR)
+                    .value, basis=(f"{q.unit}, model-derived from sampled data (protocol D.6),"
+                                   f" method {PRIMARY_METHOD}" if obs == "derived" else
+                                   "no event under any registration method"),
+                    support_low=None, support_high=None, support_method="",
+                    spatial_step_m=None, alignment="", comparison="", checks="",
+                    binding="", material="", protocol_version=PROTOCOL_VERSION,
+                    analysis_version=ANALYSIS_VERSION)
         for m in METHODS:
             base[f"value_{m}"] = _f(table_rows[m].get(q.name)) if obs == "derived" else None
         return base

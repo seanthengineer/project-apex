@@ -19,6 +19,7 @@ from apex.corner_analysis.downstream import (
     lap_speeds,
     long_table,
     mask_unfit_speeds,
+    pair_speeds,
     qualify_lap_speeds,
     stations_for,
 )
@@ -239,6 +240,65 @@ def test_absent_event_is_recorded_not_invented():
     r = row(phases(flat, target=tli()), "brake_on")
     assert r.observation == "absent" and pd.isna(r.value)
     assert r.measurement_status == "not_applicable"
+
+
+G1_FIELDS = ("session", "driver", "lap", "quantity", "other", "use", "claim_class", "unit",
+             "basis", "value", "support_low", "support_high", "support_method",
+             "spatial_step_m", "alignment", "comparison", "checks", "measurement_status",
+             "eligibility", "binding", "material", "notes", "protocol_version",
+             "analysis_version")
+
+
+def _filled(x) -> bool:
+    return isinstance(x, str) and x != "" or isinstance(x, (int, float)) and np.isfinite(x)
+
+
+def test_every_phase_row_carries_g1_provenance():
+    """Protocol F.1 / G.1 (amendment M09-A3): derived and absent rows included."""
+    tel, _ = make_lap()
+    flat = LapTelemetry(tel.raw, tel.throttle_pct, np.zeros(len(tel.car_t), bool), tel.gear,
+                        tel.rpm, meta=tel.meta)
+    for lp in (phases(tel, target=tli()), phases(flat, target=tli())):
+        r = lp.records
+        assert set(G1_FIELDS) <= set(r.columns)
+        for c in ("session", "quantity", "unit", "claim_class", "basis", "measurement_status",
+                  "protocol_version", "analysis_version"):
+            assert all(_filled(x) for x in r[c]), c
+        assert all(_filled(x) for x in r[r.observation.isin(("derived", "absent"))].notes)
+        measured = r[r.observation == "measured"]
+        assert all(_filled(x) for x in measured.checks)
+        assert all(_filled(x) for x in measured.eligibility)
+        stepped = measured[measured.quantity != "entry_speed_max_kmh"]   # window maximum
+        assert stepped.spatial_step_m.notna().all()
+    absent = row(phases(flat, target=tli()), "brake_on")
+    assert absent.claim_class == "derived_descriptor"
+    assert row(phases(tel, target=tli()), "peak_decel_g").claim_class == "derived_descriptor"
+
+
+def test_downstream_rows_carry_spatial_step_and_pair_provenance():
+    """Protocol F.1 / G.1 (amendment M09-A3): downstream station reads and comparisons."""
+    a, _ = make_lap()
+    b, _ = make_lap(T_B + 0.5, driver="BBB", lap=2)
+    spa, spb = lap_speeds(a, stations(a), [ZONE]), lap_speeds(b, stations(b), [ZONE])
+    d0 = spa[(spa.method == "D") & (spa.d_m == 0.0)].iloc[0]
+    assert d0.step_m == pytest.approx(160.0 / 3.6 * DT, rel=0.1)     # v * dt at the exit
+    ra, ma = qualify_lap_speeds(spa, ("AAA", 1), SESSION, ref_check=REF)
+    rb, mb = qualify_lap_speeds(spb, ("BBB", 2), SESSION, ref_check=REF)
+    assert set(G1_FIELDS) - {"zone"} <= set(ra.columns)
+    assert ra.spatial_step_m.notna().all()
+    assert ra.set_index("d_m").loc[0.0, "spatial_step_m"] == pytest.approx(d0.step_m)
+    pr = pair_speeds(ma, mb, ("AAA", 1), ("BBB", 2), target_a=tli(), target_b=tli(),
+                     recs_a=ra, recs_b=rb)
+    for c in ("session", "use", "claim_class", "basis", "checks", "protocol_version",
+              "analysis_version", "spatial_step_m"):
+        assert c in pr.columns and all(_filled(x) for x in pr[c]), c
+    sa, sb = ra.set_index("d_m").spatial_step_m, rb.set_index("d_m").spatial_step_m
+    assert pr.set_index("d_m").spatial_step_m.to_dict() == {
+        d: max(sa[d], sb[d]) for d in pr.d_m}
+    # without lap records the comparison is unchanged apart from the step (backward compatible)
+    plain = pair_speeds(ma, mb, ("AAA", 1), ("BBB", 2), target_a=tli(), target_b=tli())
+    pd.testing.assert_frame_equal(plain.drop(columns="spatial_step_m"),
+                                  pr.drop(columns="spatial_step_m"))
 
 
 def test_pair_comparison_known_direction_and_determinism():

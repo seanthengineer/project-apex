@@ -54,3 +54,27 @@ Working record of the M09 stages, for resuming work safely. The frozen protocol 
 **Blockers.** None. The F1 TV token is valid until 5 December 2026.
 
 **Next exact action.** Owner review of this branch; then the M09.6 assignment.
+
+## M09.6 (3 December 2026): independent review and publication
+
+**Independent review, cycle 1** (Codex, read-only): "CLOSURE: NOT CONFIRMED".
+- **Confirmed:** the freeze chronology, the P6 fallback, the showcase selection, the target-lap passes, the F.6 reproduction and every H1 to H3 count.
+- **Findings:** V1 to V10, M1, M2, D1 and D2. Dispositions are in [`report.md`](report.md) section 9.1.
+
+**Corrections.**
+- **M09-A2** (`111f8a5`): minimum-search domain, derived readers, row provenance, freeze verification, evidence counts.
+  - Effect: 260 minimum speeds and 260 gears moved from supported to conditional.
+  - No H1 to H3 item or verdict changed.
+- **M09-A3:** G.1 provenance completed on downstream reads, downstream comparisons and rows outside the gate.
+  - Frozen before regeneration.
+  - Against the A2 output, 146 result files differ in provenance columns only: 0 value changes, 638 of 638 claims identical, identical evidence counts and verdicts.
+- **New scripts:** `m09_manifest.py` (G.2 session manifests) and `m09_target_grid_audit.py` (V6 audit: no flag changes under nine fixed grid origins; lowest support 0.985).
+- **New test:** `test_m09_publication.py`, covering the F.3 scan of claims, tables, figure text and publication text, plus the G.1 and G.2 record checks.
+- **Figures:** all seven regenerated (V9, D2).
+
+**Publication.**
+- [`report.md`](report.md): ten sections, the review dispositions and the limitations.
+- [`README.md`](README.md): a gallery of the seven figures.
+- [`results/README.md`](results/README.md): counts corrected to 1 / 10 / 7.
+
+**Cycle 2:** pending at the time of this record; outcome appended below.

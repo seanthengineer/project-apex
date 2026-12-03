@@ -29,8 +29,8 @@ import pandas as pd
 from apex.comparison.analysis import GAPS, MIN_PHASE_LAPS, SPEED_RESOLUTION_KMH, speed_on
 from apex.corner_analysis.contracts import Measurement, MeasurementKey, MethodReading
 from apex.corner_analysis.evidence_gate import qualify_comparison, qualify_measurement, record
-from apex.corner_analysis.phases import NO_CADENCE
-from apex.corners.registration import METHODS
+from apex.corner_analysis.phases import NO_CADENCE, _step_at
+from apex.corners.registration import METHODS, PRIMARY_METHOD
 from apex.evidence.model import Check
 from apex.repeatability.downstream import (
     OFFSETS_M,
@@ -64,7 +64,9 @@ def lap_speeds(tel, stations: dict, zones, *, reader: str = "m07",
             for (d, s), x, lab in zip(st, v, sup):
                 rows.append(dict(method=m, zone_id=z.zone_id, zone=z.name, d_m=float(d),
                                  station_m=float(s), straight_m=float(z.end_m - z.exit_ref_m),
-                                 speed_kmh=float(x), support=str(lab)))
+                                 speed_kmh=float(x), support=str(lab),
+                                 # G.1 spatial step v*dt (amendment M09-A3): provenance only
+                                 step_m=_step_at(stations[m], float(s))))
     return pd.DataFrame(rows)
 
 
@@ -116,7 +118,7 @@ def qualify_lap_speeds(t: pd.DataFrame, key, session: str, *, ref_check=None,
                        target=None) -> tuple[pd.DataFrame, dict]:
     """(records, {(zone_id, d): (Measurement, checks)}) for one lap's downstream speeds."""
     rows, ms = [], {}
-    for (zid, d), _ in t.groupby(["zone_id", "d_m"], sort=True):
+    for (zid, d), grp in t.groupby(["zone_id", "d_m"], sort=True):
         meas, cont = _measurement(t, key, session, int(zid), float(d))
         checks = (cont, _ref_check(ref_check, int(zid)))
         ms[(int(zid), float(d))] = (meas, checks)
@@ -125,15 +127,29 @@ def qualify_lap_speeds(t: pd.DataFrame, key, session: str, *, ref_check=None,
                    quantity="speed_at_station")
         row |= {k: v for k, v in rec.items() if k not in ("driver", "lap", "zone",
                                                            "quantity")}
+        if row.get("spatial_step_m") is None and "step_m" in grp:   # G.1 (M09-A3)
+            stp = grp.loc[grp.method == PRIMARY_METHOD, "step_m"]
+            row["spatial_step_m"] = float(stp.iloc[0]) if len(stp) else None
         for r in meas.readings:
             row[f"value_{r.method}"] = r.value
         rows.append(row)
     return pd.DataFrame(rows), ms
 
 
-def pair_speeds(ma: dict, mb: dict, key_a, key_b, *, target_a=None,
-                target_b=None) -> pd.DataFrame:
-    """Deciding laps: A - B at every downstream station (protocol D.2)."""
+def _steps(recs: pd.DataFrame | None) -> dict:
+    if recs is None or not len(recs) or "spatial_step_m" not in recs:
+        return {}
+    return {(int(z), float(d)): s for z, d, s in zip(recs.zone_id, recs.d_m,
+                                                     recs.spatial_step_m)}
+
+
+def pair_speeds(ma: dict, mb: dict, key_a, key_b, *, target_a=None, target_b=None,
+                recs_a: pd.DataFrame | None = None,
+                recs_b: pd.DataFrame | None = None) -> pd.DataFrame:
+    """Deciding laps: A - B at every downstream station (protocol D.2). recs_a / recs_b (the
+    laps' qualify_lap_speeds records) supply the spatial step; the comparison row carries the
+    G.1 provenance fields of its record (amendment M09-A3). Verdicts do not depend on them."""
+    sa, sb = _steps(recs_a), _steps(recs_b)
     rows = []
     for k in sorted(set(ma) & set(mb)):
         (a, ca), (b, cb) = ma[k], mb[k]
@@ -142,13 +158,18 @@ def pair_speeds(ma: dict, mb: dict, key_a, key_b, *, target_a=None,
                         b.resolution)
         q = qualify_comparison(a, b, ca, cb, target_a=target_a, target_b=target_b)
         r = record(q)
+        prov = {f: r[f] for f in ("session", "other", "use", "claim_class", "unit", "basis",
+                                  "support_method", "alignment", "checks", "binding", "notes",
+                                  "protocol_version", "analysis_version")}
+        steps = [s for s in (sa.get(k), sb.get(k)) if s is not None and np.isfinite(s)]
+        prov["spatial_step_m"] = max(steps) if steps else None
         rows.append(dict(zone_id=k[0], d_m=k[1], driver_a=key_a[0], lap_a=int(key_a[1]),
                          driver_b=key_b[0], lap_b=int(key_b[1]),
                          comparison=q.comparison.outcome, direction=q.comparison.direction,
                          delta_kmh=r["value"], delta_low=r["support_low"],
                          delta_high=r["support_high"], eligibility=r["eligibility"],
                          measurement_status=r["measurement_status"], material=r["material"])
-                    | {f"delta_{x.method}": x.low for x in q.comparison.per_method})
+                    | prov | {f"delta_{x.method}": x.low for x in q.comparison.per_method})
     return pd.DataFrame(rows)
 
 

@@ -1,0 +1,2323 @@
+{
+ "session": "2026_Spanish_Grand_Prix",
+ "slot": "P3",
+ "protocol": "M09 protocol v1.0 + M09-A1 + M09-A2",
+ "fastf1_version": "3.9.2",
+ "cache": {
+  "location": "data/cache (FastF1 cache, git-ignored; not committed)",
+  "acquired_utc": "2026-12-03T09:53:32Z",
+  "outcome": "acquired",
+  "firewall_role": "development",
+  "laps": "312.0",
+  "timed_laps": "219.0"
+ },
+ "event": {
+  "year": 2026,
+  "round": 14,
+  "event": "Spanish Grand Prix",
+  "location": "Madrid",
+  "country": "Spain",
+  "session": "Qualifying",
+  "session_date": "2026-09-12 14:00:00",
+  "entrants": 22,
+  "format": "knockout, 22 entrants",
+  "classification_source": "FastF1 results (not verified: no FIA document available)",
+  "fia_status": "unavailable",
+  "circuit": {
+   "year": 2026,
+   "circuit_key": 153,
+   "circuit_short_name": "Madring",
+   "location": "Madrid"
+  }
+ },
+ "clock": {
+  "started": 3,
+  "finished": 3,
+  "green_light": 3,
+  "chequered": 3,
+  "race_control_messages": 135,
+  "n_pairs": 6,
+  "spread_s": 0.023,
+  "origin_utc": "2026-09-12T13:46:02.487000+00:00"
+ },
+ "registration_methods": [
+  "B",
+  "C",
+  "D",
+  "E-path"
+ ],
+ "primary_method": "D",
+ "analysis_code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
+ "manifest_code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
+ "freeze_records": {
+  "protocol.sha256": {
+   "record_sha256": "83c7de9945e4a32cb4ff841e33ee4a32c9a359d3a407d6d6bc8736eaf03ec0d9",
+   "files": {
+    "docs/research/m09/protocol.md": "bcbbbc4c317e67f10a28e14ddc374b1e97b5c285aab5f7bf744b506a3a611b92",
+    "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+    "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+    "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+    "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+    "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17"
+   }
+  },
+  "protocol-A1.sha256": {
+   "record_sha256": "0cedaab73ebb387421d29311c9343bee7370eb3c1c3da251d8f1ac4cda0d4258",
+   "files": {
+    "docs/research/m09/protocol.md": "c431929013f7f049243dc09f003e8a63e8246c66a661fe96ea338c9fcf7039ba",
+    "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+    "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+    "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+    "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+    "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
+    "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
+    "src/apex/corner_analysis/phases.py": "9baf36e52e8d9801618c7e9495e60edd1184b9e9a8a039bd8df8ba5dfd5b5e72",
+    "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
+    "src/apex/corner_analysis/downstream.py": "e5b4985ccbf8d5cdc03dcdf039fa7898a1daaf41805bccd8aa46dbbc0ab48b24",
+    "src/apex/corner_analysis/pipeline.py": "f61365d324170ed3699de2edb4cbb15ec9da97b52c81cdc02adf5b1d2b2ce7e1",
+    "src/apex/corner_analysis/hypotheses.py": "c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b"
+   }
+  },
+  "protocol-A2.sha256": {
+   "record_sha256": "931f077ba647bfd1cf3c9a86ee4603728cf2bce09f383de5303bfdb9ea377a90",
+   "files": {
+    "docs/research/m09/protocol.md": "3c939325e076e91bbce2fa2d98b8376a1f8636a7309c3e4a2e5aac8aab2bee93",
+    "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+    "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+    "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+    "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+    "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
+    "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
+    "src/apex/corner_analysis/phases.py": "47ac4118b2543c06edab322220e1f13591c7fdbf395eaab1504ccb4107b874db",
+    "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
+    "src/apex/corner_analysis/downstream.py": "e5b4985ccbf8d5cdc03dcdf039fa7898a1daaf41805bccd8aa46dbbc0ab48b24",
+    "src/apex/corner_analysis/pipeline.py": "f61365d324170ed3699de2edb4cbb15ec9da97b52c81cdc02adf5b1d2b2ce7e1",
+    "src/apex/corner_analysis/hypotheses.py": "c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b"
+   }
+  },
+  "protocol-A3.sha256": {
+   "record_sha256": "478eb976a8a386082504b41c98d23eae25b222d66b7693b20ba25a96e5e2c19d",
+   "files": {
+    "docs/research/m09/protocol.md": "11533ef78db793ee0c329ce38746045ca3e9cd90159a9692534d2b5c37ec95f6",
+    "src/apex/corner_analysis/contracts.py": "f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea",
+    "src/apex/corner_analysis/evidence_gate.py": "60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc",
+    "src/apex/evidence/measurement.py": "dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7",
+    "src/apex/evidence/authorize.py": "78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884",
+    "src/apex/evidence/model.py": "2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17",
+    "src/apex/corner_analysis/session.py": "63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668",
+    "src/apex/corner_analysis/phases.py": "b470bc2721884dacdb6e9132d360318448c3844b7ca62b6e48c38d058284e6d0",
+    "src/apex/corner_analysis/cohort.py": "4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73",
+    "src/apex/corner_analysis/downstream.py": "b4315b4d711f96e5155a002553e301e28c882ae15703e35e04d70b26f807e700",
+    "src/apex/corner_analysis/pipeline.py": "746050bd74e6d83edd0409c81228b1189e424c182ed55a649a2456034895837b",
+    "src/apex/corner_analysis/hypotheses.py": "c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b"
+   }
+  },
+  "panel.sha256": {
+   "record_sha256": "68f98afdbba33371615ef11087948a6f643377b22e7c17316eb373c60d5424c9",
+   "files": {
+    "docs/research/m09/dataset-ledger.freeze.md": "b348c14f9fad2456174a90e7db0f6730ecf2615ea57751c3aeb84ae9d6b8697e",
+    "scripts/m09_panel.py": "6a4eb8e5b7504800f4bdc2a8013d4c5ced6fafcde1e231bdd033109d1fc0a76e"
+   }
+  }
+ },
+ "battles": [
+  {
+   "battle": "A",
+   "title": "Pole position battle",
+   "status": "limited",
+   "segment": "Q3",
+   "reasons": [
+    "Reason(code='fia_unverified', message='classification from FastF1 (Jolpica-Ergast results) only: no FIA final qualifying classification is registered for this session (data/reference/fia/sources.csv)')",
+    "Reason(code='markers_unavailable', message=\"AttributeError: 'NoneType' object has no attribute 'add_marker_distance'\")",
+    "Reason(code='zone_times_unresolved', message='9 of 9 zone time differences unresolved (model estimates between timing lines are never promoted)')"
+   ],
+   "deciding_laps": {
+    "A": {
+     "driver": "NOR",
+     "number": "1",
+     "team": "McLaren",
+     "lap_number": 18,
+     "official_ms": 91824,
+     "official_position": 1,
+     "segment_rank": 1,
+     "lap_status": "matched"
+    },
+    "B": {
+     "driver": "ANT",
+     "number": "12",
+     "team": "Mercedes",
+     "lap_number": 19,
+     "official_ms": 91835,
+     "official_position": 2,
+     "segment_rank": 2,
+     "lap_status": "matched"
+    }
+   },
+   "official": {
+    "margin_ms": 11,
+    "delta_t_ms": -11,
+    "tie": false,
+    "definition": "Q3 rank 1 vs Q3 rank 2, Q3 laps",
+    "lap_evidence": "exact lap time only",
+    "sector_times_ms": {
+     "S1": [
+      28226,
+      28315
+     ],
+     "S2": [
+      32797,
+      32999
+     ],
+     "S3": [
+      30801,
+      30521
+     ],
+     "lap": [
+      91824,
+      91835
+     ]
+    }
+   },
+   "reference": {
+    "length_m": 5342.7,
+    "n_zones": 9,
+    "check": {
+     "reference_length_m": 5342.6782,
+     "median_path_length_m": 5320.4119,
+     "length_ratio": 1.0042,
+     "tolerance": 0.02,
+     "passed": true,
+     "profile_laps_min": 36,
+     "profile_laps_median": 43.0,
+     "profile_points_filled": 0,
+     "profile_points": 1069,
+     "profile_filled_zones": [],
+     "phase_support": {
+      "1": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 44
+      },
+      "2": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 43
+      },
+      "3": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 44
+      },
+      "4": {
+       "laps": 44,
+       "entry_laps": 40,
+       "exit_laps": 44
+      },
+      "5": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 44
+      },
+      "6": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 44
+      },
+      "7": {
+       "laps": 44,
+       "entry_laps": 44,
+       "exit_laps": 37
+      },
+      "8": {
+       "laps": 44,
+       "entry_laps": 39,
+       "exit_laps": 44
+      },
+      "9": {
+       "laps": 44,
+       "entry_laps": 43,
+       "exit_laps": 44
+      }
+     }
+    }
+   },
+   "calibration": {
+    "summary": {
+     "geometry_laps": 80,
+     "profile_laps": 44,
+     "teams": [
+      "Alpine",
+      "Aston Martin",
+      "Audi",
+      "Cadillac",
+      "Ferrari",
+      "Haas F1 Team",
+      "Racing Bulls",
+      "Red Bull Racing",
+      "Williams"
+     ],
+     "excluded_teams": [
+      "McLaren",
+      "Mercedes"
+     ],
+     "seed": [
+      "VER",
+      2
+     ],
+     "seed_moved": false
+    },
+    "geometry_laps": [
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      3
+     ],
+     [
+      "VER",
+      4
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      3
+     ],
+     [
+      "HAM",
+      4
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      9
+     ],
+     [
+      "HAM",
+      10
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      12
+     ],
+     [
+      "HAM",
+      13
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      3
+     ],
+     [
+      "LEC",
+      4
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      9
+     ],
+     [
+      "LEC",
+      10
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      12
+     ],
+     [
+      "LEC",
+      13
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "LIN",
+      3
+     ],
+     [
+      "LIN",
+      4
+     ],
+     [
+      "LIN",
+      5
+     ],
+     [
+      "LIN",
+      8
+     ],
+     [
+      "LIN",
+      14
+     ],
+     [
+      "LIN",
+      17
+     ],
+     [
+      "LIN",
+      20
+     ],
+     [
+      "HUL",
+      2
+     ],
+     [
+      "HUL",
+      12
+     ],
+     [
+      "BOR",
+      2
+     ],
+     [
+      "BOR",
+      5
+     ],
+     [
+      "BOR",
+      11
+     ],
+     [
+      "OCO",
+      2
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      2
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ],
+     [
+      "TSU",
+      2
+     ],
+     [
+      "TSU",
+      3
+     ],
+     [
+      "TSU",
+      4
+     ],
+     [
+      "TSU",
+      5
+     ],
+     [
+      "TSU",
+      8
+     ],
+     [
+      "TSU",
+      14
+     ],
+     [
+      "ALB",
+      5
+     ],
+     [
+      "ALB",
+      8
+     ],
+     [
+      "SAI",
+      2
+     ],
+     [
+      "SAI",
+      5
+     ],
+     [
+      "SAI",
+      8
+     ],
+     [
+      "ALO",
+      2
+     ],
+     [
+      "ALO",
+      3
+     ],
+     [
+      "ALO",
+      4
+     ],
+     [
+      "ALO",
+      5
+     ],
+     [
+      "ALO",
+      8
+     ],
+     [
+      "PER",
+      2
+     ],
+     [
+      "PER",
+      5
+     ],
+     [
+      "PER",
+      8
+     ],
+     [
+      "BOT",
+      2
+     ],
+     [
+      "BOT",
+      7
+     ]
+    ],
+    "profile_laps": [
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "LIN",
+      8
+     ],
+     [
+      "LIN",
+      14
+     ],
+     [
+      "LIN",
+      17
+     ],
+     [
+      "LIN",
+      20
+     ],
+     [
+      "HUL",
+      2
+     ],
+     [
+      "HUL",
+      12
+     ],
+     [
+      "BOR",
+      2
+     ],
+     [
+      "BOR",
+      5
+     ],
+     [
+      "BOR",
+      11
+     ],
+     [
+      "OCO",
+      2
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      2
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ],
+     [
+      "TSU",
+      8
+     ],
+     [
+      "TSU",
+      14
+     ]
+    ]
+   }
+  },
+  {
+   "battle": "B",
+   "title": "Q3 advancement boundary",
+   "status": "limited",
+   "segment": "Q2",
+   "reasons": [
+    "Reason(code='fia_unverified', message='classification from FastF1 (Jolpica-Ergast results) only: no FIA final qualifying classification is registered for this session (data/reference/fia/sources.csv)')",
+    "Reason(code='markers_unavailable', message=\"AttributeError: 'NoneType' object has no attribute 'add_marker_distance'\")",
+    "Reason(code='zone_times_unresolved', message='9 of 9 zone time differences unresolved (model estimates between timing lines are never promoted)')"
+   ],
+   "deciding_laps": {
+    "A": {
+     "driver": "LIN",
+     "number": "41",
+     "team": "Racing Bulls",
+     "lap_number": 14,
+     "official_ms": 93204,
+     "official_position": 10,
+     "segment_rank": 10,
+     "lap_status": "matched"
+    },
+    "B": {
+     "driver": "HUL",
+     "number": "27",
+     "team": "Audi",
+     "lap_number": 12,
+     "official_ms": 93223,
+     "official_position": 11,
+     "segment_rank": 11,
+     "lap_status": "matched"
+    }
+   },
+   "official": {
+    "margin_ms": 19,
+    "delta_t_ms": -19,
+    "tie": false,
+    "definition": "Q2 rank 10 (last advancing) vs Q2 rank 11 (first eliminated), Q2 laps",
+    "lap_evidence": "exact lap time only",
+    "sector_times_ms": {
+     "S1": [
+      28669,
+      28597
+     ],
+     "S2": [
+      33264,
+      33558
+     ],
+     "S3": [
+      31271,
+      31068
+     ],
+     "lap": [
+      93204,
+      93223
+     ]
+    }
+   },
+   "reference": {
+    "length_m": 5342.9,
+    "n_zones": 9,
+    "check": {
+     "reference_length_m": 5342.8775,
+     "median_path_length_m": 5319.3618,
+     "length_ratio": 1.0044,
+     "tolerance": 0.02,
+     "passed": true,
+     "profile_laps_min": 46,
+     "profile_laps_median": 53.0,
+     "profile_points_filled": 0,
+     "profile_points": 1069,
+     "profile_filled_zones": [],
+     "phase_support": {
+      "1": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 54
+      },
+      "2": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 53
+      },
+      "3": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 54
+      },
+      "4": {
+       "laps": 54,
+       "entry_laps": 38,
+       "exit_laps": 54
+      },
+      "5": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 54
+      },
+      "6": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 54
+      },
+      "7": {
+       "laps": 54,
+       "entry_laps": 54,
+       "exit_laps": 28
+      },
+      "8": {
+       "laps": 54,
+       "entry_laps": 43,
+       "exit_laps": 54
+      },
+      "9": {
+       "laps": 54,
+       "entry_laps": 50,
+       "exit_laps": 54
+      }
+     }
+    }
+   },
+   "calibration": {
+    "summary": {
+     "geometry_laps": 90,
+     "profile_laps": 54,
+     "teams": [
+      "Alpine",
+      "Aston Martin",
+      "Cadillac",
+      "Ferrari",
+      "Haas F1 Team",
+      "McLaren",
+      "Mercedes",
+      "Red Bull Racing",
+      "Williams"
+     ],
+     "excluded_teams": [
+      "Audi",
+      "Racing Bulls"
+     ],
+     "seed": [
+      "NOR",
+      3
+     ],
+     "seed_moved": false
+    },
+    "geometry_laps": [
+     [
+      "NOR",
+      3
+     ],
+     [
+      "NOR",
+      6
+     ],
+     [
+      "NOR",
+      12
+     ],
+     [
+      "NOR",
+      15
+     ],
+     [
+      "NOR",
+      18
+     ],
+     [
+      "ANT",
+      2
+     ],
+     [
+      "ANT",
+      7
+     ],
+     [
+      "ANT",
+      10
+     ],
+     [
+      "ANT",
+      13
+     ],
+     [
+      "ANT",
+      16
+     ],
+     [
+      "ANT",
+      19
+     ],
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      3
+     ],
+     [
+      "VER",
+      4
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      3
+     ],
+     [
+      "HAM",
+      4
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      9
+     ],
+     [
+      "HAM",
+      10
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      12
+     ],
+     [
+      "HAM",
+      13
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      3
+     ],
+     [
+      "LEC",
+      4
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      9
+     ],
+     [
+      "LEC",
+      10
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      12
+     ],
+     [
+      "LEC",
+      13
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "RUS",
+      2
+     ],
+     [
+      "RUS",
+      6
+     ],
+     [
+      "RUS",
+      9
+     ],
+     [
+      "RUS",
+      12
+     ],
+     [
+      "RUS",
+      15
+     ],
+     [
+      "RUS",
+      18
+     ],
+     [
+      "RUS",
+      21
+     ],
+     [
+      "PIA",
+      3
+     ],
+     [
+      "PIA",
+      4
+     ],
+     [
+      "PIA",
+      5
+     ],
+     [
+      "PIA",
+      6
+     ],
+     [
+      "PIA",
+      7
+     ],
+     [
+      "PIA",
+      8
+     ],
+     [
+      "PIA",
+      9
+     ],
+     [
+      "PIA",
+      15
+     ],
+     [
+      "PIA",
+      18
+     ],
+     [
+      "PIA",
+      21
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "OCO",
+      2
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      2
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ],
+     [
+      "ALB",
+      5
+     ],
+     [
+      "ALB",
+      8
+     ],
+     [
+      "SAI",
+      2
+     ],
+     [
+      "SAI",
+      5
+     ],
+     [
+      "SAI",
+      8
+     ],
+     [
+      "ALO",
+      2
+     ],
+     [
+      "ALO",
+      3
+     ],
+     [
+      "ALO",
+      4
+     ],
+     [
+      "ALO",
+      5
+     ],
+     [
+      "ALO",
+      8
+     ],
+     [
+      "PER",
+      2
+     ],
+     [
+      "PER",
+      5
+     ],
+     [
+      "PER",
+      8
+     ],
+     [
+      "BOT",
+      2
+     ],
+     [
+      "BOT",
+      7
+     ]
+    ],
+    "profile_laps": [
+     [
+      "NOR",
+      3
+     ],
+     [
+      "NOR",
+      6
+     ],
+     [
+      "NOR",
+      12
+     ],
+     [
+      "NOR",
+      15
+     ],
+     [
+      "NOR",
+      18
+     ],
+     [
+      "ANT",
+      2
+     ],
+     [
+      "ANT",
+      7
+     ],
+     [
+      "ANT",
+      10
+     ],
+     [
+      "ANT",
+      13
+     ],
+     [
+      "ANT",
+      16
+     ],
+     [
+      "ANT",
+      19
+     ],
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "RUS",
+      2
+     ],
+     [
+      "RUS",
+      6
+     ],
+     [
+      "RUS",
+      9
+     ],
+     [
+      "RUS",
+      12
+     ],
+     [
+      "RUS",
+      15
+     ],
+     [
+      "RUS",
+      18
+     ],
+     [
+      "RUS",
+      21
+     ],
+     [
+      "PIA",
+      3
+     ],
+     [
+      "PIA",
+      6
+     ],
+     [
+      "PIA",
+      9
+     ],
+     [
+      "PIA",
+      18
+     ],
+     [
+      "PIA",
+      21
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ]
+    ]
+   }
+  },
+  {
+   "battle": "C",
+   "title": "Q2 advancement boundary",
+   "status": "limited",
+   "segment": "Q1",
+   "reasons": [
+    "Reason(code='fia_unverified', message='classification from FastF1 (Jolpica-Ergast results) only: no FIA final qualifying classification is registered for this session (data/reference/fia/sources.csv)')",
+    "Reason(code='battle_needs_review', message=\"Q1: unclassified driver(s) ['STR', 'BEA'] have no official position\")",
+    "Reason(code='markers_unavailable', message=\"AttributeError: 'NoneType' object has no attribute 'add_marker_distance'\")",
+    "Reason(code='zone_times_unresolved', message='9 of 9 zone time differences unresolved (model estimates between timing lines are never promoted)')"
+   ],
+   "deciding_laps": {
+    "A": {
+     "driver": "ALB",
+     "number": "23",
+     "team": "Williams",
+     "lap_number": 8,
+     "official_ms": 95307,
+     "official_position": 16,
+     "segment_rank": 16,
+     "lap_status": "matched"
+    },
+    "B": {
+     "driver": "SAI",
+     "number": "55",
+     "team": "Williams",
+     "lap_number": 8,
+     "official_ms": 95312,
+     "official_position": 17,
+     "segment_rank": 17,
+     "lap_status": "matched"
+    }
+   },
+   "official": {
+    "margin_ms": 5,
+    "delta_t_ms": -5,
+    "tie": false,
+    "definition": "Q1 rank 16 (last advancing) vs Q1 rank 17 (first eliminated), Q1 laps",
+    "lap_evidence": "exact lap time only",
+    "sector_times_ms": {
+     "S1": [
+      29130,
+      29400
+     ],
+     "S2": [
+      34081,
+      33987
+     ],
+     "S3": [
+      32096,
+      31925
+     ],
+     "lap": [
+      95307,
+      95312
+     ]
+    }
+   },
+   "reference": {
+    "length_m": 5342.9,
+    "n_zones": 9,
+    "check": {
+     "reference_length_m": 5342.8552,
+     "median_path_length_m": 5320.5868,
+     "length_ratio": 1.0042,
+     "tolerance": 0.02,
+     "passed": true,
+     "profile_laps_min": 56,
+     "profile_laps_median": 63.0,
+     "profile_points_filled": 0,
+     "profile_points": 1069,
+     "profile_filled_zones": [],
+     "phase_support": {
+      "1": {
+       "laps": 65,
+       "entry_laps": 65,
+       "exit_laps": 65
+      },
+      "2": {
+       "laps": 65,
+       "entry_laps": 65,
+       "exit_laps": 64
+      },
+      "3": {
+       "laps": 65,
+       "entry_laps": 64,
+       "exit_laps": 65
+      },
+      "4": {
+       "laps": 65,
+       "entry_laps": 48,
+       "exit_laps": 65
+      },
+      "5": {
+       "laps": 65,
+       "entry_laps": 65,
+       "exit_laps": 65
+      },
+      "6": {
+       "laps": 65,
+       "entry_laps": 65,
+       "exit_laps": 65
+      },
+      "7": {
+       "laps": 65,
+       "entry_laps": 65,
+       "exit_laps": 37
+      },
+      "8": {
+       "laps": 65,
+       "entry_laps": 55,
+       "exit_laps": 65
+      },
+      "9": {
+       "laps": 65,
+       "entry_laps": 63,
+       "exit_laps": 65
+      }
+     }
+    }
+   },
+   "calibration": {
+    "summary": {
+     "geometry_laps": 103,
+     "profile_laps": 65,
+     "teams": [
+      "Alpine",
+      "Aston Martin",
+      "Audi",
+      "Cadillac",
+      "Ferrari",
+      "Haas F1 Team",
+      "McLaren",
+      "Mercedes",
+      "Racing Bulls",
+      "Red Bull Racing"
+     ],
+     "excluded_teams": [
+      "Williams"
+     ],
+     "seed": [
+      "NOR",
+      3
+     ],
+     "seed_moved": false
+    },
+    "geometry_laps": [
+     [
+      "NOR",
+      3
+     ],
+     [
+      "NOR",
+      6
+     ],
+     [
+      "NOR",
+      12
+     ],
+     [
+      "NOR",
+      15
+     ],
+     [
+      "NOR",
+      18
+     ],
+     [
+      "ANT",
+      2
+     ],
+     [
+      "ANT",
+      7
+     ],
+     [
+      "ANT",
+      10
+     ],
+     [
+      "ANT",
+      13
+     ],
+     [
+      "ANT",
+      16
+     ],
+     [
+      "ANT",
+      19
+     ],
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      3
+     ],
+     [
+      "VER",
+      4
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      3
+     ],
+     [
+      "HAM",
+      4
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      9
+     ],
+     [
+      "HAM",
+      10
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      12
+     ],
+     [
+      "HAM",
+      13
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      3
+     ],
+     [
+      "LEC",
+      4
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      9
+     ],
+     [
+      "LEC",
+      10
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      12
+     ],
+     [
+      "LEC",
+      13
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "RUS",
+      2
+     ],
+     [
+      "RUS",
+      6
+     ],
+     [
+      "RUS",
+      9
+     ],
+     [
+      "RUS",
+      12
+     ],
+     [
+      "RUS",
+      15
+     ],
+     [
+      "RUS",
+      18
+     ],
+     [
+      "RUS",
+      21
+     ],
+     [
+      "PIA",
+      3
+     ],
+     [
+      "PIA",
+      4
+     ],
+     [
+      "PIA",
+      5
+     ],
+     [
+      "PIA",
+      6
+     ],
+     [
+      "PIA",
+      7
+     ],
+     [
+      "PIA",
+      8
+     ],
+     [
+      "PIA",
+      9
+     ],
+     [
+      "PIA",
+      15
+     ],
+     [
+      "PIA",
+      18
+     ],
+     [
+      "PIA",
+      21
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "LIN",
+      3
+     ],
+     [
+      "LIN",
+      4
+     ],
+     [
+      "LIN",
+      5
+     ],
+     [
+      "LIN",
+      8
+     ],
+     [
+      "LIN",
+      14
+     ],
+     [
+      "LIN",
+      17
+     ],
+     [
+      "LIN",
+      20
+     ],
+     [
+      "HUL",
+      2
+     ],
+     [
+      "HUL",
+      12
+     ],
+     [
+      "BOR",
+      2
+     ],
+     [
+      "BOR",
+      5
+     ],
+     [
+      "BOR",
+      11
+     ],
+     [
+      "OCO",
+      2
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      2
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ],
+     [
+      "TSU",
+      2
+     ],
+     [
+      "TSU",
+      3
+     ],
+     [
+      "TSU",
+      4
+     ],
+     [
+      "TSU",
+      5
+     ],
+     [
+      "TSU",
+      8
+     ],
+     [
+      "TSU",
+      14
+     ],
+     [
+      "ALO",
+      2
+     ],
+     [
+      "ALO",
+      3
+     ],
+     [
+      "ALO",
+      4
+     ],
+     [
+      "ALO",
+      5
+     ],
+     [
+      "ALO",
+      8
+     ],
+     [
+      "PER",
+      2
+     ],
+     [
+      "PER",
+      5
+     ],
+     [
+      "PER",
+      8
+     ],
+     [
+      "BOT",
+      2
+     ],
+     [
+      "BOT",
+      7
+     ]
+    ],
+    "profile_laps": [
+     [
+      "NOR",
+      3
+     ],
+     [
+      "NOR",
+      6
+     ],
+     [
+      "NOR",
+      12
+     ],
+     [
+      "NOR",
+      15
+     ],
+     [
+      "NOR",
+      18
+     ],
+     [
+      "ANT",
+      2
+     ],
+     [
+      "ANT",
+      7
+     ],
+     [
+      "ANT",
+      10
+     ],
+     [
+      "ANT",
+      13
+     ],
+     [
+      "ANT",
+      16
+     ],
+     [
+      "ANT",
+      19
+     ],
+     [
+      "VER",
+      2
+     ],
+     [
+      "VER",
+      5
+     ],
+     [
+      "VER",
+      11
+     ],
+     [
+      "VER",
+      14
+     ],
+     [
+      "VER",
+      17
+     ],
+     [
+      "HAM",
+      2
+     ],
+     [
+      "HAM",
+      5
+     ],
+     [
+      "HAM",
+      11
+     ],
+     [
+      "HAM",
+      14
+     ],
+     [
+      "HAM",
+      17
+     ],
+     [
+      "HAM",
+      20
+     ],
+     [
+      "LEC",
+      2
+     ],
+     [
+      "LEC",
+      5
+     ],
+     [
+      "LEC",
+      11
+     ],
+     [
+      "LEC",
+      14
+     ],
+     [
+      "LEC",
+      17
+     ],
+     [
+      "LEC",
+      20
+     ],
+     [
+      "RUS",
+      2
+     ],
+     [
+      "RUS",
+      6
+     ],
+     [
+      "RUS",
+      9
+     ],
+     [
+      "RUS",
+      12
+     ],
+     [
+      "RUS",
+      15
+     ],
+     [
+      "RUS",
+      18
+     ],
+     [
+      "RUS",
+      21
+     ],
+     [
+      "PIA",
+      3
+     ],
+     [
+      "PIA",
+      6
+     ],
+     [
+      "PIA",
+      9
+     ],
+     [
+      "PIA",
+      18
+     ],
+     [
+      "PIA",
+      21
+     ],
+     [
+      "LAW",
+      2
+     ],
+     [
+      "LAW",
+      5
+     ],
+     [
+      "LAW",
+      11
+     ],
+     [
+      "LAW",
+      14
+     ],
+     [
+      "LAW",
+      17
+     ],
+     [
+      "COL",
+      2
+     ],
+     [
+      "COL",
+      5
+     ],
+     [
+      "COL",
+      10
+     ],
+     [
+      "COL",
+      13
+     ],
+     [
+      "COL",
+      16
+     ],
+     [
+      "LIN",
+      8
+     ],
+     [
+      "LIN",
+      14
+     ],
+     [
+      "LIN",
+      17
+     ],
+     [
+      "LIN",
+      20
+     ],
+     [
+      "HUL",
+      2
+     ],
+     [
+      "HUL",
+      12
+     ],
+     [
+      "BOR",
+      2
+     ],
+     [
+      "BOR",
+      5
+     ],
+     [
+      "BOR",
+      11
+     ],
+     [
+      "OCO",
+      7
+     ],
+     [
+      "OCO",
+      10
+     ],
+     [
+      "GAS",
+      5
+     ],
+     [
+      "GAS",
+      10
+     ],
+     [
+      "TSU",
+      8
+     ],
+     [
+      "TSU",
+      14
+     ]
+    ]
+   }
+  }
+ ]
+}

@@ -1,0 +1,133 @@
+# M09: Advanced corner performance analysis
+
+**Six qualifying sessions, 18 qualifying battles, every corner measured in six phases under four registration methods, and nothing published above what its evidence supports.**
+
+> **Status: development research, not independently validated.** Real FastF1 telemetry (Formula 1 live-timing archive). No corner-level time difference and no causal explanation is presented as a finding. A minimum-speed location is the lowest *sampled* speed, not a geometric apex. Brake is an on/off status and throttle is the pedal channel, not torque.
+>
+> Full report: [`report.md`](report.md). Protocol and amendments: [`protocol.md`](protocol.md). Panel ledger: [`dataset-ledger.md`](dataset-ledger.md). Tables: [`results/`](results/README.md).
+
+## At a glance
+
+- **Panel.** Six sessions in three regulation eras, chosen in advance from circuit metadata:
+  - Mugello 2020;
+  - Sakhir 2024;
+  - Madrid 2026;
+  - Marina Bay 2024;
+  - Jeddah 2021;
+  - Mexico City 2021.
+
+  Mugello and Madrid are new venues for APEX. Sakhir counts as new as a *configuration* (the Grand Prix layout; only the Outer layout had been studied), not as a new venue.
+- **Battles.** Pole, Q3 cut and Q2 cut in every session: 18 battles. All 18 are `limited`, mainly because no FIA classification document is registered for these sessions.
+- **What resolves.** About a quarter of deciding-lap corner comparisons keep one direction under all four registration methods. They are mostly speeds and gears.
+- **What repeats.** Across the drivers' other laps, 76 cohort contrasts separate, all speeds and gears. **No braking, lift, pickup or full-throttle location separates in any cohort.**
+- **Hypotheses.** These are pre-registered associations:
+
+  | Hypothesis | Verdict | Bound |
+  |---|---|---|
+  | H1 | PASS | largely carried by difference size relative to resolution |
+  | H2 | PASS | partly a consequence of how sampling brackets scale with speed |
+  | H3 | NOT EVALUABLE | too few separated exits |
+
+  Report section 6 gives the details.
+- **Governance.** 638 traceable claims, none above *conditional*.
+  - Three disclosed amendments, the last two written after results were seen and changing no verdict.
+  - An independent technical review, whose findings and dispositions are in report section 9.1.
+
+## The figures
+
+The showcase battle and zone were fixed by rule before any panel data existed (amendment A1.5): the pole battle of the first acquired session, Mugello 2020, and its zone with the largest reference speed drop, Z1 (San Donato). The deciding laps are HAM lap 10 (1:15.144) and BOT lap 8 (1:15.203), an official margin of 59 ms. Both drivers are Mercedes, so the colours are two shades of the team's live-timing colour with different line styles and markers.
+
+### A. Where the two laps differ in speed, and where the alignment can tell
+
+[![Two circuit maps of Mugello coloured by the speed difference between HAM and BOT, the second showing only stations where all four registration methods agree on a difference of at least 2 km/h, above a trace of the difference along the lap with its range over the methods](figures/m09_P1_2020_Tuscan_Grand_Prix_A_full_circuit.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_A_full_circuit.png)
+
+- **What it shows.**
+  - *Left:* the speed difference HAM minus BOT under the primary registration (method D).
+  - *Centre:* only display stations where all four methods give a speed for both laps and agree on a difference of at least 2 km/h in one direction (30 % of them).
+  - *Below:* the difference along the lap, with the band spanning the four methods.
+- **Uncertainty.** The maps are resampled on a display grid. They are descriptive, not gate-qualified measurements; Figure C gives the qualified values. The reference line is built from other teams' laps and is not a measured racing line.
+- **Context.** Real telemetry, one lap per driver, development analysis.
+
+### B. Synchronized telemetry of the deciding laps
+
+[![Stacked traces against reference distance at Mugello: speed of both laps, speed difference with its method band, throttle, brake status and gear, with the six corner zones shaded](figures/m09_P1_2020_Tuscan_Grand_Prix_B_synchronized_telemetry.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_B_synchronized_telemetry.png)
+
+- **What it shows.** Speed, the speed difference, throttle, brake status and gear for both deciding laps on the shared reference distance (method D), with zones Z1 to Z6.
+- **Uncertainty.** Lines break wherever samples were removed or two samples are more than 0.6 s apart; nothing is drawn across unobserved data. The difference band shows how much the registration matters.
+- **Context.** Brake is an on/off status, so its trace shows when, not how hard.
+
+### C. Corner-phase anatomy of Z1
+
+[![Z1 at Mugello: speed, throttle and brake through the zone, every event located as a sampling bracket under each of the four registration methods, and a list of every A-minus-B comparison with its alignment outcome and eligibility](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)
+
+- **What it shows.**
+  - *Lower panel:* every event (lift, brake on, deceleration onset, minimum-speed location, pickup, full throttle) drawn as its sampling bracket under each method. The event happened somewhere inside the bar.
+  - *Right:* every comparison of the zone.
+- **Robust comparisons.** A direction is stated only where all four methods agree. Three of 13 qualify, all conditional:
+
+  | Quantity | A minus B | Range over the methods |
+  |---|---|---|
+  | minimum sampled speed | +7.0 km/h | [+7.0, +7.6] |
+  | full-throttle point | +26.5 m | [+12.4, +39.0] |
+  | exit speed | −3.9 km/h | [−3.9, −3.2] |
+
+- **What is not resolved.** The braking and lift brackets overlap, so no braking-point difference is stated.
+- **Uncertainty.** Bars that differ between methods show registration uncertainty, not a different driving event. One lap pair is not repeatable behaviour.
+
+### D. From corner exit onto the following straight
+
+[![Four panels for Mugello zones Z3 to Z6: speed from the reference exit to up to 400 m downstream for every eligible lap of HAM and BOT, deciding laps thick, with markers showing where the cohort contrast separates](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)
+
+- **What it shows.**
+  - Speed at the reference exit and at +50 to +400 m, for every eligible lap of both drivers (HAM 4, BOT 3) and the deciding laps.
+  - Markers show where all the laps of one driver lie beyond all the laps of the other under every method.
+  - Each straight is classified by the M05 profile rule (unresolved, fades).
+- **Uncertainty.** Lines only join discrete station reads. A higher downstream speed is an observation, not evidence that the corner exit produced it.
+
+### E. Repeated laps: which differences hold across the drivers' eligible laps
+
+[![Grid of 13 corner measures by six zones at Mugello; five cells are coloured where every lap of one driver lies beyond every lap of the other under all four methods, the rest grey or not judged](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)
+
+- **What it shows.** Every eligible lap of HAM (4) and BOT (3) compared with the M05 rule. Five contrasts separate:
+  - the Z1 minimum speed;
+  - the exit speeds at Z2, Z4 and Z5;
+  - the Z6 entry gear.
+
+  Locations never separate.
+- **Uncertainty.** Laps share runs, tyre sets and session time, so separation is a descriptive repeat, not a p-value. Each contrast is at most conditional (one session).
+
+### F. Measurement integrity across the panel
+
+[![Panel-wide bars of measurement eligibility by session and use, the target-lap position check for every analysed lap, and the share of registration disagreement against local event speed per session](figures/m09_F_measurement_integrity.png)](figures/m09_F_measurement_integrity.png)
+
+- **What it shows.**
+  - *Top:* the eligibility of every per-lap corner measurement by session (P1 to P6) and use.
+    - Locations are never *supported*, only conditional or below.
+    - Speeds, minimum speeds and gears are mostly supported.
+  - *Bottom left:* all 115 analysed laps pass the label-free target-lap position check.
+  - *Bottom right:* the H2 items. The share of events whose four registrations disagree beyond their sampling brackets falls steeply with local speed in every session.
+- **Uncertainty.** The target-lap check has incomplete sensitivity (M08A), so a pass keeps locations conditional. The disagreement share falls with speed partly because brackets widen with speed.
+
+### G. Cross-circuit overview: what each session supports
+
+[![Bars for all 18 battles showing deciding-lap comparisons by alignment outcome and the cohort outcome, beside the three hypotheses with their 95 % cluster-bootstrap intervals](figures/m09_G_cross_circuit.png)](figures/m09_G_cross_circuit.png)
+
+- **What it shows.**
+  - *Left:* every battle with its M07 status (all `limited`), its deciding-lap comparisons by alignment outcome, and its cohort outcome. The alignment outcomes are robust, alignment-sensitive, within resolution, reversed and unsupported. An alignment outcome is not an eligibility.
+  - *Right:* H1 and H2 with their 95 % cluster-bootstrap intervals, both above zero. H3 has no interval because it could not be evaluated.
+- **Uncertainty.** H1 clusters are 11 battles and H2 and H3 clusters are 6 sessions, so the intervals are wide relative to a single-session result. Both PASS verdicts are bounded by the strata in report section 6.
+
+## Methods and results
+
+| Topic | Where |
+|---|---|
+| Research question, phases and hypotheses | [`report.md` sections 1 and 6](report.md), [`protocol.md` section A](protocol.md) |
+| Dataset selection, freeze chronology, Bahrain as a configuration | [`report.md` section 2](report.md), [`dataset-ledger.md`](dataset-ledger.md) |
+| Measurement chain, evidence gate, amendments A1 to A3 | [`report.md` section 3](report.md), [`protocol.md` sections B to D, H](protocol.md) |
+| Evidence counts (every row, withheld included) | [`results/evidence_counts.csv`](results/evidence_counts.csv) |
+| H1 and H2 strata | [`results/h1_strata.csv`](results/h1_strata.csv), [`results/h2_strata.csv`](results/h2_strata.csv) |
+| Hypothesis verdicts and items | [`results/hypotheses.json`](results/hypotheses.json), [`results/h1_items.csv`](results/h1_items.csv), [`h2_items.csv`](results/h2_items.csv), [`h3_items.csv`](results/h3_items.csv) |
+| Claims | [`results/claims.json`](results/claims.json) |
+| Session manifests (G.2) | `results/sessions/<session>/manifest.json` |
+| Limitations, alternative explanations, review dispositions | [`report.md` sections 7 to 9](report.md) |
+| Stage record | [`progress.md`](progress.md) |

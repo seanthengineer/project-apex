@@ -393,3 +393,23 @@ Completing M09 does not depend on any hypothesis passing.
   - The M08/M08A position screen (`src/apex/integrity/position.py`, frozen by M08 and M08A), whose consensus grid placement depends on the target lap's coordinates (review finding V6). This is disclosed and audited for the panel in the M09 report; correcting it needs an M08A amendment.
   - The M04 descriptor module and the M05/M07 historical paths.
 - **Freeze extent.** `protocol-A2.sha256` covers the same files as A1.6.
+
+### M09-A3 (3 December 2026): provenance completion (G.1), no change to any value
+
+- **Status and timing.**
+  - Written during M09.6, **after** every M09.5 result and every M09-A2 re-analysis result had been seen.
+  - Frozen ([`protocol-A3.sha256`](protocol-A3.sha256)) before the panel tables were regenerated with it.
+- **Trigger.** While preparing the F.1 test over the published tables, I found that A2.3 had not covered every row:
+  - the 2,941 downstream station reads had no spatial step;
+  - the downstream deciding-lap comparison rows had none of the G.1 provenance fields;
+  - rows that never reach the evidence gate (model-derived quantities under D.6, and events absent under every method) had no claim class, basis or versions.
+- **What changed** (provenance fields only):
+  - **A3.1 Downstream station reads** (`downstream.py`). Each read records the spatial step v·dt under every method: the distance between the two retained samples that bracket the station. The lap record carries the method D step.
+  - **A3.2 Downstream comparisons** (`downstream.py`, `pipeline.py` passes the lap records). Each deciding-lap comparison row carries the G.1 fields of its comparison record, and the larger of the two laps' spatial steps.
+  - **A3.3 Rows outside the gate** (`phases.py`).
+    - Derived quantities and absent events carry a claim class (derived descriptor), a basis, empty support, alignment, comparison and check fields, and the protocol and analysis versions.
+    - Their measurement status ("not applicable") and eligibility (exploratory for derived quantities, none for an absent event) are unchanged.
+- **Why this is a correction.** G.1 and F.1 were written before any panel result. No value, check, measurement status, eligibility, item, verdict, threshold, definition, hypothesis or decision rule changes, and no step is used by any rule.
+- **Expected effect, stated before regeneration.** Every value, status, eligibility, H1 to H3 item and verdict, cohort verdict and claim is identical to the M09-A2 output. Only the added provenance columns differ.
+- **Not changed.** Everything listed as not changed under M09-A2. The row-level `protocol_version` and `analysis_version` strings remain the frozen constants of `contracts.py`; the amendment state of each session is recorded in its `manifest.json`.
+- **Freeze extent.** `protocol-A3.sha256` covers the same files as A1.6.

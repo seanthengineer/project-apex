@@ -47,12 +47,16 @@ plt = f7.plt
 FIG = ROOT / "docs" / "research" / "m09" / "figures"
 ELIG_COL = {"supported": "#2e6b3a", "conditional": "#8fbf6a", "exploratory": "#e0b84d",
             "prohibited": "#b5483c", "not applicable": "#c9c9c4"}
-COMP_COL = {"robust": "#2e6b3a", "alignment_sensitive": "#e0b84d",
-            "within_resolution": "#bdbdb8", "reversed": "#b5483c", "unsupported": "#ffffff"}
+# alignment outcomes (not eligibility): a blue scale, so they cannot be read as the
+# eligibility greens of Figure F (Codex cycle 1, D2)
+COMP_COL = {"robust": "#2f5f98", "alignment_sensitive": "#9dbbdc",
+            "within_resolution": "#d4d4cf", "reversed": "#7a4f8f", "unsupported": "#ffffff"}
+VERSION = "protocol v1.0 + M09-A1 + M09-A2"
+UNIT_TXT = {"km/h": "km/h", "gear": "gear", "m": "m"}
 FOOT = ("REAL TELEMETRY (FastF1, Formula 1 live-timing archive), development analysis, not "
         "independently validated. Corner and zone time differences are not findings and are "
         "not shown. A minimum-speed location is not a geometric apex. Brake is a binary status "
-        "and throttle is not torque. Project APEX M09 (protocol v1.0 + M09-A1).")
+        f"and throttle is not torque. Project APEX M09 ({VERSION}).")
 
 
 class M09Ctx(Ctx):
@@ -64,13 +68,28 @@ class M09Ctx(Ctx):
         self.dir = FIG
         self.dir.mkdir(parents=True, exist_ok=True)
 
-    def figure(self, body_h, title, subtitle, foot=""):
+    def figure(self, body_h, title, subtitle, foot="", scope: str | None = None):
+        """M07 scaffold; the footer names M09 and, for cohort figures, the lap scope."""
         fig, top, bottom = super().figure(body_h, title, subtitle, foot)
-        for t in fig.texts:                  # the M07 footer names M07: restate for M09
+        for t in fig.texts:
             if t.get_text().startswith("Source:"):
-                t.set_text(t.get_text().replace("Project APEX M07.", "Project APEX M09 "
-                                                "(protocol v1.0 + M09-A1)."))
+                s = " ".join(t.get_text().split())
+                s = s.replace("Project APEX M07.", f"Project APEX M09 ({VERSION}).")
+                if scope:
+                    s = s.replace("one lap per driver", scope)
+                t.set_text("\n".join(textwrap.wrap(s, 190)))
         return fig, top, bottom
+
+    def cohort_scope(self, sid, b) -> str:
+        s = json.loads((panel.RES / "sessions" / sid / "summary.json").read_text())
+        n = (s["battles"][b].get("cohort") or {}).get("analysed_laps") or {}
+        return ("every eligible lap of both drivers (" + ", ".join(
+            f"{d} {k}" for d, k in n.items()) + " laps)")
+
+    def driver_keys(self):
+        """Legend handles naming the drivers only (cohort figures)."""
+        from matplotlib.lines import Line2D
+        return [Line2D([], [], color=self.col[r], lw=6, label=self.drv[r]) for r in "AB"]
 
     def save(self, fig, name):
         p = self.dir / f"m09_{name}.png"
@@ -147,12 +166,15 @@ def fig_a(c: M09Ctx, ps, b, tag):
     fig, top, bottom = c.figure(
         6.2, "Where the two laps differ in speed, and where the alignment can tell",
         f"{c.pair_line()}. Left: speed difference (method D) on the shared circuit reference. "
-        "Centre: only stations where all four registration methods give a supported speed for "
+        "Centre: only display stations where all four registration methods give a speed for "
         "both laps and agree on a difference of at least 2 km/h in the same direction. Below: "
         "the difference along the lap with the range over the four methods.",
         "The reference line is built from other teams' laps; it is not a measured racing line. "
         "Speed differences at a shared station depend on the registration; the band shows that "
-        "dependence. White on the centre map: unsupported or alignment-sensitive stations.")
+        "dependence. The maps resample the laps on a display grid: they are descriptive and "
+        "not gate-qualified measurements (Figure C gives the qualified values). White on the "
+        "centre map: a method without a speed, a difference under 2 km/h, or directions that "
+        "differ between methods.")
     m = max(5.0, float(np.nanpercentile(np.abs(d0), 98)))
     norm = f7.TwoSlopeNorm(0.0, -m, m)
     h = top - bottom
@@ -161,7 +183,7 @@ def fig_a(c: M09Ctx, ps, b, tag):
     lc = None
     for ax, val, ttl in ((axs[0], d0, f"Speed difference {c.drv['A']} minus {c.drv['B']} "
                           "(method D)"),
-                         (axs[1], shown, "Supported, method-robust differences only")):
+                         (axs[1], shown, "Method-robust display differences only")):
         lc = _track(ax, c, val, c.diff_cmap, norm)
         _corner_labels(ax, c)
         _finish(ax, c)
@@ -169,10 +191,9 @@ def fig_a(c: M09Ctx, ps, b, tag):
     cb = fig.add_axes([0.72, bottom + 0.62 * h, 0.24, 0.02])
     fig.colorbar(lc, cax=cb, orientation="horizontal").set_label(
         f"km/h (+: {c.drv['A']} faster; -: {c.drv['B']} faster)", fontsize=8.4)
-    ok = np.isfinite(d0)
-    share = float(np.mean(robust[ok])) if ok.any() else 0.0
-    fig.text(0.72, bottom + 0.9 * h, f"{share:.0%} of supported stations are\n"
-             "method-robust (|dv| >= 2 km/h,\none direction, all four methods)",
+    share = float(np.mean(robust[fin])) if fin.any() else 0.0
+    fig.text(0.72, bottom + 0.9 * h, f"{share:.0%} of display stations with a speed under\n"
+             "all four methods are method-robust\n(|dv| >= 2 km/h, one direction)",
              fontsize=9, color=INK2, va="top")
     ax = fig.add_axes([0.06, bottom + 0.05 * h, 0.91, 0.31 * h])
     km = c.grid / 1e3
@@ -221,13 +242,14 @@ def fig_b(c: M09Ctx, ps, b, tag):
     axs[1].fill_between(km, np.nanmin(dv, 0), np.nanmax(dv, 0), color="#d9d6ee", lw=0)
     axs[1].plot(km, dv[METHODS.index("D")], color=INK, lw=0.9)
     axs[1].axhline(0, color=MUTED, lw=0.7)
-    labels = ["speed (km/h)", "difference A-B (km/h)", "throttle (%)", "brake\n(A low, B high)",
-              "gear"]
+    labels = ["speed (km/h)", "difference A-B (km/h)", "throttle (%)", "brake", "gear"]
     for ax, lab in zip(axs, labels):
         ax.set_ylabel(lab, fontsize=8.6)
         _zone_bands(ax, c, labels=ax is axs[0])
         _clean_ax(ax)
-    axs[3].set_yticks([])
+    axs[3].set_yticks([0.5, 1.7], [c.drv["A"], c.drv["B"]], fontsize=7.4)
+    from matplotlib.ticker import MaxNLocator
+    axs[4].yaxis.set_major_locator(MaxNLocator(integer=True, nbins=4))
     axs[0].legend(handles=c.driver_handles(), loc="lower left", fontsize=8, frameon=False)
     axs[-1].set_xlabel("reference distance (km)")
     axs[0].set_xlim(0, c.L / 1e3)
@@ -252,8 +274,9 @@ def fig_c(c: M09Ctx, laps, pair, tag):
         + ": the largest reference speed drop",
         f"{c.pair_line()}. Speed, throttle and brake through the zone; below, every event "
         "located under each registration method as its sampling bracket (the event happened "
-        "somewhere inside the bar; four bars per driver: B, C, D (solid), E-path). Right: the "
-        "qualified A-minus-B comparisons of the zone.",
+        "somewhere inside the bar; four bars per driver, top to bottom: B, C, D (solid), "
+        "E-path). Right: every A-minus-B comparison of the zone with its alignment outcome and "
+        "eligibility; a direction is stated only where all four methods agree on it (robust).",
         "Brackets lie between retained samples; bars that differ between methods show "
         "registration uncertainty, not a different driving event. The minimum-speed location "
         "is not a geometric apex.")
@@ -309,13 +332,19 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     tx.axis("off")
     tx.text(0, 1, "quantity: A-B (method D) [range over methods]\n   alignment outcome / "
             "eligibility", fontsize=7.8, fontweight="bold", color=INK, va="top")
+    unresolved = {"within_resolution": "not resolved", "reversed": "direction reverses "
+                  "between methods", "alignment_sensitive": "direction depends on the method",
+                  "unsupported": "a method unsupported"}
     for i, r in enumerate(pz.itertuples()):
-        rng = (f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}]" if pd.notna(r.delta_low)
-               else "")
-        dd = f"{r.delta:+.1f} {r.unit}" if pd.notna(r.delta) else "method D unsupported"
-        tx.text(0, 0.93 - i * 0.068, f"{r.label}: {dd} {rng}\n   "
+        rng = (f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}] {r.unit}"
+               if pd.notna(r.delta_low) else "")
+        if r.comparison == "robust" and pd.notna(r.delta):
+            dd = f"{r.delta:+.1f} {r.unit} {rng.rsplit(' ', 1)[0]}"
+        else:
+            dd = f"{unresolved.get(r.comparison, r.comparison)} {rng}"
+        tx.text(0, 0.93 - i * 0.068, f"{r.label}: {dd}\n   "
                 f"{r.comparison.replace('_', ' ')} / {r.eligibility}", fontsize=7.2,
-                color=INK2, va="top")
+                color=INK if r.comparison == "robust" else MUTED, va="top")
     return c.save(fig, f"{tag}_C_corner_anatomy_Z{z.zone_id}")
 
 
@@ -334,8 +363,9 @@ def fig_d(c: M09Ctx, sid, b, tag):
         "laps (thick). Markers above each panel: the cohort contrast at that station under all "
         "four methods.",
         "Filled marker (colour of the higher driver): laps separate under every method; open: "
-        "not separated; cross: not judged. A higher downstream speed is an observation, not "
-        "evidence that the corner exit caused it.")
+        "not separated; cross: not judged. Straight segments only join the discrete station "
+        "reads. A higher downstream speed is an observation, not evidence that the corner exit "
+        "caused it.", scope=c.cohort_scope(sid, b))
     h = top - bottom
     w = 0.9 / len(zs)
     dk = {r: (c.drv[r], int(c.lap[r])) for r in "AB"}
@@ -362,8 +392,9 @@ def fig_d(c: M09Ctx, sid, b, tag):
                            transform=ax.get_xaxis_transform(), clip_on=False)
         cls = (prof[prof.zone_id == zid].classification.iloc[0]
                if len(prof) and (prof.zone_id == zid).any() else "n/a")
-        zname = g.zone.iloc[0] if len(g) else f"Z{zid}"
-        ax.set_title(f"Z{zid} {zname}: profile {cls}", fontsize=9.2, pad=14)
+        zname = g.zone.iloc[0] if len(g) else ""
+        nm = f" ({zname})" if isinstance(zname, str) and zname and zname != f"Z{zid}" else ""
+        ax.set_title(f"Z{zid}{nm}: profile {cls}", fontsize=9.2, pad=14)
         ax.set_xlabel("metres after reference exit")
         if i == 0:
             ax.set_ylabel("speed (km/h)")
@@ -384,10 +415,11 @@ def fig_e(c: M09Ctx, sid, b, tag):
         f"{c.pair_line()}. Each cell compares every eligible lap of the two drivers in this "
         "session (M05 rules, M09 gate): coloured when the lap values separate under all four "
         "registration methods (colour of the higher driver; value = median A-B), grey when "
-        "they overlap, white (n/j) when not judged. Bracketed numbers: laps excluded by the "
-        "evidence gate.",
+        "they overlap, white (n/j) when not judged. Units: km/h for speeds, gears for gear, "
+        "reference metres for locations. Bracketed numbers: laps excluded by the evidence gate.",
         "Laps share runs, tyre sets and session time: separation is a descriptive repeat, not a "
-        "p-value, and each contrast is at most conditional (one session).")
+        "p-value, and each contrast is at most conditional (one session).",
+        scope=c.cohort_scope(sid, b))
     h = top - bottom
     ax = fig.add_axes([0.2, bottom + 0.08 * h, 0.77, 0.84 * h])
     for i, zid in enumerate(zs):
@@ -398,7 +430,7 @@ def fig_e(c: M09Ctx, sid, b, tag):
             r = r.iloc[0]
             if r.verdict == "exceeds":
                 col = c.col["A"] if r.direction > 0 else c.col["B"]
-                txt = f"{r.delta:+.1f}"
+                txt = f"{r.delta:+.1f} {UNIT_TXT.get(QUANTITY[d].unit, QUANTITY[d].unit)}"
             elif r.verdict == "overlapping":
                 col, txt = GRID, ""
             else:
@@ -415,8 +447,8 @@ def fig_e(c: M09Ctx, sid, b, tag):
     ax.set_yticks(np.arange(len(desc)) + 0.46, [QUANTITY[d].label for d in desc], fontsize=7.8)
     for s in ax.spines.values():
         s.set_visible(False)
-    ax.legend(handles=c.driver_handles(), loc="upper left", bbox_to_anchor=(0, -0.03),
-              fontsize=8, frameon=False, ncol=2)
+    ax.legend(handles=c.driver_keys(), loc="upper left", bbox_to_anchor=(0, -0.03),
+              fontsize=8, frameon=False, ncol=2, title="higher driver", title_fontsize=7.6)
     return c.save(fig, f"{tag}_E_repeated_laps")
 
 
@@ -439,8 +471,9 @@ def fig_f(rec):
         6.6, "Measurement integrity across the panel",
         "Top: eligibility of every per-lap corner measurement (deciding and cohort laps) by "
         "session and analytical use. Bottom left: the target-lap position check of every "
-        "analysed lap. Bottom right: share of event locations whose registration methods "
-        "disagree beyond their sampling brackets, by local event speed (the H2 quantity).",
+        "analysed lap. Bottom right: the H2 items (one per session, driver, lap, zone and event)"
+        ": share whose registration methods disagree beyond their sampling brackets, by local "
+        "event speed.",
         FOOT + " Locations are at most conditional because the target-lap diagnostics have "
         "incomplete sensitivity (M08A). The disagreement share is judged against sampling "
         "brackets, which widen with speed (speed x sample interval), so it falls with speed even "
@@ -481,11 +514,12 @@ def fig_f(rec):
     ax.legend(fontsize=7.6, frameon=False, ncol=4, loc="lower left", bbox_to_anchor=(0, -0.42))
     _clean_ax(ax, grid_y=False)
     ax = fig.add_axes([0.56, bottom + 0.05 * h, 0.41, 0.36 * h])
-    e = r[(r.use == "event_location") & r.alignment.isin(["agree", "spread_disclosed"])
-          & r.event_speed_kmh.notna()]
+    h2 = pd.read_csv(panel.RES / "h2_items.csv")          # the H2 population exactly
+    slot_of = {sid: s for s, sid in sessions()}
+    h2["slot"] = h2.session.map(slot_of)
     bins = np.arange(50, 351, 50)
     for s in slots:
-        q = e[e.slot == s]
+        q = h2[(h2.slot == s) & h2.event_speed_kmh.notna()]
         if not len(q):
             continue
         idx = np.digitize(q.event_speed_kmh, bins)
@@ -494,13 +528,13 @@ def fig_f(rec):
             sel = idx == k
             if sel.sum() >= 5:
                 x.append((bins[k - 1] + bins[k]) / 2)
-                y.append((q.alignment[sel] == "spread_disclosed").mean())
+                y.append(float(q.outcome[sel].mean()))
         ax.plot(x, y, marker="o", ms=3, lw=1.1, label=s)
     ax.set_xlabel("local event speed (km/h)")
     ax.set_ylabel("share beyond brackets")
     ax.set_ylim(0, 1)
     ax.legend(fontsize=7.4, frameon=False, ncol=3)
-    ax.set_title("Registration disagreement against local speed (bins with >= 5 events)",
+    ax.set_title("H2 items: disagreement against local speed (bins with >= 5 items)",
                  fontsize=9.2)
     _clean_ax(ax)
     return save(fig, "F_measurement_integrity")
@@ -524,9 +558,10 @@ def fig_g():
     fig, top, bottom = plain(
         6.4, "Cross-circuit overview: what each session supports",
         "Left: every battle of every panel session with its M07 status, its deciding-lap "
-        "comparisons by alignment outcome (robust = same direction under all four methods) and "
-        "the cohort outcome (contrasts separating under all four methods; feasibility). Right: "
-        "the pre-registered hypotheses with their 95 % cluster-bootstrap intervals.",
+        "comparisons by alignment outcome (robust = same direction under all four methods; an "
+        "alignment outcome, not an eligibility) and the cohort outcome (contrasts separating "
+        "under all four methods). Right: the pre-registered hypotheses with their 95 % "
+        "cluster-bootstrap intervals; H3 has no interval because it was not evaluable.",
         FOOT + " P1 to P3 are circuits new to APEX (P2 as a new configuration); P4 to P6 are "
         "new sessions at previously analysed circuits.")
     h = top - bottom
@@ -544,7 +579,7 @@ def fig_g():
         ax.text(left[i] + 1, i, f"{r.status}; cohort {r.cohort}{extra}", va="center",
                 fontsize=7.2, color=INK2)
     ax.invert_yaxis()
-    ax.set_xlabel("deciding-lap comparisons")
+    ax.set_xlabel("deciding-lap comparisons (by alignment outcome)")
     ax.tick_params(axis="y", labelsize=7.6)
     ax.legend(fontsize=7.4, frameon=False, ncol=5, loc="upper left",
               bbox_to_anchor=(-0.35, -0.06))

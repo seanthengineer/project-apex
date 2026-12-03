@@ -1,0 +1,23 @@
+width_bin,speed_class,items,outcome,rate,stratum,quantity
+"(-0.001, 10.0]",high,36.0,7.0,0.19444444444444445,bracket width x speed class,
+"(-0.001, 10.0]",low (below session median),1062.0,694.0,0.6534839924670434,bracket width x speed class,
+"(10.0, 15.0]",high,483.0,18.0,0.037267080745341616,bracket width x speed class,
+"(10.0, 15.0]",low (below session median),1047.0,217.0,0.2072588347659981,bracket width x speed class,
+"(15.0, 20.0]",high,1252.0,3.0,0.0023961661341853034,bracket width x speed class,
+"(15.0, 20.0]",low (below session median),262.0,12.0,0.04580152671755725,bracket width x speed class,
+"(20.0, inf]",high,845.0,0.0,0.0,bracket width x speed class,
+"(20.0, inf]",low (below session median),233.0,0.0,0.0,bracket width x speed class,
+,high,742.0,9.0,0.012129380053908356,event type x speed class,brake_on
+,low (below session median),138.0,43.0,0.3115942028985507,event type x speed class,brake_on
+,high,817.0,9.0,0.011015911872705019,event type x speed class,decel_onset
+,low (below session median),71.0,5.0,0.07042253521126761,event type x speed class,decel_onset
+,high,116.0,2.0,0.017241379310344827,event type x speed class,full_throttle
+,low (below session median),741.0,175.0,0.23616734143049933,event type x speed class,full_throttle
+,high,813.0,7.0,0.008610086100861008,event type x speed class,lift
+,low (below session median),21.0,1.0,0.047619047619047616,event type x speed class,lift
+,high,60.0,1.0,0.016666666666666666,event type x speed class,min_speed
+,low (below session median),887.0,357.0,0.4024802705749718,event type x speed class,min_speed
+,high,68.0,0.0,0.0,event type x speed class,pickup
+,low (below session median),746.0,342.0,0.4584450402144772,event type x speed class,pickup
+,high,2616.0,28.0,0.010703363914373088,speed class,
+,low (below session median),2604.0,923.0,0.3544546850998464,speed class,
