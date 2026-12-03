@@ -165,7 +165,8 @@ def analyse_battle(ps: PreparedSession, battle: str, *, cohort: bool = True
         out.downstream_laps = pd.concat([da[1].assign(role="A"), db[1].assign(role="B")],
                                         ignore_index=True)
         out.downstream_pair = pair_speeds(da[2], db[2], dk["A"], dk["B"],
-                                          target_a=ps.target_for(dk["A"]), target_b=ps.target_for(dk["B"]))
+                                          target_a=ps.target_for(dk["A"]), target_b=ps.target_for(dk["B"]),
+                                          recs_a=da[1], recs_b=db[1])
     if cohort:
         out.cohort, out.downstream_cohort = run_cohort(ps, battle)
     return out

@@ -15,8 +15,8 @@
         ]
       },
       "eligibility": {
-        "conditional": 113,
-        "supported": 94,
+        "conditional": 119,
+        "supported": 88,
         "exploratory": 32,
         "": 1
       },
@@ -71,8 +71,8 @@
         ]
       },
       "eligibility": {
-        "conditional": 115,
-        "supported": 93,
+        "conditional": 119,
+        "supported": 89,
         "exploratory": 32
       },
       "pair": {
@@ -125,8 +125,8 @@
         ]
       },
       "eligibility": {
-        "conditional": 114,
-        "supported": 93,
+        "conditional": 120,
+        "supported": 87,
         "exploratory": 32,
         "prohibited": 1
       },
@@ -164,7 +164,7 @@
   },
   "slot": "P2",
   "protocol": "M09 protocol v1.0 + M09-A1",
-  "code_commit": "ba1c42aaa6a5af568690696db846b86dc2332a2b",
-  "analysed_utc": "2026-12-03T10:07:31Z",
-  "runtime_s": 24.6
+  "code_commit": "111f8a53aab4d106e136f0f81ca9cb88c6747913",
+  "analysed_utc": "2026-12-03T14:30:59Z",
+  "runtime_s": 30.4
 }

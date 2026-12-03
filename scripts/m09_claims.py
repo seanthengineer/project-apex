@@ -23,11 +23,17 @@ import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
 RES = ROOT / "docs" / "research" / "m09" / "results"
-VERSION = "M09 protocol v1.0 + M09-A1; apex.corner_analysis (M09.5)"
+VERSION = "M09 protocol v1.0 + M09-A1 + M09-A2; apex.corner_analysis (M09.6)"
+STATUS_TEXT = {"qualified": "qualified", "qualified_with_flags": "qualified with flags",
+               "not_assessed": "not assessed", "disqualified": "disqualified"}
 
 
 def rel(p: Path) -> str:
     return p.relative_to(ROOT).as_posix()
+
+
+def _s(x) -> str:
+    return x if isinstance(x, str) else ""
 
 
 def deciding_claims(sid: str, b: str, f: Path) -> list[dict]:
@@ -35,17 +41,23 @@ def deciding_claims(sid: str, b: str, f: Path) -> list[dict]:
     out = []
     for r in p[p.comparison == "robust"].itertuples():
         who = r.driver_a if r.direction > 0 else r.driver_b
+        status = STATUS_TEXT.get(r.measurement_status, r.measurement_status)
+        limits = "" if r.measurement_status == "qualified" else (
+            f" Measurement {status}" + (f" ({_s(r.material)})" if _s(r.material) else "")
+            + f"; eligibility {r.eligibility}.")
         out.append(dict(
             id=f"M09-{sid}-{b}-pair-Z{r.zone_id}-{r.quantity}", kind="deciding",
             statement=(f"{sid.replace('_', ' ')} battle {b}, deciding laps ({r.driver_a} lap "
                        f"{r.lap_a}, {r.driver_b} lap {r.lap_b}), Z{r.zone_id} {r.label}: "
                        f"{who} higher under all four registration methods; "
                        f"A-B {r.delta:+.1f} {r.unit} (range {r.delta_low:+.1f} to "
-                       f"{r.delta_high:+.1f}). One lap pair, not repeatable behaviour."),
+                       f"{r.delta_high:+.1f}). One lap pair, not repeatable behaviour."
+                       f"{limits}"),
             claim_class="conditional_comparison", sessions=[sid], sources=[rel(f)],
+            source_row=dict(file=rel(f), zone_id=int(r.zone_id), quantity=r.quantity),
             analysis_version=VERSION, measurement=r.measurement_status,
             verdict="DESCRIPTIVE", validation="development", eligibility=r.eligibility,
-            restrictions=r.material if isinstance(r.material, str) else ""))
+            restrictions=_s(r.material)))
     return out
 
 
@@ -57,15 +69,22 @@ def cohort_claims(sid: str, b: str, f: Path, summary: dict) -> list[dict]:
     for r in v[v.verdict == "exceeds"].itertuples():
         q = QUANTITY[r.descriptor]
         who = drv[0] if r.direction > 0 else drv[1]
+        flagged = "R3 measurement" in _s(r.binding)
+        meas = ("qualified with flags (gate-fit laps only)" if flagged
+                else "qualified (gate-fit laps only)")
         out.append(dict(
             id=f"M09-{sid}-{b}-cohort-Z{r.zone_id}-{r.descriptor}", kind="cohort",
             statement=(f"{sid.replace('_', ' ')} battle {b} cohort ({drv[0]} {int(r.n_a)} "
                        f"laps, {drv[1]} {int(r.n_b)} laps), Z{r.zone_id} {q.label}: every "
                        f"{who} lap lies beyond every lap of the other driver under all four "
                        f"registration methods; median difference {r.delta:+.1f} {q.unit} "
-                       f"({drv[0]} minus {drv[1]}). One session; laps share runs and tyres."),
-            claim_class="conditional_comparison", sessions=[sid], sources=[rel(f)],
-            analysis_version=VERSION, measurement="qualified (gate-fit laps only)",
+                       f"({drv[0]} minus {drv[1]}). One session; laps share runs and tyres."
+                       + (" At least one included measurement carries a recorded limitation."
+                          if flagged else "")),
+            claim_class="conditional_comparison", sessions=[sid],
+            sources=[rel(f), rel(f.parent.parent / "summary.json")],
+            source_row=dict(file=rel(f), zone_id=int(r.zone_id), descriptor=r.descriptor),
+            analysis_version=VERSION, measurement=meas,
             verdict="DESCRIPTIVE", validation="development", eligibility=r.eligibility,
             relabel_within_segments=getattr(r, "relabel_within_segments", None),
             laps_excluded=int(getattr(r, "laps_excluded", 0) or 0),
@@ -86,13 +105,18 @@ def hypothesis_claims(hyp: dict, f: Path) -> list[dict]:
     )
     deps = {"H1": ("tx.station_reads", "tx.event_locations"), "H2": ("tx.event_locations",),
             "H3": ("tx.station_reads",)}
-    text = {"H1": "deciding-lap differences robust under all four registration methods are "
-                  "repeated in the drivers' other laps more often than alignment-sensitive "
-                  "ones",
-            "H2": "event locations disagree between registration methods beyond their "
-                  "sampling brackets more often at low local speed",
+    # the predictions as tested (protocol A; class 0 of H1 per amendment M09-A1, A1.4)
+    text = {"H1": "deciding-lap differences classified robust under all four registration "
+                  "methods are repeated in the drivers' other eligible laps more often than "
+                  "differences classified alignment-sensitive or within resolution",
+            "H2": "event locations whose registration methods disagree beyond their sampling "
+                  "brackets are more frequent at below-median local speed than at or above it",
             "H3": "a separated cohort exit speed is followed by a separated +200 m speed more "
-                  "often than a non-separated one"}
+                  "often than a non-separated exit speed"}
+    lead = {"PASS": "the panel shows the predicted association: ",
+            "FAIL": "the panel shows the opposite association to the prediction that ",
+            "INCONCLUSIVE": "the panel neither supports nor contradicts the prediction that ",
+            "NOT EVALUABLE": "the prediction could not be evaluated (too few items): "}
     out = []
     for k, v in sorted(hyp["results"].items()):
         verdict = Verdict(v["verdict"])
@@ -109,7 +133,8 @@ def hypothesis_claims(hyp: dict, f: Path) -> list[dict]:
         out.append(dict(
             id=c.id, kind="hypothesis",
             statement=(f"{k} (association, development panel of {len(hyp['sessions'])} "
-                       f"sessions): {text[k]}. Verdict {v['verdict']}; difference in "
+                       f"sessions): {lead[v['verdict']]}{text[k]}. Verdict {v['verdict']}; "
+                       f"difference in "
                        f"proportions {est}; {v['n_class1']} vs {v['n_class0']} items, "
                        f"{v['n_clusters']} clusters. {v['reason']}."),
             claim_class=c.claim_class.value, sessions=list(hyp["sessions"]),

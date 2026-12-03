@@ -1,0 +1,455 @@
+# M09 report: advanced corner performance analysis
+
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1, M09-A2 and M09-A3 ([`protocol.md`](protocol.md)). Branch `feat/m09-corner-analysis`, not merged.
+
+**What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
+
+The figure gallery is in [`README.md`](README.md). The tables behind every number are in [`results/`](results/README.md).
+
+---
+
+## 1. Objective
+
+In M04 to M08 I learned that the binding constraint on corner analysis is registration: putting two laps on a common distance axis accurately enough to say where along a corner they differ. M09 asks what can still be measured honestly at that resolution, across circuits that APEX had not studied.
+
+For every corner zone of every analysed lap I measure six phases:
+
+| Phase | What is measured |
+|---|---|
+| Approach | the speed at the reference entry and the highest sampled speed before deceleration |
+| Braking | the final lift, the braking onset and the deceleration onset, each as a sampling bracket |
+| Minimum-speed region | the lowest sampled speed, its location and the gear there |
+| Recovery | the throttle pickup and the full-throttle point |
+| Exit | the speed at the reference exit station |
+| Following straight | the speeds at the exit + 0, 50, 100, 200, 400 and 800 m, where the straight is long enough |
+
+Then I ask three kinds of question:
+
+- **Descriptive.** Which deciding-lap differences keep one direction under all four registration methods? Which repeat across the drivers' other laps? Where along a straight does a speed difference appear, persist or fade?
+- **Inferential, pre-registered.** Three association hypotheses, H1 to H3, with decision rules fixed before any panel session existed (protocol section A).
+- **Governance.** Can every published number be traced to a qualified measurement, with its eligibility derived rather than asserted?
+
+## 2. Dataset selection and diversity
+
+### 2.1 Prospective panel
+
+I wrote the panel into [`dataset-ledger.md`](dataset-ledger.md) and froze it ([`panel.sha256`](panel.sha256)) before any panel session was requested. The selection rule used circuit metadata only, never results. The protected M06 validation and sealed sessions (Monza, the Hungaroring, Spa, Monaco, Interlagos) were not opened, and the firewall ran before every load.
+
+| Slot | Session | Era | New to APEX research? | Character |
+|---|---|---|---|---|
+| P1 | 2020 Tuscan GP, Mugello | 2018–2021 | yes, a new venue | high-speed-dominant, permanent, elevation |
+| P2 | 2024 Bahrain GP, Sakhir | 2022–2025 | **yes, as a configuration** (see 2.2) | heavy braking, long straights, permanent |
+| P3 | 2026 Spanish GP, Madrid | 2026 | yes, a new venue | street, low to medium speed |
+| P4 | 2024 Singapore GP, Marina Bay | 2022–2025 | no (2026 session analysed in M06 to M08) | low-speed-dominant, street |
+| P5 | 2021 Saudi Arabian GP, Jeddah | 2018–2021 | no (2025 session analysed in M06 to M08) | high-speed-dominant, street |
+| P6 | 2021 Mexico City GP | 2018–2021 | no (2026 session analysed in M06 to M08) | long straight, slow stadium section, altitude |
+
+**Freeze chronology** (UTC, 3 December 2026; confirmed independently by the reviewer from commit and cache timestamps):
+
+| Time | Event |
+|---|---|
+| 09:48:08 | amendment M09-A1 committed |
+| 09:48:30 | panel and ledger frozen |
+| 09:48:49 | first panel cache write (P1) |
+| 10:06:33 | acquisition outcomes committed |
+
+**P6 fallback.** The 2019 Mexican GP, the primary P6, was rejected by M07 at session level: its clock anchors disagree by 8.1 s (3 starts and 3 chequered flags), so the session clock cannot be established. I used the fallback that the ledger had fixed in advance, the 2021 Mexico City GP. The 2019 data reached the FastF1 cache before the rejection and is not analysed.
+
+### 2.2 How "new" is counted, and why it matters
+
+Criterion F.8 asks for at least three circuits not previously analysed in APEX research.
+
+- **Mugello** and **Madrid** are new venues.
+- **Bahrain** is counted as new **under the configuration definition**. APEX had analysed only the Outer layout of the Sakhir venue (the 2020 Sakhir GP, in M06), never the Grand Prix layout. The ledger recorded that definition before acquisition.
+- **Bahrain is not a new venue.** Under a venue-only reading the panel has two new venues, one short of F.8. I report F.8 as met under the definition frozen in the ledger, and I state the venue-only shortfall wherever F.8 is cited.
+
+### 2.3 Battles
+
+M03 discovery and the M07 backend found three battles per session: A (pole), B (the Q3 cut) and C (the Q2 cut). That gives 18 battles.
+
+| Session | A (pole) | B (Q3 cut) | C (Q2 cut) |
+|---|---|---|---|
+| P1 Mugello | HAM L10 vs BOT L8, 59 ms | SAI L11 vs NOR L11, 118 ms | VET L5 vs GAS L5, 53 ms |
+| P2 Sakhir | VER L16 vs LEC L18, 228 ms | PIA L11 vs TSU L11, 7 ms | MAG L5 vs BOT L5, 110 ms |
+| P3 Madrid | NOR L18 vs ANT L19, 11 ms | LIN L14 vs HUL L12, 19 ms | ALB L8 vs SAI L8, 5 ms |
+| P4 Marina Bay | NOR L15 vs VER L17, 203 ms | ALO L11 vs ALB L11, 24 ms | OCO L8 vs RIC L5, 127 ms |
+| P5 Jeddah | HAM L22 vs BOT L23, 111 ms | GIO L14 vs RIC L15, 52 ms | ALO L9 vs LAT L8, 233 ms |
+| P6 Mexico City | BOT L18 vs HAM L17, 145 ms | NOR L13 vs VET L15, 273 ms | OCO L4 vs ALO L4, 326 ms |
+
+The margins are official lap-time differences. They are not decomposed into corners anywhere in M09.
+
+**All 18 battles are `limited`.** The common reason is `fia_unverified`: no FIA final qualifying classification is registered for these sessions, so the classification rests on FastF1 (Jolpica-Ergast) results only. That is a provenance limitation of the classification, not a sign that it is wrong.
+
+Other recorded limitations, per battle, are in each session's `manifest.json`:
+
+| Limitation | Battles |
+|---|---|
+| a thin reference entry or exit station | Marina Bay; Mexico City Z7 |
+| red-flag context | Marina Bay A; Mexico City C |
+| circuit markers unavailable | Madrid |
+| unclassified drivers in Q1 | Madrid C |
+| removed telemetry on RIC's lap | Jeddah B |
+
+In addition, every battle carries `zone_times_unresolved` by M07 design.
+
+## 3. Measurement methodology and governance
+
+### 3.1 Measurement chain
+
+1. **Session preparation.** The M07 backend prepares each session once. It runs:
+   - the firewall;
+   - battle discovery;
+   - M05 lap cleaning (frozen car-feed frames removed *before* registration);
+   - per battle: the circuit reference built from other teams' laps, the zones, and the deciding-lap pair.
+2. **Registration.** Every analysed lap is registered to the shared reference by four related methods: B, C, D and E-path, with D as the primary.
+3. **Readings.** Each phase quantity is read under every method. An event is read as a sampling bracket (the event happened somewhere between two retained samples). A station read needs two time-adjacent retained samples at most 0.6 s apart with nothing removed between them. Nothing is interpolated, held or differentiated across removed samples.
+4. **Qualification.** Each measurement passes through the evidence gate (`apex.corner_analysis.evidence_gate`) with the checks its use requires:
+   - car-feed continuity;
+   - position-reference integrity;
+   - registration agreement;
+   - for locations, target-lap position integrity.
+
+   The outcome is a measurement status (qualified, qualified with flags, not assessed, disqualified). Eligibility is derived by `apex.evidence.authorize` and can only be restricted afterwards.
+5. **Comparison.** A deciding-lap comparison (A minus B) takes an **alignment outcome**:
+
+   | Alignment outcome | Meaning | Eligibility ceiling |
+   |---|---|---|
+   | robust | same direction under all four methods | conditional (one lap pair, rule R1) |
+   | alignment-sensitive | resolved under some methods only | exploratory |
+   | reversed | opposite directions between methods | prohibited |
+   | within resolution | not resolved under any method | prohibited as a direction |
+   | a method unsupported | | exploratory |
+
+6. **Cohorts.** A cohort contrast uses the M05 rule: complete separation of the two drivers' eligible lap values under all four methods.
+
+### 3.2 Amendments, disclosed
+
+| Amendment | Written | Changes | Effect on results |
+|---|---|---|---|
+| **M09-A1** | before any panel request | fixed the operational details of H1 to H3 and the showcase selection rule | defines the evaluation |
+| **M09-A2** | **after** every M09.5 result had been seen; frozen before the re-analysis | corrected three verified defects against requirements already in the protocol: the minimum-search domain (C.3), derived readers across removed data (F.4), provenance (G.1) | 260 minimum speeds and 260 gears moved from supported to conditional (a recorded limitation: the search domain was partly unobserved); no H1 to H3 item or verdict changed |
+| **M09-A3** | after the A2 results; frozen before regeneration | completed the G.1 provenance on downstream reads, downstream comparisons and rows that never reach the gate | provenance columns only; no value, status, eligibility, item or verdict changed |
+
+No threshold, definition, hypothesis, item rule or decision rule was changed after results were seen.
+
+### 3.3 What the panel supports (F.9)
+
+Every measurement and comparison row is counted, including those withheld. Per session, battle and use, see [`results/evidence_counts.csv`](results/evidence_counts.csv).
+
+| Level | Table | Rows | Supported | Conditional | Exploratory | Prohibited | Not applicable |
+|---|---|---|---|---|---|---|---|
+| measurement | corner phases | 16,695 | 5,598 | 8,134 | 2,555 | 106 | 302 |
+| measurement | downstream stations | 2,941 | 1,603 | 1,286 | 0 | 52 | 0 |
+| comparison | corner phases | 2,250 | 0 | 558 | 325 | 1,000 | 367 |
+| comparison | downstream stations | 355 | 0 | 114 | 103 | 138 | 0 |
+
+How each use fares, measurements and comparisons together:
+
+| Use | Rows | Supported | Notes |
+|---|---|---|---|
+| speed at a station | 7,993 | 4,433 | |
+| gear at a station | 2,526 | 1,915 | |
+| minimum speed | 1,263 | 853 | |
+| event location | 7,511 | 0 | locations are at most conditional (6,236), see 3.4 |
+| derived quantities | 2,948 | 0 | peak deceleration and exit acceleration (D.6) have no evidence use and are at most exploratory |
+
+### 3.4 Target-lap position integrity
+
+- **Result.** Every one of the 115 analysed laps passes the label-free target-lap check: anchor, kinematic, consensus and feed lag (Figure F).
+- **Why locations stay conditional.** A pass is not proof. The M08A diagnostics missed 3 of 13 displaced COTA 2018 laps, so every location is at most conditional (C.5).
+- **A disclosed weakness (review finding V6).** The frozen M08 consensus statistic places its grid at the minimum coordinate of the laps passed to it, so the target lap can move the cell boundaries. I did not change that frozen code: correcting it needs an M08A amendment.
+- **The audit.** [`scripts/m09_target_grid_audit.py`](../../../scripts/m09_target_grid_audit.py) recomputed the consensus statistic for every analysed lap under nine fixed grid origins:
+  - no lap's flag would change;
+  - the lowest minimum support was 0.985, against a flag threshold of 0.5.
+
+  Output: [`results/target_grid_audit.csv`](results/target_grid_audit.csv).
+
+### 3.5 R0
+
+M08's R0 question, whether official timing-label construction leaks into lap boundaries and evaluation, remains **not resolved**.
+
+- **Where it reaches M09.** Only through sector labels: lap eligibility, the reference built from eligible laps, and timing.
+- **Effect on eligibility.** On a comparison it ties with rule R1 at conditional, so it does not change any eligibility in this report.
+- **Effect on single-lap observations.** It does not reach single-lap speed, gear or throttle observations.
+
+## 4. Individual corner analysis
+
+**Showcase selection.** Amendment A1.5 fixed the rule before the panel existed: the pole battle of the first acquired session, and its zone with the largest reference speed drop. That is Mugello battle A, Z1 (San Donato), a drop of 165.7 km/h; the next largest is Z5 at 128.4 km/h.
+
+**What the deciding laps show at Z1** (Figure C). HAM's lap 10 and BOT's lap 8 are compared. Of 13 quantities, three are robust; all three are conditional:
+
+| Quantity | A minus B under D | Range over the four methods | Plain reading |
+|---|---|---|---|
+| minimum sampled speed | +7.0 km/h | [+7.0, +7.6] | HAM higher |
+| full-throttle point | +26.5 m | [+12.4, +39.0] | HAM's further along the reference |
+| speed at the reference exit | −3.9 km/h | [−3.9, −3.2] | BOT higher |
+
+The other ten are not resolved: nine within resolution, and the speed at the zone end depends on the method. The braking onset, lift and deceleration onset brackets of the two laps overlap under the method range (−25.8 to +15.0 m), so no braking-point difference is stated.
+
+**Across the panel** (2,250 deciding-lap phase comparisons):
+
+| Alignment outcome | Comparisons |
+|---|---|
+| robust | 559 |
+| alignment-sensitive | 255 |
+| within resolution | 947 |
+| reversed | 28 |
+| a method unsupported | 94 |
+| not compared (a value missing) | 367 |
+
+- **Robust comparisons by use:** 307 station speeds, 107 event locations, 89 minimum speeds and 56 gears.
+- **Robust comparisons by eligibility:** 558 conditional and one exploratory (a side not assessed).
+- **Downstream:** of 355 station comparisons, 114 are robust.
+
+A robust deciding-lap difference describes those two laps. It is one lap pair, not repeatable behaviour, and it says nothing about where lap time was gained or lost.
+
+## 5. Repeated-lap and downstream findings
+
+### 5.1 Cohorts
+
+| Cohort outcome | Battles |
+|---|---|
+| complete | 1 (Madrid A) |
+| limited | 10 |
+| unsupported (a driver with fewer than 3 eligible laps) | 7 |
+
+Of 1,170 judged cohort contrasts, 76 separate under all four methods. 1,052 overlap, and 42 have too few laps.
+
+**Where the 76 sit:**
+
+| Measure | Contrasts |
+|---|---|
+| speed at the zone end | 19 |
+| gear at the minimum | 17 |
+| gear at the reference entry | 15 |
+| highest speed before deceleration | 14 |
+| minimum sampled speed | 6 |
+| speed at the reference exit | 4 |
+| approach speed | 1 |
+
+By session: Marina Bay 27, Jeddah 24, Madrid 10, Sakhir 9, Mugello 5, Mexico City 1.
+
+**No event location separates in any cohort of any session.** This covers the braking onset, lift, deceleration onset, minimum location, pickup and full-throttle point. It repeats the M05 Baku observation on six more sessions: at this registration resolution, repeatable between-driver differences show up in speeds and gears, not in located events.
+
+These are single-session contrasts. Laps share runs, tyre sets and session time, so separation is a descriptive repeat, not a p-value. Each cohort claim is at most conditional.
+
+### 5.2 Following straights
+
+There are 51 cohort zone profiles, classified by the M05 rule:
+
+| Profile | Zones | Meaning |
+|---|---|---|
+| unresolved | 31 | |
+| emerges | 15 | separated somewhere downstream but not at the exit |
+| fades | 2 | |
+| reverses | 2 | |
+| persists intermittently | 1 | |
+
+Across all downstream stations, 27 of 252 judged station contrasts separate.
+
+A downstream speed difference is an observation at a station. It is not evidence that the corner exit produced it. The "emerges" profiles show that downstream differences often appear without any separated exit speed.
+
+## 6. Hypotheses H1 to H3
+
+All three are associations on a development panel. The decision rule:
+
+- **Interval:** a 95 % cluster-bootstrap interval, 10,000 resamples, seed 20261203.
+- **Clusters:** battles for H1; sessions for H2 and H3.
+- **Verdict:** PASS if the interval lies above zero.
+
+| | Prediction | Verdict | Difference in proportions [95 %] | Items (class 1 vs 0) | Clusters |
+|---|---|---|---|---|---|
+| H1 | robust deciding-lap differences repeat in the drivers' other laps more often than non-robust ones | **PASS** | +0.208 [+0.132, +0.275] | 338 vs 708 | 11 battles |
+| H2 | registration disagreement beyond the sampling brackets is more frequent at below-median event speed | **PASS** | +0.344 [+0.231, +0.430] | 2,604 vs 2,616 | 6 sessions |
+| H3 | a separated cohort exit speed is followed by a separated +200 m speed more often than a non-separated one | **NOT EVALUABLE** | none | 3 vs 47 | 6 sessions |
+
+The reviewer reproduced every item and every count independently.
+
+### 6.1 H1: what the PASS does and does not show
+
+**Repetition is judged on other laps.** An H1 item is a deciding-lap comparison. Its outcome is whether the same zone and quantity separate in a cohort built from the drivers' *other* eligible laps, with the deciding laps removed. The published `cohort_verdicts.csv` includes the deciding laps. The two can therefore differ, as at Jeddah C Z4 full throttle: repeated in H1, overlapping in the published cohort.
+
+**Repeat rates by alignment class** ([`results/h1_strata.csv`](results/h1_strata.csv)):
+
+| Class | Repeated |
+|---|---|
+| robust | 74 of 338 (21.9 %) |
+| alignment-sensitive | 4 of 150 (2.7 %) |
+| within resolution | 4 of 558 (0.7 %) |
+
+**Is H1 explained by resolution?** Largely, yes, and I do not claim otherwise.
+
+1. The non-robust class is dominated by within-resolution items: 558 of 708. A difference too small to resolve on the deciding laps can hardly separate across laps.
+2. Gears supply 30 of the 74 robust repeats. Every robust gear difference is at least one gear, and no equal-gear item can repeat (0 of 133).
+3. In the smallest size band of station speeds (|Δ| up to 2 km/h), the classes repeat at similar rates:
+
+   | Class | Repeated |
+   |---|---|
+   | robust | 2 of 24 |
+   | alignment-sensitive | 2 of 33 |
+   | within resolution | 3 of 75 |
+
+4. Locations almost never repeat: 2 of 462 location items. One is robust (Jeddah battle C, Z4, full-throttle point) and one is within resolution.
+
+**What the PASS supports.** A deciding-lap difference that survives all four registrations is more likely to recur in the same drivers' other laps. The robust versus alignment-sensitive contrast alone (21.9 % against 2.7 %) carries the same sign.
+
+**What it does not support.** That the robustness classification adds information beyond the size of the difference relative to resolution. The strata cannot separate the two, and I did not pre-register a test that could.
+
+### 6.2 H2: does it follow mechanically from the bracket definition?
+
+**Partly, and the strata show how much.** A location bracket is the distance between two samples, so its width is roughly the speed times the sample interval. A fixed disagreement in metres therefore exceeds a narrow low-speed bracket more easily than a wide high-speed one. That part of H2 follows from the definition.
+
+**Disagreement within bracket-width bands** ([`results/h2_strata.csv`](results/h2_strata.csv)):
+
+| Bracket width | Low speed | High speed |
+|---|---|---|
+| 10 m or less | 694 of 1,062 (65.3 %) | 7 of 36 (19.4 %) |
+| 10–15 m | 217 of 1,047 (20.7 %) | 18 of 483 (3.7 %) |
+| 15–20 m | 12 of 262 (4.6 %) | 3 of 1,252 (0.2 %) |
+| over 20 m | 0 of 233 | 0 of 845 |
+
+Within each band, low-speed events still disagree more often, so H2 is not purely mechanical. But most high-speed items sit in the wide bands, where disagreement is almost never disclosed.
+
+**Event type is a second confound.** Throttle pickups and minimum locations dominate the low-speed class; lifts and braking onsets dominate the high-speed class. Within one event type the low-speed rate is still higher:
+
+| Event type | Low speed | High speed |
+|---|---|---|
+| braking onset | 43 of 138 (31.2 %) | 9 of 742 (1.2 %) |
+| full-throttle point | 175 of 741 | 2 of 116 |
+
+**What the PASS supports.** At low local speed the four registrations disagree, beyond what sampling explains, more often than at high speed, even at matched bracket width.
+
+**What it does not support.** A claim about absolute registration error in metres, or that low speed itself is the mechanism.
+
+### 6.3 H3: not evaluable
+
+Only three cohort exit speeds separate: Mugello A Z4 and Z5, and Jeddah C Z2. The rule needs 20 per class.
+
+- **Separated exits:** 1 of 3 are followed by a separated +200 m speed.
+- **Non-separated exits:** 5 of 47 are.
+
+No verdict is drawn. The descriptive proportions are not evidence either way.
+
+## 7. Uncertainty and limitations
+
+- **Corner-level time.** It is not resolved, and none is reported. Every battle's zone times are unresolved by M07 rule, and the M06/M08 timing error term remains unexplained.
+- **Registration.** The four methods are related registrations to one reference. Their agreement is a sensitivity check, not evidence of absolute position accuracy. Envelopes are relative to the session reference, in reference metres.
+- **Sampling.** Events are brackets, not points. The car feed samples at roughly 4 Hz, so a bracket at 300 km/h spans about 20 m.
+- **Frozen car-feed frames** are removed before registration and never bridged. Where they remove data, values are missing, not filled. A2 adds a limitation where a minimum-search domain is partly unobserved.
+- **Target-lap integrity** has incomplete sensitivity (M08A), and its consensus grid depends on the target lap (V6, audited above), so locations stay conditional.
+- **Classification provenance.** No FIA documents are registered for these sessions (all 18 battles limited).
+- **Cohorts.** These are single sessions. Laps share runs, tyres and track evolution; 7 of 18 cohorts are unsupported.
+- **The panel** has six sessions and two new venues plus one new configuration. Three sessions are new sessions at circuits APEX had already analysed.
+- **Data source.** FastF1 is the single source; OpenF1 serves the same observations and is not corroboration.
+- **R0** remains not resolved (3.5).
+- **Regression references** (M07 Baku tables, M05 contrasts) are reproduced locally from the cache. In CI those tests skip, because the cache is not committed (review concern M2).
+- **Development status.** Every result is development evidence. Nothing here is independent validation, and a PASS from the reviewer or the test suite is not validation either.
+
+## 8. Interpretation and alternative explanations
+
+**Safe interpretation.**
+- With four registrations, sampling brackets and gating, about a quarter of deciding-lap phase comparisons keep one direction under all four methods.
+- Those that do are mostly station speeds and gears.
+- What repeats across a driver's other laps is mostly gear choice and speeds near the zone boundaries. Located events (braking, lift, pickup, full throttle) essentially never repeat at this resolution.
+- Registration disagreement concentrates at low-speed events.
+
+**Alternative explanations I cannot exclude:**
+- **Resolution, not robustness,** may carry H1 (6.1).
+- **The bracket definition and event mix** may carry much of H2 (6.2).
+- **Run and tyre structure.** Cohort separations can reflect run plans, fuel, tyre age or track evolution rather than driver behaviour.
+- **Cross-team pairs.** For different teams, a difference may reflect the car, set-up or power-unit deployment as much as the driver. M09 attributes nothing to either.
+- **Gear differences** can reflect team gear-ratio choices (ratios are team-nominated in several eras) rather than in-lap decisions.
+- **A downstream speed difference** may arise anywhere on the straight (deployment, slipstream, traffic), not at the corner exit.
+
+## 9. Reproducibility and artifacts
+
+**Commands, in order.** The cached panel sessions are needed. FastF1 caches are git-ignored and are not committed.
+
+```text
+python scripts/m09_panel.py --stage analyse        # frozen runner (panel.sha256)
+python scripts/m09_panel.py --stage hypotheses
+python scripts/m09_claims.py                       # results/claims.json
+python scripts/m09_evidence.py                     # evidence_counts.csv, h1_strata.csv, h2_strata.csv
+python scripts/m09_manifest.py                     # results/sessions/<session>/manifest.json (G.2)
+python scripts/m09_target_grid_audit.py            # results/target_grid_audit.csv
+python scripts/m09_figures.py                      # figures/
+python scripts/m09_protocol_freeze.py --verify     # panel record and latest protocol record
+```
+
+**Code.**
+- `src/apex/corner_analysis/` holds the package: contracts, evidence gate, session, phases, cohort, downstream, pipeline and hypotheses.
+- FastF1 is reached only through the M07 adapter.
+
+**Tests.**
+- `tests/corner_analysis/` covers known-answer phases, gap rules, the gate, the cohorts, the hypotheses, the freeze records and the Baku regression.
+- It also includes the F.3 publication scan and the G.1/G.2 record checks (`test_m09_publication.py`).
+
+**Results.**
+- [`results/`](results/README.md) holds per-session summaries and manifests, per-battle tables, hypothesis items and verdicts, evidence counts, strata, the grid audit and 638 claims.
+- The claims are 634 conditional and 4 exploratory; none is supported or above.
+
+**Freeze records.**
+- [`protocol.sha256`](protocol.sha256)
+- [`protocol-A1.sha256`](protocol-A1.sha256)
+- [`protocol-A2.sha256`](protocol-A2.sha256)
+- [`protocol-A3.sha256`](protocol-A3.sha256)
+- [`panel.sha256`](panel.sha256)
+
+**Determinism.**
+- The bootstrap seed and cluster order are fixed, and claim iteration is sorted.
+- Run metadata (UTC timestamps, runtimes) differs between runs, so outputs are numerically, not byte-for-byte, reproducible.
+
+### 9.1 Independent review and its outcome
+
+The independent review (OpenAI Codex, read-only) worked from the protocol, the amendments, the ledger, the code, the outputs and all seven figures.
+
+- **Cycle 1 returned "CLOSURE: NOT CONFIRMED".**
+- **What it confirmed:**
+  - the freeze chronology;
+  - the P6 fallback;
+  - the showcase selection;
+  - the target-lap passes;
+  - the F.6 reproduction (M07 Baku tables to 7.1 × 10⁻¹⁵);
+  - every H1 to H3 count.
+
+| Finding | Class | Disposition |
+|---|---|---|
+| V1 freeze verification exited 0 on a panel mismatch | defect, major | **fixed**: verification fails on a missing or mismatched panel record and requires the implementation files in amendment records (tests added) |
+| V2 broad exception handling in the frozen panel runner | defect, minor | **disclosed**: the runner is frozen; the actual fallback followed the rule (confirmed by the reviewer) |
+| V3 minimum-search domain holes not flagged | defect, major | **fixed** under M09-A2 (A2.1) |
+| V4 exit acceleration read across removed data; unobserved zone end | defect, major | **fixed** under M09-A2 (A2.2) |
+| V5 F.9 counts omitted 2,941 downstream rows | defect, major | **fixed**: `scripts/m09_evidence.py` counts every table and asserts each row is counted once |
+| V6 consensus grid origin depends on the target lap | defect, major | **disclosed and audited** (3.4): frozen M08 code; no flag changes on this panel; needs an M08A amendment |
+| V7 claim wording | defect, major | **fixed**: claims carry measurement status, eligibility and source rows; hypothesis text matches the tested prediction |
+| V8 G.1/G.2 provenance gaps; weak F.3 test | defect, major | **fixed**: A2.3 and A3 (row provenance), `manifest.json` per session (G.2), F.3 scan and record tests |
+| V9 Figure A labelled display stations "supported"; Figure C printed prohibited directions | defect, major | **fixed**: A is labelled display-only; C states a direction only for robust comparisons |
+| V10 Figure F weighting; vacuous masking test | defect, minor | **fixed** |
+| M1 H1/H2 stratifications | concern | **reported** (6.1, 6.2) beside the frozen verdicts |
+| M2 cache-dependent regression parity | concern | **disclosed** (section 7); a committed fixture needs owner approval |
+| D1 cohort counts and the robust location repeat | documentation | **fixed** (1 / 10 / 7; one robust location repeat) |
+| D2 figure captions and legends | documentation | **fixed** (cohort scope, units, legends, alignment against eligibility) |
+
+The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to H3 item or verdict. The outcome of the follow-up review cycle is recorded in [`progress.md`](progress.md).
+
+## 10. Conclusions and future questions
+
+**What M09 establishes, as development evidence:**
+1. **An engineering chain** that measures six corner phases per lap under four registrations, gates every number and publishes nothing above its derived eligibility (638 claims, none above conditional).
+2. **A panel-wide picture of resolving power** on six sessions in three regulation eras.
+   - Station speeds and gears resolve and repeat.
+   - Located events (braking, lift, pickup, full throttle) mostly do not resolve between drivers and essentially never repeat.
+3. **H1 PASS and H2 PASS, with bounds.** Both pre-registered associations hold, but the strata show that resolution (H1), and the bracket definition and event mix (H2), account for much of each.
+4. **H3 not evaluable.** Too few separated exits on this panel.
+
+**What M09 does not establish:**
+- not where any lap gained or lost time;
+- not why any driver was faster;
+- not whether a corner exit shapes the following straight;
+- nothing about driving style;
+- nothing about car against driver.
+
+**Questions for future work** (not started):
+- **A size-matched H1.** Does robustness predict repetition at matched |Δ| relative to resolution? It would need a pre-registered design.
+- **Registration error in metres** at slow corners, measured against an independent position reference rather than inferred from method agreement.
+- **Downstream profiles** with enough separated exits to evaluate H3. That needs more sessions or longer cohorts, under a new protocol.
+- **The M08A consensus grid** (V6), if an amendment is approved.
