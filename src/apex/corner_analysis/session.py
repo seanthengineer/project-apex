@@ -125,14 +125,18 @@ def register_lap(tel, circuit) -> dict:
 
 
 def prepare_session(year: int, event, battle: str = "all", *, output_dir: Path | None = None,
-                    position_screen: bool = False, session=None, log=print) -> PreparedSession:
-    """Run the M07 backend once (cache only, no figures) and keep its context.
+                    position_screen: bool = False, session=None, offline: bool = True,
+                    log=print) -> PreparedSession:
+    """Run the M07 backend once (no figures) and keep its context. offline=True reads the
+    FastF1 cache only; offline=False is the single acquisition path for a new session (the
+    M07 adapter applies the validation firewall before any request; authentication is
+    FastF1's own, never handled here).
 
     Raises SessionNotPrepared when M07 rejects the session; per-battle limitations stay on the
     battles (BattleResult.status, reasons)."""
     from apex.comparison import run_qualifying_comparison
     out = Path(output_dir) if output_dir else DEFAULT_OUTPUT / "m07"
-    res = run_qualifying_comparison(year, event, battle, offline=True, session=session,
+    res = run_qualifying_comparison(year, event, battle, offline=offline, session=session,
                                     log=log, output_dir=out, figures=False,
                                     position_screen=position_screen)
     if not res.context:

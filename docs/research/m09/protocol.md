@@ -286,4 +286,79 @@ Completing M09 does not depend on any hypothesis passing.
 
 ## Amendments
 
-None.
+### M09-A1 (3 December 2026): methodological corrections before the prospective panel
+
+- **Status and timing.**
+  - Written and frozen ([`protocol-A1.sha256`](protocol-A1.sha256)) before any M09.5 panel session was requested.
+- **Development data already seen.**
+  - Baku 2026 Q: the M09.3/M09.4 runs of battles A, B and C, and the investigations below.
+  - Baku is previously exposed development evidence. Nothing in this amendment was tuned to make a Baku result pass, and no prospective result exists yet.
+- **What is unchanged.**
+  - Every numerical definition above.
+  - The M08A results and the M05 published results.
+
+**A1.1 Target-lap integrity of an analysed lap outside the eligible panel** (`PreparedSession.target_for`).
+- **The procedure.**
+  - The reference panel is the M08A population: every M07 alignment-eligible lap of the session that survives cleaning.
+  - A lap inside the panel keeps its panel result.
+  - Any other analysed lap is appended alone to the panel and judged against it, using the frozen functions and thresholds (`TargetConfig`, `ScreenConfig`). Only that lap's record is kept.
+- **Why it is needed.** At Baku the deciding laps RUS 25 and LEC 22 are outside the panel, because of a session-wide track-status code that M07 does not treat as local exposure. Without this procedure, every location measurement of those laps was "not assessed".
+- **Verified properties:**
+  - the target is never part of its own reference (anchor statistics are leave-one-out; consensus support subtracts the lap's own coverage and divides by the number of other laps);
+  - the panel's own results are unchanged by the addition;
+  - the thresholds keep their M08 and M08A meaning;
+  - a panel of fewer than 5 laps (`ScreenConfig.min_laps`) leaves the label-free statistics undefined, so the lap is "not assessed", never passed;
+  - the evaluation-truth fields are never read.
+- **Limitations.**
+  - The panel is defined by M07 alignment eligibility, so a target lap may have a different flag or track-status context from the panel laps.
+  - The consensus statistic inherits the frozen M08 convention that a lap covers its own sample cell.
+  - The diagnostics' known sensitivity is unchanged (M08A: 3 of 13 displaced COTA 2018 laps missed), so a pass still carries the C.5 limitation.
+
+**A1.2 Local-yellow exposure for cohort eligibility.**
+- **The rule.** Exposure is judged by registering the cleaned lap with method D on the battle's circuit, as M07 does. This follows the permanent rule that no registration integrates removed (frozen) samples.
+- **Why it changes from M05.** M05 registered the raw lap.
+- **Effect at Baku.** For all 45 yellow-coded laps of the six battle drivers, the raw-lap and cleaned-lap method D registrations give the same exposure verdict (`outputs/generated/m09/m09_5a/flag_exposure_raw_vs_clean.csv`), so cohort eligibility is unchanged there.
+- **Historical results.** The M05 published results keep their raw-lap procedure and are not recomputed.
+
+**A1.3 Registration disagreement of station speeds** (finding; no change to the rules).
+- **The observation.** At the Baku deciding laps, speeds read at the reference exit station differ between methods by a median of 14 km/h (42 of 54 reads spread 10 km/h or more), against 2.4 km/h at the entry station and 1.2 km/h at the zone end.
+- **The cause** is genuine spatial uncertainty, not a numerical defect:
+  - Method B places the car a median 8.9 m from the other methods at the exit stations, while C, D and E-path agree within about 1 m.
+  - The speed gradient there is steep: a median 1.09 km/h per metre while the car accelerates, against 0.30 at the zone end.
+  - The observed spread follows the station offset multiplied by the local gradient (correlation 0.89 over the exit reads).
+- **Its effect.**
+  - It leaves the event identity unchanged (station reads have none).
+  - It widens the disclosed envelope, so these reads are conditional.
+  - It decides comparison directions: most deciding-lap exit-speed comparisons are alignment-sensitive or reversed, which the D.2 rule already withholds.
+- **No change.** No tolerance is introduced, and the reader and gate are unchanged.
+
+**A1.4 Operational details of H1 to H3** (implemented in `src/apex/corner_analysis/hypotheses.py`; the statistic, decision rule, clusters and thresholds of section A are unchanged).
+- **H1 items.**
+  - Population: deciding-lap comparisons (D.2) of quantities with an evidence use, where both laps' measurements are fit for use (qualified, or qualified with flags).
+  - Class 1: comparisons classified robust. Class 0: comparisons classified alignment-sensitive or within resolution. Reversed or unsupported comparisons are excluded.
+  - Outcome: the cohort contrast of the same zone and quantity is "exceeds" in the direction of the deciding-lap primary-method (D) difference. The contrast is recomputed on the drivers' other eligible laps, with the deciding laps removed.
+  - Items whose cohort contrast is not judged ("too few laps", "unsupported"), or whose battle has no cohort, are excluded.
+- **H2 items.**
+  - Population: event-location measurements of every analysed lap (deciding and cohort laps, one per session, driver, lap, zone and quantity) with alignment "agree" or "spread_disclosed".
+  - Local event speed: the mean of the two bracketing samples' speeds, or the sampled minimum for the minimum-speed location.
+  - Class 1: speed below the session median of these items.
+  - Outcome: "spread_disclosed".
+- **H3 items.**
+  - Population: cohort downstream zones whose +0 m and +200 m verdicts are both judged ("exceeds" or "overlapping").
+  - Class 1: the exit (+0 m) separates.
+  - Outcome: +200 m "exceeds", in the exit's direction for class 1.
+- **Bootstrap.**
+  - Pooled proportions (summed counts within the resampled clusters); clusters are sorted, and the generator is `numpy.random.default_rng(20261203)`.
+  - A resample with an empty class is undefined. If fewer than 95 % of resamples are defined, the verdict is NOT EVALUABLE.
+
+**A1.5 Figure selection** (fixed before results, to prevent selective display).
+- **Battle-level figures.** These are drawn for battle A of the first panel slot, in ledger order, whose battle A was analysed and has a cohort. If no battle A has a cohort, the first analysed battle A is used.
+- **The corner-anatomy zone.** The zone of that battle with the largest reference speed drop (start minus minimum reference speed).
+- **Panel-level figures.** These show every session, battle and use, including limited and unsupported ones.
+
+**A1.6 Freeze extent.**
+- `protocol-A1.sha256` covers:
+  - this file;
+  - the section H.1 files;
+  - the implementation of the measurements and hypotheses: `src/apex/corner_analysis/{session,phases,cohort,downstream,pipeline,hypotheses}.py`.
+- Any later change to these files needs a further amendment.

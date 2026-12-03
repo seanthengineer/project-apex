@@ -121,6 +121,18 @@ def lap_table(tel, stations: dict, zones, *, reader: str = "m07",
                                   if np.isfinite(z.entry_ref_m) else np.nan for z in zones]
         d["speed_drop_kmh"] = d["entry_speed_max_kmh"] - d["min_speed_kmh"]
         d["peak_decel_g"] = d["peak_decel_ms2"] / G0
+        # local event speed (km/h): mean of the two bracketing retained samples (their times
+        # are sample times, so this reads measured values); the minimum-speed location uses
+        # the sampled minimum. Used for H2 (amendment M09-A1), never for a verdict.
+        t, v = tel.car_t, tel.speed_kmh
+        for e in ("lift", "brake_on", "decel_onset", "pickup", "full_throttle"):
+            lo, hi = d[f"{e}_t_lo"].to_numpy(float), d[f"{e}_t_hi"].to_numpy(float)
+            ok = np.isfinite(lo) & np.isfinite(hi)
+            sp = np.full(len(d), np.nan)
+            if len(t) and ok.any():
+                sp[ok] = 0.5 * (np.interp(lo[ok], t, v) + np.interp(hi[ok], t, v))
+            d[f"{e}_speed_kmh"] = sp
+        d["min_speed_speed_kmh"] = d["min_speed_kmh"]
         rows.append(d)
     return pd.concat(rows, ignore_index=True)
 
@@ -290,6 +302,8 @@ def _row(q: Quantity, zone, key, obs, meas, rec: dict | None, table_rows: dict) 
         return base
     base.update({k: v for k, v in rec.items() if k not in ("driver", "lap", "zone",
                                                            "quantity")})
+    if q.kind == "station":
+        base["event_speed_kmh"] = _f(table_rows[PRIMARY_METHOD].get(f"{q.name}_speed_kmh"))
     for r in meas.readings:
         base[f"value_{r.method}"] = r.value
         base[f"low_{r.method}"] = r.low

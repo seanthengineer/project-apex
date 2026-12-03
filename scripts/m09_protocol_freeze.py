@@ -64,7 +64,13 @@ def verify(record: Path | None = None) -> list[str]:
         record = rs[-1]
     want = parse(record)
     bad = [f"{p}: not in {record.name}" for p in FILES if p not in want]
-    for p, h in want.items():
+    return bad + check(record)
+
+
+def check(record: Path) -> list[str]:
+    """Mismatches of every file listed in any freeze record (e.g. panel.sha256)."""
+    bad = []
+    for p, h in parse(record).items():
         f = ROOT / p
         if not f.exists():
             bad.append(f"{p}: missing")
@@ -73,17 +79,25 @@ def verify(record: Path | None = None) -> list[str]:
     return bad
 
 
-def write(name: str, note: str) -> Path:
-    if not re.fullmatch(r"protocol(-A\d+)?\.sha256", name):
-        raise ValueError("record name must be protocol.sha256 or protocol-A<n>.sha256")
+def write(name: str, note: str, extra: tuple[str, ...] = ()) -> Path:
+    """Write a protocol record (protocol.sha256, protocol-A<n>.sha256: the frozen protocol
+    files plus `extra` implementing files) or a panel record (panel.sha256: `extra` only)."""
+    if re.fullmatch(r"protocol(-A\d+)?\.sha256", name):
+        files = tuple(dict.fromkeys(FILES + tuple(extra)))
+    elif re.fullmatch(r"panel(-A\d+)?\.sha256", name):
+        if not extra:
+            raise ValueError("a panel record needs its files")
+        files = tuple(extra)
+    else:
+        raise ValueError("record name must be protocol[-A<n>].sha256 or panel[-A<n>].sha256")
     out = RECORD_DIR / name
     if out.exists():
         raise FileExistsError(f"{out} exists; freeze records are never overwritten")
     stamp = datetime.now(UTC).strftime("%Y-%m-%dT%H:%MZ")
-    lines = [f"# M09 protocol freeze record {name}, written {stamp}.", f"# {note}",
+    lines = [f"# M09 freeze record {name}, written {stamp}.", f"# {note}",
              "# SHA-256 of each file with CRLF normalised to LF "
              "(scripts/m09_protocol_freeze.py)."]
-    lines += [f"{digest(ROOT / p)}  {p}" for p in FILES]
+    lines += [f"{digest(ROOT / p)}  {p}" for p in files]
     out.write_bytes(("\n".join(lines) + "\n").encode("utf-8"))
     return out
 
@@ -92,9 +106,14 @@ def main(argv=None) -> int:
     ap = argparse.ArgumentParser(description="M09 protocol freeze record")
     ap.add_argument("--verify", action="store_true")
     ap.add_argument("--write", nargs=2, metavar=("NAME", "NOTE"))
+    ap.add_argument("--extra", nargs="*", default=[])
     a = ap.parse_args(argv)
     if a.write:
-        print(f"wrote {write(*a.write)}")
+        print(f"wrote {write(*a.write, extra=tuple(a.extra))}")
+    for rec in sorted(RECORD_DIR.glob("panel*.sha256")):
+        for b in check(rec):
+            print(b)
+        print(f"{rec.name}: " + ("OK" if not check(rec) else "MISMATCH"))
     bad = verify()
     for b in bad:
         print(b)

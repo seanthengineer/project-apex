@@ -165,6 +165,8 @@ def mask_unfit(desc: pd.DataFrame, lap_records: pd.DataFrame, descriptors: dict)
     excl = []
     for name, cols in descriptors.items():
         cols = [c for c in cols if c]
+        if cols[0] not in d:                        # descriptor not in this table
+            continue
         for (drv, lap, zid), _ in d.groupby(["driver", "lap_number", "zone_id"]):
             st = rec.get((drv, int(lap), int(zid), name))
             if st in FIT:
