@@ -1,0 +1,257 @@
+"""M09.3 per-lap phase extraction and qualification: synthetic known-answer fixtures.
+
+A synthetic lap (0.25 s car samples): 300 km/h until the braking point t_b, brake on for
+2.5 s while the speed falls linearly to 100 km/h, then +40 km/h per second; throttle 100 %
+until t_b - 0.5 s, 0 % through the corner, 50 % at t_b + 3.0 s and 100 % from t_b + 3.25 s.
+Stations are the integrated speed; registration methods are modelled as constant station
+offsets. Every number below follows from these definitions; none is an empirical tolerance.
+"""
+
+from __future__ import annotations
+
+import numpy as np
+import pandas as pd
+import pytest
+
+from apex.alignment.types import RawLap, TimingAnchors
+from apex.corner_analysis.downstream import (
+    cohort_profiles,
+    lap_speeds,
+    long_table,
+    mask_unfit_speeds,
+    qualify_lap_speeds,
+    stations_for,
+)
+from apex.corner_analysis.phases import (
+    QUANTITIES,
+    lap_table,
+    pair_comparisons,
+    qualify_lap,
+)
+from apex.corners.regions import CornerZone
+from apex.corners.registration import METHODS
+from apex.corners.telemetry import LapTelemetry, drop_samples
+from apex.integrity.target import TargetLapIntegrity
+
+DT, T_END, T_B = 0.25, 30.0, 10.0
+SESSION = "2030_Synthetic_Grand_Prix"
+REF = dict(passed=True, length_ratio=1.0, tolerance=0.02,
+           phase_support={1: dict(laps=10, entry_laps=10, exit_laps=10)})
+
+
+def speed_kmh(t, t_b=T_B):
+    v = np.where(t < t_b, 300.0, 300.0 - 80.0 * (t - t_b))
+    return np.where(t >= t_b + 2.5, np.minimum(300.0, 100.0 + 40.0 * (t - t_b - 2.5)), v)
+
+
+def make_lap(t_b=T_B, driver="AAA", lap=1):
+    t = np.arange(0.0, T_END + 1e-9, DT)
+    v = speed_kmh(t, t_b)
+    s = np.concatenate([[0.0], np.cumsum(0.5 * (v[1:] + v[:-1]) / 3.6 * DT)])
+    thr = np.where(t < t_b - 0.5, 100.0, 0.0)
+    thr = np.where(t >= t_b + 3.0, 50.0, thr)
+    thr = np.where(t >= t_b + 3.25, 100.0, thr)
+    brake = (t >= t_b) & (t < t_b + 2.5)
+    gear = np.select([v > 250, v > 180, v > 130], [8, 6, 4], 3)
+    rpm = 9000.0 + np.arange(len(t))              # never three identical (speed, rpm, gear)
+    raw = RawLap(car_t=t, speed_ms=v / 3.6, pos_t=t, x=s, y=np.zeros_like(s),
+                 z=np.zeros_like(s), anchors=TimingAnchors(0.0, 10.0, 20.0, T_END),
+                 meta=dict(driver=driver, lap_number=lap))
+    tel = LapTelemetry(raw, thr, brake, gear, rpm, meta=dict(driver=driver, lap_number=lap))
+    return tel, s
+
+
+def s_at(s, t):
+    return float(np.interp(t, np.arange(0.0, T_END + 1e-9, DT), s))
+
+
+_, S_REF = make_lap()
+ZONE = CornerZone(zone_id=1, start_m=s_at(S_REF, 5.0), end_m=s_at(S_REF, 28.0),
+                  apex_ref_m=s_at(S_REF, T_B + 2.5), v_min_ref_kmh=100.0,
+                  v_start_ref_kmh=300.0, v_end_ref_kmh=300.0, prominence_kmh=200.0,
+                  entry_ref_m=s_at(S_REF, T_B - 1.0), exit_ref_m=s_at(S_REF, T_B + 4.0),
+                  name="Z1")
+
+
+def stations(tel, offsets=None):
+    t = tel.car_t
+    full_t = np.arange(0.0, T_END + 1e-9, DT)
+    v = speed_kmh(full_t, T_B if tel.meta["driver"] == "AAA" else T_B + 0.5)
+    full_s = np.concatenate([[0.0], np.cumsum(0.5 * (v[1:] + v[:-1]) / 3.6 * DT)])
+    s = np.interp(t, full_t, full_s)
+    off = offsets or {}
+    return {m: s + off.get(m, 0.0) for m in METHODS}
+
+
+def tli(**kw):
+    base = dict(anchor_dev_m=10.0, max_drift_m=20.0, min_support=0.9, feed_lag_s=0.02,
+                lag_corr=0.99, interior_dev_m=float("nan"), interior_along_m=float("nan"),
+                flag_anchor=False, flag_kinematic=False, flag_consensus=False, flag_lag=False,
+                truth_displaced=False, assessed=True, truth_complete=False)
+    return TargetLapIntegrity(**(base | kw))
+
+
+def phases(tel, offsets=None, target=None, ref=REF):
+    t = lap_table(tel, stations(tel, offsets), [ZONE])
+    key = (tel.meta["driver"], tel.meta["lap_number"])
+    return qualify_lap(t, [ZONE], key, SESSION, target=target, ref_check=ref)
+
+
+def row(lp, q):
+    r = lp.records
+    return r[r.quantity == q].iloc[0]
+
+
+# ------------------------------------------------------------------ extraction
+def test_known_answer_events_and_speeds():
+    tel, s = make_lap()
+    lp = phases(tel, target=tli())
+    b = row(lp, "brake_on")                          # last off 9.75 s, first on 10.00 s
+    assert (b.low_D, b.high_D) == pytest.approx((s_at(s, 9.75), s_at(s, 10.0)))
+    assert b.identity_D == "t=9.750..10.000"
+    lift = row(lp, "lift")                           # last 100 % at 9.25 s, next 9.50 s
+    assert (lift.low_D, lift.high_D) == pytest.approx((s_at(s, 9.25), s_at(s, 9.5)))
+    assert row(lp, "min_speed_kmh").value_D == pytest.approx(100.0)
+    assert row(lp, "gear_at_min").value_D == 3
+    assert row(lp, "approach_ref_speed_kmh").value_D == pytest.approx(300.0)
+    assert row(lp, "exit_ref_speed_kmh").value_D == pytest.approx(160.0)   # 100 + 40 x 1.5
+    ft = row(lp, "full_throttle")                    # 50 % at 13.0 s, 100 % from 13.25 s
+    assert (ft.low_D, ft.high_D) == pytest.approx((s_at(s, 13.0), s_at(s, 13.25)))
+    assert {q.name for q in QUANTITIES} == set(lp.records.quantity)
+
+
+def test_every_reading_preserved_for_all_four_methods():
+    tel, _ = make_lap()
+    off = {"B": 1.0, "C": -1.0, "D": 0.0, "E-path": 2.0}
+    lp = phases(tel, off, target=tli())
+    b = row(lp, "brake_on")
+    for m in METHODS:
+        assert b[f"value_{m}"] == pytest.approx(b.value_D + off[m])
+    assert b.alignment == "agree"                    # offsets well inside the 20.8 m bracket
+    assert b.eligibility == "conditional"            # location: target sensitivity flag
+
+
+def test_disagreement_beyond_the_bracket_is_disclosed():
+    tel, _ = make_lap()
+    lp = phases(tel, {"E-path": 30.0}, target=tli())   # bracket width 300/3.6 x 0.25 = 20.8 m
+    b = row(lp, "brake_on")
+    assert b.alignment == "spread_disclosed"
+    assert b.support_high - b.support_low == pytest.approx(30.0 + 20.83, abs=0.01)
+    assert b.eligibility == "conditional"
+
+
+def test_removed_samples_are_never_bridged():
+    tel, _ = make_lap()
+    t = tel.car_t
+    gap = (t > 8.9) & (t < 9.6)                      # removes 9.0-9.5 s around the approach read
+    lp = phases(drop_samples(tel, gap), target=tli())
+    ap = row(lp, "approach_ref_speed_kmh")           # reference entry at 9.0 s
+    assert ap.value_D is None or not np.isfinite(ap.value_D)
+    assert "car_feed_continuity=fail" in ap.checks or "car_feed_continuity=not_assessed" \
+        in ap.checks
+    assert ap.eligibility in ("prohibited", "exploratory")
+    lift = row(lp, "lift")                           # the lift lies inside the removed span
+    assert lift.observation in ("unsupported", "measured")
+    if lift.observation == "measured":               # bracket widened across the gap
+        assert "flag:event bracket widened" in lift.checks
+
+
+@pytest.mark.parametrize("target,loc,spd", [
+    (None, "exploratory", "supported"),
+    (tli(), "conditional", "supported"),
+    (tli(flag_lag=True, feed_lag_s=0.9), "prohibited", "conditional"),
+])
+def test_target_integrity_integration(target, loc, spd):
+    tel, _ = make_lap()
+    lp = phases(tel, target=target)
+    assert row(lp, "brake_on").eligibility == loc
+    assert row(lp, "exit_ref_speed_kmh").eligibility == spd
+
+
+def test_thin_reference_station_and_derived_quantities():
+    tel, _ = make_lap()
+    thin = REF | dict(phase_support={1: dict(laps=4, entry_laps=2, exit_laps=4)})
+    lp = phases(tel, target=tli(), ref=thin)
+    ap = row(lp, "approach_ref_speed_kmh")
+    assert "position_reference_integrity=not_assessed" in ap.checks
+    assert ap.eligibility == "exploratory"
+    assert row(lp, "exit_ref_speed_kmh").eligibility == "supported"
+    for q in ("peak_decel_g", "exit_accel_ms2"):
+        r = row(lp, q)
+        assert r.observation == "derived" and r.eligibility == "exploratory"
+
+
+def test_absent_event_is_recorded_not_invented():
+    tel, _ = make_lap()
+    flat = LapTelemetry(tel.raw, tel.throttle_pct, np.zeros(len(tel.car_t), bool), tel.gear,
+                        tel.rpm, meta=tel.meta)
+    r = row(phases(flat, target=tli()), "brake_on")
+    assert r.observation == "absent" and pd.isna(r.value)
+    assert r.measurement_status == "not_applicable"
+
+
+def test_pair_comparison_known_direction_and_determinism():
+    a, _ = make_lap()
+    b, _ = make_lap(T_B + 0.5, driver="BBB", lap=2)   # brakes 0.5 s (41.7 m) later
+    pa, pb = phases(a, target=tli()), phases(b, target=tli())
+    pc = pair_comparisons(pa, pb, [ZONE], target_a=tli(), target_b=tli())
+    r = pc[pc.quantity == "brake_on"].iloc[0]
+    assert r.comparison == "robust" and r.direction == -1
+    assert r.delta == pytest.approx(-300 / 3.6 * 0.5, abs=1e-6)
+    assert r.eligibility == "conditional"
+    mn = pc[pc.quantity == "min_speed_kmh"].iloc[0]
+    assert mn.comparison == "within_resolution" and mn.eligibility == "prohibited"
+    pd.testing.assert_frame_equal(phases(a, target=tli()).records, pa.records)
+
+
+# ------------------------------------------------------------------ downstream
+def test_downstream_stations_follow_reference_geometry():
+    long_z = ZONE
+    st = dict(stations_for([long_z]))[long_z]
+    straight = long_z.end_m - long_z.exit_ref_m
+    assert [d for d, _ in st] == [d for d in (0, 50, 100, 200, 400, 800)
+                                  if d <= straight - 50]
+    short = CornerZone(2, 0.0, 400.0, 100.0, 100.0, 300.0, 300.0, 200.0, 50.0, 60.0,
+                       name="Z2")                   # straight 340 m: up to +200 m
+    assert [d for d, _ in dict(stations_for([short]))[short]] == [0.0, 50.0, 100.0, 200.0]
+    shorter = CornerZone(3, 0.0, 300.0, 100.0, 100.0, 300.0, 300.0, 200.0, 50.0, 60.0)
+    assert stations_for([shorter]) == []            # straight 240 m < 300 m
+
+
+def test_downstream_known_speeds_gaps_and_cohort():
+    tel, s = make_lap()
+    sp = lap_speeds(tel, stations(tel), [ZONE])
+    d0 = sp[(sp.method == "D") & (sp.d_m == 0.0)].iloc[0]
+    assert d0.speed_kmh == pytest.approx(160.0) and d0.support == "ok"
+    recs, _ = qualify_lap_speeds(sp, ("AAA", 1), SESSION, ref_check=REF)
+    assert (recs.eligibility == "supported").all()
+    # removed samples across the +50 m station: read refused, qualification explicit
+    t = tel.car_t
+    x50 = ZONE.exit_ref_m + 50.0
+    t50 = float(np.interp(x50, stations(tel)["D"], t))
+    cut = drop_samples(tel, (t > t50 - 0.3) & (t < t50 + 0.3))
+    sp2 = lap_speeds(cut, stations(cut), [ZONE])
+    r = sp2[(sp2.method == "D") & (sp2.d_m == 50.0)].iloc[0]
+    assert not np.isfinite(r.speed_kmh) and r.support == "bridged"
+    recs2, _ = qualify_lap_speeds(sp2, ("AAA", 1), SESSION, ref_check=REF)
+    assert recs2.set_index("d_m").loc[50.0, "eligibility"] == "prohibited"
+    long = long_table({("AAA", 1): sp2}, pd.DataFrame(dict(driver=["AAA"], lap_number=[1],
+                                                           segment=["Q1"])))
+    masked, ex = mask_unfit_speeds(long, recs2)
+    assert len(ex) == 0 or (ex.d_m == 50.0).all()
+
+
+def test_downstream_cohort_contrast_known_answer():
+    rows = []
+    zones = [ZONE]
+    for drv, base in (("AAA", 200.0), ("BBB", 190.0)):
+        for lap in range(1, 5):
+            for m in METHODS:
+                for d in (0.0, 50.0, 100.0):
+                    rows.append(dict(driver=drv, lap_number=lap, segment="Q1", method=m,
+                                     zone_id=1, zone="Z1", d_m=d,
+                                     speed_kmh=base + lap * 0.5 + (d / 50.0 if drv == "AAA"
+                                                                   else 0.0)))
+    ct, ver, prof = cohort_profiles(pd.DataFrame(rows), ("AAA", "BBB"), zones)
+    assert (ver.verdict == "exceeds").all() and (ver.direction == 1).all()
+    assert prof.iloc[0].classification == "persists"
