@@ -18,6 +18,7 @@ APEX uses Python, FastF1, numerical methods and vehicle-dynamics principles. I d
 | [Engineering documentation](engineering/README.md) | Architecture, methodology, data and reproducibility |
 | [Testing](tests/README.md) | What the tests verify and why |
 | [Research limitations](engineering/limitations.md) | What the measurements can and cannot support |
+| [Engineering archive](docs/research/archive/README.md) | Superseded approaches, retired investigations and historical reviews |
 
 ## What I measure
 
@@ -31,7 +32,7 @@ The comparisons begin with the official Grand Prix qualifying classification, no
 
 The advancement positions depend on the season's sporting rules and the number of entrants. I verify each segment separately and account for deleted laps, ties and interruptions.
 
-For an identified lap pair, I examine the **approach, braking, minimum-speed region, throttle pickup, exit and subsequent straight**. Official lap and sector differences are measured outcomes. Local corner-time differences are estimates and remain unresolved unless measurement error permits a defensible result.
+For an identified lap pair, I examine the **approach, braking, minimum-speed region, throttle pickup, exit and subsequent straight**. Official lap and sector differences are measured outcomes. I do not publish precise corner-time gains because the current methods have not established reliable corner-time allocation.
 
 ## Selected investigations
 
@@ -74,6 +75,18 @@ Telemetry samples do not directly reveal the exact time each car passed every po
 *Cross-circuit reconstruction errors. Agreement at official timing lines is necessary, but it cannot independently validate the time spent in every corner.*
 
 [Explore M06: Registration accuracy and resolving power](research/m06/README.md)
+
+### Advanced corner analysis across qualifying sessions
+
+I extended the comparison to six qualifying sessions and 18 decisive battles, measuring approach, braking, minimum speed, throttle recovery, exit and the following straight under four registration methods.
+
+[![Corner-phase analysis of Hamilton and Bottas through Mugello Z1, with speed, throttle, braking and uncertainty brackets.](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)
+
+*The Mugello pole battle, using real telemetry. The figure shows recorded differences and their measurement limitations, not a verified corner-time gain.*
+
+Across the six-session development panel, **76 of 1,128 judged repeated-lap contrasts separated**, all in speed and gear measurements. Two pre-registered association tests passed; a third could not be evaluated with the available sample. The findings are development evidence, not independent scientific validation.
+
+[Explore M09: Advanced corner performance analysis](research/m09/README.md)
 
 ## Scientific foundations
 
