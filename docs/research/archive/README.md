@@ -37,7 +37,7 @@ Historical development material: superseded approaches, retired investigations, 
 
 | Milestone | Outcome | Record |
 |---|---|---|
-| M09 | review cycles 1 to 3 and the exceptional closure audit: CLOSURE NOT CONFIRMED under the original criteria; then one release review under policy v2.0 | [M09 report](../m09/report.md), sections 9.1 to 9.4 |
+| M09 | Original reviews: CLOSURE NOT CONFIRMED; bounded v2.0 review: BLOCKED. B1 and B2 corrected afterward, then owner-approved engineering release merged in [PR #9](https://github.com/seanthengineer/project-apex/pull/9), without another independent review | [M09 report](../m09/report.md), sections 9.1 to 9.4 |
 | M08A | three review rounds, final closure not confirmed; post-closure corrections not re-reviewed | [M08A chapter](../../../research/m08a/README.md) |
 | M08 | three review rounds; R0 not resolved | [M08 chapter](../../../research/m08/README.md) |
 | M07 | closure not verified, then confirmed after test-first fixes; benchmark not met (87.8 % against 90 %) | [M07 chapter](../../../research/m07/README.md) |

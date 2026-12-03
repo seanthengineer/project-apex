@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Under the original criteria, independent closure was **not confirmed** (three review cycles and one exceptional closure audit); that record is preserved. The single bounded release review under publication policy v2.0 returned "REVISED M09 RELEASE: BLOCKED" on two corrections, which were then applied but not re-reviewed. M09 is a release candidate, not merged (section 9.4).
+**Status.** M09 is merged into `main` as an **owner-approved engineering release** under [publication policy v2.0](../../../engineering/publication-policy.md) ([PR #9](https://github.com/seanthengineer/project-apex/pull/9), 3 December 2026). The six-session results remain development research, **not independently scientifically validated**. Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)) is preserved. Three review cycles and an exceptional audit did not confirm closure under the original criteria. The bounded v2.0 release review returned "REVISED M09 RELEASE: BLOCKED"; B1 and B2 were corrected and tested afterward, but not independently re-reviewed. The owner accepted those corrections for release without changing the historical verdicts (section 9.4).
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -636,7 +636,7 @@ The reviewer confirmed:
 
 Its check of the published conclusions against the limits in policy section 2 raised no finding.
 
-**Release decision.** The assignment authorised one review and no further cycle. Under its rule ("If a genuine release blocker remains, do not merge"), M09 was **not merged**. The corrections above are on the branch, not independently re-reviewed. Whether to merge them as they stand, or after a confirmation review, is the owner's decision. The release checks are recorded in `progress.md` (M09 finalization).
+**Final release decision (3 December 2026).** The bounded review initially blocked release. After B1 and B2 were corrected on commit `19066f2` and verified by local tests and CI, I accepted the corrections without another independent review. M09 was then merged as an **owner-approved engineering release** through [PR #9](https://github.com/seanthengineer/project-apex/pull/9), merge commit [`76aa1e41e4499545b7a45ae91dd2a7d7f0598c46`](https://github.com/seanthengineer/project-apex/commit/76aa1e41e4499545b7a45ae91dd2a7d7f0598c46). [Post-merge CI](https://github.com/seanthengineer/project-apex/actions/runs/47224217157) passed (1,086 passed, 16 cache-dependent skips, three documented expected failures, Ruff clean). The original audit verdicts remain unchanged. The release is not an independently confirmed closure or independent scientific validation. The sequence of checks and final decision is recorded in [`progress.md`](progress.md).
 
 ## 10. Conclusions and future questions
 
