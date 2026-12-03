@@ -99,3 +99,21 @@ All six slots are qualifying (Q) sessions with the development firewall role. Er
 ## Acquisition outcomes
 
 (Appended after acquisition; machine-readable record in `results/acquisition.csv`.)
+
+Acquired 3 December 2026 through `prepare_session(offline=False)`, in the frozen order. Every session had the development firewall role, with FastF1's own authentication.
+
+| Slot | Session | Outcome | Laps (timed) | INTER/WET share | M07 battles |
+|---|---|---|---|---|---|
+| P1 | 2020 Tuscan GP (Mugello) | acquired | 239 (157) | 0 % | A, B, C limited |
+| P2 | 2024 Bahrain GP (Sakhir) | acquired | 267 (169) | 0 % | A, B, C limited |
+| P3 | 2026 Spanish GP (Madrid) | acquired | 312 (219) | 0 % | A, B, C limited |
+| P4 | 2024 Singapore GP (Marina Bay) | acquired | 276 (165) | 0 % | A, B, C limited |
+| P5 | 2021 Saudi Arabian GP (Jeddah) | acquired | 359 (284) | 0 % | A, B, C limited |
+| P6 | 2019 Mexican GP (primary) | **failed: M07 session-level rejection** | n/a | n/a | n/a |
+| P6 | 2021 Mexico City GP (pre-specified fallback) | acquired | 311 (191) | 0 % | A, B, C limited |
+
+**Why every battle is "limited".** No FIA classification document is registered for these sessions (M07 rule). The other battle-level limitations are recorded per battle in the results.
+
+**The P6 primary.** M07 rejected it because its session clock anchors disagree by 8.1 s (3 starts and 3 chequered flags, from 21 race-control messages), so the UTC clock cannot be established.
+- This is a session-level failure under rule 3, so the pre-specified fallback was used.
+- The 2019 session's data was loaded into the FastF1 cache before the rejection. It is not analysed.

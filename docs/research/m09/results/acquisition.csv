@@ -1,0 +1,8 @@
+slot,year,event,expected_location,session,attempted_utc,location,role,laps,timed_laps,drivers,wet_share,prepare_s,outcome,detail,battles
+P1,2020,Tuscan Grand Prix,Mugello,2020_Tuscan_Grand_Prix,2026-12-03T09:48:47Z,Mugello,development,239.0,157.0,20.0,0.0,118.5,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
+P2,2024,Bahrain Grand Prix,Sakhir,2024_Bahrain_Grand_Prix,2026-12-03T09:50:46Z,Sakhir,development,267.0,169.0,20.0,0.0,166.1,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
+P3,2026,Spanish Grand Prix,Madrid,2026_Spanish_Grand_Prix,2026-12-03T09:53:32Z,Madrid,development,312.0,219.0,21.0,0.0,185.4,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
+P4,2024,Singapore Grand Prix,Marina Bay,2024_Singapore_Grand_Prix,2026-12-03T09:56:38Z,Marina Bay,development,276.0,165.0,20.0,0.0,133.1,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
+P5,2021,Saudi Arabian Grand Prix,Jeddah,2021_Saudi_Arabian_Grand_Prix,2026-12-03T09:58:51Z,Jeddah,development,359.0,284.0,20.0,0.0,287.1,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
+P6,2019,Mexican Grand Prix,Mexico City,2019_Mexican_Grand_Prix,2026-12-03T10:03:38Z,,,,,,,,failed,"SessionNotPrepared: 2019 Mexican Grand Prix: session_clock: clock anchors disagree by 8.095 s (counts {'started': 3, 'finished': 3, 'green_light': 3, 'chequered': 3, 'race_control_messages': 21})",{}
+P6,2021,Mexico City Grand Prix,Mexico City,2021_Mexico_City_Grand_Prix,2026-12-03T10:03:51Z,Mexico City,development,311.0,191.0,20.0,0.0,136.4,acquired,,"{""A"": ""limited"", ""B"": ""limited"", ""C"": ""limited""}"
