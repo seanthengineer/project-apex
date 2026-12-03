@@ -109,4 +109,15 @@ The owner authorised one more correction pass, one exceptional independent audit
 - **M1, D1, D2, V8-doc:** report sections 3.2, 3.3, 4, 5.2, 6.2 and 9, both READMEs, and Figures C, E and G.
 - **Figures:** C, D, E and G regenerated; A, B and F byte-identical.
 
+Commit `cd9519d`: 1,091 tests passed locally (0 skipped, cache present), Ruff clean, freeze verification OK, figures reproduced byte-identically on a second run; CI success ([run 47173136153](https://github.com/seanthengineer/project-apex/actions/runs/47173136153): 1,075 passed, 16 cache-dependent skipped).
+
+**M09 Exceptional Closure Audit, following review cycles 1–3** (Codex, read-only, on `cd9519d`): **"CLOSURE: NOT CONFIRMED"**.
+- **Verified fixed:** M1, D2, V8-doc. Figure D and Figure E's gate are confirmed; all planted bypasses are rejected; the freeze is intact; F.1 and F.4 to F.11 are met (F.8 only under the frozen configuration definition, disclosed clearly).
+- **Blockers (verified; I reproduced them):**
+  - F.2: Figure C prints signed envelopes for rows below conditional eligibility.
+  - F.3: the scanner accepts new adversarial constructions, falsely rejects one subject-negated sentence, and has two inventory gaps (an extra figure PNG; the `figure_text.json` basename exclusion).
+  - Minor: figure-text over-capture of out-of-range ticks; one D1 sentence (12 peak-deceleration comparisons lack a per-lap value).
+- **Disposition:** recorded in [`report.md`](report.md) sections 9.1 to 9.3 and not corrected, because the audit was the last authorised review. **F.2, F.3 and F.12 are unmet. M09 is not closed and was not merged into `main`**, as the assignment required.
+- **Next action:** an owner decision on these blockers (a new assignment would be needed to correct and re-review them).
+
 **Unfinished, disclosed, outside M09.7:** V2 before the runner is reused; M2 (cache-dependent regression parity skips in CI); V6 (the M08A consensus grid needs an M08A amendment); R0 and the unexplained timing error term.
