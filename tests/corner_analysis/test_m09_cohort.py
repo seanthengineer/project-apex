@@ -167,6 +167,17 @@ def test_feasibility_gate_maps_to_status(n_a, n_b, status):
     assert (reasons == []) == (status == "complete")
 
 
+def test_m07_result_context_is_memory_only():
+    from apex.comparison.contracts import ComparisonResult, QualifyingComparisonRequest
+    req = QualifyingComparisonRequest(2030, "Synthetic")
+    a = ComparisonResult(req, {}, [], [], None)
+    b = ComparisonResult(req, {}, [], [], None)
+    b.context = {"store": object()}
+    assert "context" not in b.to_dict() and b.to_dict() == a.to_dict()
+    assert a == b                                   # compare=False: M07 equality unchanged
+    assert "context" not in repr(b)
+
+
 def test_within_driver_variability_and_determinism():
     d = desc([1000, 1002, 1001, 1003], [1020, 1022, 1021, 1019])
     ct, ver, _ = cohort_contrasts(d, DRV, descriptors={"brake_on": ONLY["brake_on"]})

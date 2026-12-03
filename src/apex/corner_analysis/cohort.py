@@ -318,7 +318,9 @@ class CohortResult:
         counts = v.verdict.value_counts().to_dict() if len(v) else {}
         out = dict(battle=self.battle, drivers=list(self.drivers), status=self.status,
                    feasibility=self.feasibility.get("outcome"),
-                   laps={d: int(sum(k[0] == d for k in self.keys)) for d in self.drivers},
+                   eligible_laps=self.feasibility.get("n", {}),
+                   analysed_laps={d: int(sum(k[0] == d for k in self.keys))
+                                  for d in self.drivers},
                    verdicts=counts, reasons=list(self.reasons))
         if len(v) and "eligibility" in v:
             out["eligibility"] = v.eligibility.value_counts().to_dict()
