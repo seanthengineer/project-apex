@@ -2,7 +2,7 @@
 
 **Six qualifying sessions, 18 qualifying battles, every corner measured in six phases under four registration methods, and nothing published above what its evidence supports.**
 
-> **Status: development research, not independently validated.** Real FastF1 telemetry (Formula 1 live-timing archive). Results are labelled by evidence level (Measured, Exploratory, Supported, Unavailable) under the [publication policy v2.0](../../../engineering/publication-policy.md). No corner-level time difference and no causal explanation is presented as a finding. A minimum-speed location is the lowest *sampled* speed, not a geometric apex. Brake is an on/off status and throttle is the pedal channel, not torque.
+> **Status: owner-approved engineering release in `main`, development research not independently validated.** Real FastF1 telemetry (Formula 1 live-timing archive). Results are labelled by evidence level (Measured, Exploratory, Supported, Unavailable) under the [publication policy v2.0](../../../engineering/publication-policy.md). No corner-level time difference and no causal explanation is presented as a finding. A minimum-speed location is the lowest *sampled* speed, not a geometric apex. Brake is an on/off status and throttle is the pedal channel, not torque.
 >
 > Full report: [`report.md`](report.md). Protocol and amendments: [`protocol.md`](protocol.md). Panel ledger: [`dataset-ledger.md`](dataset-ledger.md). Tables: [`results/`](results/README.md).
 
@@ -32,7 +32,7 @@
 - **Governance.** 638 traceable claims, none above *conditional*.
   - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
   - Independent technical review in three cycles plus an exceptional closure audit, none of which confirmed closure under the original criteria. Their findings and dispositions are kept in report section 9.1.
-  - The single bounded release review under the revised publication policy v2.0 returned "REVISED M09 RELEASE: BLOCKED" on two corrections, since applied but not re-reviewed. M09 is a release candidate, not merged (report section 9.4).
+  - The bounded release review under publication policy v2.0 returned "REVISED M09 RELEASE: BLOCKED" before B1 and B2 were corrected. The owner accepted the corrected, tested release without another independent review, and I merged it into `main` in [PR #9](https://github.com/seanthengineer/project-apex/pull/9). The original review verdicts remain in report section 9.4.
 
 ## The figures
 
