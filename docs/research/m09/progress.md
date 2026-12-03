@@ -137,4 +137,12 @@ The owner changed the publication acceptance requirements transparently ([public
 
 **Release checks** (before the release commit): full suite 1,100 passed, 0 failed, 0 skipped (local cache present), 3 expected failures (the documented scanner limitations); Ruff clean; freeze verification OK (panel and A4); publication scan 0 violations, inventory complete (158 expected, 167 text files, 7 figures, every figure with rendered text); all seven PNGs and the figure text reproduce byte-identically on a second run; no `src/`, frozen, result or earlier-milestone test file changed since `972a6fc`.
 
-**Release review.** The single bounded release review under policy v2.0 runs on the release commit; its verdict is recorded in the next commit.
+**Release review.** The single bounded release review under policy v2.0 (commit `8677b33`) returned **"REVISED M09 RELEASE: BLOCKED"**. Two release blockers:
+- **B1:** 29 comparisons with no paired value under any method were counted as Exploratory.
+- **B2:** M06's 61.5 and 91.1 ms (withheld S1→S2 duration RMS) were labelled as errors at a withheld line.
+
+There were also four advisories (A1 to A4). Report section 9.4 has the table. CI on `8677b33` succeeded (run 47192578965: 1,084 passed, 16 cache-dependent skips, 3 expected failures, Ruff clean).
+
+**After the review (not re-reviewed).** The smallest corrections for B1 and B2, and the advisories A1, A3 and A4, were applied test-first. The level split is now 558 / 943 / 324 / 58 / 367, recomputed by a regression test. Only Figure C's caption changed. A2 is recorded, not applied.
+
+**Not merged.** A genuine release blocker was found by the only authorised review, so under the assignment no pull request was opened and nothing was merged. The owner decides whether the applied corrections are merged as they stand or after a confirmation review.

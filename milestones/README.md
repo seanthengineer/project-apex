@@ -25,7 +25,7 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 **M09 status:**
 - **Software.** Verified: tests, Ruff, freeze records and figure reproducibility.
 - **Research.** Development panel, not independently validated. H1 and H2 PASS as associations; H3 not evaluable.
-- **Release.** Three review cycles and an exceptional closure audit did not confirm closure under the original wording criteria; those outcomes stay recorded. M09 was released under the [publication policy v2.0](../engineering/publication-policy.md) after one bounded release review ([report section 9.4](../docs/research/m09/report.md)).
+- **Release.** Three review cycles and an exceptional closure audit did not confirm closure under the original wording criteria; those outcomes stay recorded. The single bounded release review under the [publication policy v2.0](../engineering/publication-policy.md) returned "REVISED M09 RELEASE: BLOCKED" on two corrections, since applied but not re-reviewed. M09 is a release candidate, not merged, pending the owner's decision ([report section 9.4](../docs/research/m09/report.md)).
 - **R0.** Retired, unresolved ([record](../docs/research/archive/r0-retired.md)).
 
 ## How the chapters connect

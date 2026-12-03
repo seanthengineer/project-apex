@@ -51,7 +51,7 @@ Results carry an evidence level under the [publication policy v2.0](../../engine
 | Measured | deciding-lap speed and gear differences that hold under all four methods; "no resolved difference" for braking points |
 | Supported | separations that repeat across one session's eligible laps; H1 and H2 as associations |
 | Exploratory | differences that hold under some registration methods only; downstream separations |
-| Unavailable | corner and zone time allocations; disqualified measurements; H3 |
+| Unavailable | corner and zone time allocations; disqualified measurements; comparisons with no paired value under any method; H3 |
 
 Uncertainty is measurement-specific ([specification](../../engineering/measurement-uncertainty.md)). No corner-time gain and no causal explanation is presented as a finding. A minimum-speed location is the lowest sampled speed, not a geometric apex.
 
@@ -59,8 +59,8 @@ Uncertainty is measurement-specific ([specification](../../engineering/measureme
 
 - **Development research, not independently validated.** All 18 battles are `limited`, mainly because no FIA classification document is registered for these sessions.
 - **Panel coverage.** It meets its composition criterion only under the configuration definition frozen in the ledger: Sakhir counts as a new configuration, not a new venue.
-- **Review.** Three independent review cycles and an exceptional closure audit did not confirm closure under the original wording criteria. M09 was released under policy v2.0 after one bounded release review. The full history is in the [report](../../docs/research/m09/report.md), sections 9.1 to 9.4.
-- **R0 retired.** The provider timing-label question is retired unresolved ([record](../../docs/research/archive/r0-retired.md)). It does not reach the speed, braking, throttle and gear measurements used here.
+- **Review.** Three independent review cycles and an exceptional closure audit did not confirm closure under the original wording criteria. The single bounded release review under policy v2.0 returned **"REVISED M09 RELEASE: BLOCKED"** on two corrections, which have since been applied but not re-reviewed. M09 is a **release candidate, not merged**, pending the owner's decision. The full history is in the [report](../../docs/research/m09/report.md), sections 9.1 to 9.4.
+- **R0 retired.** The provider timing-label question is retired unresolved ([record](../../docs/research/archive/r0-retired.md)). It does not reach the single-lap speed, braking, throttle and gear observations. It reaches comparisons only indirectly, through lap eligibility and the circuit reference, and that is already covered by the conditional ceiling.
 
 ## Further evidence
 

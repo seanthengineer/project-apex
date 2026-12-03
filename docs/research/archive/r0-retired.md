@@ -10,16 +10,18 @@ M06 scored its registration methods by withholding the official S1 and S2 timing
 
 ## 2. The timing errors R0 qualifies
 
-The held-out errors below are empirical errors **at a withheld official timing line**, on development data:
+The held-out errors below are empirical, on development data. They measure two different quantities, which are not interchangeable:
 
-| Study | Method | Error |
-|---|---|---|
-| M02b, Suzuka 2025 | D | SD 33.5 ms |
-| M02b, Suzuka 2025 | E-path | SD 39.7 ms |
-| M04, Baku 2026 | D | SD 56.9 ms |
-| M04, Baku 2026 | E-path | SD 50.2 ms |
-| M06, 12 circuits | K0 | circuit-weighted RMS 61.5 ms |
-| M06, 12 circuits | D | circuit-weighted RMS 91.1 ms |
+| Study | Method | Quantity scored | Error |
+|---|---|---|---|
+| M02b, Suzuka 2025 | D | crossing time at a withheld official line | SD 33.5 ms |
+| M02b, Suzuka 2025 | E-path | crossing time at a withheld official line | SD 39.7 ms |
+| M04, Baku 2026 | D | crossing time at a withheld official line | SD 56.9 ms |
+| M04, Baku 2026 | E-path | crossing time at a withheld official line | SD 50.2 ms |
+| M06, 12 circuits | K0 | withheld S1→S2 duration | circuit-weighted RMS 61.5 ms |
+| M06, 12 circuits | D | withheld S1→S2 duration | circuit-weighted RMS 91.1 ms |
+
+A duration error is the difference between the errors at the two lines that bound it, so the M06 values are not point errors at one line.
 
 R0 asks whether these errors are trustworthy, not how large they are.
 
@@ -60,12 +62,13 @@ So corner, zone and section time allocations stay **Unavailable** ([publication 
 
 ## 6. What remains usable
 
-R0 restricts held-out timing accuracy, method comparisons and temporal advantages. It does not reach the following ([evidence governance](../../../engineering/evidence-governance.md)):
+R0 restricts held-out timing accuracy, method comparisons and temporal advantages. It does not reach these single-lap observations ([evidence governance](../../../engineering/evidence-governance.md)):
 - cleaned speed traces and station speeds;
 - minimum sampled speeds;
 - gears;
 - braking, lift, pickup and full-throttle locations, with their envelopes and the target-lap integrity check;
-- repeated-lap contrasts and downstream speed profiles;
 - official lap times, sector times and classification.
 
-Speed, braking, throttle, gear and corner-comparison features may proceed. R0 does not block them.
+**Comparisons depend on R0 indirectly.** The M09 protocol (R0 section) records that R0 reaches comparisons through sector labels: lap eligibility uses sector times, and the circuit reference is built from the eligible laps. This applies to deciding-lap comparisons, repeated-lap contrasts and downstream speed profiles. The dependency ties with the eligibility rule R1 at conditional, so it does not lower any recorded eligibility, and it is already covered by the conditional ceiling.
+
+Speed, braking, throttle, gear and corner-comparison features may proceed, within that ceiling. R0 does not block them.

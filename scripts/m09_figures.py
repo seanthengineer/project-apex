@@ -337,7 +337,8 @@ def fig_c(c: M09Ctx, laps, pair, tag):
         "level. Measured: all four methods agree on the direction (value from method D) or "
         "that no difference exceeds the resolution; Exploratory: the direction holds under "
         "some methods only or the methods disagree (read the sign with that caveat); "
-        "Unavailable: the measurement failed its checks and is withheld. The bracketed "
+        "Unavailable: the measurement failed its checks or no method gives a paired value, "
+        "and it is withheld. The bracketed "
         "envelope spans every method's sampling bracket, so it combines sampling and "
         "registration-method sensitivity; it is not a statistical interval. One lap per "
         "driver: repetition is in Figure E.",
@@ -392,6 +393,7 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     for a in (ax, ax2):
         plt.setp(a.get_xticklabels(), visible=False)
     pz = pair[(pair.zone_id == z.zone_id) & (pair.observation == "measured")]
+    pz = pz.rename(columns=lambda col: col.replace("-", "_"))  # delta_E-path -> attribute
     tx = fig.add_axes([0.64, bottom + 0.02 * h, 0.35, 0.96 * h])
     tx.axis("off")
     tx.text(0, 1, "quantity: A-B [envelope over every method's sampling\n   bracket]; evidence "
@@ -412,15 +414,27 @@ def fig_c(c: M09Ctx, laps, pair, tag):
 LEVEL_INK = {"Measured": INK, "Exploratory": INK2, "Unavailable": MUTED}
 
 
-def deciding_lap_level(comparison: str, eligibility: str, measurement_status: str) -> str:
+# Every recorded A-minus-B value of a phase_pair row ("delta_E-path" read as "delta_E_path").
+DELTA_FIELDS = ("delta", "delta_low", "delta_high", "delta_B", "delta_C", "delta_D",
+                "delta_E_path")
+
+
+def has_paired_value(r) -> bool:
+    """True if any registration method gives a paired A-minus-B value for the row."""
+    return any(pd.notna(getattr(r, k, np.nan)) for k in DELTA_FIELDS)
+
+
+def deciding_lap_level(comparison: str, eligibility: str, measurement_status: str,
+                       has_value: bool = True) -> str:
     """Measured, Exploratory or Unavailable for one deciding-lap A-minus-B comparison.
 
-    Unavailable  a lap's measurement is disqualified (it failed a required check)
+    Unavailable  a lap's measurement is disqualified (it failed a required check), or no
+                 registration method gives a paired value (release review B1)
     Measured     all four registration methods agree: on a direction (robust, at least
                  conditional) or that no difference exceeds the resolution (within resolution)
     Exploratory  the direction holds under some methods only, a method lacks a value, the
                  methods give opposite directions, or the gate left the row exploratory"""
-    if measurement_status == "disqualified":
+    if measurement_status == "disqualified" or not has_value:
         return "Unavailable"
     if comparison == "within_resolution" or (comparison == "robust" and eligibility in GATED):
         return "Measured"
@@ -430,9 +444,12 @@ def deciding_lap_level(comparison: str, eligibility: str, measurement_status: st
 def deciding_lap_entry(r) -> tuple[str, str]:
     """(level, text) for a Figure C row. A signed envelope is printed only where it is a
     measured or exploratory difference; a difference within resolution states no direction."""
-    level = deciding_lap_level(r.comparison, r.eligibility, r.measurement_status)
+    paired = has_paired_value(r)
+    level = deciding_lap_level(r.comparison, r.eligibility, r.measurement_status, paired)
     if level == "Unavailable":
-        return level, "withheld (measurement failed its checks)"
+        return level, ("withheld (measurement failed its checks)" if paired
+                       or r.measurement_status == "disqualified"
+                       else "withheld (no paired value under any method)")
     has = pd.notna(r.delta_low) and pd.notna(r.delta_high)
     rng = f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}]" if has else ""
     if r.comparison == "within_resolution":
