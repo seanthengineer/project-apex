@@ -143,7 +143,7 @@ def test_phase_values_match_m07_corner_table(baku_a):
             va, vb = a.get(f"value_{m}"), b.get(f"value_{m}")
             d_new = (va - vb) if va is not None and vb is not None and pd.notna(va) \
                 and pd.notna(vb) else np.nan
-            d_old = getattr(r, f"delta_{m}")
+            d_old = m07.loc[r.Index, f"delta_{m}"]      # by name: "delta_E-path"
             if np.isfinite(d_old):
                 assert d_new == pytest.approx(d_old, abs=1e-9), (r.zone_id, q, m)
                 n += 1
