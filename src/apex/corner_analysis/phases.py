@@ -33,7 +33,7 @@ from apex.corner_analysis.evidence_gate import (
     record,
 )
 from apex.corners.descriptors import EventThresholds, lap_zone_table
-from apex.corners.gaps import GapPolicy
+from apex.corners.gaps import GapPolicy, removed_between
 from apex.corners.registration import METHODS, PRIMARY_METHOD
 from apex.corners.telemetry import G0
 from apex.evidence.measurement import FLAG_PREFIX
@@ -117,6 +117,7 @@ def lap_table(tel, stations: dict, zones, *, reader: str = "m07",
                     sups.append("no reference station")
             col = "end_speed" if name == "end" else f"{name}_speed"
             d[f"{col}_kmh"], d[f"{col}_support"] = vals, sups
+            d[f"{name}_step_m"] = [_step_at(st, x) for x in targets]
         d["approach_ref_gear"] = [state_on(tel, st, tel.gear, z.entry_ref_m, sgaps)
                                   if np.isfinite(z.entry_ref_m) else np.nan for z in zones]
         d["speed_drop_kmh"] = d["entry_speed_max_kmh"] - d["min_speed_kmh"]
@@ -133,8 +134,84 @@ def lap_table(tel, stations: dict, zones, *, reader: str = "m07",
                 sp[ok] = 0.5 * (np.interp(lo[ok], t, v) + np.interp(hi[ok], t, v))
             d[f"{e}_speed_kmh"] = sp
         d["min_speed_speed_kmh"] = d["min_speed_kmh"]
+        _domain_support(d, tel, st, zones, thr, gaps, mask_accel=reader == "m07")
         rows.append(d)
     return pd.concat(rows, ignore_index=True)
+
+
+def _step_at(st, x) -> float:
+    """Spatial step v * dt at station x (protocol G.1): the reference-metre distance between
+    the two retained samples that bracket x. Provenance only; never used for a verdict."""
+    s = np.asarray(st, float)
+    fin = np.flatnonzero(np.isfinite(s))
+    if not np.isfinite(x) or len(fin) < 2:
+        return np.nan
+    j = int(np.searchsorted(s[fin], x))
+    if not 0 < j < len(fin):
+        return np.nan
+    return float(s[fin[j]] - s[fin[j - 1]])
+
+
+def _spatial_step(q: Quantity, prim) -> float | None:
+    """Spatial step (m) of a measurement under the primary method: the event or minimum
+    bracket width for locations, minima and the gear at the minimum, the bracketing-sample
+    distance for station reads; None for a window maximum or a derived quantity."""
+    if q.kind == "station":
+        lo, hi = _f(prim.get(f"{q.name}_lo_m")), _f(prim.get(f"{q.name}_hi_m"))
+    elif q.kind == "min_speed" or q.name == "gear_at_min":
+        lo, hi = _f(prim.get("min_speed_lo_m")), _f(prim.get("min_speed_hi_m"))
+    else:
+        col = {"approach_ref_speed_kmh": "approach_ref_step_m", "approach_ref_gear":
+               "approach_ref_step_m", "exit_ref_speed_kmh": "exit_ref_step_m",
+               "end_speed_kmh": "end_step_m"}.get(q.name)
+        return _f(prim.get(col)) if col else None
+    return None if lo is None or hi is None else hi - lo
+
+
+def _domain_support(d: pd.DataFrame, tel, st, zones, thr: EventThresholds, gaps: GapPolicy,
+                    *, mask_accel: bool) -> None:
+    """Amendment M09-A2 (C.3, F.4), in place on one method's table:
+      min_domain_partial  removed samples, or a sample interval over gaps.max_dt_s, inside the
+                          minimum-search domain (the true minimum may lie in unobserved data)
+      zone_end_gap        the zone end lies in an unobserved interval (a full-throttle sustain
+                          'to the zone end' then rests on interpolated time)
+      exit_accel_ms2      NaN (support 'bridged') when removed samples lie between the minimum
+                          and the 1 s endpoint (M07 reader only; the M05 replay is unchanged)"""
+    t = np.asarray(tel.car_t, float)
+    s = np.asarray(st, float)
+    ra = removed_between(tel)
+    zone_end = {z.zone_id: z.end_m for z in zones}
+    fin = np.flatnonzero(np.isfinite(s))
+    part, zgap, acc = [], [], []
+    for r in d.itertuples():
+        ok = getattr(r, "status", "") == "ok"
+        nrem = _f(getattr(r, "removed_intervals", None)) or 0.0
+        mgap = _f(getattr(r, "max_gap_s", None)) or 0.0
+        part.append(bool(ok and (nrem > 0 or mgap > gaps.max_dt_s)))
+        e = zone_end.get(r.zone_id, np.nan)
+        g = False
+        if len(fin) > 1 and np.isfinite(e):
+            j = int(np.searchsorted(s[fin], e))       # first finite station at/after the end
+            ft_hi = _f(getattr(r, "full_throttle_t_hi", None))
+            if 0 < j < len(fin) and ft_hi is not None:
+                k0, k1 = int(fin[j - 1]), int(fin[j])
+                unobs = bool(k1 - k0 > 1 or ra[k0:k1].any() or t[k1] - t[k0] > gaps.max_dt_s)
+                # only when the sustain window reaches past the last sample before the end
+                g = unobs and ft_hi + thr.sustain_s > t[k0]
+        zgap.append(g)
+        a = False
+        tm = _f(getattr(r, "min_speed_t", None))
+        if tm is not None and len(t) > 1:
+            im = int(np.searchsorted(t, tm))
+            jw = int(np.searchsorted(t, tm + thr.accel_window_s))
+            a = bool(ra[im:min(jw, len(ra))].any())
+        acc.append(a)
+    d["min_domain_partial"] = part
+    d["zone_end_gap"] = zgap
+    if mask_accel and "exit_accel_ms2" in d:
+        bad = np.asarray(acc, bool)
+        d.loc[bad, "exit_accel_ms2"] = np.nan
+        d.loc[bad, "exit_accel_support"] = "bridged"
 
 
 # ------------------------------------------------------------------ readings
@@ -186,8 +263,27 @@ def _reading(q: Quantity, m: str, r) -> tuple[MethodReading, str]:
     return MethodReading(m, v), sup
 
 
-def _continuity(q: Quantity, sups: dict, prim) -> list[Check]:
-    """car_feed_continuity from the readers' support labels (M05 gap-aware, M07 station rule)."""
+def _any(rows: dict | None, col: str) -> bool:
+    return bool(rows) and any(bool(r.get(col, False)) for r in rows.values())
+
+
+def _continuity(q: Quantity, sups: dict, prim, rows: dict | None = None) -> list[Check]:
+    """car_feed_continuity from the readers' support labels (M05 gap-aware, M07 station rule),
+    plus the amendment M09-A2 domain flags (minimum search domain, zone end)."""
+    out = _continuity_base(q, sups, prim)
+    src = "apex.corner_analysis.phases (amendment M09-A2)"
+    is_min = q.name in ("min_speed_kmh", "min_speed", "gear_at_min")
+    if is_min and out[0].outcome == "pass" and _any(rows, "min_domain_partial"):
+        out.append(Check(FLAG_PREFIX + "minimum-search domain partly unobserved (removed "
+                         "samples or an interval over 0.6 s): the true minimum may lie in "
+                         "unobserved data", "pass", "", src))
+    if q.name == "full_throttle" and out[0].outcome == "pass" and _any(rows, "zone_end_gap"):
+        out.append(Check(FLAG_PREFIX + "zone end lies in unobserved data: a sustain to the "
+                         "zone end is not fully observed", "pass", "", src))
+    return out
+
+
+def _continuity_base(q: Quantity, sups: dict, prim) -> list[Check]:
     name, src = "car_feed_continuity", "apex.corners.descriptors (gap-aware) / M07 speed_on"
     labels = set(sups.values())
     if q.kind == "station":
@@ -279,7 +375,7 @@ def build_measurements(table: pd.DataFrame, zones, key: tuple, session: str, *,
                                else f"{q.unit} read on the session reference",
                                tuple(reads[m] for m in METHODS), q.resolution,
                                categorical=q.kind == "gear")
-            checks = _continuity(q, sups, prim) + reference_checks(ref_check, calibration, q,
+            checks = _continuity(q, sups, prim, rows) + reference_checks(ref_check, calibration, q,
                                                                     z.zone_id)
             obs = "measured" if meas.value is not None else "unsupported"
             out[(z.zone_id, q.name)] = (meas, tuple(checks), obs)
@@ -302,6 +398,8 @@ def _row(q: Quantity, zone, key, obs, meas, rec: dict | None, table_rows: dict) 
         return base
     base.update({k: v for k, v in rec.items() if k not in ("driver", "lap", "zone",
                                                            "quantity")})
+    if base.get("spatial_step_m") is None:          # G.1 provenance (amendment M09-A2)
+        base["spatial_step_m"] = _spatial_step(q, table_rows[PRIMARY_METHOD])
     if q.kind == "station":
         base["event_speed_kmh"] = _f(table_rows[PRIMARY_METHOD].get(f"{q.name}_speed_kmh"))
     for r in meas.readings:
@@ -333,6 +431,12 @@ def qualify_lap(table: pd.DataFrame, zones, key: tuple, session: str, *, target=
     return LapPhases(key, table, ms, pd.DataFrame(rows))
 
 
+def _prim(lp: LapPhases, zone_id: int):
+    t = lp.table
+    r = t[(t.method == PRIMARY_METHOD) & (t.zone_id == zone_id)]
+    return r.iloc[0] if len(r) else None
+
+
 def pair_comparisons(a: LapPhases, b: LapPhases, zones, *, target_a=None,
                      target_b=None) -> pd.DataFrame:
     """Single-lap-pair comparisons A - B of every measured quantity (protocol D.2): each side
@@ -356,11 +460,19 @@ def pair_comparisons(a: LapPhases, b: LapPhases, zones, *, target_a=None,
             qn = qualify_comparison(ma, mb, ca, cb, target_a=target_a, target_b=target_b)
             r = record(qn)
             per = {f"delta_{d.method}": (d.low + d.high) / 2 for d in qn.comparison.per_method}
+            # G.1 provenance of the comparison row (amendment M09-A2: fields carried through)
+            prov = {k: r[k] for k in ("session", "other", "use", "claim_class", "basis",
+                                      "support_method", "alignment", "binding", "notes",
+                                      "protocol_version", "analysis_version") if k in r}
+            prov["spatial_step_m"] = max((x for x in (_spatial_step(q, a_row), _spatial_step(
+                q, b_row)) if x is not None), default=None) if (
+                a_row := _prim(a, z.zone_id)) is not None and (
+                b_row := _prim(b, z.zone_id)) is not None else None
             rows.append(base | dict(observation="measured", comparison=qn.comparison.outcome,
                                     direction=qn.comparison.direction,
                                     delta=r["value"], delta_low=r["support_low"],
                                     delta_high=r["support_high"], unit=q.unit,
                                     eligibility=r["eligibility"],
                                     measurement_status=r["measurement_status"],
-                                    checks=r["checks"], material=r["material"]) | per)
+                                    checks=r["checks"], material=r["material"]) | prov | per)
     return pd.DataFrame(rows)

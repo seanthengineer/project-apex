@@ -362,3 +362,34 @@ Completing M09 does not depend on any hypothesis passing.
   - the section H.1 files;
   - the implementation of the measurements and hypotheses: `src/apex/corner_analysis/{session,phases,cohort,downstream,pipeline,hypotheses}.py`.
 - Any later change to these files needs a further amendment.
+
+### M09-A2 (3 December 2026): corrections after the independent review
+
+- **Status and timing.**
+  - Written during M09.6, **after** every M09.5 panel result had been seen: all six sessions, 18 battles, the evidence counts and the H1 to H3 verdicts.
+  - Frozen ([`protocol-A2.sha256`](protocol-A2.sha256)) before the panel was re-analysed with it.
+- **Trigger.** The independent review (Codex, cycle 1) verified three implementation defects in `phases.py` against requirements already written above:
+  - C.3: a measurement computed on only part of its domain must carry a limitation;
+  - F.4: no value may be read, interpolated or differentiated across removed samples;
+  - G.1: every measurement row carries the spatial step and the provenance fields.
+- **What changed** (`src/apex/corner_analysis/phases.py` only):
+  - **A2.1 Minimum-search domain.** The minimum speed, its location and the gear at the minimum receive a recorded limitation (a `flag:` check) when the zone's search domain contains removed samples, or a sample interval over 0.6 s, under any method. Before, only the minimum sample's own neighbours were inspected.
+  - **A2.2 Derived readers.**
+    - The exit acceleration (1 s after the minimum) is left missing (`bridged`) when removed samples lie between the minimum and the 1 s endpoint. This applies to the M07 reader only; the M05 historical replay is unchanged.
+    - A full-throttle recovery whose 0.5 s sustain reaches a zone end lying in unobserved data receives a recorded limitation.
+  - **A2.3 Provenance.**
+    - Measurement rows carry the spatial step v·dt under method D: the event or minimum bracket width for locations and minima, and the distance between the bracketing samples for station reads. A window maximum has none.
+    - Deciding-lap comparison rows carry the G.1 fields of the comparison record.
+- **Why these are corrections, not new methods.**
+  - Each implements a requirement written before any panel result.
+  - No threshold, definition, hypothesis, item rule, decision rule or cluster changes.
+  - A2.1 and A2.2 can only add limitations or withhold a derived value; they never raise an eligibility.
+- **Expected effect, stated before the re-analysis.**
+  - The H1 to H3 items depend on alignment classes, on fitness for use (qualified or qualified with flags) and on cohort verdicts. A recorded limitation leaves fitness unchanged, so the items and verdicts should be unchanged.
+  - Some supported minimum speeds and gears should become conditional, and some exploratory exit accelerations should become missing.
+  - The re-analysis is reported against the original M09.5 output.
+- **Not changed.**
+  - The frozen panel runner (`scripts/m09_panel.py`, `panel.sha256`) and the panel.
+  - The M08/M08A position screen (`src/apex/integrity/position.py`, frozen by M08 and M08A), whose consensus grid placement depends on the target lap's coordinates (review finding V6). This is disclosed and audited for the panel in the M09 report; correcting it needs an M08A amendment.
+  - The M04 descriptor module and the M05/M07 historical paths.
+- **Freeze extent.** `protocol-A2.sha256` covers the same files as A1.6.
