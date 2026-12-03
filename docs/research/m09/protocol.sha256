@@ -1,0 +1,9 @@
+# M09 protocol freeze record protocol.sha256, written 2026-12-03T07:40Z.
+# M09 protocol v1.0, frozen in M09.2 before any new M09 real-data evaluation.
+# SHA-256 of each file with CRLF normalised to LF (scripts/m09_protocol_freeze.py).
+bcbbbc4c317e67f10a28e14ddc374b1e97b5c285aab5f7bf744b506a3a611b92  docs/research/m09/protocol.md
+f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea  src/apex/corner_analysis/contracts.py
+60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc  src/apex/corner_analysis/evidence_gate.py
+dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7  src/apex/evidence/measurement.py
+78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884  src/apex/evidence/authorize.py
+2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17  src/apex/evidence/model.py

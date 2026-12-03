@@ -1,0 +1,5 @@
+# M09 freeze record panel.sha256, written 2026-12-03T09:48Z.
+# M09.5 prospective panel (dataset-ledger.freeze.md) and its runner, frozen before the first panel session was requested.
+# SHA-256 of each file with CRLF normalised to LF (scripts/m09_protocol_freeze.py).
+b348c14f9fad2456174a90e7db0f6730ecf2615ea57751c3aeb84ae9d6b8697e  docs/research/m09/dataset-ledger.freeze.md
+6a4eb8e5b7504800f4bdc2a8013d4c5ced6fafcde1e231bdd033109d1fc0a76e  scripts/m09_panel.py

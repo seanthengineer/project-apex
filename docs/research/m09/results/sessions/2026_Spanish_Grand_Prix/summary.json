@@ -1,0 +1,168 @@
+{
+  "session": "2026_Spanish_Grand_Prix",
+  "battles": {
+    "A": {
+      "title": "Pole position battle",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "NOR",
+          18
+        ],
+        "B": [
+          "ANT",
+          19
+        ]
+      },
+      "eligibility": {
+        "conditional": 137,
+        "supported": 87,
+        "exploratory": 40,
+        "": 3,
+        "prohibited": 3
+      },
+      "pair": {
+        "within_resolution": 48,
+        "robust": 41,
+        "": 20,
+        "alignment_sensitive": 19,
+        "unsupported": 7
+      },
+      "cohort": {
+        "battle": "A",
+        "drivers": [
+          "NOR",
+          "ANT"
+        ],
+        "status": "complete",
+        "feasibility": "A",
+        "eligible_laps": {
+          "NOR": 5,
+          "ANT": 6
+        },
+        "analysed_laps": {
+          "NOR": 5,
+          "ANT": 6
+        },
+        "verdicts": {
+          "overlapping": 101,
+          "exceeds": 10,
+          "too few laps": 6
+        },
+        "reasons": [],
+        "eligibility": {
+          "prohibited": 101,
+          "conditional": 10,
+          "exploratory": 6
+        }
+      }
+    },
+    "B": {
+      "title": "Q3 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "LIN",
+          14
+        ],
+        "B": [
+          "HUL",
+          12
+        ]
+      },
+      "eligibility": {
+        "conditional": 157,
+        "supported": 66,
+        "exploratory": 41,
+        "prohibited": 5,
+        "": 1
+      },
+      "pair": {
+        "within_resolution": 57,
+        "robust": 31,
+        "": 19,
+        "alignment_sensitive": 16,
+        "unsupported": 9,
+        "reversed": 3
+      },
+      "cohort": {
+        "battle": "B",
+        "drivers": [
+          "LIN",
+          "HUL"
+        ],
+        "status": "unsupported",
+        "feasibility": "C",
+        "eligible_laps": {
+          "LIN": 5,
+          "HUL": 2
+        },
+        "analysed_laps": {
+          "LIN": 0,
+          "HUL": 0
+        },
+        "verdicts": {},
+        "reasons": [
+          "feasibility C: fewer than 3 eligible laps for ['HUL']",
+          "no cohort contrasts: the M05 feasibility gate is not met"
+        ]
+      }
+    },
+    "C": {
+      "title": "Q2 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "ALB",
+          8
+        ],
+        "B": [
+          "SAI",
+          8
+        ]
+      },
+      "eligibility": {
+        "conditional": 129,
+        "supported": 91,
+        "exploratory": 41,
+        "": 7,
+        "prohibited": 2
+      },
+      "pair": {
+        "within_resolution": 54,
+        "robust": 28,
+        "": 25,
+        "alignment_sensitive": 21,
+        "unsupported": 5,
+        "reversed": 2
+      },
+      "cohort": {
+        "battle": "C",
+        "drivers": [
+          "ALB",
+          "SAI"
+        ],
+        "status": "unsupported",
+        "feasibility": "C",
+        "eligible_laps": {
+          "ALB": 2,
+          "SAI": 3
+        },
+        "analysed_laps": {
+          "ALB": 0,
+          "SAI": 0
+        },
+        "verdicts": {},
+        "reasons": [
+          "feasibility C: fewer than 3 eligible laps for ['ALB']",
+          "no cohort contrasts: the M05 feasibility gate is not met"
+        ]
+      }
+    }
+  },
+  "slot": "P3",
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "code_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+  "analysed_utc": "2026-12-03T15:12:36Z",
+  "runtime_s": 6.0
+}

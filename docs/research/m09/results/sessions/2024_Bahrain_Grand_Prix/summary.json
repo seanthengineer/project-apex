@@ -1,0 +1,170 @@
+{
+  "session": "2024_Bahrain_Grand_Prix",
+  "battles": {
+    "A": {
+      "title": "Pole position battle",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "VER",
+          16
+        ],
+        "B": [
+          "LEC",
+          18
+        ]
+      },
+      "eligibility": {
+        "conditional": 119,
+        "supported": 88,
+        "exploratory": 32,
+        "": 1
+      },
+      "pair": {
+        "within_resolution": 60,
+        "robust": 25,
+        "alignment_sensitive": 18,
+        "": 17
+      },
+      "cohort": {
+        "battle": "A",
+        "drivers": [
+          "VER",
+          "LEC"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "VER": 5,
+          "LEC": 5
+        },
+        "analysed_laps": {
+          "VER": 5,
+          "LEC": 5
+        },
+        "verdicts": {
+          "overlapping": 99,
+          "exceeds": 4,
+          "too few laps": 1
+        },
+        "reasons": [
+          "feasibility B: pilot: 1 common segment(s) with >= 2 laps each (Q3)"
+        ],
+        "eligibility": {
+          "prohibited": 99,
+          "conditional": 4,
+          "exploratory": 1
+        }
+      }
+    },
+    "B": {
+      "title": "Q3 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "PIA",
+          11
+        ],
+        "B": [
+          "TSU",
+          11
+        ]
+      },
+      "eligibility": {
+        "conditional": 119,
+        "supported": 89,
+        "exploratory": 32
+      },
+      "pair": {
+        "within_resolution": 64,
+        "robust": 27,
+        "": 16,
+        "alignment_sensitive": 12,
+        "reversed": 1
+      },
+      "cohort": {
+        "battle": "B",
+        "drivers": [
+          "PIA",
+          "TSU"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "PIA": 6,
+          "TSU": 4
+        },
+        "analysed_laps": {
+          "PIA": 6,
+          "TSU": 4
+        },
+        "verdicts": {
+          "overlapping": 99,
+          "exceeds": 5
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['TSU']; 2 common segment(s) with >= 2 laps each (Q1, Q2)"
+        ],
+        "eligibility": {
+          "prohibited": 99,
+          "conditional": 5
+        }
+      }
+    },
+    "C": {
+      "title": "Q2 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "MAG",
+          5
+        ],
+        "B": [
+          "BOT",
+          5
+        ]
+      },
+      "eligibility": {
+        "conditional": 120,
+        "supported": 87,
+        "exploratory": 32,
+        "prohibited": 1
+      },
+      "pair": {
+        "within_resolution": 63,
+        "robust": 28,
+        "": 16,
+        "alignment_sensitive": 11,
+        "unsupported": 1,
+        "reversed": 1
+      },
+      "cohort": {
+        "battle": "C",
+        "drivers": [
+          "MAG",
+          "BOT"
+        ],
+        "status": "unsupported",
+        "feasibility": "C",
+        "eligible_laps": {
+          "MAG": 3,
+          "BOT": 2
+        },
+        "analysed_laps": {
+          "MAG": 0,
+          "BOT": 0
+        },
+        "verdicts": {},
+        "reasons": [
+          "feasibility C: fewer than 3 eligible laps for ['BOT']",
+          "no cohort contrasts: the M05 feasibility gate is not met"
+        ]
+      }
+    }
+  },
+  "slot": "P2",
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "code_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+  "analysed_utc": "2026-12-03T15:12:29Z",
+  "runtime_s": 9.3
+}

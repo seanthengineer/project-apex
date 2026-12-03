@@ -1,0 +1,179 @@
+{
+  "session": "2024_Singapore_Grand_Prix",
+  "battles": {
+    "A": {
+      "title": "Pole position battle",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "NOR",
+          15
+        ],
+        "B": [
+          "VER",
+          17
+        ]
+      },
+      "eligibility": {
+        "conditional": 165,
+        "supported": 104,
+        "exploratory": 74,
+        "": 13,
+        "prohibited": 4
+      },
+      "pair": {
+        "within_resolution": 57,
+        "robust": 37,
+        "": 31,
+        "unsupported": 25,
+        "alignment_sensitive": 22,
+        "reversed": 8
+      },
+      "cohort": {
+        "battle": "A",
+        "drivers": [
+          "NOR",
+          "VER"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "NOR": 4,
+          "VER": 4
+        },
+        "analysed_laps": {
+          "NOR": 4,
+          "VER": 4
+        },
+        "verdicts": {
+          "overlapping": 134,
+          "exceeds": 12,
+          "too few laps": 10
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['NOR', 'VER']; 1 common segment(s) with >= 2 laps each (Q1)"
+        ],
+        "eligibility": {
+          "prohibited": 134,
+          "conditional": 12,
+          "exploratory": 10
+        }
+      }
+    },
+    "B": {
+      "title": "Q3 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "ALO",
+          11
+        ],
+        "B": [
+          "ALB",
+          11
+        ]
+      },
+      "eligibility": {
+        "conditional": 184,
+        "supported": 105,
+        "exploratory": 55,
+        "": 12,
+        "prohibited": 4
+      },
+      "pair": {
+        "within_resolution": 68,
+        "robust": 43,
+        "": 30,
+        "alignment_sensitive": 25,
+        "unsupported": 10,
+        "reversed": 4
+      },
+      "cohort": {
+        "battle": "B",
+        "drivers": [
+          "ALO",
+          "ALB"
+        ],
+        "status": "limited",
+        "feasibility": "B",
+        "eligible_laps": {
+          "ALO": 5,
+          "ALB": 4
+        },
+        "analysed_laps": {
+          "ALO": 5,
+          "ALB": 4
+        },
+        "verdicts": {
+          "overlapping": 133,
+          "exceeds": 15,
+          "too few laps": 8
+        },
+        "reasons": [
+          "feasibility B: pilot: fewer than 5 laps for ['ALB']; 2 common segment(s) with >= 2 laps each (Q1, Q2)"
+        ],
+        "eligibility": {
+          "prohibited": 133,
+          "conditional": 15,
+          "exploratory": 8
+        }
+      }
+    },
+    "C": {
+      "title": "Q2 advancement boundary",
+      "status": "limited",
+      "keys": {
+        "A": [
+          "OCO",
+          8
+        ],
+        "B": [
+          "RIC",
+          5
+        ]
+      },
+      "eligibility": {
+        "conditional": 174,
+        "supported": 111,
+        "exploratory": 58,
+        "": 13,
+        "prohibited": 4
+      },
+      "pair": {
+        "within_resolution": 72,
+        "robust": 40,
+        "": 34,
+        "alignment_sensitive": 22,
+        "unsupported": 10,
+        "reversed": 2
+      },
+      "cohort": {
+        "battle": "C",
+        "drivers": [
+          "OCO",
+          "RIC"
+        ],
+        "status": "unsupported",
+        "feasibility": "C",
+        "eligible_laps": {
+          "OCO": 5,
+          "RIC": 2
+        },
+        "analysed_laps": {
+          "OCO": 0,
+          "RIC": 0
+        },
+        "verdicts": {},
+        "reasons": [
+          "feasibility C: fewer than 3 eligible laps for ['RIC']",
+          "no cohort contrasts: the M05 feasibility gate is not met"
+        ]
+      }
+    }
+  },
+  "slot": "P4",
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "code_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+  "analysed_utc": "2026-12-03T15:12:49Z",
+  "runtime_s": 12.8
+}

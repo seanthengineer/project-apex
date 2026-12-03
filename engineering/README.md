@@ -12,5 +12,7 @@ I use this section to explain how Project APEX works and how I test it. It conta
 | [Data dictionary](data-dictionary.md) | What the columns, units and labels mean |
 | [Limitations](limitations.md) | Where evidence supports, limits or rules out an interpretation |
 | [Evidence governance](evidence-governance.md) | How each claim is qualified (software, measurement, inference, application) and what a downstream interface may present |
+| [Publication policy](publication-policy.md) | How results are presented (evidence levels Measured, Exploratory, Supported, Unavailable) and what a release must satisfy |
+| [Measurement uncertainty](measurement-uncertainty.md) | What each measurement's uncertainty is, where it comes from, and how an interface should display it |
 
 I distinguish a test passing from scientific validation. Synthetic tests establish numerical correctness for known inputs. Real-session comparisons establish performance on those observations. Independent timing accuracy requires separate evidence.

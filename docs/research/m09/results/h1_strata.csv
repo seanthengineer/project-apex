@@ -1,0 +1,71 @@
+quantity,comparison,items,outcome,rate,stratum,use,size_bin
+approach_ref_gear,robust,14.0,13.0,0.9285714285714286,quantity x alignment,,
+approach_ref_gear,within_resolution,66.0,0.0,0.0,quantity x alignment,,
+approach_ref_speed_kmh,alignment_sensitive,20.0,1.0,0.05,quantity x alignment,,
+approach_ref_speed_kmh,robust,35.0,1.0,0.02857142857142857,quantity x alignment,,
+approach_ref_speed_kmh,within_resolution,23.0,0.0,0.0,quantity x alignment,,
+brake_on,alignment_sensitive,11.0,0.0,0.0,quantity x alignment,,
+brake_on,robust,7.0,0.0,0.0,quantity x alignment,,
+brake_on,within_resolution,56.0,0.0,0.0,quantity x alignment,,
+decel_onset,alignment_sensitive,9.0,0.0,0.0,quantity x alignment,,
+decel_onset,robust,3.0,0.0,0.0,quantity x alignment,,
+decel_onset,within_resolution,63.0,0.0,0.0,quantity x alignment,,
+end_speed_kmh,alignment_sensitive,12.0,1.0,0.08333333333333333,quantity x alignment,,
+end_speed_kmh,robust,40.0,15.0,0.375,quantity x alignment,,
+end_speed_kmh,within_resolution,28.0,2.0,0.07142857142857142,quantity x alignment,,
+entry_speed_max_kmh,alignment_sensitive,6.0,0.0,0.0,quantity x alignment,,
+entry_speed_max_kmh,robust,62.0,16.0,0.25806451612903225,quantity x alignment,,
+entry_speed_max_kmh,within_resolution,22.0,1.0,0.045454545454545456,quantity x alignment,,
+exit_ref_speed_kmh,alignment_sensitive,27.0,2.0,0.07407407407407407,quantity x alignment,,
+exit_ref_speed_kmh,robust,47.0,4.0,0.0851063829787234,quantity x alignment,,
+exit_ref_speed_kmh,within_resolution,2.0,0.0,0.0,quantity x alignment,,
+full_throttle,alignment_sensitive,15.0,0.0,0.0,quantity x alignment,,
+full_throttle,robust,26.0,1.0,0.038461538461538464,quantity x alignment,,
+full_throttle,within_resolution,40.0,1.0,0.025,quantity x alignment,,
+gear_at_min,robust,23.0,17.0,0.7391304347826086,quantity x alignment,,
+gear_at_min,within_resolution,67.0,0.0,0.0,quantity x alignment,,
+lift,alignment_sensitive,11.0,0.0,0.0,quantity x alignment,,
+lift,robust,6.0,0.0,0.0,quantity x alignment,,
+lift,within_resolution,55.0,0.0,0.0,quantity x alignment,,
+min_speed,alignment_sensitive,20.0,0.0,0.0,quantity x alignment,,
+min_speed,robust,8.0,0.0,0.0,quantity x alignment,,
+min_speed,within_resolution,62.0,0.0,0.0,quantity x alignment,,
+min_speed_kmh,robust,56.0,7.0,0.125,quantity x alignment,,
+min_speed_kmh,within_resolution,34.0,0.0,0.0,quantity x alignment,,
+pickup,alignment_sensitive,19.0,0.0,0.0,quantity x alignment,,
+pickup,robust,11.0,0.0,0.0,quantity x alignment,,
+pickup,within_resolution,40.0,0.0,0.0,quantity x alignment,,
+,alignment_sensitive,32.0,0.0,0.0,use x |delta D| x alignment,event_location,"(-0.001, 10.0]"
+,robust,2.0,0.0,0.0,use x |delta D| x alignment,event_location,"(-0.001, 10.0]"
+,within_resolution,226.0,0.0,0.0,use x |delta D| x alignment,event_location,"(-0.001, 10.0]"
+,alignment_sensitive,44.0,0.0,0.0,use x |delta D| x alignment,event_location,"(10.0, 25.0]"
+,robust,24.0,1.0,0.041666666666666664,use x |delta D| x alignment,event_location,"(10.0, 25.0]"
+,within_resolution,62.0,0.0,0.0,use x |delta D| x alignment,event_location,"(10.0, 25.0]"
+,robust,7.0,0.0,0.0,use x |delta D| x alignment,event_location,"(100.0, inf]"
+,alignment_sensitive,7.0,0.0,0.0,use x |delta D| x alignment,event_location,"(25.0, 50.0]"
+,robust,20.0,0.0,0.0,use x |delta D| x alignment,event_location,"(25.0, 50.0]"
+,within_resolution,20.0,0.0,0.0,use x |delta D| x alignment,event_location,"(25.0, 50.0]"
+,alignment_sensitive,2.0,0.0,0.0,use x |delta D| x alignment,event_location,"(50.0, 100.0]"
+,robust,8.0,0.0,0.0,use x |delta D| x alignment,event_location,"(50.0, 100.0]"
+,within_resolution,8.0,1.0,0.125,use x |delta D| x alignment,event_location,"(50.0, 100.0]"
+,within_resolution,133.0,0.0,0.0,use x |delta D| x alignment,gear_at_station,"(-0.501, 0.5]"
+,robust,37.0,30.0,0.8108108108108109,use x |delta D| x alignment,gear_at_station,"(0.5, inf]"
+,robust,1.0,0.0,0.0,use x |delta D| x alignment,minimum_speed,"(-0.001, 2.0]"
+,within_resolution,30.0,0.0,0.0,use x |delta D| x alignment,minimum_speed,"(-0.001, 2.0]"
+,robust,6.0,1.0,0.16666666666666666,use x |delta D| x alignment,minimum_speed,"(10.0, 20.0]"
+,robust,30.0,2.0,0.06666666666666667,use x |delta D| x alignment,minimum_speed,"(2.0, 5.0]"
+,within_resolution,4.0,0.0,0.0,use x |delta D| x alignment,minimum_speed,"(2.0, 5.0]"
+,robust,19.0,4.0,0.21052631578947367,use x |delta D| x alignment,minimum_speed,"(5.0, 10.0]"
+,alignment_sensitive,33.0,2.0,0.06060606060606061,use x |delta D| x alignment,speed_at_station,"(-0.001, 2.0]"
+,robust,24.0,2.0,0.08333333333333333,use x |delta D| x alignment,speed_at_station,"(-0.001, 2.0]"
+,within_resolution,75.0,3.0,0.04,use x |delta D| x alignment,speed_at_station,"(-0.001, 2.0]"
+,alignment_sensitive,3.0,0.0,0.0,use x |delta D| x alignment,speed_at_station,"(10.0, 20.0]"
+,robust,18.0,3.0,0.16666666666666666,use x |delta D| x alignment,speed_at_station,"(10.0, 20.0]"
+,alignment_sensitive,19.0,2.0,0.10526315789473684,use x |delta D| x alignment,speed_at_station,"(2.0, 5.0]"
+,robust,83.0,22.0,0.26506024096385544,use x |delta D| x alignment,speed_at_station,"(2.0, 5.0]"
+,robust,3.0,0.0,0.0,use x |delta D| x alignment,speed_at_station,"(20.0, inf]"
+,alignment_sensitive,10.0,0.0,0.0,use x |delta D| x alignment,speed_at_station,"(5.0, 10.0]"
+,robust,56.0,9.0,0.16071428571428573,use x |delta D| x alignment,speed_at_station,"(5.0, 10.0]"
+,alignment_sensitive,150.0,4.0,0.02666666666666667,alignment,,
+,robust,338.0,74.0,0.21893491124260356,alignment,,
+,within_resolution,558.0,4.0,0.007168458781362007,alignment,,

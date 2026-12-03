@@ -1,0 +1,15 @@
+driver,lap_number,zone_id,descriptor,status
+NOR,2,2,lift,not_assessed
+SAI,5,5,lift,not_assessed
+SAI,14,2,lift,not_assessed
+NOR,2,2,brake_on,not_assessed
+NOR,11,5,brake_on,not_assessed
+SAI,5,5,brake_on,not_assessed
+SAI,14,2,brake_on,not_assessed
+NOR,2,2,decel_onset,not_assessed
+NOR,11,5,decel_onset,disqualified
+SAI,5,5,decel_onset,not_assessed
+SAI,14,2,decel_onset,not_assessed
+NOR,2,2,pickup,not_assessed
+SAI,5,5,pickup,not_assessed
+SAI,14,2,pickup,not_assessed
