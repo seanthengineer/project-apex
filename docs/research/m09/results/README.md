@@ -1,6 +1,6 @@
 # M09 panel results
 
-Development evidence only, under the frozen protocol v1.0 and amendments M09-A1 to M09-A4. Nothing here is independently validated. Corner-time differences and causal explanations are not findings, and the minimum-speed region is not a verified geometric apex.
+Development evidence only, under the frozen protocol v1.0 and amendments M09-A1 to M09-A4. Nothing here is independently validated. Corner-time differences are not findings, and neither are causal explanations. The minimum-speed region is not a verified geometric apex.
 
 Chapter report: [`../report.md`](../report.md). Figure gallery: [`../README.md`](../README.md).
 
@@ -10,8 +10,10 @@ Chapter report: [`../report.md`](../report.md). Figure gallery: [`../README.md`]
 |---|---|
 | `sessions/<session>/summary.json` | Per-session status from the frozen runner: battles, deciding laps, cohort status, limitations |
 | `sessions/<session>/manifest.json` | G.2 session manifest (M09.6): FastF1 version, cache provenance, deciding laps with official times, reference length and calibration laps per battle, registration methods, the head commits when the tables and the manifest were written, the SHA-256 of the protocol and implementation files with the freeze record they match, freeze-record hashes |
-| `sessions/<session>/<battle>/*.csv` | Per-lap phases, deciding-lap A-minus-B comparisons, cohort verdicts, downstream profiles (every row carries the G.1 provenance fields) |
-| `hypotheses.json` | H1 to H3 verdicts (cluster bootstrap, 10,000 resamples, seed 20261203) |
+| `sessions/<session>/<battle>/phase_laps.csv`, `downstream_laps.csv` | Per-lap measurements. Every row carries the G.1 measurement provenance fields. |
+| `sessions/<session>/<battle>/phase_pair.csv`, `downstream_pair.csv` | Deciding-lap A-minus-B comparisons. Every row, compared or not, carries the comparison provenance (identity, claim class, unit, basis, measurement status and versions, plus the evidence use wherever the quantity has one; A3 and A4). |
+| `sessions/<session>/<battle>/cohort_*.csv`, `downstream_cohort_*.csv` | Cohort contrast summaries (verdicts, variability, exclusions, downstream verdicts, profiles and coverage). These are not measurement rows and do not carry the G.1 fields. `cohort_verdicts.csv` carries each contrast's eligibility; the downstream cohort tables have no eligibility determination. |
+| `hypotheses.json` | H1 to H3 verdicts (cluster bootstrap, 10,000 resamples, seed 20261203). Its `protocol` and `code_commit` fields were written by the frozen runner: they name the evaluation rules (v1.0 with A1) and the runner's checked-out commit, not the A4 implementation, which the session manifests identify by file hash. |
 | `h1_items.csv`, `h2_items.csv`, `h3_items.csv` | The items each hypothesis was evaluated on |
 | `h1_strata.csv`, `h2_strata.csv` | Descriptive stratifications of H1 (quantity, use, size and alignment class) and H2 (bracket width, event type and speed class); not tests |
 | `evidence_counts.csv` | F.9 counts over every measurement, deciding-lap comparison and cohort contrast table, downstream included; withheld rows counted; cohort contrasts also counted as judged, separating and not judged; each row counted once |
@@ -69,8 +71,8 @@ Six qualifying sessions, acquired in the frozen order (see [`../dataset-ledger.m
   - 260 minimum speeds and 260 gears now carry the limitation; 259 of each moved from supported to conditional (one of each was already conditional).
   - No hypothesis item or verdict changed.
 - **M09-A3.** The G.1 provenance was completed on downstream reads and comparisons and on rows outside the gate. Provenance columns only.
-- **M09-A4 (review cycle 2).** The 367 deciding-lap quantities not compared (one lap lacks the value) received their session, other lap, use, claim class, unit, basis and versions. Provenance columns of those rows only.
+- **M09-A4 (review cycle 2).** The 367 deciding-lap quantities that are not compared received their session, other lap, use, claim class, unit, basis and versions. Provenance columns of those rows only. They are 300 model-derived quantities with no evidence use, which never enter the comparison gate, and 67 event locations where the event is absent on at least one lap.
 
 ## Protocol F criteria
 
-See [`../report.md`](../report.md) section 9.2 and [`../progress.md`](../progress.md) for the M09.6 assessment of F.1 to F.12.
+See [`../report.md`](../report.md) section 9.2 and [`../progress.md`](../progress.md) for the assessment of F.1 to F.12 after M09.7.

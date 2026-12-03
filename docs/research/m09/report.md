@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Branch `feat/m09-corner-analysis`, not merged.
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history and closure are in section 9.1.
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -129,7 +129,7 @@ In addition, every battle carries `zone_times_unresolved` by M07 design.
 | **M09-A1** | before any panel request | fixed the operational details of H1 to H3 and the showcase selection rule | defines the evaluation |
 | **M09-A2** | **after** every M09.5 result had been seen; frozen before the re-analysis | corrected three verified defects against requirements already in the protocol: the minimum-search domain (C.3), derived readers across removed data (F.4), provenance (G.1) | 260 minimum speeds and 260 gears now carry the limitation "search domain partly unobserved"; 259 of each moved from supported to conditional (one of each was already conditional for another reason); no H1 to H3 item or verdict changed |
 | **M09-A3** | after the A2 results; frozen before regeneration | completed the G.1 provenance on downstream reads, downstream comparisons and rows that never reach the gate | provenance columns only; no value, status, eligibility, item or verdict changed |
-| **M09-A4** | after the A3 results (review cycle 2); frozen before regeneration | gave the 367 deciding-lap rows that are not compared (a value missing on one lap) their session, other lap, use, claim class, unit, basis and versions | provenance columns of those 367 rows only; every compared row, H1 to H3 item and verdict unchanged |
+| **M09-A4** | after the A3 results (review cycle 2); frozen before regeneration | gave the 367 deciding-lap rows that are not compared (300 model-derived quantities with no evidence use and 67 event locations where the event is absent on a lap) their session, other lap, use, claim class, unit, basis and versions | provenance columns of those 367 rows only; every compared row, H1 to H3 item and verdict unchanged |
 
 **Scope of A2.2.** The gap mask for derived readers covers the M09 reader path. The shared M04 descriptor module (`apex.corners.descriptors`) is unchanged and still differences across gaps when it is called directly; M09 never calls it that way. The A2.2 zone-end guard is defensive: on this panel the gap-aware descriptor already withholds any full-throttle sustain that crosses removed data, so the guard never fires. It is tested directly.
 
@@ -149,8 +149,10 @@ Every measurement, comparison and cohort contrast row is counted, including thos
 | cohort contrast | downstream stations | 248 | 0 | 0 | 0 | 0 | 248 |
 
 - **Cohort contrasts, corner phases:** 1,128 judged, of which 76 separate under all four methods; 42 not judged (too few laps).
-- **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable.
-- **Not applicable comparisons:** the 367 deciding-lap quantities that are not compared because one lap lacks the value (300 model-derived quantities and 67 locations).
+- **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable. For the same reason no figure or text names the higher driver for any of them (5.2).
+- **Not applicable comparisons:** the 367 deciding-lap quantities that are not compared, for two different reasons:
+  - 300 are model-derived quantities (peak deceleration and exit acceleration, D.6). Both laps have a value, but these quantities have no evidence use, so they never enter the comparison gate.
+  - 67 are event locations where the event is absent on at least one of the two laps.
 
 How each use fares, measurements and deciding-lap comparisons together:
 
@@ -187,13 +189,15 @@ M08's R0 question, whether official timing-label construction leaks into lap bou
 
 **What the deciding laps show at Z1** (Figure C). HAM's lap 10 and BOT's lap 8 are compared. Of 13 quantities, three are robust; all three are conditional:
 
-| Quantity | A minus B | Range over the four methods | Plain reading |
+| Quantity | A minus B | Envelope (every method's sampling bracket) | Plain reading |
 |---|---|---|---|
 | minimum sampled speed | +7.0 km/h (difference of the sampled minima; the method values are all +7.28) | [+7.0, +7.6] | HAM higher |
 | full-throttle point | +26.5 m (method D) | [+12.4, +39.0] | HAM's further along the reference |
 | speed at the reference exit | −3.9 km/h (method D) | [−3.9, −3.2] | BOT higher |
 
-The other ten are not resolved. Nine are within resolution. The speed at the zone end is resolved under some methods only: its range (−2.9 to −1.3 km/h) is negative under all four, but not every method resolves it, so it is alignment-sensitive and exploratory. The braking onset, lift and deceleration onset brackets of the two laps overlap under the method range (−25.8 to +15.0 m), so no braking-point difference is stated.
+The envelope spans the sampling brackets of all four methods, not only the spread between their central values.
+
+The other ten are not resolved. Nine are within resolution. The speed at the zone end is resolved under some methods only: its envelope (−2.9 to −1.3 km/h) is negative, but not every method resolves it, so it is alignment-sensitive and exploratory. The braking onset, lift and deceleration onset brackets of the two laps overlap within the envelope (−25.8 to +15.0 m), so no braking-point difference is stated.
 
 **Across the panel** (2,250 deciding-lap phase comparisons):
 
@@ -204,7 +208,7 @@ The other ten are not resolved. Nine are within resolution. The speed at the zon
 | within resolution | 947 |
 | reversed | 28 |
 | a method unsupported | 94 |
-| not compared (a value missing) | 367 |
+| not compared (300 model-derived, 67 events absent on a lap) | 367 |
 
 - **Robust comparisons by use:** 307 station speeds, 107 event locations, 89 minimum speeds and 56 gears.
 - **Robust comparisons by eligibility:** 558 conditional and one exploratory (a side not assessed).
@@ -259,6 +263,8 @@ There are 51 cohort zone profiles, classified by the M05 rule:
 Across all downstream stations there are 248 cohort station contrasts: 246 judged, of which 27 separate, and 2 not judged.
 
 A downstream speed difference is an observation at a station. It is not evidence that the corner exit produced it. The "emerges" profiles show that downstream differences often appear without any separated exit speed.
+
+**What Figure D shows of these contrasts.** At Mugello battle A, the drivers' laps separate at the Z4 exit, at Z4 +50 m and at the Z5 exit. Figure D marks those stations, but it does not say which driver is higher. The downstream cohort contrasts have no eligibility determination (3.3), and they come from one session, whose laps share runs, tyre sets and session time. The lap traces under the markers are the measurements themselves.
 
 ## 6. Hypotheses H1 to H3
 
@@ -319,7 +325,7 @@ The reviewer reproduced every item and every count independently.
 | 15–20 m | 12 of 262 (4.6 %) | 3 of 1,252 (0.2 %) |
 | over 20 m | 0 of 233 | 0 of 845 |
 
-In each band up to 20 m, low-speed events disagree more often. Above 20 m neither class shows any disagreement (0 of 233 and 0 of 845). Most high-speed items sit in the wide bands, where disagreement is almost never disclosed. So the definition does not account for the whole difference, but the strata do not say how much of it remains.
+In each band up to 20 m, low-speed events disagree more often. Above 20 m neither class shows any disagreement (0 of 233 and 0 of 845). Most high-speed items sit in the wide bands, where disagreement is almost never disclosed. Within each band the two classes still differ in bracket width and in event mix, so these within-band rates do not separate the bracket definition from other explanations. How much of H2 the definition carries remains unresolved.
 
 **Event type is a second confound.** Throttle pickups and minimum locations dominate the low-speed class; lifts and braking onsets dominate the high-speed class. Within one event type the low-speed rate is still higher:
 
@@ -383,8 +389,9 @@ python scripts/m09_claims.py                       # results/claims.json
 python scripts/m09_evidence.py                     # evidence_counts.csv, h1_strata.csv, h2_strata.csv
 python scripts/m09_manifest.py                     # results/sessions/<session>/manifest.json (G.2)
 python scripts/m09_target_grid_audit.py            # results/target_grid_audit.csv
-python scripts/m09_figures.py                      # figures/
+python scripts/m09_figures.py                      # figures/ and figures/figure_text.json
 python scripts/m09_protocol_freeze.py --verify     # panel record and latest protocol record
+python scripts/m09_wording.py                      # F.3 scan, inventory and manual worksheet
 ```
 
 **Code.**
@@ -393,7 +400,11 @@ python scripts/m09_protocol_freeze.py --verify     # panel record and latest pro
 
 **Tests.**
 - `tests/corner_analysis/` covers known-answer phases, gap rules, the gate, the cohorts, the hypotheses, the freeze records and the Baku regression.
-- It also includes the F.3 publication scan and the G.1/G.2 record checks (`test_m09_publication.py`). The scan reads the report, both READMEs, every results table and JSON file, the figure script's strings and the rendered text of every figure (`figures/figure_text.json`), and asserts that inventory. A limitation word excuses a match only when it applies to the matched assertion itself; planted adversarial sentences test this.
+- It also includes the F.3 publication scan and the G.1/G.2 record checks (`test_m09_publication.py`, scanner in `scripts/m09_wording.py`).
+  - **What is scanned:** every text file of this chapter (the report, both READMEs, `progress.md`, the protocol, the ledgers, every results table and JSON file), the figure script's strings and the rendered text of every figure (`figures/figure_text.json`). The rendered text is captured after each figure is drawn, so it holds the titles, captions, footers, axis labels, tick labels, legends and annotations a reader sees.
+  - **Inventory:** the files the publication must contain are derived from the hypothesis record and the session summaries, not from a directory listing. A missing file, or a chapter file of a kind the scan does not read, fails the test.
+  - **Binding:** a limitation excuses a match only when it is bound to the matched assertion: a negation that governs it, a negated complement that contains it ("not evidence that ..."), or a negative predicate about it. The tests plant every bypass the reviewer demonstrated, plus further variants, as failures.
+  - **Frozen text:** the protocol contains five flagged clauses that cannot be edited without breaking its freeze, such as the F.3 criterion itself and a negated selection rule. Each is listed with its reason in `m09_wording.py`, and the test pins the list to the protocol's hash in `protocol-A4.sha256`.
 
 **Results.**
 - [`results/`](results/README.md) holds per-session summaries and manifests, per-battle tables, hypothesis items and verdicts, evidence counts, strata, the grid audit and 638 claims.
@@ -407,7 +418,7 @@ python scripts/m09_protocol_freeze.py --verify     # panel record and latest pro
 - [`protocol-A4.sha256`](protocol-A4.sha256)
 - [`panel.sha256`](panel.sha256)
 
-Each session's `manifest.json` records the SHA-256 of the protocol and implementation files the tables were generated from and the freeze record they match (`protocol-A4.sha256` for the published tables). `analysis_head_commit` is the commit checked out when the frozen runner wrote the tables; the implementation hashes, not that commit, identify the code when the tree had uncommitted amendment changes. The `protocol_version` and `analysis_version` columns on each row name the base protocol and the analysis package; the amendments in force are identified by the manifest and the figure footers, which read them from the freeze records.
+Each session's `manifest.json` records the SHA-256 of the protocol and implementation files the tables were generated from and the freeze record they match (`protocol-A4.sha256` for the published tables). `analysis_head_commit` is the commit checked out when the frozen runner wrote the tables; the implementation hashes, not that commit, identify the code when the tree had uncommitted amendment changes. The `protocol_version` and `analysis_version` columns on each row name the base protocol and the analysis package; the amendments in force are identified by the manifest and the figure footers, which read them from the freeze records. `hypotheses.json` keeps two fields written by the frozen runner: `protocol` names the evaluation rules (v1.0 with A1, which defines H1 to H3), and `code_commit` is the runner's checked-out commit. Neither identifies the A4 implementation that wrote the published tables; the manifests' implementation hashes do.
 
 **Determinism.**
 - The bootstrap seed and cluster order are fixed, and claim iteration is sorted.
@@ -458,16 +469,29 @@ The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to
 | M1 "largely explained", "beyond sampling", strata as measures | concern | **fixed**: wording softened (6.1, 6.2, 10) |
 | D2 C zone-end label, D station range, F and G populations | documentation | **fixed** in the figure script and regenerated |
 
-**Cycle 3, the last allowed, returned "CLOSURE: NOT CONFIRMED".** It verified V4, V5, V7 and V8 as fixed. It reproduced the A4 change: exactly 367 of 2,250 phase comparison rows changed, in provenance columns only, and every classified comparison and hypothesis item was identical. It also reproduced the evidence totals, H1 to H3 and the M07 and M05 regression references. The findings below remain **open**. No review cycle remains, so they are recorded here and not corrected without review:
+**Cycle 3, the last of the three planned cycles, returned "CLOSURE: NOT CONFIRMED".** It verified V4, V5, V7 and V8 as fixed. It reproduced the A4 change: exactly 367 of 2,250 phase comparison rows changed, in provenance columns only, and every classified comparison and hypothesis item was identical. It also reproduced the evidence totals, H1 to H3 and the M07 and M05 regression references. With no review cycle left, I recorded the findings below as open at the end of M09.6. M09.7 corrected them, and an exceptional closure audit reviewed the corrections (below).
 
-| Finding | Class | Open issue |
+| Finding | Class | Open issue (as recorded at the end of M09.6) |
 |---|---|---|
-| F.3 | verified defect, major | The scan still passes some explicit time findings and causal wording that the reviewer wrote. Examples: "With no debate HAM gains 40 ms in Z3", "HAM gained 0.04 seconds at Z3", "The earlier lift explains the speed gap at T16", and findings split across sentences. The inventory check does not fail when `evidence_counts.csv` or a battle directory is missing, and `figure_text.json` omits some tick labels (Figure G's battle labels, Figure D's distance ticks). The reviewer found no such statement in the current figures or prose. The automated safeguard is incomplete. |
+| F.3 | verified defect, major | The scan still passed explicit time findings and causal wording that the reviewer wrote: a gain excused by an unrelated negation earlier in the sentence, a gain in seconds at a zone, a gain followed by a negative predicate about another subject, a zone and a lead in different clauses, a causal construction with the verb "explains", and findings split across sentences (the full list is planted in `test_m09_publication.py`). The inventory check did not fail when `evidence_counts.csv` or a battle directory was missing, and `figure_text.json` omitted some tick labels (Figure G's battle labels, Figure D's distance ticks). The reviewer found no such statement in the figures or prose. The automated safeguard was incomplete. |
 | F.2 | verified defect, major | Figure D's filled markers name the higher driver for separated downstream cohort contrasts (Mugello Z4 exit and +50 m, Z5 exit). These contrasts carry no claim-level eligibility, so the claim checks never reach them. They need their single-session scope and an eligibility, or the direction must be withheld. |
 | M1 | concern, moderate | Section 6.2 says the bracket definition "does not account for the whole difference". Residual bracket-width and event-mix differences within each band mean the strata cannot establish that; the explanation should stay unresolved. |
 | D1 | documentation, minor | The 367 not-compared rows are described as "one lap lacks the value". That fits the 67 event locations; the other 300 are model-derived quantities with no evidence use, which never enter the comparison gate. |
 | D2 | documentation, minor | Figure E and the gallery say every eligible lap contributes, but a cell can use fewer (Mugello Z6 entry gear: HAM 4, BOT 2) without annotation. Figure C's range combines sampling brackets with the spread over methods, but its heading names only the methods. Figure G repeats the D1 wording. |
 | V8-doc | documentation, minor | `results/README.md` implies every CSV schema carries the G.1 fields (cohort verdicts and profiles do not). The legacy `code_commit` and protocol fields in `hypotheses.json` name the runner's HEAD and the frozen rules, not the A4 implementation, which the manifests identify. |
+
+**M09.7 corrections.** None changes a value, status, eligibility, claim, hypothesis item or verdict, and no frozen file changed (the freeze verification passes against the same records).
+
+| Finding | Correction |
+|---|---|
+| F.2 | Figure D no longer names the higher driver. A separated station is drawn as a neutral filled marker that depends on the verdict only, its legend and caption say that no direction is stated and why, and the single-session scope is stated. Figures C and E now state a direction only where the row's recorded eligibility is at least conditional; on this panel that changes no cell. Regression tests draw Figures D and E from synthetic tables and fail if a marker or cell takes a driver colour without eligibility. |
+| F.3 | The scanner moved to `scripts/m09_wording.py` and binds every excuse to the assertion it qualifies (section 9, Tests). It catches seconds, tenths, leads written as "ahead by", quantities and locations in different clauses or adjacent sentences, and further causal constructions (listed in the module). Every bypass the reviewer demonstrated in cycles 2 and 3 (19 sentences) is a planted failure, with 29 further variants. The scan now covers every text file of the chapter, including the protocol, the ledgers and `progress.md`. The inventory is derived from the hypothesis record and the session summaries. Figure text is captured after drawing, with tick labels. A manual reading complements the scan (9.3). |
+| M1 | Section 6.2 now reports the within-band rates and leaves open how much of H2 the bracket definition carries. |
+| D1 | The two reasons for the 367 comparisons that are not made are stated separately (3.2, 3.3, 4 and the READMEs): 300 model-derived quantities with no evidence use, and 67 event locations absent on a lap. |
+| D2 | Figure E marks cells that use fewer laps than the cohort (for example the Z6 entry gear, HAM 4 v BOT 2). Figure C's heading and this report call its range an envelope over every method's sampling bracket. Figure G and the gallery give both reasons for the omitted comparisons. |
+| V8-doc | `results/README.md` says which tables carry the G.1 fields; section 9 explains the legacy `hypotheses.json` fields. |
+
+Figures C, D, E and G were regenerated. Figures A, B and F are byte-identical to their previous versions.
 
 ### 9.2 Completion criteria (protocol F)
 
@@ -476,17 +500,26 @@ Engineering completion, measurement qualification and development findings are s
 | Criterion | Status | Evidence |
 |---|---|---|
 | F.1 G provenance on every row | met | A2.3, A3, A4; `test_m09_phases.py`, `test_m09_publication.py` |
-| F.2 every statement gated, none above eligibility | **unmet** | the 638 registered claims are within their source-row eligibility (tested), but Figure D's directional downstream cohort markers carry no eligibility (review cycle 3) |
-| F.3 no time finding or causal wording | **unmet** | no such statement found in the current outputs by either author or reviewer, but the automated scan has reproducible false negatives and inventory gaps (review cycle 3) |
+| F.2 every statement gated, none above eligibility | met (M09.7) | the 638 registered claims are within their source-row eligibility (tested); Figure D states no direction for the downstream cohort contrasts, which have no eligibility; Figures C and E state a direction only for rows at least conditional (tested on synthetic tables and on the published figure text). Unmet at the end of M09.6 (review cycle 3) |
+| F.3 no time finding or causal wording | met (M09.7) | the scan covers every chapter text file, the figure script and the rendered figure text including ticks, with zero violations; the inventory is derived independently; the 19 demonstrated bypasses and 29 variants are planted failures; the manual reading (9.3) found no unsupported claim; five frozen protocol clauses are documented and pinned to the protocol hash. Unmet at the end of M09.6 (review cycle 3) |
 | F.4 nothing read across removed samples | met for the M09 reader path | A2.2; the shared M04 descriptor is unchanged (3.2) |
 | F.5 default M07 path unchanged | met | no M04, M05, M07, M08 or M08A test file changed since the M09 base; one 5-line documented context field in the M07 engine |
 | F.6 regression references reproduced | met locally | M07 Baku tables to 7.1 × 10⁻¹⁵; M05 11 of 156; cache-dependent tests skip in CI (M2) |
-| F.7 tests, Ruff, CI | met | 1,024 tests passed locally and Ruff clean on `4d223a6`; CI succeeded on `4d223a6` (run 47140556698); the final documentation commit's CI is in `progress.md` |
+| F.7 tests, Ruff, CI | met | M09.7: 1,091 tests passed locally (0 failed, 0 skipped; the local cache is present, so the cache-dependent regressions ran) and Ruff clean before the corrections commit. Earlier: 1,024 passed on `4d223a6`, CI run 47140556698. CI on the M09.7 commits is recorded in `progress.md` |
 | F.8 panel of 6 sessions, 3 new circuits, 2 eras, layout mix | met under the configuration definition frozen in the ledger | two new venues under a venue-only reading (2.2) |
 | F.9 counts per session and use, withheld included | met | `evidence_counts.csv` (3.3) |
 | F.10 H1 to H3 verdicts | met | H1 PASS, H2 PASS, H3 NOT EVALUABLE |
 | F.11 every claim within its gate eligibility | met | 638 claims: 634 conditional, 4 exploratory |
-| F.12 independent technical review closes M09 | **unmet** | cycle 3 of 3: "CLOSURE: NOT CONFIRMED" (F.2 and F.3 open) |
+| F.12 independent technical review closes M09 | **pending** | cycles 1 to 3: "CLOSURE: NOT CONFIRMED"; the exceptional closure audit of the M09.7 corrections decides this criterion |
+
+### 9.3 Manual scientific-language inspection (M09.7)
+
+The automated scan is a safeguard, not a proof. On 3 December 2026 I also read the publication by hand:
+
+- **Scope.** The report, both READMEs and `progress.md` in full, the changed passages of each, and all seven figures as rendered (titles, captions, axes, legends, annotations and footers). The frozen protocol and ledgers were read in earlier cycles and have not changed.
+- **The scan's excused matches.** `python scripts/m09_wording.py` lists every match it excused, grouped by distinct clause: 31 clauses at this inspection, and 38 once this section was added, because it quotes examples of them; I read the 7 added clauses too. I read each one in context. All are negated statements ("no corner-level time claim", "not where any lap gained or lost time"), official lap margins ("official margin 59 ms"), sampling durations and intervals ("1 s after the minimum", "an interval over 0.6 s", "longest gap 1.68 s"), M07 limitation messages ("zone time differences unresolved") or the five pinned protocol clauses.
+- **What a pattern scan cannot see.** I checked that every stated direction is gated and every location is stated as at most conditional; that the figures and captions present corner timing only as unresolved; and that the H1 and H2 PASS verdicts are reported with their bounds and H3 as not evaluable. Figure A's colour bar shows the sign of a display-resampled speed difference ("+: HAM faster"). That is a measurement display, captioned as descriptive and not gate-qualified, with its method band; it is not a finding.
+- **Result.** The reading found nothing above its eligibility: corner timing is stated only as unresolved, causes are not claimed, and locations are at most conditional. The scanner's strict binding rejected my first wording of this result ("no" negating the subject of the sentence), so I reworded it rather than relaxing the scanner.
 
 ## 10. Conclusions and future questions
 

@@ -51,6 +51,9 @@ ELIG_COL = {"supported": "#2e6b3a", "conditional": "#8fbf6a", "exploratory": "#e
 # eligibility greens of Figure F (Codex cycle 1, D2)
 COMP_COL = {"robust": "#2f5f98", "alignment_sensitive": "#9dbbdc",
             "within_resolution": "#d4d4cf", "reversed": "#7a4f8f", "unsupported": "#ffffff"}
+# A figure names the higher driver only for a contrast whose recorded eligibility is at least
+# conditional (protocol F.2; review cycle 3). Anything else is drawn without a direction.
+GATED = ("supported", "conditional")
 from m09_manifest import protocol_label  # noqa: E402  (amendments read from the freeze records)
 
 VERSION = protocol_label().removeprefix("M09 ")
@@ -82,11 +85,19 @@ class M09Ctx(Ctx):
                 t.set_text("\n".join(textwrap.wrap(s, 190)))
         return fig, top, bottom
 
-    def cohort_scope(self, sid, b) -> str:
+    def _analysed(self, sid, b) -> dict:
         s = json.loads((panel.RES / "sessions" / sid / "summary.json").read_text())
-        n = (s["battles"][b].get("cohort") or {}).get("analysed_laps") or {}
+        return (s["battles"][b].get("cohort") or {}).get("analysed_laps") or {}
+
+    def cohort_scope(self, sid, b) -> str:
+        n = self._analysed(sid, b)
         return ("every eligible lap of both drivers (" + ", ".join(
             f"{d} {k}" for d, k in n.items()) + " laps)")
+
+    def cohort_laps(self, sid, b) -> dict:
+        """Analysed cohort laps per role (A, B)."""
+        n = self._analysed(sid, b)
+        return {r: int(n.get(self.drv[r], 0)) for r in "AB"}
 
     def driver_keys(self):
         """Legend handles naming the drivers only (cohort figures)."""
@@ -95,8 +106,8 @@ class M09Ctx(Ctx):
 
     def save(self, fig, name):
         p = self.dir / f"m09_{name}.png"
-        record_text(fig, name)
         fig.savefig(p, dpi=f7.DPI)
+        record_text(fig, name)
         plt.close(fig)
         return p
 
@@ -118,21 +129,36 @@ def plain(body_h, title, subtitle, foot=FOOT):
 
 
 # Every rendered string of every figure, written beside the PNGs as figure_text.json so the
-# publication language scan (tests/corner_analysis/test_m09_publication.py) reads exactly
-# what a reader sees, including legends, tick labels and computed captions.
+# publication language scan (scripts/m09_wording.py) reads exactly what a reader sees:
+# titles, captions, footers, axis labels, legends, annotations and tick labels.
 TEXTS: dict[str, list[str]] = {}
 
 
 def record_text(fig, name):
+    """Record the visible text of a drawn figure. Tick labels are only set when the figure is
+    drawn, and pooled tick objects can hold stale text, so ticks are read from each visible
+    axis after drawing and every other text object is read directly (review cycle 3, F.3)."""
+    from matplotlib.axis import Tick
     from matplotlib.text import Text
-    TEXTS[f"m09_{name}"] = [t.get_text() for t in fig.findobj(Text) if t.get_text().strip()]
+    fig.canvas.draw()
+    pooled = {id(x) for t in fig.findobj(Tick) for x in (t.label1, t.label2)}
+    out = [t.get_text() for t in fig.findobj(Text)
+           if id(t) not in pooled and t.get_visible() and t.get_text().strip()]
+    for ax in fig.axes:
+        if not (ax.get_visible() and ax.axison):
+            continue
+        for axis in (ax.xaxis, ax.yaxis):
+            if axis.get_visible():
+                out += [t.get_text() for t in axis.get_majorticklabels()
+                        + axis.get_minorticklabels() if t.get_visible() and t.get_text().strip()]
+    TEXTS[f"m09_{name}"] = out
 
 
 def save(fig, name):
     FIG.mkdir(parents=True, exist_ok=True)
     p = FIG / f"m09_{name}.png"
-    record_text(fig, name)
     fig.savefig(p, dpi=f7.DPI)
+    record_text(fig, name)
     plt.close(fig)
     return p
 
@@ -291,7 +317,9 @@ def fig_c(c: M09Ctx, laps, pair, tag):
         "located under each registration method as its sampling bracket (the event happened "
         "somewhere inside the bar; four bars per driver, top to bottom: B, C, D (solid), "
         "E-path). Right: every A-minus-B comparison of the zone with its alignment outcome and "
-        "eligibility; a direction is stated only where all four methods agree on it (robust).",
+        "eligibility; a direction is stated only where all four methods agree on it (robust) "
+        "and the evidence gate makes it at least conditional. The bracketed envelope spans "
+        "every method's sampling bracket, not only the spread between methods.",
         "Brackets lie between retained samples; bars that differ between methods show "
         "registration uncertainty, not a different driving event. The minimum-speed location "
         "is not a geometric apex.")
@@ -345,15 +373,17 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     pz = pair[(pair.zone_id == z.zone_id) & (pair.observation == "measured")]
     tx = fig.add_axes([0.64, bottom + 0.02 * h, 0.35, 0.96 * h])
     tx.axis("off")
-    tx.text(0, 1, "quantity: A-B (method D) [range over methods]\n   alignment outcome / "
-            "eligibility", fontsize=7.8, fontweight="bold", color=INK, va="top")
+    tx.text(0, 1, "quantity: A-B (method D) [envelope: sampling brackets and\n   spread over "
+            "the four methods]; alignment outcome / eligibility", fontsize=7.8,
+            fontweight="bold", color=INK, va="top")
     unresolved = {"within_resolution": "not resolved", "reversed": "direction reverses "
                   "between methods", "alignment_sensitive": "resolved under some methods only",
-                  "unsupported": "a method unsupported"}
+                  "unsupported": "a method unsupported",
+                  "robust": "robust, but no eligibility for a direction"}
     for i, r in enumerate(pz.itertuples()):
         rng = (f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}] {r.unit}"
                if pd.notna(r.delta_low) else "")
-        if r.comparison == "robust" and pd.notna(r.delta):
+        if r.comparison == "robust" and pd.notna(r.delta) and r.eligibility in GATED:
             dd = f"{r.delta:+.1f} {r.unit} {rng.rsplit(' ', 1)[0]}"
         else:
             dd = f"{unresolved.get(r.comparison, r.comparison)} {rng}"
@@ -361,12 +391,32 @@ def fig_c(c: M09Ctx, laps, pair, tag):
         lab = (f"{r.label} (sampled minima)" if r.quantity == "min_speed_kmh" else r.label)
         tx.text(0, 0.93 - i * 0.068, f"{lab}: {dd}\n   "
                 f"{r.comparison.replace('_', ' ')} / {r.eligibility}", fontsize=7.2,
-                color=INK if r.comparison == "robust" else MUTED, va="top")
+                color=INK if r.comparison == "robust" and r.eligibility in GATED else MUTED,
+                va="top")
     return c.save(fig, f"{tag}_C_corner_anatomy_Z{z.zone_id}")
 
 
 # ------------------------------------------------------------------ D: exit to straight
+# Downstream cohort contrasts carry no eligibility determination: they are H3 inputs and
+# descriptive profiles, counted as "not applicable" in evidence_counts.csv. Figure D therefore
+# never states which driver is higher at a station. A separation is drawn in neutral ink, and
+# the marker depends on the verdict only, never on its direction (review cycle 3, F.2).
+D_MARKER = {
+    "exceeds": (dict(marker="o", s=42, facecolors=INK, edgecolors=INK),
+                "laps separate under all four methods (no direction stated)"),
+    "overlapping": (dict(marker="o", s=42, facecolors="none", edgecolors=INK2),
+                    "not separated"),
+    "not_judged": (dict(marker="x", s=30, color=MUTED), "not judged"),
+}
+
+
+def downstream_marker(verdict) -> dict:
+    """Scatter style for a downstream cohort contrast, from its verdict alone."""
+    return D_MARKER.get(verdict, D_MARKER["not_judged"])[0]
+
+
 def fig_d(c: M09Ctx, sid, b, tag):
+    from matplotlib.lines import Line2D
     long = table(sid, b, "downstream_cohort_long")
     ver = table(sid, b, "downstream_cohort_verdicts")
     prof = table(sid, b, "downstream_cohort_profiles")
@@ -375,20 +425,24 @@ def fig_d(c: M09Ctx, sid, b, tag):
     zs = sorted(long.zone_id.unique())
     far = int(long.d_m.max())             # the plotted station range, not the protocol maximum
     fig, top, bottom = c.figure(
-        4.6, "From corner exit onto the following straight",
+        5.1, "From corner exit onto the following straight",
         f"{c.pair_line()}. Speed at the reference exit and at stations up to +{far} m after it "
-        "(where the straight is long enough), method D, every eligible lap of both drivers (thin) and the deciding "
-        "laps (thick). Markers above each panel: the cohort contrast at that station under all "
-        "four methods.",
-        "Filled marker (colour of the higher driver): laps separate under every method; open: "
-        "not separated; cross: not judged. Straight segments only join the discrete station "
-        "reads. A higher downstream speed is an observation, not evidence that the corner exit "
-        "caused it.", scope=c.cohort_scope(sid, b))
+        "(where the straight is long enough), method D, every eligible lap of both drivers in "
+        "this one session (thin) and the deciding laps (thick). Markers above each panel: "
+        "whether the two drivers' laps separate at that station under all four methods (M05 "
+        "rule); panel titles: the M05 profile class of the straight.",
+        "Filled marker: the laps separate under every method; open: not separated; cross: not "
+        "judged. No marker states a direction: these downstream contrasts have no eligibility "
+        "determination (they are H3 inputs and descriptive profiles). They come from one "
+        "session: laps share runs, tyre sets and session time, so a separation is a descriptive "
+        "repeat, not a p-value. Straight segments only join the discrete station reads. A "
+        "higher downstream speed is an observation, not evidence that the corner exit caused "
+        "it.", scope=c.cohort_scope(sid, b))
     h = top - bottom
     w = 0.9 / len(zs)
     dk = {r: (c.drv[r], int(c.lap[r])) for r in "AB"}
     for i, zid in enumerate(zs):
-        ax = fig.add_axes([0.06 + i * w, bottom + 0.06 * h, w - 0.04, 0.78 * h])
+        ax = fig.add_axes([0.06 + i * w, bottom + 0.2 * h, w - 0.04, 0.66 * h])
         g = long[(long.zone_id == zid) & (long.method == "D")]
         for (drv, lap), q in g.groupby(["driver", "lap_number"]):
             r = "A" if drv == c.drv["A"] else "B"
@@ -398,16 +452,8 @@ def fig_d(c: M09Ctx, sid, b, tag):
                     alpha=1 if deciding else 0.5, ls=c.ls[r] if deciding else "-")
         v = ver[ver.zone_id == zid] if len(ver) else ver
         for r in v.itertuples():
-            if r.verdict == "exceeds":
-                fc = c.col["A"] if r.direction > 0 else c.col["B"]
-                ax.scatter([r.d_m], [1.04], marker="o", s=42, facecolors=fc, edgecolors=fc,
-                           transform=ax.get_xaxis_transform(), clip_on=False)
-            elif r.verdict == "overlapping":
-                ax.scatter([r.d_m], [1.04], marker="o", s=42, facecolors="none",
-                           edgecolors=INK2, transform=ax.get_xaxis_transform(), clip_on=False)
-            else:
-                ax.scatter([r.d_m], [1.04], marker="x", s=30, color=MUTED,
-                           transform=ax.get_xaxis_transform(), clip_on=False)
+            ax.scatter([r.d_m], [1.04], transform=ax.get_xaxis_transform(), clip_on=False,
+                       **downstream_marker(r.verdict))
         cls = (prof[prof.zone_id == zid].classification.iloc[0]
                if len(prof) and (prof.zone_id == zid).any() else "n/a")
         zname = g.zone.iloc[0] if len(g) else ""
@@ -418,6 +464,13 @@ def fig_d(c: M09Ctx, sid, b, tag):
             ax.set_ylabel("speed (km/h)")
             ax.legend(handles=c.driver_handles(), fontsize=8, frameon=False, loc="lower right")
         _clean_ax(ax)
+    keys = [Line2D([], [], ls="none", label=lab, marker=st["marker"], ms=st["s"] ** 0.5,
+                   markerfacecolor=st.get("facecolors", st.get("color")),
+                   markeredgecolor=st.get("edgecolors", st.get("color")))
+            for st, lab in D_MARKER.values()]
+    fig.legend(handles=keys, loc="lower center", ncol=3, fontsize=7.8, frameon=False,
+               bbox_to_anchor=(0.5, bottom - 0.01), title="markers: cohort contrast at a "
+               "station (one session)", title_fontsize=7.6)
     return c.save(fig, f"{tag}_D_exit_to_straight")
 
 
@@ -428,13 +481,17 @@ def fig_e(c: M09Ctx, sid, b, tag):
         return None
     desc = sorted(ver.descriptor.unique())
     zs = sorted(ver.zone_id.unique())
+    n = c.cohort_laps(sid, b)
     fig, top, bottom = c.figure(
         5.8, "Repeated laps: which differences hold across the drivers' eligible laps",
-        f"{c.pair_line()}. Each cell compares every eligible lap of the two drivers in this "
-        "session (M05 rules, M09 gate): coloured when the lap values separate under all four "
-        "registration methods (colour of the higher driver; value = median A-B), grey when "
-        "they overlap, white (n/j) when not judged. Units: km/h for speeds, gears for gear, "
-        "reference metres for locations. Bracketed numbers: laps excluded by the evidence gate.",
+        f"{c.pair_line()}. Each cell compares the two drivers' eligible laps in this session "
+        "that have a usable value (M05 rules, M09 gate): coloured when the lap values separate "
+        "under all four registration methods and the gate makes the contrast at least "
+        "conditional (colour of the higher driver; value = median A-B), dark grey (sep.) when "
+        "they separate without that eligibility, light grey when they overlap, white (n/j) "
+        "when not judged. Units: km/h for speeds, gears for gear, reference metres for "
+        "locations. Square brackets: laps used, A v B, where a lap has no usable value; round "
+        "brackets: laps excluded by the evidence gate.",
         "Laps share runs, tyre sets and session time: separation is a descriptive repeat, not a "
         "p-value, and each contrast is at most conditional (one session).",
         scope=c.cohort_scope(sid, b))
@@ -446,18 +503,25 @@ def fig_e(c: M09Ctx, sid, b, tag):
             if not len(r):
                 continue
             r = r.iloc[0]
-            if r.verdict == "exceeds":
+            gated = r.verdict == "exceeds" and r.get("eligibility") in GATED
+            if gated:
                 col = c.col["A"] if r.direction > 0 else c.col["B"]
                 txt = f"{r.delta:+.1f} {UNIT_TXT.get(QUANTITY[d].unit, QUANTITY[d].unit)}"
+            elif r.verdict == "exceeds":
+                col, txt = INK2, "sep."
             elif r.verdict == "overlapping":
                 col, txt = GRID, ""
             else:
                 col, txt = "#ffffff", "n/j"
             ax.add_patch(plt.Rectangle((i, j), 0.96, 0.92, facecolor=col, edgecolor=GRID,
                                        lw=0.4))
+            used = (int(r.n_a), int(r.n_b)) if pd.notna(r.get("n_a")) and pd.notna(
+                r.get("n_b")) else None
+            few = used is not None and (used[0] < n["A"] or used[1] < n["B"])
             ex = int(r.get("laps_excluded", 0) or 0)
-            ax.text(i + 0.48, j + 0.46, txt + (f" ({ex})" if ex else ""), ha="center",
-                    va="center", fontsize=6.6,
+            ax.text(i + 0.48, j + 0.46, (txt + (f" [{used[0]} v {used[1]}]" if few else "")
+                                         + (f" ({ex})" if ex else "")).strip(),
+                    ha="center", va="center", fontsize=6.6,
                     color="#ffffff" if r.verdict == "exceeds" else MUTED)
     ax.set_xlim(0, len(zs))
     ax.set_ylim(len(desc), 0)
@@ -563,12 +627,18 @@ def fig_g():
     p = panel.RES / "hypotheses.json"
     hyp = json.loads(p.read_text())["results"] if p.exists() else {}
     rows = []
+    no_use = no_value = 0                 # deciding-lap quantities that are not compared
     for slot, sid in sessions():
         s = json.loads((panel.RES / "sessions" / sid / "summary.json").read_text())
         for b, v in s["battles"].items():
             coh = v.get("cohort") or {}
             pair = table(sid, b, "phase_pair")
             pc = pair.comparison.value_counts() if len(pair) else pd.Series(dtype=int)
+            if len(pair):
+                off = pair[pair.comparison.isna()]
+                has_use = off.quantity.map(lambda q: bool(QUANTITY[q].use))
+                no_use += int((~has_use).sum())
+                no_value += int(has_use.sum())
             rows.append(dict(slot=slot, session=sid, battle=b, status=v["status"],
                              cohort=coh.get("status", "none"),
                              exceeds=(coh.get("verdicts") or {}).get("exceeds", 0),
@@ -577,11 +647,14 @@ def fig_g():
     fig, top, bottom = plain(
         6.4, "Cross-circuit overview: what each session supports",
         "Left: every battle of every panel session with its M07 status, its compared deciding-lap "
-        "quantities by alignment outcome (quantities not compared because a lap lacks the "
-        "measurement are omitted; they are counted in evidence_counts.csv) (robust = same direction under all four methods; an "
+        "quantities by alignment outcome (robust = same direction under all four methods; an "
         "alignment outcome, not an eligibility) and the cohort outcome (contrasts separating "
-        "under all four methods). Right: the pre-registered hypotheses with their 95 % "
-        "cluster-bootstrap intervals; H3 has no interval because it was not evaluable.",
+        f"under all four methods). Not drawn: the {no_use + no_value} deciding-lap quantities "
+        f"that are not compared, which are {no_use} model-derived quantities with no evidence "
+        f"use (peak deceleration and exit acceleration) and {no_value} event locations where "
+        "the event is absent on at least one lap; evidence_counts.csv counts them. Right: the "
+        "pre-registered hypotheses with their 95 % cluster-bootstrap intervals; H3 has no "
+        "interval because it was not evaluable.",
         FOOT + " P1 to P3 are circuits new to APEX (P2 as a new configuration); P4 to P6 are "
         "new sessions at previously analysed circuits.")
     h = top - bottom
@@ -602,7 +675,7 @@ def fig_g():
     ax.set_xlabel("compared deciding-lap quantities (by alignment outcome)")
     ax.tick_params(axis="y", labelsize=7.6)
     ax.legend(fontsize=7.4, frameon=False, ncol=5, loc="upper left",
-              bbox_to_anchor=(-0.35, -0.06))
+              bbox_to_anchor=(-0.35, -0.1))
     ax.set_xlim(0, (max(left) if len(left) else 1) * 1.7)
     _clean_ax(ax, grid_y=False)
     ax = fig.add_axes([0.70, bottom + 0.35 * h, 0.15, 0.5 * h])
