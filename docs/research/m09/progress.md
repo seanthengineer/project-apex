@@ -146,3 +146,14 @@ There were also four advisories (A1 to A4). Report section 9.4 has the table. CI
 **After the review (not re-reviewed).** The smallest corrections for B1 and B2, and the advisories A1, A3 and A4, were applied test-first. The level split is now 558 / 943 / 324 / 58 / 367, recomputed by a regression test. Only Figure C's caption changed. A2 is recorded, not applied.
 
 **Not merged.** A genuine release blocker was found by the only authorised review, so under the assignment no pull request was opened and nothing was merged. The owner decides whether the applied corrections are merged as they stand or after a confirmation review.
+
+## M09 owner-approved engineering release and merge (3 December 2026)
+
+After the bounded release review returned BLOCKED on commit `8677b33`, B1 and B2 were corrected and covered by targeted tests in `19066f2`. No subsequent independent review was run. The owner accepted the corrected implementation for an engineering release under publication policy v2.0; the historical review outcomes remain unchanged.
+
+- **PR:** [#9, Advanced corner analysis](https://github.com/seanthengineer/project-apex/pull/9), merged into `main` with a normal merge commit.
+- **Merge commit:** [`76aa1e41e4499545b7a45ae91dd2a7d7f0598c46`](https://github.com/seanthengineer/project-apex/commit/76aa1e41e4499545b7a45ae91dd2a7d7f0598c46), from parent `a6b1f1a` and release candidate `19066f2`.
+- **Release-candidate checks:** 1,102 local tests passed, 0 failed, 0 skipped and three documented expected failures; Ruff and protocol freeze verification passed; publication scan found zero violations. [Branch CI](https://github.com/seanthengineer/project-apex/actions/runs/47198046728) passed.
+- **Post-merge CI:** [run 47224217157](https://github.com/seanthengineer/project-apex/actions/runs/47224217157) passed with 1,086 tests passed, 16 cache-dependent skips, three expected failures and clean Ruff.
+- **Scope:** Owner-approved engineering completion, not an independently confirmed scientific closure. R0 remains retired and unresolved. Corner-level timing allocation and causal conclusions remain unavailable.
+- **Next phase:** M10 website architecture and integration. No M10 implementation was part of this merge.
