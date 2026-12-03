@@ -1,0 +1,289 @@
+# M09 protocol: Advanced Corner Performance Analysis
+
+**Version:** 1.0, frozen 3 December 2026 (M09.2), before any new M09 real-data evaluation.
+**Freeze record:** [`protocol.sha256`](protocol.sha256). Section H gives the procedure.
+**Status:** development research. Nothing in M09 is independent validation.
+
+This protocol fixes, in advance, what M09 measures, when a measurement may support a statement, how comparisons are made, how datasets are chosen, and what counts as completing M09. It reuses the definitions of M04, M05 and M07 and the evidence rules of M08A ([`engineering/evidence-governance.md`](../../../engineering/evidence-governance.md)). Where this text and a frozen earlier protocol differ, the earlier protocol governs its own results; this one governs M09 only.
+
+## A. Research questions
+
+M09 studies corner entry, braking, the minimum-speed region, throttle recovery, corner exit and the speed carried onto the following straight, in Formula 1 qualifying.
+
+### Descriptive questions (no hypothesis test)
+
+- **Q1. Phase measurements.** For each corner zone of each analysed lap: what are the approach speed, the braking and deceleration onsets, the minimum speed and its location, the throttle pickup and full-throttle locations, the exit speed and the speeds at the following-straight stations? With what sampling support, registration envelope and eligibility?
+- **Q2. Deciding-lap differences.** In a qualifying battle (M03 definition, M07 deciding laps), which phase differences between the two laps keep the same direction under every registration method (robust), and which depend on the alignment?
+- **Q3. Within-driver repeatability.** Across a driver's eligible laps of one session, how variable is each phase measurement?
+- **Q4. Following straights.** From the reference exit to the downstream stations, where along the straight does a between-driver speed difference appear, persist or disappear?
+- **Q5. Measurement support across circuits.** How do sampling support, registration agreement and eligibility vary with circuit characteristics (corner speed, straight length, braking-zone count, street or permanent)?
+
+### Inferential hypotheses (decision rules fixed here, tested in M09.4 to M09.6)
+
+All three are associations. None is causal and none concerns time.
+
+- **H1. Single-lap robustness and session consistency.**
+  - *Prediction.* A deciding-lap difference classified **robust** by the gate (section C.6) is more often repeated in the same drivers' other eligible laps than a difference classified alignment-sensitive or within resolution.
+  - *Repeated* means the cohort contrast separates under all four registration methods with the same sign (M05 rule).
+  - *Statistic.* The difference in repeat proportions, robust minus not robust.
+- **H2. Alignment disagreement and local speed.**
+  - *Prediction.* An event location whose registration spread exceeds its sampling brackets (`spread_disclosed`) is more frequent at events with low local speed than at events with high local speed.
+  - *Split.* Low and high are below and at-or-above the session's median event speed.
+  - *Statistic.* The difference in proportions, low minus high.
+- **H3. Downstream persistence.**
+  - *Prediction.* Where a cohort exit-speed contrast separates, the +200 m contrast separates with the same sign more often than where the exit contrast does not separate.
+  - *Statistic.* The difference in proportions, separated exits minus non-separated exits.
+
+**Decision rule (H1 to H3).**
+- **Interval.** A 95 % percentile interval from a cluster bootstrap with 10,000 resamples and seed 20261203.
+- **Clusters.** Battles for H1; sessions for H2 and H3. Laps and comparisons share drivers, runs and tyres, so they are never resampled independently.
+- **Verdicts:**
+  - **PASS** if the interval lies above zero;
+  - **FAIL** if it lies below zero;
+  - **INCONCLUSIVE** if it contains zero.
+- **NOT EVALUABLE** applies in these cases:
+  - H1: fewer than 8 battles, or fewer than 20 comparisons in either class;
+  - H2 and H3: fewer than 4 sessions, or fewer than 20 measurements or contrasts in either class.
+
+A PASS is a development result on the M09 panel. It does not establish the mechanism.
+
+## B. Operational definitions
+
+All definitions below are **inherited unchanged**. None is redefined by M09. Any change needs an amendment (section H).
+
+| Quantity | Definition (source) | M07 name | Evidence use | Unit, basis |
+|---|---|---|---|---|
+| Corner zone | Data-defined region around a reference speed minimum (prominence 15 km/h); labelled Z1 to Zn, distinct from turn numbers (`apex.corners.regions`) | zone | none | reference metres |
+| Corner approach | From the zone start to the deceleration onset; read as the approach speed at the reference entry station and the highest sampled speed before deceleration (M07 `QUANTITIES`) | `@entry`, `entry_speed_max_kmh` | `speed_at_station` | km/h |
+| Braking onset | Last off-to-on brake transition before the minimum, as a bracket [last sample before, first sample after]. Brake is a **binary status**, not pressure (`apex.corners.descriptors`) | `brake_on` | `event_location` | reference metres |
+| Deceleration onset | Earlier of the final lift (last sample with throttle at or above 98 %, and the next) and the braking onset (`descriptors`) | `decel_onset`, `lift` | `event_location` | reference metres |
+| Minimum-speed region | Lowest **sampled** speed in the zone (1 km/h quantisation) and its location; the parabola through it and its time neighbours gives a derived between-sample estimate. The location is **not** a geometric apex (`descriptors`) | `min_speed_kmh`, `min_speed` | `minimum_speed`; location: `event_location` | km/h; reference metres |
+| Throttle pickup | Last sample below 20 % throttle between deceleration onset and full throttle, and the next sample (start of the final rise). Throttle is the throttle channel, **not** wheel torque | `pickup` | `event_location` | reference metres |
+| Full-throttle recovery | First sample at or after the minimum with throttle at or above 98 % held for 0.5 s (or to the zone end) | `full_throttle` | `event_location` | reference metres |
+| Corner exit | The zone's reference exit station: the median full-throttle station of the calibration laps (at least 3); exit speed is read there | `@exit` | `speed_at_station` | km/h |
+| Following-straight stations | Reference exit + 0, 50, 100, 200, 400, 800 m, kept only at least 50 m before the zone end, for zones whose straight phase is at least 300 m (`apex.repeatability.downstream`) | `@end`, downstream table | `speed_at_station` | km/h |
+| Gear | Sampled gear shared by the two time-adjacent samples that bracket the station (M07 `state_on`) | `@entry_gear`, `gear_at_min` | `gear_at_station` | gear |
+| Lap eligibility | M05 rules R1 to R8 (`apex.repeatability.eligibility`) and the M07 deciding-lap evidence rules | | | |
+| Cohort eligibility | M05 feasibility gate (outcomes A, B, C): study 5 laps per driver on one compound, stratum 2 laps in 2 common segments, pilot 3 laps | | | |
+| Derived quantities | Peak deceleration, exit acceleration (1 s after the minimum), parabola minimum | `peak_decel_g`, `exit_accel_ms2` | none (D.6) | g, m/s² |
+
+**Support and missingness.**
+- **Removed samples.** Frozen car-feed frames are removed before registration (`telemetry.frozen_frames`, `unreliable_samples`, `drop_samples`).
+- **No bridging.** Nothing is interpolated, held or differentiated across removed samples (`apex.corners.gaps`).
+- **Station reads** need two time-adjacent retained samples at most 0.6 s apart, with nothing removed between them (M07).
+- **Unsupported values** are left missing, with their support label. They are never filled.
+- **Counts.** Every table reports how many values are missing, and why.
+
+## C. Measurement qualification
+
+**C.1 Required checks.**
+- The checks each use needs are those of `apex.evidence.measurement.USE_REQUIREMENTS` (M08A), unchanged:
+
+  | Use | Required checks |
+  |---|---|
+  | `speed_at_station`, `minimum_speed`, `gear_at_station` | car-feed continuity, position-reference integrity, registration agreement |
+  | `event_location` | the same, plus **target-lap position integrity** |
+  | `lap_speed_trace` | car-feed continuity |
+  | `zone_time_allocation` | the location checks plus timing resolving power |
+
+- No new use was needed for M09.2.
+
+**C.2 Outcomes.**
+- **Values.** Each check records `pass`, `fail` or `not_assessed`, with a value and a source (provenance).
+- **Status:**
+  - any failed required check makes the measurement **disqualified**;
+  - any missing or unrun required check makes it **not assessed**;
+  - a recorded limitation (a `flag:` check) makes it **qualified with flags**;
+  - otherwise it is **qualified**.
+
+  This is `apex.evidence.measurement.qualify`, unchanged.
+
+**C.3 Missing, partial and contradictory records.**
+- **Missing.** A required check with no record is written into the output as `not_assessed`; it is never an implicit pass.
+- **Pass without provenance.** A pass with no source counts as `not_assessed`.
+- **Partial.** A check computed on only part of its domain (for example a lap whose reliable telemetry ends early) is recorded as `not_assessed`, or as a pass with a `flag:` limitation. It is never a plain pass.
+- **Contradictory records** for one check resolve conservatively: fail over not assessed over pass. The contradiction is noted.
+
+**C.4 Checks the use does not require.**
+- A failed check that is not required still restricts the measurement (as a limitation, so conditional) when its provenance node is upstream of the measurement in the M08A dependency graph.
+- Example: a failed target-lap check on a speed read at a station, because station reads depend on the position feed.
+- A failure that is not upstream is recorded and not applied (dependency-local, as in M08A).
+
+**C.5 Target-lap integrity.**
+- **Derivation.** The target-lap check is derived from `apex.integrity.target.TargetLapIntegrity`:
+  - not assessed when any label-free statistic is undefined;
+  - fail when any label-free flag is raised (anchor, kinematic, consensus, feed lag);
+  - pass otherwise.
+- **Truth fields excluded.** The evaluation-truth fields read official interior timing labels and are **never** used: using them would put a label pathway into eligibility (M06 R0).
+- **A pass carries a limitation.** The M08A diagnostics missed 3 of 13 displaced COTA 2018 laps, so every location measurement is at most **conditional**, as in M08A report section 9.
+
+**C.6 Alignment uncertainty (registration methods B, C, D, E-path).**
+- **Readings.** Each method gives a value and, for events, a sampling bracket.
+- **Agreement and spread.** The methods **agree** when their brackets, widened by the quantity's resolution, overlap: max(low) − min(high) ≤ resolution. Wider disagreement is **disclosed**, not withheld: the measurement is qualified with a limitation and carries the envelope [min low, max high].
+- **Withheld outcomes:**
+  - **disqualified** when the methods read different events, or different categorical values such as gear;
+  - **not assessed** when a method is unsupported, a location has no bracket, or the event identity is not recorded.
+- **No fixed tolerance.** No fixed station tolerance applies. The 10–23 m seen at Baku slow corners is an observation, not a limit; H2 tests how disagreement depends on local speed.
+- **Resolutions:**
+  - speed: 2 km/h (M07: two 1 km/h steps);
+  - minimum speed: bracket from the derived parabola minimum to the sampled minimum;
+  - locations: 0 m, because the sampling resolution is the bracket itself;
+  - gear: categorical.
+- **Meaning of the envelope.** The envelope is relative to the shared session reference. Agreement between related registration methods is a sensitivity check; it is **not** evidence of absolute position accuracy.
+
+**C.7 Eligibility.**
+- **Derivation.** Eligibility is derived by `apex.evidence.authorize` (rules R1 to R6, M08A registry, dependency-local concerns) on a descriptive claim. The M09 gate rules (D.2, D.5) can then only restrict it.
+- **No upgrade route.** Requesting a weaker restriction than the derived one is refused.
+- **Class floor.** A use cannot take a less restrictive claim class than its own; for example, a location is a derived descriptor, never a direct observation.
+- **Scope.** Measurement qualification is not hypothesis acceptance. Inferential verdicts (section A) are applied later to registered claims.
+
+## D. Comparison policy
+
+- **D.1 Single-lap observation.**
+  - A speed, gear or minimum speed of one lap may be **supported** when every required check passes and the methods agree.
+  - A location is at most **conditional** (C.5).
+  - Alignment spread is disclosed as the envelope.
+- **D.2 Same-session driver comparison** (one lap pair, for example the deciding laps).
+  - A comparison is at most **conditional** (R1).
+  - Its direction must hold under every registration method, by interval arithmetic on the brackets:
+    - **robust:** no further ceiling;
+    - **alignment-sensitive** (resolved under some methods only): exploratory;
+    - **reversed** (opposite directions): prohibited;
+    - **within resolution** under every method: prohibited as a directional statement ("not resolved" is reported instead);
+    - **a method unsupported:** exploratory.
+  - The rule reproduces M07's speed and station verdicts.
+  - One lap pair describes those two laps, not repeatable behaviour.
+- **D.3 Repeated-lap observations** (cohort of one session).
+  - Use the M05 contrast rules: complete separation of lap values under all four methods, leave-one-lap-out stability, exact relabelling reference (descriptive only).
+  - Laps share runs, tyre sets and session time; claims carry the single-session scope (M08A concern C-SINGLE-SESSION).
+- **D.4 Cross-session and cross-circuit research.**
+  - Pool qualified measurements descriptively, or test H1 to H3 under the section A rules.
+  - Between-driver differences are not pooled into statements about driving style.
+  - Cross-team differences are not attributed to the driver or to the car.
+- **D.5 Temporal and causal interpretations.**
+  - No corner-level time advantage and no causal interpretation is authorised in M09. Both are **prohibited** (gate rule G1, M08A concern C-LOCAL-TIMING, rule R1).
+  - Model zone times may appear only in research documents, as labelled, unresolved model outputs.
+- **D.6 Model-derived quantities.**
+  - Peak deceleration, exit acceleration and the parabola minimum have no evidence use.
+  - They are **exploratory** and are never used for a verdict.
+
+**R0 (methodology and limitations).**
+- **Status.** M08's R0 question, whether official timing-label construction leaks into lap boundaries, predictors and timing-error evaluation, remains **NOT RESOLVED**.
+- **Path into M09.** In the M08A dependency graph, R0 (concern C-R0) reaches M09 only through sector labels: lap eligibility (M05 R1 uses sector times), the circuit reference built from eligible laps, and timing evaluation.
+- **Effect on eligibility.** It therefore reaches comparisons, but not single-lap speed, gear or throttle observations. On a comparison it ties with R1 at conditional, so it does not change the eligibility.
+- **Where it is shown.** R0 is stated here and in the M09 limitations section. Beside a finding, it is shown only where it is **material** (`evidence_gate.material_reasons`: removing it alone would relax the eligibility).
+- **Not repeated.** It is not repeated in every header, figure, table or registry entry. It does not imply that every APEX measurement inherits the timing-label problem.
+
+## E. Research dataset policy
+
+- **E.1 Circuit diversity.**
+  - M09 must not depend on repeatedly analysing Suzuka and Baku.
+  - Datasets are chosen for research need and circuit characteristics, with meaningful variation in:
+    - corner speeds (low, medium and high-speed dominant);
+    - braking-zone count and severity;
+    - elevation;
+    - straight length;
+    - street and permanent layouts;
+    - regulation era (2018–2021, 2022–2025, 2026).
+- **E.2 Prospective selection.**
+  - Before any new session is requested, a selection record is written in `docs/research/m09/dataset-ledger.md`, giving:
+    - the session;
+    - its stratum;
+    - the circuit characteristics, taken from metadata only (circuit information and markers, never results);
+    - the research purpose;
+    - the provenance.
+  - Circuits are never chosen because they produced successful results earlier.
+  - Circuits new to APEX research are preferred where they test generalisation.
+  - Acquisition is per session and justified; there is no bulk download, and a session already cached is not downloaded again.
+- **E.3 Historical regression data.**
+  - Baku 2026, Suzuka 2025 and the M07/M08 development sessions are regression references and comparison controls.
+  - They are reported separately from newly investigated evidence and do not count toward the new-circuit criterion (F.8).
+- **E.4 Access controls are unchanged.**
+  - The validation firewall (`apex.validation.catalogue.assert_access`) runs before every session-data load.
+  - Protected sessions are distinct from circuits. However, the existing M06 decision D1 currently excludes Monza, the Hungaroring, Spa, Monaco and Interlagos from development **in every season**, and that control stands.
+  - Using another season at those circuits would need a separate recorded decision that amends D1. M09 does not make that decision.
+  - No validation or sealed session is ever requested.
+- **E.5 Provider access.**
+  - Since 1 December 2026, unauthenticated live-timing requests have returned HTTP 401.
+  - No credentials are used without an owner decision.
+  - If acquisition is impossible, the shortfall is reported against F.8; the criteria are not rewritten.
+
+## F. Acceptance criteria for M09
+
+These criteria are fixed before any new M09 real-data result exists. They are not rewritten afterwards. A shortfall is reported as unmet.
+
+**Engineering**
+
+- **F.1** Every M09 measurement row carries the section G provenance fields; a test fails any row without them.
+- **F.2** Every reported statement passes through the evidence gate, and none is presented above its eligibility (`require`).
+- **F.3** No M09 table, figure or report text presents a corner or zone time difference as a finding, or uses causal wording; a test scans outputs and claim text.
+- **F.4** No value is read, interpolated or differentiated across removed samples; tests cover each reader.
+- **F.5** The default M07 path is unchanged: existing M07, M05 and M04 tests pass unmodified.
+- **F.6** Regression references are reproduced:
+  - the M07 Baku 2026 corner table;
+  - the M05 Baku contrasts (11 of 156 separating under all four methods).
+
+  Reproduction is exact, or within a stated floating-point tolerance.
+- **F.7** `python -m pytest -q` and `python -m ruff check .` pass, and CI succeeds on the final commit.
+
+**Scientific**
+
+- **F.8** The M09 panel has at least 6 qualifying sessions selected under section E, including:
+  - at least 3 at circuits not previously analysed in APEX research;
+  - at least 2 regulation eras;
+  - low-speed-dominant, high-speed-dominant and street layouts.
+- **F.9** For every panel session and use, the counts of supported, conditional, exploratory and prohibited measurements are reported, including those withheld (no selective reporting).
+- **F.10** H1, H2 and H3 each receive a verdict under the section A decision rule, negative or not evaluable results included.
+- **F.11** Every registered M09 claim passes `apex.evidence.authorize` at or below its gate eligibility.
+- **F.12** An independent technical review closes M09, with at most three cycles.
+
+Completing M09 does not depend on any hypothesis passing.
+
+## G. Provenance and reproducibility
+
+**G.1 Measurement row.** Every measurement row carries the fields of `evidence_gate.record`:
+- **Input identity:** session (registry form), driver, lap, zone, quantity, and the comparison partner.
+- **Use and claim class.**
+- **Unit and basis.**
+- **Value**, from the primary method D.
+- **Support interval:** low, high and the method that produced them.
+- **Spatial step** v·dt.
+- **Alignment and comparison outcomes.**
+- **Every check with its outcome.**
+- **Measurement status and eligibility.**
+- **Binding and material reasons.**
+- **Notes.**
+- **Protocol and analysis versions.**
+
+**G.2 Session manifest.** Each session additionally records:
+- the FastF1 version and cache provenance;
+- the deciding laps with their official times;
+- the reference length and calibration laps;
+- the registration methods;
+- the code commit;
+- this protocol's version and freeze hash.
+
+**G.3 Units.** Units are km/h, m (reference metres), s, gear, g and m/s². The sign convention is A − B, where A is the higher-ranked driver of the battle segment.
+
+## H. Freeze and amendments
+
+- **H.1 Freeze record.** `protocol.sha256` lists the SHA-256 of this file and of the files that implement sections C and D:
+  - `src/apex/corner_analysis/contracts.py` and `evidence_gate.py`;
+  - `src/apex/evidence/measurement.py`, `authorize.py` and `model.py`.
+- **H.2 How the hash is computed.**
+  - The SHA-256 is taken over each file's bytes with CRLF normalised to LF, so it does not depend on a Windows working copy.
+  - `python scripts/m09_protocol_freeze.py --verify` checks the latest record.
+  - `--write` creates a record and refuses to overwrite one.
+  - A test runs the verification on every test run.
+- **H.3 Amendments.**
+  - Any change to a frozen file needs a dated amendment appended below, numbered M09-A1, M09-A2 and so on. Each states:
+    - what changed;
+    - why;
+    - whether any M09 real-data result had been seen.
+  - Each amendment has its own record (`protocol-A<n>.sha256`).
+  - The text above the amendments section, the original record and every numerical definition stay unchanged.
+  - Earlier frozen protocols, hashes, results and verdicts are never edited.
+
+## Amendments
+
+None.
