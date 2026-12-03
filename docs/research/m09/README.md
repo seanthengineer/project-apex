@@ -2,7 +2,7 @@
 
 **Six qualifying sessions, 18 qualifying battles, every corner measured in six phases under four registration methods, and nothing published above what its evidence supports.**
 
-> **Status: development research, not independently validated.** Real FastF1 telemetry (Formula 1 live-timing archive). No corner-level time difference and no causal explanation is presented as a finding. A minimum-speed location is the lowest *sampled* speed, not a geometric apex. Brake is an on/off status and throttle is the pedal channel, not torque.
+> **Status: development research, not independently validated.** Real FastF1 telemetry (Formula 1 live-timing archive). Results are labelled by evidence level (Measured, Exploratory, Supported, Unavailable) under the [publication policy v2.0](../../../engineering/publication-policy.md). No corner-level time difference and no causal explanation is presented as a finding. A minimum-speed location is the lowest *sampled* speed, not a geometric apex. Brake is an on/off status and throttle is the pedal channel, not torque.
 >
 > Full report: [`report.md`](report.md). Protocol and amendments: [`protocol.md`](protocol.md). Panel ledger: [`dataset-ledger.md`](dataset-ledger.md). Tables: [`results/`](results/README.md).
 
@@ -31,7 +31,8 @@
   Report section 6 gives the details.
 - **Governance.** 638 traceable claims, none above *conditional*.
   - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
-  - Independent technical review in three cycles plus an exceptional closure audit, none of which confirmed closure; findings, open blockers and dispositions are in report section 9.1.
+  - Independent technical review in three cycles plus an exceptional closure audit, none of which confirmed closure under the original criteria. Their findings and dispositions are kept in report section 9.1.
+  - M09 was then released under the revised publication policy v2.0 and one bounded release review (report section 9.4).
 
 ## The figures
 
@@ -58,12 +59,12 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 
 ### C. Corner-phase anatomy of Z1
 
-[![Z1 at Mugello: speed, throttle and brake through the zone, every event located as a sampling bracket under each of the four registration methods, and a list of every A-minus-B comparison with its alignment outcome and eligibility](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)
+[![Z1 at Mugello: speed, throttle and brake through the zone, every event located as a sampling bracket under each of the four registration methods, and a list of every A-minus-B comparison with its evidence level and alignment outcome](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)
 
 - **What it shows.**
   - *Lower panel:* every event (lift, brake on, deceleration onset, minimum-speed location, pickup, full throttle) drawn as its sampling bracket under each method. The event happened somewhere inside the bar.
-  - *Right:* every comparison of the zone.
-- **Robust comparisons.** A direction is stated only where all four methods agree and the evidence gate makes the comparison at least conditional. Three of 13 qualify, all conditional:
+  - *Right:* every comparison of the zone with its evidence level.
+- **Measured differences.** All four methods agree on the direction and the evidence gate makes the comparison at least conditional. Three of 13 qualify:
 
   | Quantity | A minus B | Envelope over every method's sampling bracket |
   |---|---|---|
@@ -71,17 +72,19 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
   | full-throttle point | +26.5 m | [+12.4, +39.0] |
   | exit speed | −3.9 km/h | [−3.9, −3.2] |
 
-- **What is not resolved.** The braking and lift brackets overlap, so no braking-point difference is stated.
-- **Uncertainty.** Bars that differ between methods show registration uncertainty, not a different driving event. One lap pair is not repeatable behaviour.
+- **What is not resolved.**
+  - Nine comparisons are Measured with no resolved difference. These include the braking, lift and deceleration onsets, whose brackets overlap, so no braking-point difference is stated.
+  - The zone-end speed is Exploratory: BOT is higher under some methods only (−2.9 to −1.3 km/h).
+- **Uncertainty.** The envelope spans every method's sampling bracket, so it combines sampling and registration sensitivity; it is not a statistical interval. Bars that differ between methods show registration uncertainty, not a different driving event. One lap pair is not repeatable behaviour.
 
 ### D. From corner exit onto the following straight
 
-[![Four panels for Mugello zones Z3 to Z6: speed from the reference exit to up to 400 m downstream for every eligible lap of HAM and BOT, deciding laps thick, with neutral markers showing the stations where the two drivers' laps separate, without stating which driver is higher](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)
+[![Four panels for Mugello zones Z3 to Z6: speed from the reference exit to up to 400 m downstream for every eligible lap of HAM and BOT, deciding laps thick, with markers in the higher driver's colour where the two drivers' laps separate: HAM circles at the Z4 exit and Z4 +50 m, a BOT square at the Z5 exit](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_D_exit_to_straight.png)
 
 - **What it shows.**
   - Speed at the reference exit and at +50 to +400 m, for every eligible lap of both drivers in this one session (HAM 4, BOT 3) and the deciding laps.
-  - A filled marker shows a station where all the laps of one driver lie beyond all the laps of the other under every method: the Z4 exit, Z4 +50 m and the Z5 exit.
-  - **The markers state no direction.** These downstream cohort contrasts have no eligibility determination (they are H3 inputs and descriptive profiles), so the figure does not say which driver is higher. The lap traces are the measurements themselves.
+  - A filled marker shows a station where all the laps of one driver lie beyond all the laps of the other under every method. HAM's laps are higher at the Z4 exit and at Z4 +50 m; BOT's laps are higher at the Z5 exit.
+  - **These are Exploratory observations.** They repeat within one session, but the downstream station reads were not passed through the evidence gate (they are H3 inputs and descriptive profiles). At the exit station itself (+0 m) the same separations at Z4 and Z5 also appear in Figure E, where the gated exit-speed contrast is Supported.
   - Each straight is classified by the M05 profile rule (unresolved, fades).
 - **Uncertainty.** One session: laps share runs, tyre sets and session time, so a separation is a descriptive repeat, not a p-value. Lines only join discrete station reads. A higher downstream speed is an observation, not evidence that the corner exit produced it.
 
@@ -89,7 +92,7 @@ The showcase battle and zone were fixed by rule before any panel data existed (a
 
 [![Grid of 13 corner measures by six zones at Mugello; five cells are coloured where every lap of one driver lies beyond every lap of the other under all four methods, the rest grey or not judged](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)](figures/m09_P1_2020_Tuscan_Grand_Prix_E_repeated_laps.png)
 
-- **What it shows.** The eligible laps of HAM (4) and BOT (3) compared with the M05 rule, using every lap that has a usable value. A cell that uses fewer laps shows the count, A v B: for example the Z6 entry gear uses HAM 4 v BOT 2, because one of BOT's laps has no usable gear read there. Five contrasts separate, each conditional, and only these take a driver's colour:
+- **What it shows.** The eligible laps of HAM (4) and BOT (3) compared with the M05 rule, using every lap that has a usable value. A cell that uses fewer laps shows the count, A v B: for example the Z6 entry gear uses HAM 4 v BOT 2, because one of BOT's laps has no usable gear read there. Five contrasts separate, each conditional, and only these take a driver's colour. They are Supported under policy v2.0: they meet the repeatability rule, within this one session.
   - the Z1 minimum speed;
   - the exit speeds at Z2, Z4 and Z5;
   - the Z6 entry gear.

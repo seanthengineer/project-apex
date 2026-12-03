@@ -2,8 +2,10 @@
 
     python scripts/m09_wording.py      # violations, then every excused match (manual worksheet)
 
-The scan is a safeguard, not a validator. It complements the manual reading recorded in report
-section 9.3, which reads every excused match this module lists.
+The scan is a safeguard, not a validator. Under publication policy v2.0
+(engineering/publication-policy.md, section 5) it detects known prohibited patterns; it is not a
+parser of all English, and constructions it cannot parse are recorded as known limitations in
+the tests. A manual reading of the actual publication (report sections 9.3 and 9.4) decides.
 
 What it detects
   Time findings: a corner, zone or section time difference stated as a result, for example
@@ -42,9 +44,15 @@ M09 = ROOT / "docs" / "research" / "m09"
 
 # ------------------------------------------------------------------ vocabulary
 LOC = r"\b(?:[ZT]\d+|zones?|corners?|sections?|turns?|chicanes?|hairpins?|apex(?:es)?)\b"
+# number words for durations written out ("forty milliseconds", "two seconds"); "a second" is
+# deliberately not a quantity (it is usually an ordinal: "a second lap")
+NUM_WORD = (r"(?:(?:twenty|thirty|forty|fifty|sixty|seventy|eighty|ninety)(?:[- ](?:one|two|three|"
+            r"four|five|six|seven|eight|nine))?|one|two|three|four|five|six|seven|eight|nine|ten|"
+            r"eleven|twelve|fifteen|a hundred|one hundred|\w+ hundred)")
 TQ = (r"(?:(?<![\w.])[+−-]?(?:\d+(?:\.\d+)?|\.\d+)\s?(?:ms|msec|milliseconds?|s|secs?|seconds?)\b"
       r"|\b(?:a|one|two|three|four|five|six|seven|eight|nine|half a|\d+)\s+"
-      r"(?:tenths?|hundredths?|thousandths?)\b|\bhalf a second\b)")
+      r"(?:tenths?|hundredths?|thousandths?)\b|\bhalf a second\b"
+      rf"|\b{NUM_WORD}\s+(?:milliseconds?|seconds)\b)")
 DIFF_VERB = (r"(?:gain|gains|gained|gaining|lose|loses|losing|lost|finds?|found|make|makes|made|"
              r"picks? up|picked up|claws? back|clawed back|pulls? out|pulled out|extends?|extended|"
              r"recovers?|recovered|builds?|built|grows?|grew|grown|widens?|widened|opens? up|"
@@ -157,14 +165,18 @@ NEG_GOVERN = re.compile(
 # match; sampling qualifiers and durations excuse only a quantity's proximity to a location,
 # never a gain or comparative ("gains 0.5 s for Z3" stays a violation).
 STRONG = re.compile(
-    r"^(?:official|officially|model|modelled|modeled|estimated?|unresolved|unexplained|"
+    r"^(?:model|modelled|modeled|estimated?|unresolved|unexplained|"
     r"errors?|noise|uncertainty|withheld|prohibited)$", re.I)
+# "official" qualifies only the quantity it precedes ("the official margin of 59 ms"); after the
+# quantity it qualifies something else ("gains 40 ms in the official Z3 replay"). Closure audit.
+OFFICIAL = re.compile(r"^(?:official|officially)$", re.I)
 SAMPLING = re.compile(
     r"^(?:floor|resolution|rms|sd|sigma|σε|term|offset|lag|clock|apart|intervals?|samples?|"
     r"sampled|sampling|cadence|brackets?|feed|runtime|tolerance|threshold|longest)$", re.I)
 TEMPORAL = re.compile(r"^(?:after|before|within|window|for|every|per|of|long|apart|held|"
                       r"sustain|sustained|lasting)$", re.I)
-_SECONDS = re.compile(r"^[+−-]?(?:\d+(?:\.\d+)?|\.\d+)\s?(?:s|secs?|seconds?)$", re.I)
+_SECONDS = re.compile(rf"^(?:[+−-]?(?:\d+(?:\.\d+)?|\.\d+)\s?(?:s|secs?|seconds?)|"
+                      rf"{NUM_WORD}\s+seconds)$", re.I)
 TOKEN = re.compile(r"[\w'’+−\-./%≈~]+")
 
 
@@ -221,8 +233,10 @@ def limited(clause: str, start: int, end: int) -> str | None:
 def qualified(clause: str, start: int, end: int, proximity: bool) -> str | None:
     """A qualifier bound to a time quantity (within three words in its clause). Only strong
     qualifiers excuse a gain or comparative; sampling words and durations excuse proximity."""
-    near = _tokens(clause[:start])[-3:] + _tokens(clause[end:])[:3]
-    q = next((t for t in near if STRONG.match(t)), None)
+    lead = _tokens(clause[:start])[-3:]
+    near = lead + _tokens(clause[end:])[:3]
+    q = next((t for t in near if STRONG.match(t)), None) or next(
+        (t for t in lead if OFFICIAL.match(t)), None)
     if q:
         return f"qualified as {q}"
     if not proximity:
@@ -382,10 +396,19 @@ def tracked(m09: Path = M09) -> set[str] | None:
     return {line[len(pre):] for line in out.splitlines() if line.startswith(pre)}
 
 
+FIGURE_TEXT = "figures/figure_text.json"
+
+
 def scanned(m09: Path = M09) -> list[Path]:
-    """Every text file of the chapter; figure_text.json is scanned as rendered figure text."""
+    """Every text file of the chapter. Only the canonical figures/figure_text.json is excluded
+    (it is scanned as rendered figure text); a file of that name elsewhere is scanned."""
     return sorted(p for p in m09.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIX
-                  and p.name != "figure_text.json")
+                  and p.relative_to(m09).as_posix() != FIGURE_TEXT)
+
+
+def figures(m09: Path = M09) -> set[str]:
+    """Every image in the chapter's figures folder, whatever its name."""
+    return {p.stem for p in (m09 / "figures").glob("*.png")}
 
 
 def unscannable(m09: Path = M09) -> list[str]:
@@ -426,9 +449,11 @@ def surfaces(m09: Path = M09):
 
 def main() -> int:
     missing = sorted(expected() - present())
+    no_text = sorted(figures() ^ set(rendered_text()))
     print(f"inventory: {len(expected())} expected, {len(scanned())} text files scanned, "
           f"{len(rendered_text())} figures; missing: {missing or 'none'}; "
-          f"unscannable: {unscannable() or 'none'}")
+          f"unscannable: {unscannable() or 'none'}; "
+          f"figures without rendered text (or text without figure): {no_text or 'none'}")
     bad, excused = [], []
     for name, text in surfaces():
         frozen = FROZEN_EXCEPTIONS.get(name, {})
@@ -448,7 +473,7 @@ def main() -> int:
     for (rule, why, matched, clause), names in sorted(groups.items(), key=lambda g: g[1][0]):
         where = names[0] + (f" and {len(names) - 1} more" if len(names) > 1 else "")
         print(f"  [{where}] {rule}, {why}: «{matched}» in: {clause[:200]}")
-    return 1 if bad or missing else 0
+    return 1 if bad or missing or no_text else 0
 
 
 if __name__ == "__main__":

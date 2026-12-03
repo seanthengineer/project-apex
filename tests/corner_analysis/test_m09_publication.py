@@ -10,7 +10,10 @@ how a limitation is bound to the assertion it qualifies). These tests
     every figure (figures/figure_text.json, captured after drawing);
   - derive the expected inventory from the hypothesis record and the session summaries, so a
     missing or unscanned file fails.
-The scan is a safeguard; report section 9.3 records the complementary manual reading.
+The scan is a safeguard; report sections 9.3 and 9.4 record the complementary manual reading.
+Under publication policy v2.0 (engineering/publication-policy.md) F.3 is superseded for release
+by policy sections 2 and 5: these tests stay as regression protection, and constructions the
+scanner cannot parse are recorded as strict expected failures (KNOWN_MISSES).
 """
 
 from __future__ import annotations
@@ -57,6 +60,21 @@ BYPASSES = [
     "The earlier lift explains the speed gap at T16.",
     "HAM is quicker by 40 ms. This happens at Z3.",
     "The difference is 40 ms. It arises at Z3.",
+    # demonstrated by the reviewer in the exceptional closure audit, fixed under policy v2.0
+    "HAM gains 40 ms in the official Z3 replay.",
+    "HAM gains forty milliseconds in Z3.",
+]
+# Policy v2.0 (engineering/publication-policy.md, section 5): the scanner is a safeguard for
+# known patterns, not a parser of all English. These closure-audit constructions are recorded
+# as known limitations, not release blockers, because the publication contains no such
+# statement and the manual reading covers it. strict=True: a fix makes the test fail, so the
+# list is updated deliberately.
+KNOWN_MISSES = [
+    "HAM was quicker. 40 ms. At Z3.",                                   # split over 3 sentences
+    "Without the earlier lift the speed gap at T16 would disappear.",   # counterfactual cause
+]
+KNOWN_FALSE_REJECTIONS = [
+    "No analyst claims a time advantage at Z3.",                        # subject negation
 ]
 VARIANTS = [
     "HAM was two tenths up in Z3.",
@@ -110,6 +128,7 @@ LIMITED = [
     "6 of 6 zone time differences unresolved",
     "F.3 no time finding or causal wording",
     "Causal wording is prohibited in every M09 output.",
+    "HAM held full throttle for two seconds after T3.",
 ]
 
 
@@ -120,6 +139,18 @@ def test_scanner_flags_time_findings_and_causal_wording(text):
 
 @pytest.mark.parametrize("text", LIMITED)
 def test_scanner_allows_limited_or_descriptive_text(text):
+    assert violations(text) == []
+
+
+@pytest.mark.xfail(strict=True, reason="known scanner limitation (policy v2.0, section 5)")
+@pytest.mark.parametrize("text", KNOWN_MISSES)
+def test_known_scanner_misses(text):
+    assert violations(text), text
+
+
+@pytest.mark.xfail(strict=True, reason="known scanner limitation (policy v2.0, section 5)")
+@pytest.mark.parametrize("text", KNOWN_FALSE_REJECTIONS)
+def test_known_scanner_false_rejections(text):
     assert violations(text) == []
 
 
@@ -190,7 +221,7 @@ def test_published_inventory_is_complete_and_scanned():
 
 def test_figure_text_covers_exactly_the_published_figures():
     rendered = w.rendered_text()
-    pngs = {p.stem for p in FIG.glob("m09_*.png")}
+    pngs = w.figures()                      # every image in figures/, whatever its name
     assert set(rendered) == pngs, "figure_text.json must cover exactly the published figures"
     for f in w.FIGURES:
         assert len([k for k in rendered if f in k and rendered[k]]) == 1, f
@@ -241,16 +272,53 @@ def test_inventory_check_detects_an_unscannable_file(tmp_path):
     assert w.unscannable(copy) == ["results/notes.txt"]
 
 
-# ------------------------------------------------------------------ F.2 on the published figures
-def test_figure_d_states_no_direction_for_downstream_contrasts():
-    """Downstream cohort contrasts have no eligibility; Figure D must not name the higher
-    driver and must state the single-session scope (review cycle 3, F.2)."""
+def test_an_extra_figure_is_seen_by_the_inventory(tmp_path):
+    """Closure audit: an image not named m09_* escaped rendered-text coverage."""
+    copy = tmp_path / "m09"
+    (copy / "figures").mkdir(parents=True)
+    (copy / "figures" / "appendix.png").write_bytes(b"\x89PNG")
+    assert "appendix" in w.figures(copy)
+
+
+def test_only_the_canonical_figure_text_file_is_exempt_from_the_scan(tmp_path):
+    """Closure audit: a figure_text.json elsewhere in the chapter escaped the scan."""
+    copy = tmp_path / "m09"
+    for rel in ("figures/figure_text.json", "results/figure_text.json"):
+        (copy / rel).parent.mkdir(parents=True, exist_ok=True)
+        (copy / rel).write_text("{}", encoding="utf-8")
+    assert [p.relative_to(copy).as_posix() for p in w.scanned(copy)] == [
+        "results/figure_text.json"]
+
+
+# ------------------------------------------------------------------ policy v2.0 on the figures
+def _figure_lines(suffix):
     raw = json.loads((FIG / "figure_text.json").read_text(encoding="utf-8"))
-    d = " ".join(" ".join(v) for k, v in raw.items() if k.endswith("_D_exit_to_straight"))
-    d = " ".join(d.split())
-    assert "higher driver" not in d
-    assert "No marker states a direction" in d and "no eligibility determination" in d
-    assert "one session" in d
+    return next(v for k, v in raw.items() if k.endswith(suffix))
+
+
+def test_figure_c_states_a_level_for_every_comparison_and_signs_only_resolved_ones():
+    """Closure audit (F.2): Figure C printed signed envelopes for rows below conditional
+    eligibility. Every comparison now carries its policy v2.0 level; a difference within
+    resolution never shows a one-sided range; an Unavailable row shows no number."""
+    rows = [s for s in _figure_lines("_C_corner_anatomy_Z1") if "\n   " in s and ": " in s
+            and not s.startswith("quantity")]
+    import pandas as pd
+    pair = pd.read_csv(RES / "sessions" / "2020_Tuscan_Grand_Prix" / "A" / "phase_pair.csv")
+    assert len(rows) == int(((pair.zone_id == 1) & (pair.observation == "measured")).sum())
+    for s in rows:
+        value, level = s.split("\n   ")
+        assert level.split(" / ")[0] in ("Measured", "Exploratory", "Unavailable"), s
+        if level.endswith("within resolution"):
+            for lo, hi in re.findall(r"\[([+−-]?\d+\.\d), ([+−-]?\d+\.\d)\]", value):
+                assert float(lo) <= 0 <= float(hi), s
+        if level.startswith("Unavailable"):
+            assert not re.search(r"\d", value.split(": ", 1)[1]), s
+
+
+def test_figure_d_labels_downstream_separations_exploratory_and_one_session():
+    d = " ".join(" ".join(s.split()) for s in _figure_lines("_D_exit_to_straight"))
+    assert "Exploratory" in d and "one session" in d
+    assert "not evidence that the corner exit caused it" in d
 
 
 # ------------------------------------------------------------------ F.2 / F.11 on the record

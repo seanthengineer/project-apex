@@ -13,6 +13,7 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 | **M07** | Can one backend combine official battles with full corner analysis across seasons? | Verified multi-season comparison backend, FIA checks, figures and explicit 87.8% acceptance result against a 90% target | [Integrated backend research](../research/m07/README.md) |
 | **M08** | Can the circuit reference and the official timing labels be trusted? | Position-feed fault screens, timing-label counterfactuals through FastF1's own parser, and a frozen evaluation on six unopened circuits; provider-label question still unresolved | [Timing integrity](../research/m08/README.md) |
 | **M08A** | Which findings can be presented, and how precisely? | Claim-level evidence governance, target-lap integrity metadata, G2/G4 supplementary verification, fold-cache isolation, further R0 pathway tests; all M08 verdicts unchanged | [Claim-level evidence](../research/m08a/README.md) |
+| **M09** | What do braking, corner speed, throttle and gear say about decisive battles across sessions? | Six-phase corner backend, evidence gate, repeated-lap cohorts, three pre-registered hypotheses on six sessions, publication policy v2.0 and measurement uncertainty specification | [Advanced corner analysis](../research/m09/README.md) |
 
 **M07 closure:** I completed and verified the software and engineering milestone. Across 20 development qualifying sessions, the final assessment marked **36 of 41 eligible battles complete (87.8%)**, below the **90% research acceptance target**. I retain the original **16/22 (72.7%)** frozen result, the same-session retrospective **21/22 (95.5%)** comparison, and the seven-session prospective **15/19 (78.9%)** result. These are different assessment contexts, not proof of a controlled gain in telemetry accuracy. The [M07 chapter](../research/m07/README.md) records limitations and the unmet benchmark.
 
@@ -20,6 +21,12 @@ I organize APEX as a sequence of engineering questions. Each chapter has a speci
 - **Software.** Verified.
 - **Research acceptance.** Not met as a whole. The position-integrity gates passed where they could be judged, and the no-harm gate was uninformative. The prospective K0 against D comparison was inconclusive. The provider-label question R0 remains unresolved under its frozen rule.
 - **Scope.** No corner-level time is resolved, and M06's protected sessions were not opened. The [M08 chapter](../research/m08/README.md) separates software verification, research acceptance and validation.
+
+**M09 status:**
+- **Software.** Verified: tests, Ruff, freeze records and figure reproducibility.
+- **Research.** Development panel, not independently validated. H1 and H2 PASS as associations; H3 not evaluable.
+- **Release.** Three review cycles and an exceptional closure audit did not confirm closure under the original wording criteria; those outcomes stay recorded. M09 was released under the [publication policy v2.0](../engineering/publication-policy.md) after one bounded release review ([report section 9.4](../docs/research/m09/report.md)).
+- **R0.** Retired, unresolved ([record](../docs/research/archive/r0-retired.md)).
 
 ## How the chapters connect
 
@@ -33,6 +40,7 @@ flowchart LR
     F --> G["M07: Integrate across sessions"]
     G --> H["M08: Test measurement integrity"]
     H --> I["M08A: Qualify each claim"]
+    I --> J["M09: Analyse corners across sessions"]
 ```
 
 The sequence expresses research dependencies, not a claim that every later model is validated. In particular, official lap and sector durations remain distinct from estimated corner-level time allocation.

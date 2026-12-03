@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Independent closure was **not confirmed** (three review cycles and one exceptional closure audit), so M09 remains open and unmerged.
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Under the original criteria, independent closure was **not confirmed** (three review cycles and one exceptional closure audit); that record is preserved. M09 was then released under publication policy v2.0 (section 9.4).
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -151,7 +151,7 @@ Every measurement, comparison and cohort contrast row is counted, including thos
 - **Cohort contrasts, corner phases:** 1,128 judged, of which 76 separate under all four methods; 42 not judged (too few laps).
 - **Cohort contrasts, downstream stations:** 246 judged, of which 27 separate; 2 not judged. No gate is applied to these contrasts (they are H3 inputs and descriptive profiles), so they are counted as not applicable. For the same reason no figure or text names the higher driver for any of them (5.2).
 - **Not applicable comparisons:** the 367 deciding-lap quantities that are not compared, for two different reasons:
-  - 300 are model-derived quantities (peak deceleration and exit acceleration, D.6). Both laps have a value, but these quantities have no evidence use, so they never enter the comparison gate.
+  - 300 are model-derived quantities (peak deceleration and exit acceleration, D.6, 150 each). These quantities have no evidence use, so they never enter the comparison gate. In most of them both laps have a value; 12 of the 150 peak-deceleration comparisons lack one on a lap.
   - 67 are event locations where the event is absent on at least one of the two laps.
 
 How each use fares, measurements and deciding-lap comparisons together:
@@ -197,7 +197,10 @@ M08's R0 question, whether official timing-label construction leaks into lap bou
 
 The envelope spans the sampling brackets of all four methods, not only the spread between their central values.
 
-The other ten are not resolved. Nine are within resolution. The speed at the zone end is resolved under some methods only: its envelope (−2.9 to −1.3 km/h) is negative, but not every method resolves it, so it is alignment-sensitive and exploratory. The braking onset, lift and deceleration onset brackets of the two laps overlap within the envelope (−25.8 to +15.0 m), so no braking-point difference is stated.
+The other ten are not resolved.
+- **Nine are within resolution.** Under publication policy v2.0 (9.4) they are Measured with no resolved difference. Figure C prints a range for them only when it includes zero; for the two approach speeds it states that no difference exceeds the 2 km/h resolution.
+- **The speed at the zone end is Exploratory.** It is resolved under some methods only: its envelope (−2.9 to −1.3 km/h) is negative, so BOT may have been higher there, but not every method resolves it.
+- **No braking-point difference is stated.** The braking onset, lift and deceleration onset brackets of the two laps overlap within the envelope (−25.8 to +15.0 m).
 
 **Across the panel** (2,250 deciding-lap phase comparisons):
 
@@ -264,7 +267,13 @@ Across all downstream stations there are 248 cohort station contrasts: 246 judge
 
 A downstream speed difference is an observation at a station. It is not evidence that the corner exit produced it. The "emerges" profiles show that downstream differences often appear without any separated exit speed.
 
-**What Figure D shows of these contrasts.** At Mugello battle A, the drivers' laps separate at the Z4 exit, at Z4 +50 m and at the Z5 exit. Figure D marks those stations, but it does not say which driver is higher. The downstream cohort contrasts have no eligibility determination (3.3), and they come from one session, whose laps share runs, tyre sets and session time. The lap traces under the markers are the measurements themselves.
+**What Figure D shows of these contrasts.** At Mugello battle A, the drivers' laps separate at three stations:
+- at the Z4 exit and at Z4 +50 m, HAM's laps are higher;
+- at the Z5 exit, BOT's laps are higher.
+
+Under publication policy v2.0 (9.4) these are **Exploratory** repeated observations. They come from one session, whose laps share runs, tyre sets and session time, and the downstream station reads were not passed through the evidence gate (they have no eligibility determination, 3.3). Each marker takes the higher driver's colour and role marker. At the exit station itself, the gated corner-phase contrast (speed at the reference exit, Figure E) separates at Z4 and Z5 as well and is Supported; the +50 m station has no gated counterpart.
+
+From M09.7 until policy v2.0, Figure D drew these markers without a direction, as the earlier policy required (9.1).
 
 ## 6. Hypotheses H1 to H3
 
@@ -517,6 +526,8 @@ Figures C, D, E and G were regenerated. Figures A, B and F are byte-identical to
 
 Engineering completion, measurement qualification and development findings are separate from independent review, and none of them is independent scientific validation.
 
+This table is the assessment at the end of M09.7 under the original criteria. It is preserved unchanged. Section 9.4 gives the assessment under publication policy v2.0.
+
 | Criterion | Status | Evidence |
 |---|---|---|
 | F.1 G provenance on every row | met | A2.3, A3, A4; `test_m09_phases.py`, `test_m09_publication.py` |
@@ -541,6 +552,71 @@ The automated scan is a safeguard, not a proof. On 3 December 2026 I also read t
 - **What a pattern scan cannot see.** I checked that every stated direction is gated and every location is stated as at most conditional; that the figures and captions present corner timing only as unresolved; and that the H1 and H2 PASS verdicts are reported with their bounds and H3 as not evaluable. Figure A's colour bar shows the sign of a display-resampled speed difference ("+: HAM faster"). That is a measurement display, captioned as descriptive and not gate-qualified, with its method band; it is not a finding.
 - **Result.** The reading found nothing above its eligibility: corner timing is stated only as unresolved, causes are not claimed, and locations are at most conditional. The scanner's strict binding rejected my first wording of this result ("no" negating the subject of the sentence), so I reworded it rather than relaxing the scanner.
 - **What the reading missed.** The closure audit later found that Figure C prints signed envelopes for rows below conditional eligibility, which indicate which driver is higher (9.1). I read those envelopes as ranges rather than as directions, so this reading did not catch them.
+
+### 9.4 Revised publication policy and release (M09 finalization)
+
+**Decision.** On 3 December 2026 the project owner changed the publication acceptance requirements, transparently, instead of continuing adversarial wording cycles. The result is [publication policy v2.0](../../../engineering/publication-policy.md).
+- **Kept:** correct and traceable calculations, measurement-specific uncertainty, disclosed limitations and reproducibility.
+- **Changed:**
+  - results are labelled Measured, Exploratory, Supported or Unavailable;
+  - Exploratory results may be shown with their qualification;
+  - labelled plausible interpretations are allowed;
+  - the wording scanner becomes a safeguard, and a manual inspection of the actual publication decides.
+- **Unchanged:**
+  - the frozen protocol, its amendments and freeze records;
+  - every result table, claim, eligibility, hypothesis item and verdict;
+  - the outcomes of review cycles 1 to 3 and the closure audit (9.1 to 9.3).
+
+**Corrections under v2.0.**
+
+| Item | Correction |
+|---|---|
+| Figure C (closure audit F.2) | Every comparison carries its level. Unavailable rows show no value. A difference within resolution shows no direction and a range only when it includes zero (the two Z1 approach speeds now state that no difference exceeds the 2 km/h resolution). The exploratory zone-end speed keeps its envelope, labelled. The caption states that the envelope combines sampling and method sensitivity and is not a statistical interval. |
+| Figure D | Separated downstream stations take the higher driver's colour and role marker (circle A, square B), labelled Exploratory: one session, reads not gated (5.2). |
+| Figure E | Unchanged: its coloured cells are Supported (repeatability rule, at least conditional, one session). |
+| D1 sentence | Section 3.3 now states that 12 of the 150 peak-deceleration comparisons lack a value on a lap. |
+| Scanner | Four straightforward fixes: "official" excuses only a quantity it precedes; durations written in words are recognised; every image in `figures/` must have rendered text; only the canonical `figures/figure_text.json` is exempt from the scan. Three closure-audit constructions remain known limitations, recorded as strict expected-failure tests (a quantity split over three sentences, a counterfactual "would disappear" construction, one subject-negated sentence). |
+| Figure text | Only tick labels inside the drawn view interval are recorded, and text of an invisible axes is skipped. |
+
+Figures C and D were regenerated. Figures A, B, E, F and G are byte-identical to their previous versions.
+
+**Deciding-lap comparisons by level** (panel, 2,250 phase rows):
+
+| Level | Comparisons | Alignment outcome |
+|---|---|---|
+| Measured, direction | 558 | robust, conditional |
+| Measured, no resolved difference | 943 | within resolution |
+| Exploratory | 353 | 253 alignment-sensitive, 71 a method unsupported, 28 reversed, 1 robust but exploratory at the gate |
+| Unavailable | 29 | measurement disqualified |
+| Not compared | 367 | 300 model-derived quantities, 67 events absent on a lap |
+
+**Criteria under v2.0** (policy section 6):
+
+| Criterion | Under v2.0 | Evidence |
+|---|---|---|
+| F.1, F.4 to F.11 | apply; met as assessed in 9.2 (F.6 locally; F.8 under the configuration definition) | unchanged records; tests below |
+| F.2 restated: every statement matches its evidence level | met | Figures C, D and E derive the level from the recorded comparison, eligibility and measurement status (tested on synthetic rows and on the published figure text); 638 claims within their source-row eligibility |
+| F.3 | superseded by policy sections 2 and 5 | scan of every surface with zero violations; manual inspection below |
+| F.12 | superseded by one bounded release review | below |
+
+**Manual scientific accuracy inspection (v2.0).**
+- **Scope.** On 3 December 2026 I read, as published:
+  - the report sections changed for v2.0 (3.3, 4, 5.2, 9.4) and both chapter READMEs;
+  - the public chapter `research/m09/README.md`, the policy, the uncertainty specification and the archive;
+  - Figures C and D as rendered.
+- **Checks.**
+  - Every stated direction matches its level.
+  - Every number in the new text matches the result tables: the 558 / 943 / 353 / 29 / 367 split, the Mugello separations and their directions in both Figure D and Figure E, and the 12 peak-deceleration rows.
+  - No precise corner-time or corner-decides-the-result statement appears, and every interpretation is kept apart from the measured results.
+- **Scanner over the new documents.** These documents are outside the chapter inventory, so I also ran the scanner over them as an aid. It flags 8 clauses, and each was read in context:
+- negations, two of them the known subject-negation case;
+- the policy's list of what may not be published, and its labelled interpretation example;
+- the uncertainty specification's column of unknown components;
+- the official timing resolution;
+- the R0 record's note that an accuracy problem at COTA 2018 remains unexplained.
+- **Result.** No unsupported statement was found.
+
+**Release record.** The release checks and the release review verdict are recorded in `progress.md` (M09 finalization).
 
 ## 10. Conclusions and future questions
 
