@@ -75,4 +75,4 @@ Six qualifying sessions, acquired in the frozen order (see [`../dataset-ledger.m
 
 ## Protocol F criteria
 
-See [`../report.md`](../report.md) section 9.2 and [`../progress.md`](../progress.md) for the assessment of F.1 to F.12 after M09.7.
+See [`../report.md`](../report.md) section 9.2 for the assessment of F.1 to F.12 at the end of M09.7 (preserved) and section 9.4 for the assessment under [publication policy v2.0](../../../../engineering/publication-policy.md). The result tables were not changed by either.

@@ -51,8 +51,8 @@ ELIG_COL = {"supported": "#2e6b3a", "conditional": "#8fbf6a", "exploratory": "#e
 # eligibility greens of Figure F (Codex cycle 1, D2)
 COMP_COL = {"robust": "#2f5f98", "alignment_sensitive": "#9dbbdc",
             "within_resolution": "#d4d4cf", "reversed": "#7a4f8f", "unsupported": "#ffffff"}
-# A figure names the higher driver only for a contrast whose recorded eligibility is at least
-# conditional (protocol F.2; review cycle 3). Anything else is drawn without a direction.
+# Recorded gate eligibilities that make a deciding-lap direction Measured, or a repeated-lap
+# separation Supported, under publication policy v2.0 (engineering/publication-policy.md).
 GATED = ("supported", "conditional")
 from m09_manifest import protocol_label  # noqa: E402  (amendments read from the freeze records)
 
@@ -134,23 +134,40 @@ def plain(body_h, title, subtitle, foot=FOOT):
 TEXTS: dict[str, list[str]] = {}
 
 
+def drawn_tick_labels(axis) -> list[str]:
+    """Tick labels the drawn axis shows: only ticks inside the view interval are drawn, so a
+    tick location outside it (or a pooled tick object with stale text) is not read."""
+    lo, hi = sorted(axis.get_view_interval())
+    tol = 1e-10 * max(abs(hi - lo), 1.0)
+    out = []
+    for locs, ticks in ((axis.get_majorticklocs(), axis.get_major_ticks),
+                        (axis.get_minorticklocs(), axis.get_minor_ticks)):
+        for loc, tick in zip(locs, ticks(len(locs))):
+            if lo - tol <= loc <= hi + tol:
+                out += [t.get_text() for t in (tick.label1, tick.label2)
+                        if t.get_visible() and t.get_text().strip()]
+    return out
+
+
 def record_text(fig, name):
     """Record the visible text of a drawn figure. Tick labels are only set when the figure is
     drawn, and pooled tick objects can hold stale text, so ticks are read from each visible
-    axis after drawing and every other text object is read directly (review cycle 3, F.3)."""
+    axis after drawing (inside its view interval) and every other text object is read
+    directly, skipping text that belongs to an invisible axes (review cycle 3 and the closure
+    audit, F.3)."""
     from matplotlib.axis import Tick
     from matplotlib.text import Text
     fig.canvas.draw()
     pooled = {id(x) for t in fig.findobj(Tick) for x in (t.label1, t.label2)}
     out = [t.get_text() for t in fig.findobj(Text)
-           if id(t) not in pooled and t.get_visible() and t.get_text().strip()]
+           if id(t) not in pooled and t.get_visible() and t.get_text().strip()
+           and (t.axes is None or t.axes.get_visible())]
     for ax in fig.axes:
         if not (ax.get_visible() and ax.axison):
             continue
         for axis in (ax.xaxis, ax.yaxis):
             if axis.get_visible():
-                out += [t.get_text() for t in axis.get_majorticklabels()
-                        + axis.get_minorticklabels() if t.get_visible() and t.get_text().strip()]
+                out += drawn_tick_labels(axis)
     TEXTS[f"m09_{name}"] = out
 
 
@@ -316,10 +333,14 @@ def fig_c(c: M09Ctx, laps, pair, tag):
         f"{c.pair_line()}. Speed, throttle and brake through the zone; below, every event "
         "located under each registration method as its sampling bracket (the event happened "
         "somewhere inside the bar; four bars per driver, top to bottom: B, C, D (solid), "
-        "E-path). Right: every A-minus-B comparison of the zone with its alignment outcome and "
-        "eligibility; a direction is stated only where all four methods agree on it (robust) "
-        "and the evidence gate makes it at least conditional. The bracketed envelope spans "
-        "every method's sampling bracket, not only the spread between methods.",
+        "E-path). Right: every A-minus-B comparison of the two deciding laps with its evidence "
+        "level. Measured: all four methods agree on the direction (value from method D) or "
+        "that no difference exceeds the resolution; Exploratory: the direction holds under "
+        "some methods only or the methods disagree (read the sign with that caveat); "
+        "Unavailable: the measurement failed its checks and is withheld. The bracketed "
+        "envelope spans every method's sampling bracket, so it combines sampling and "
+        "registration-method sensitivity; it is not a statistical interval. One lap per "
+        "driver: repetition is in Figure E.",
         "Brackets lie between retained samples; bars that differ between methods show "
         "registration uncertainty, not a different driving event. The minimum-speed location "
         "is not a geometric apex.")
@@ -373,46 +394,89 @@ def fig_c(c: M09Ctx, laps, pair, tag):
     pz = pair[(pair.zone_id == z.zone_id) & (pair.observation == "measured")]
     tx = fig.add_axes([0.64, bottom + 0.02 * h, 0.35, 0.96 * h])
     tx.axis("off")
-    tx.text(0, 1, "quantity: A-B (method D) [envelope: sampling brackets and\n   spread over "
-            "the four methods]; alignment outcome / eligibility", fontsize=7.8,
-            fontweight="bold", color=INK, va="top")
-    unresolved = {"within_resolution": "not resolved", "reversed": "direction reverses "
-                  "between methods", "alignment_sensitive": "resolved under some methods only",
-                  "unsupported": "a method unsupported",
-                  "robust": "robust, but no eligibility for a direction"}
+    tx.text(0, 1, "quantity: A-B [envelope over every method's sampling\n   bracket]; evidence "
+            "level (policy v2.0) / alignment outcome", fontsize=7.8, fontweight="bold",
+            color=INK, va="top")
     for i, r in enumerate(pz.itertuples()):
-        rng = (f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}] {r.unit}"
-               if pd.notna(r.delta_low) else "")
-        if r.comparison == "robust" and pd.notna(r.delta) and r.eligibility in GATED:
-            dd = f"{r.delta:+.1f} {r.unit} {rng.rsplit(' ', 1)[0]}"
-        else:
-            dd = f"{unresolved.get(r.comparison, r.comparison)} {rng}"
+        level, dd = deciding_lap_entry(r)
         # the minimum sampled speed is the difference of the sampled minima, not a method value
         lab = (f"{r.label} (sampled minima)" if r.quantity == "min_speed_kmh" else r.label)
         tx.text(0, 0.93 - i * 0.068, f"{lab}: {dd}\n   "
-                f"{r.comparison.replace('_', ' ')} / {r.eligibility}", fontsize=7.2,
-                color=INK if r.comparison == "robust" and r.eligibility in GATED else MUTED,
-                va="top")
+                f"{level} / {r.comparison.replace('_', ' ')}", fontsize=7.2,
+                color=LEVEL_INK[level], va="top")
     return c.save(fig, f"{tag}_C_corner_anatomy_Z{z.zone_id}")
 
 
+# Publication policy v2.0 (engineering/publication-policy.md, section 3): the evidence level of a
+# deciding-lap comparison, read from the frozen gate record without changing it.
+LEVEL_INK = {"Measured": INK, "Exploratory": INK2, "Unavailable": MUTED}
+
+
+def deciding_lap_level(comparison: str, eligibility: str, measurement_status: str) -> str:
+    """Measured, Exploratory or Unavailable for one deciding-lap A-minus-B comparison.
+
+    Unavailable  a lap's measurement is disqualified (it failed a required check)
+    Measured     all four registration methods agree: on a direction (robust, at least
+                 conditional) or that no difference exceeds the resolution (within resolution)
+    Exploratory  the direction holds under some methods only, a method lacks a value, the
+                 methods give opposite directions, or the gate left the row exploratory"""
+    if measurement_status == "disqualified":
+        return "Unavailable"
+    if comparison == "within_resolution" or (comparison == "robust" and eligibility in GATED):
+        return "Measured"
+    return "Exploratory"
+
+
+def deciding_lap_entry(r) -> tuple[str, str]:
+    """(level, text) for a Figure C row. A signed envelope is printed only where it is a
+    measured or exploratory difference; a difference within resolution states no direction."""
+    level = deciding_lap_level(r.comparison, r.eligibility, r.measurement_status)
+    if level == "Unavailable":
+        return level, "withheld (measurement failed its checks)"
+    has = pd.notna(r.delta_low) and pd.notna(r.delta_high)
+    rng = f"[{r.delta_low:+.1f}, {r.delta_high:+.1f}]" if has else ""
+    if r.comparison == "within_resolution":
+        res = QUANTITY[r.quantity].resolution if r.quantity in QUANTITY else 0.0
+        if has and r.delta_low <= 0 <= r.delta_high:
+            return level, f"no resolved difference {rng} {r.unit}"
+        return level, f"no difference beyond the {res:g} {r.unit} resolution"
+    if r.comparison == "robust" and level == "Measured":
+        return level, (f"{r.delta:+.1f} {r.unit} {rng}" if pd.notna(r.delta)
+                       else f"{rng} {r.unit}")
+    if r.comparison == "reversed":
+        return level, f"direction differs between methods {rng} {r.unit}"
+    why = {"alignment_sensitive": "resolved under some methods only",
+           "unsupported": "a method has no value"}.get(r.comparison, "gate: exploratory")
+    return level, f"{rng} {r.unit} ({why})".strip()
+
+
 # ------------------------------------------------------------------ D: exit to straight
-# Downstream cohort contrasts carry no eligibility determination: they are H3 inputs and
-# descriptive profiles, counted as "not applicable" in evidence_counts.csv. Figure D therefore
-# never states which driver is higher at a station. A separation is drawn in neutral ink, and
-# the marker depends on the verdict only, never on its direction (review cycle 3, F.2).
+# Downstream cohort contrasts carry no eligibility determination (they are H3 inputs and
+# descriptive profiles, counted as "not applicable" in evidence_counts.csv). Under publication
+# policy v2.0 a separation under all four methods is an Exploratory repeated observation from
+# one session: the marker takes the higher driver's colour and is labelled Exploratory. Review
+# cycle 3 (F.2) had withheld the direction under the earlier policy; the closure audit
+# confirmed that version, and its history is kept in report section 9.
 D_MARKER = {
-    "exceeds": (dict(marker="o", s=42, facecolors=INK, edgecolors=INK),
-                "laps separate under all four methods (no direction stated)"),
+    "exceeds": (dict(marker="o", s=46, edgecolors=INK, linewidths=0.8),
+                "Exploratory: laps separate under all four methods (higher driver's colour; "
+                "circle A, square B)"),
     "overlapping": (dict(marker="o", s=42, facecolors="none", edgecolors=INK2),
                     "not separated"),
     "not_judged": (dict(marker="x", s=30, color=MUTED), "not judged"),
 }
 
 
-def downstream_marker(verdict) -> dict:
-    """Scatter style for a downstream cohort contrast, from its verdict alone."""
-    return D_MARKER.get(verdict, D_MARKER["not_judged"])[0]
+def downstream_marker(verdict, direction=0, col=None) -> dict:
+    """Scatter style for a downstream cohort contrast: a separation takes the colour and role
+    marker of the higher driver (A circle for direction > 0, B square for direction < 0), so
+    team-mates with similar colours stay distinguishable; anything else is neutral."""
+    st = dict(D_MARKER.get(verdict, D_MARKER["not_judged"])[0])
+    if verdict == "exceeds":
+        role = "A" if direction > 0 else "B" if direction < 0 else None
+        st["facecolors"] = (col or {}).get(role, INK) if role else INK
+        st["marker"] = "s" if role == "B" else "o"
+    return st
 
 
 def fig_d(c: M09Ctx, sid, b, tag):
@@ -431,13 +495,13 @@ def fig_d(c: M09Ctx, sid, b, tag):
         "this one session (thin) and the deciding laps (thick). Markers above each panel: "
         "whether the two drivers' laps separate at that station under all four methods (M05 "
         "rule); panel titles: the M05 profile class of the straight.",
-        "Filled marker: the laps separate under every method; open: not separated; cross: not "
-        "judged. No marker states a direction: these downstream contrasts have no eligibility "
-        "determination (they are H3 inputs and descriptive profiles). They come from one "
-        "session: laps share runs, tyre sets and session time, so a separation is a descriptive "
-        "repeat, not a p-value. Straight segments only join the discrete station reads. A "
-        "higher downstream speed is an observation, not evidence that the corner exit caused "
-        "it.", scope=c.cohort_scope(sid, b))
+        "Filled marker in a driver's colour: the laps separate under every method and that "
+        "driver is higher (Exploratory under publication policy v2.0: a repeated observation in "
+        "one session, from station reads that were not passed through the evidence gate); "
+        "open: not separated; cross: not judged. Laps share runs, tyre sets and session time, "
+        "so a separation is a descriptive repeat, not a p-value. Straight segments only join "
+        "the discrete station reads. A higher downstream speed is an observation, not evidence "
+        "that the corner exit caused it.", scope=c.cohort_scope(sid, b))
     h = top - bottom
     w = 0.9 / len(zs)
     dk = {r: (c.drv[r], int(c.lap[r])) for r in "AB"}
@@ -453,7 +517,7 @@ def fig_d(c: M09Ctx, sid, b, tag):
         v = ver[ver.zone_id == zid] if len(ver) else ver
         for r in v.itertuples():
             ax.scatter([r.d_m], [1.04], transform=ax.get_xaxis_transform(), clip_on=False,
-                       **downstream_marker(r.verdict))
+                       **downstream_marker(r.verdict, r.direction, c.col))
         cls = (prof[prof.zone_id == zid].classification.iloc[0]
                if len(prof) and (prof.zone_id == zid).any() else "n/a")
         zname = g.zone.iloc[0] if len(g) else ""
@@ -464,8 +528,9 @@ def fig_d(c: M09Ctx, sid, b, tag):
             ax.set_ylabel("speed (km/h)")
             ax.legend(handles=c.driver_handles(), fontsize=8, frameon=False, loc="lower right")
         _clean_ax(ax)
+    # the separation key is drawn neutral; its colour in the panels is the higher driver's
     keys = [Line2D([], [], ls="none", label=lab, marker=st["marker"], ms=st["s"] ** 0.5,
-                   markerfacecolor=st.get("facecolors", st.get("color")),
+                   markerfacecolor=st.get("facecolors", st.get("color", INK2)),
                    markeredgecolor=st.get("edgecolors", st.get("color")))
             for st, lab in D_MARKER.values()]
     fig.legend(handles=keys, loc="lower center", ncol=3, fontsize=7.8, frameon=False,

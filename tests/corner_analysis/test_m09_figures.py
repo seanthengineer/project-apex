@@ -104,25 +104,67 @@ def _colours(fig):
     return out
 
 
-def test_figure_d_states_no_direction_for_downstream_contrasts(monkeypatch):
-    """Downstream cohort contrasts have no eligibility determination, so a separated station
-    is drawn identically whichever driver is higher, and never in a driver colour (F.2)."""
+def test_figure_d_labels_a_downstream_separation_exploratory_in_the_higher_drivers_style(
+        monkeypatch):
+    """Publication policy v2.0: a downstream separation under all four methods is an
+    Exploratory repeated observation from one session. It takes the higher driver's colour and
+    role marker; a station that does not separate never takes a driver colour."""
     import matplotlib.pyplot as plt
-    seen = {}
-    for direction in (1, -1):
+    for direction, role in ((1, "A"), (-1, "B")):
         tables = _downstream(direction)
         monkeypatch.setattr(mf, "table", lambda sid, b, name, t=tables: t[name])
         c = _Ctx()
         mf.fig_d(c, "S1", "A", "tag")
         cols = _colours(c.fig)
         assert len(cols) == 3, "one marker per station verdict"
-        assert not {h for m in cols for h in m} & set(COL.values()), "a driver colour marks a contrast"
-        text = " ".join(t.get_text() for t in c.fig.texts)
-        assert "higher driver" not in text and "direction" in text
-        assert "one session" in text
-        seen[direction] = cols
+        assert COL[role] in cols[0], "the separation is not in the higher driver's colour"
+        assert not {h for m in cols[1:] for h in m} & set(COL.values()), \
+            "a station that does not separate takes a driver colour"
+        text = " ".join(" ".join(t.get_text().split()) for t in c.fig.texts)
+        assert "Exploratory" in text and "one session" in text
+        assert "not evidence that the corner exit caused it" in text
         plt.close(c.fig)
-    assert seen[1] == seen[-1], "the marker depends on the direction"
+    assert mf.downstream_marker("exceeds", 1, COL)["marker"] == "o"
+    assert mf.downstream_marker("exceeds", -1, COL)["marker"] == "s"
+    assert mf.downstream_marker("overlapping", 1, COL).get("facecolors") == "none"
+
+
+# ------------------------------------------------------------------ Figure C evidence levels
+def _row(comparison, eligibility, status="qualified", lo=-2.9, hi=-1.3, delta=-2.0,
+         quantity="end_speed_kmh", unit="km/h"):
+    return pd.Series(dict(comparison=comparison, eligibility=eligibility,
+                          measurement_status=status, delta_low=lo, delta_high=hi, delta=delta,
+                          quantity=quantity, unit=unit))
+
+
+def test_deciding_lap_levels_follow_the_publication_policy():
+    lvl = mf.deciding_lap_level
+    assert lvl("robust", "conditional", "qualified_with_flags") == "Measured"
+    assert lvl("within_resolution", "prohibited", "qualified") == "Measured"
+    assert lvl("robust", "exploratory", "qualified") == "Exploratory"
+    for comp in ("alignment_sensitive", "unsupported", "reversed"):
+        assert lvl(comp, "exploratory", "not_assessed") == "Exploratory"
+    for comp in ("robust", "alignment_sensitive", "unsupported", "within_resolution"):
+        assert lvl(comp, "prohibited", "disqualified") == "Unavailable"
+
+
+def test_figure_c_entries_never_sign_a_difference_they_do_not_resolve():
+    """The closure audit found signed envelopes on rows below conditional eligibility. Under
+    policy v2.0: Unavailable rows print no number; a difference within resolution prints no
+    one-sided range; an exploratory range is printed only with its level."""
+    level, text = mf.deciding_lap_entry(_row("unsupported", "prohibited", "disqualified"))
+    assert level == "Unavailable" and not any(ch.isdigit() for ch in text)
+    level, text = mf.deciding_lap_entry(_row("within_resolution", "prohibited", lo=-2.0, hi=-1.6,
+                                             quantity="approach_ref_speed_kmh"))
+    assert level == "Measured" and "-2.0" not in text and "resolution" in text
+    level, text = mf.deciding_lap_entry(_row("within_resolution", "prohibited", lo=-25.8, hi=15.0,
+                                             quantity="lift", unit="m"))
+    assert "no resolved difference" in text and "[-25.8, +15.0]" in text
+    level, text = mf.deciding_lap_entry(_row("alignment_sensitive", "exploratory"))
+    assert level == "Exploratory" and "[-2.9, -1.3]" in text and "some methods only" in text
+    level, text = mf.deciding_lap_entry(_row("robust", "conditional", lo=-3.9, hi=-3.2,
+                                             delta=-3.9))
+    assert level == "Measured" and text.startswith("-3.9 km/h")
 
 
 def _cohort(eligibility, n_b=3.0):
@@ -181,6 +223,25 @@ def test_figure_text_records_drawn_tick_labels_and_skips_hidden_ones(tmp_path, m
     got = mf.TEXTS["m09_ticks"]
     assert {"low", "mid", "high"} <= set(got)
     assert not [t for t in got if t.replace(".", "").replace("−", "").isdigit()], got
+
+
+def test_figure_text_skips_ticks_outside_the_view_and_invisible_axes(tmp_path, monkeypatch):
+    """The closure audit found undrawn out-of-range ticks and text of an invisible axes in the
+    export. Only ticks inside the view interval are drawn, and hidden axes show nothing."""
+    import matplotlib.pyplot as plt
+    monkeypatch.setattr(mf, "FIG", tmp_path)
+    fig, ax = plt.subplots()
+    ax.plot([0, 1], [0, 1])
+    ax.set_xticks([0, 1, 5], ["zero", "one", "five"])
+    ax.set_xlim(-0.1, 1.1)
+    hidden = fig.add_axes([0.6, 0.6, 0.2, 0.2])
+    hidden.set_title("hidden title")
+    hidden.annotate("hidden note", (0.5, 0.5))
+    hidden.set_visible(False)
+    mf.save(fig, "range")
+    got = mf.TEXTS["m09_range"]
+    assert {"zero", "one"} <= set(got)
+    assert "five" not in got and "hidden title" not in got and "hidden note" not in got
 
 
 def test_panel_figure_scaffold_states_the_limits(tmp_path, monkeypatch):

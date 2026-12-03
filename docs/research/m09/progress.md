@@ -120,4 +120,21 @@ Commit `cd9519d`: 1,091 tests passed locally (0 skipped, cache present), Ruff cl
 - **Disposition:** recorded in [`report.md`](report.md) sections 9.1 to 9.3 and not corrected, because the audit was the last authorised review. **F.2, F.3 and F.12 are unmet. M09 is not closed and was not merged into `main`**, as the assignment required.
 - **Next action:** an owner decision on these blockers (a new assignment would be needed to correct and re-review them).
 
-**Unfinished, disclosed, outside M09.7:** V2 before the runner is reused; M2 (cache-dependent regression parity skips in CI); V6 (the M08A consensus grid needs an M08A amendment); R0 and the unexplained timing error term.
+**Unfinished, disclosed, outside M09.7 (state at the end of M09.7):** V2 before the runner is reused; M2 (cache-dependent regression parity skips in CI); V6 (the M08A consensus grid needs an M08A amendment); R0 and the unexplained timing error term.
+
+## M09 finalization: publication policy v2.0 and release (3 December 2026)
+
+The owner changed the publication acceptance requirements transparently ([publication policy v2.0](../../../engineering/publication-policy.md)) and authorised one final bounded release review and the merge if the revised release requirements pass. No new experiment, session, hypothesis or method was introduced; no frozen file, result table, claim or verdict changed. The earlier review outcomes above are preserved.
+
+**Done.**
+- **Policy.** [Publication policy v2.0](../../../engineering/publication-policy.md) (evidence levels, the mapping from frozen records, supersession of F.2, F.3 and F.12, the release checklist) and the [measurement uncertainty specification](../../../engineering/measurement-uncertainty.md).
+- **Figures.** C gives every comparison its level (the closure-audit F.2 finding); D labels downstream separations Exploratory in the higher driver's colour and role marker; E is unchanged.
+- **Corrections.** The D1 sentence (12 peak-deceleration comparisons lack a per-lap value).
+- **Scanner.** Four straightforward fixes; three known limitations as strict expected failures; figure-text capture limited to drawn ticks and visible axes.
+- **R0.** Retired, unresolved ([record](../archive/r0-retired.md)). The [engineering archive](../archive/README.md) indexes historical material in place.
+- **Public chapter.** [`research/m09/README.md`](../../../research/m09/README.md); M09 rows in the research and milestone indexes.
+- **Report.** Section 9.4 records the decision, the corrections, the levels, the criteria under v2.0 and the manual inspection.
+
+**Release checks** (before the release commit): full suite 1,100 passed, 0 failed, 0 skipped (local cache present), 3 expected failures (the documented scanner limitations); Ruff clean; freeze verification OK (panel and A4); publication scan 0 violations, inventory complete (158 expected, 167 text files, 7 figures, every figure with rendered text); all seven PNGs and the figure text reproduce byte-identically on a second run; no `src/`, frozen, result or earlier-milestone test file changed since `972a6fc`.
+
+**Release review.** The single bounded release review under policy v2.0 runs on the release commit; its verdict is recorded in the next commit.
