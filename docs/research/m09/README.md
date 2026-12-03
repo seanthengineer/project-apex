@@ -31,7 +31,7 @@
   Report section 6 gives the details.
 - **Governance.** 638 traceable claims, none above *conditional*.
   - Four disclosed amendments. The last three were written after results were seen; A2 changed measurement statuses, A3 and A4 provenance only, and none changed a hypothesis item or verdict.
-  - Independent technical review in three cycles plus an exceptional closure audit; findings and dispositions are in report section 9.1.
+  - Independent technical review in three cycles plus an exceptional closure audit, none of which confirmed closure; findings, open blockers and dispositions are in report section 9.1.
 
 ## The figures
 

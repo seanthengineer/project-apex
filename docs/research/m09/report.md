@@ -1,6 +1,6 @@
 # M09 report: advanced corner performance analysis
 
-**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history and closure are in section 9.1.
+**Status.** Development research on six qualifying sessions. **Not independently validated.** Protocol v1.0 with amendments M09-A1 to M09-A4 ([`protocol.md`](protocol.md)). Developed on branch `feat/m09-corner-analysis`; the review history is in section 9.1. Independent closure was **not confirmed** (three review cycles and one exceptional closure audit), so M09 remains open and unmerged.
 
 **What this report is not.** It makes no corner-level time claim and no causal claim. A minimum-speed location is the location of the lowest *sampled* speed, not a geometric apex. Brake is a binary status, not pressure, and throttle is the pedal channel, not wheel torque.
 
@@ -493,6 +493,26 @@ The re-analysis after A2 changed measurement statuses (section 3.2) and no H1 to
 
 Figures C, D, E and G were regenerated. Figures A, B and F are byte-identical to their previous versions.
 
+**M09 Exceptional Closure Audit, following review cycles 1–3** (Codex, read-only, on `cd9519d`, 3 December 2026): **"CLOSURE: NOT CONFIRMED"**. This was the only review the owner authorised beyond the three planned cycles. The blockers are recorded here and not corrected, because no further review remains to verify a correction.
+
+- **Verified fixed:** M1, D2 and V8-doc.
+- **Also confirmed by the auditor:**
+  - Figure D (no direction; seven traces; three neutral markers at Z4 exit, Z4 +50 m and Z5 exit; correct legend, scope and +400 m reach), Figure E's gate, and the regression tests, which fail when the gate is removed;
+  - all 19 planted bypasses and 29 variants rejected, and all 20 limited sentences passed;
+  - the five protocol exceptions, which are legitimate and pinned;
+  - the freeze, with no frozen, result, `src/` or earlier-milestone file changed;
+  - the reproduction of every figure;
+  - F.1, F.4 to F.11, including F.8, which is met only under the frozen configuration definition (two new venues under a venue-only reading, one short), disclosed clearly in the ledger and section 2.2.
+
+| Blocker | Class | What remains open |
+|---|---|---|
+| F.2 (partly fixed) | verified defect, major | Figure C withholds the point estimate below conditional eligibility but still prints the signed envelope, which shows which driver is higher. An example is the exploratory Z1 zone-end speed, [−2.9, −1.3] km/h. No Figure C test covers an ineligible row. |
+| F.3 scanner (partly fixed) | verified defect, major | The auditor wrote new sentences of the kinds the scan exists to reject, and they pass it: a strong qualifier word placed near an unrelated assertion, a duration spelled in words, a quantity split across three short sentences, and a counterfactual "would disappear" construction. The same gaps apply to paired tick labels and legend text. One negated statement, whose negation sits on the subject, is falsely rejected. I reproduced all five. The published text itself contains no such statement (the auditor found none), so this is a safeguard defect, not a published finding. |
+| F.3 inventory | verified defect, moderate | An extra PNG in `figures/` would escape rendered-text coverage, and a file named `figure_text.json` anywhere in the chapter would escape the scan, because the exclusion matches the basename rather than the canonical path. Missing, untracked and unknown files are detected. |
+| F.3 figure text | verified defect, minor | The export includes some tick labels outside the drawn axis range (for example 300 in Figure G and 500 in Figure D) and would include text from an invisible parent axes. This affects over-capture, not missed text. |
+| D1 (partly fixed) | documentation, minor | The 300 / 67 split is correct, but the statement that both laps have a value is wrong for 12 peak-deceleration comparisons with a missing per-lap value; those rows are excluded because the quantity has no evidence use. |
+| Review record | documentation, minor | The M09.7 dispositions above overstated the F.2 and F.3 safeguards; section 9.2 now records them as unmet. |
+
 ### 9.2 Completion criteria (protocol F)
 
 Engineering completion, measurement qualification and development findings are separate from independent review, and none of them is independent scientific validation.
@@ -500,17 +520,17 @@ Engineering completion, measurement qualification and development findings are s
 | Criterion | Status | Evidence |
 |---|---|---|
 | F.1 G provenance on every row | met | A2.3, A3, A4; `test_m09_phases.py`, `test_m09_publication.py` |
-| F.2 every statement gated, none above eligibility | met (M09.7) | the 638 registered claims are within their source-row eligibility (tested); Figure D states no direction for the downstream cohort contrasts, which have no eligibility; Figures C and E state a direction only for rows at least conditional (tested on synthetic tables and on the published figure text). Unmet at the end of M09.6 (review cycle 3) |
-| F.3 no time finding or causal wording | met (M09.7) | the scan covers every chapter text file, the figure script and the rendered figure text including ticks, with zero violations; the inventory is derived independently; the 19 demonstrated bypasses and 29 variants are planted failures; the manual reading (9.3) found no unsupported claim; five frozen protocol clauses are documented and pinned to the protocol hash. Unmet at the end of M09.6 (review cycle 3) |
+| F.2 every statement gated, none above eligibility | **unmet** | the 638 registered claims are within their source-row eligibility (tested); Figures D and E are corrected (verified by the closure audit); Figure C still prints signed envelopes for rows below conditional eligibility (closure audit, 9.1) |
+| F.3 no time finding or causal wording | **unmet** | the published text and figures contain no such statement (scan with zero violations, the manual reading in 9.3, and the closure audit), but the automated safeguard still has reproducible false negatives, one false rejection and two inventory gaps (closure audit, 9.1) |
 | F.4 nothing read across removed samples | met for the M09 reader path | A2.2; the shared M04 descriptor is unchanged (3.2) |
 | F.5 default M07 path unchanged | met | no M04, M05, M07, M08 or M08A test file changed since the M09 base; one 5-line documented context field in the M07 engine |
 | F.6 regression references reproduced | met locally | M07 Baku tables to 7.1 × 10⁻¹⁵; M05 11 of 156; cache-dependent tests skip in CI (M2) |
-| F.7 tests, Ruff, CI | met | M09.7: 1,091 tests passed locally (0 failed, 0 skipped; the local cache is present, so the cache-dependent regressions ran) and Ruff clean before the corrections commit. Earlier: 1,024 passed on `4d223a6`, CI run 47140556698. CI on the M09.7 commits is recorded in `progress.md` |
+| F.7 tests, Ruff, CI | met | M09.7: 1,091 tests passed locally (0 failed, 0 skipped; the local cache is present, so the cache-dependent regressions ran) and Ruff clean before the corrections commit. CI succeeded on `cd9519d` (run 47173136153: Ruff clean, 1,075 passed, 16 cache-dependent skipped). Earlier: 1,024 passed on `4d223a6`, CI run 47140556698 |
 | F.8 panel of 6 sessions, 3 new circuits, 2 eras, layout mix | met under the configuration definition frozen in the ledger | two new venues under a venue-only reading (2.2) |
 | F.9 counts per session and use, withheld included | met | `evidence_counts.csv` (3.3) |
 | F.10 H1 to H3 verdicts | met | H1 PASS, H2 PASS, H3 NOT EVALUABLE |
 | F.11 every claim within its gate eligibility | met | 638 claims: 634 conditional, 4 exploratory |
-| F.12 independent technical review closes M09 | **pending** | cycles 1 to 3: "CLOSURE: NOT CONFIRMED"; the exceptional closure audit of the M09.7 corrections decides this criterion |
+| F.12 independent technical review closes M09 | **unmet** | cycles 1 to 3 and the exceptional closure audit: "CLOSURE: NOT CONFIRMED". M09 is not closed and is not merged into `main` |
 
 ### 9.3 Manual scientific-language inspection (M09.7)
 
@@ -520,6 +540,7 @@ The automated scan is a safeguard, not a proof. On 3 December 2026 I also read t
 - **The scan's excused matches.** `python scripts/m09_wording.py` lists every match it excused, grouped by distinct clause: 31 clauses at this inspection, and 38 once this section was added, because it quotes examples of them; I read the 7 added clauses too. I read each one in context. All are negated statements ("no corner-level time claim", "not where any lap gained or lost time"), official lap margins ("official margin 59 ms"), sampling durations and intervals ("1 s after the minimum", "an interval over 0.6 s", "longest gap 1.68 s"), M07 limitation messages ("zone time differences unresolved") or the five pinned protocol clauses.
 - **What a pattern scan cannot see.** I checked that every stated direction is gated and every location is stated as at most conditional; that the figures and captions present corner timing only as unresolved; and that the H1 and H2 PASS verdicts are reported with their bounds and H3 as not evaluable. Figure A's colour bar shows the sign of a display-resampled speed difference ("+: HAM faster"). That is a measurement display, captioned as descriptive and not gate-qualified, with its method band; it is not a finding.
 - **Result.** The reading found nothing above its eligibility: corner timing is stated only as unresolved, causes are not claimed, and locations are at most conditional. The scanner's strict binding rejected my first wording of this result ("no" negating the subject of the sentence), so I reworded it rather than relaxing the scanner.
+- **What the reading missed.** The closure audit later found that Figure C prints signed envelopes for rows below conditional eligibility, which indicate which driver is higher (9.1). I read those envelopes as ranges rather than as directions, so this reading did not catch them.
 
 ## 10. Conclusions and future questions
 
