@@ -1,0 +1,61 @@
+session,source,use,conditional,exploratory,not applicable,prohibited,supported,not_assessed,unsupported_observation,principal_restriction
+2020_Tuscan_Grand_Prix,cohort,derived (no evidence use),0,192,0,0,0,0,0,
+2020_Tuscan_Grand_Prix,cohort,event_location,553,13,9,1,0,13,9,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2020_Tuscan_Grand_Prix,cohort,gear_at_station,21,3,0,0,168,3,3,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2020_Tuscan_Grand_Prix,cohort,minimum_speed,21,0,0,0,75,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2020_Tuscan_Grand_Prix,cohort,speed_at_station,81,1,0,9,293,1,10,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2020_Tuscan_Grand_Prix,deciding,derived (no evidence use),0,72,0,0,0,0,0,
+2020_Tuscan_Grand_Prix,deciding,event_location,212,1,2,1,0,1,1,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2020_Tuscan_Grand_Prix,deciding,gear_at_station,6,0,0,0,66,0,0,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2020_Tuscan_Grand_Prix,deciding,minimum_speed,6,0,0,0,30,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2020_Tuscan_Grand_Prix,deciding,speed_at_station,23,0,0,2,119,0,2,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2021_Mexico_City_Grand_Prix,cohort,derived (no evidence use),0,144,0,0,0,0,0,
+2021_Mexico_City_Grand_Prix,cohort,event_location,342,47,42,1,0,47,25,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2021_Mexico_City_Grand_Prix,cohort,gear_at_station,4,2,0,0,138,2,2,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2021_Mexico_City_Grand_Prix,cohort,minimum_speed,4,0,0,0,68,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2021_Mexico_City_Grand_Prix,cohort,speed_at_station,97,9,0,0,182,9,0,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2021_Mexico_City_Grand_Prix,deciding,derived (no evidence use),0,96,0,0,0,0,0,
+2021_Mexico_City_Grand_Prix,deciding,event_location,222,26,39,1,0,26,12,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2021_Mexico_City_Grand_Prix,deciding,gear_at_station,3,1,0,0,92,1,1,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2021_Mexico_City_Grand_Prix,deciding,minimum_speed,3,0,0,0,45,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2021_Mexico_City_Grand_Prix,deciding,speed_at_station,69,6,0,1,116,6,5,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2021_Saudi_Arabian_Grand_Prix,cohort,derived (no evidence use),0,364,0,0,0,0,0,
+2021_Saudi_Arabian_Grand_Prix,cohort,event_location,1059,4,28,1,0,4,4,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2021_Saudi_Arabian_Grand_Prix,cohort,gear_at_station,41,4,0,0,319,4,3,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2021_Saudi_Arabian_Grand_Prix,cohort,minimum_speed,41,0,0,0,141,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2021_Saudi_Arabian_Grand_Prix,cohort,speed_at_station,199,0,0,9,520,0,6,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2021_Saudi_Arabian_Grand_Prix,deciding,derived (no evidence use),0,84,0,0,0,0,0,
+2021_Saudi_Arabian_Grand_Prix,deciding,event_location,244,0,8,0,0,0,0,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2021_Saudi_Arabian_Grand_Prix,deciding,gear_at_station,14,2,0,0,68,2,2,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2021_Saudi_Arabian_Grand_Prix,deciding,minimum_speed,14,0,0,0,28,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2021_Saudi_Arabian_Grand_Prix,deciding,speed_at_station,40,0,0,2,126,0,2,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2024_Bahrain_Grand_Prix,cohort,derived (no evidence use),0,320,0,0,0,0,0,
+2024_Bahrain_Grand_Prix,cohort,event_location,948,4,5,3,0,4,2,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2024_Bahrain_Grand_Prix,cohort,gear_at_station,36,3,0,0,281,3,3,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2024_Bahrain_Grand_Prix,cohort,minimum_speed,36,0,0,0,124,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2024_Bahrain_Grand_Prix,cohort,speed_at_station,205,0,0,9,426,0,9,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2024_Bahrain_Grand_Prix,deciding,derived (no evidence use),0,96,0,0,0,0,0,
+2024_Bahrain_Grand_Prix,deciding,event_location,287,0,1,0,0,0,0,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2024_Bahrain_Grand_Prix,deciding,gear_at_station,8,0,0,0,88,0,0,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2024_Bahrain_Grand_Prix,deciding,minimum_speed,8,0,0,0,40,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2024_Bahrain_Grand_Prix,deciding,speed_at_station,55,0,0,1,136,0,1,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2024_Singapore_Grand_Prix,cohort,derived (no evidence use),0,408,0,0,0,0,0,
+2024_Singapore_Grand_Prix,cohort,event_location,1070,48,98,8,0,48,46,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2024_Singapore_Grand_Prix,cohort,gear_at_station,41,16,0,0,351,16,12,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2024_Singapore_Grand_Prix,cohort,minimum_speed,41,0,0,0,163,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2024_Singapore_Grand_Prix,cohort,speed_at_station,364,25,0,14,413,25,30,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2024_Singapore_Grand_Prix,deciding,derived (no evidence use),0,144,0,0,0,0,0,
+2024_Singapore_Grand_Prix,deciding,event_location,363,29,38,2,0,29,28,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2024_Singapore_Grand_Prix,deciding,gear_at_station,18,5,0,0,121,5,5,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2024_Singapore_Grand_Prix,deciding,minimum_speed,18,0,0,0,54,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2024_Singapore_Grand_Prix,deciding,speed_at_station,124,9,0,10,145,9,17,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2026_Spanish_Grand_Prix,cohort,derived (no evidence use),0,198,0,0,0,0,0,
+2026_Spanish_Grand_Prix,cohort,event_location,528,44,21,1,0,44,37,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2026_Spanish_Grand_Prix,cohort,gear_at_station,48,11,0,0,139,11,10,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2026_Spanish_Grand_Prix,cohort,minimum_speed,48,0,0,0,51,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2026_Spanish_Grand_Prix,cohort,speed_at_station,146,2,0,20,228,2,22,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'
+2026_Spanish_Grand_Prix,deciding,derived (no evidence use),0,108,0,0,0,0,0,
+2026_Spanish_Grand_Prix,deciding,event_location,301,10,11,2,0,10,8,R3 measurement: measurement qualified_with_flags for use 'event_location'
+2026_Spanish_Grand_Prix,deciding,gear_at_station,20,4,0,0,84,4,4,R3 measurement: measurement qualified_with_flags for use 'gear_at_station'
+2026_Spanish_Grand_Prix,deciding,minimum_speed,20,0,0,0,34,0,0,R3 measurement: measurement qualified_with_flags for use 'minimum_speed'
+2026_Spanish_Grand_Prix,deciding,speed_at_station,82,0,0,8,126,0,8,R3 measurement: measurement qualified_with_flags for use 'speed_at_station'

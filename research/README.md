@@ -15,6 +15,7 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 | [M07: Multi-season qualifying backend](m07/README.md) | Verifiable pole and knockout-cutoff comparisons across sessions | Official FIA classification checks, 20-session evaluation, 87.8% completion against a 90% target |
 | [M08: Timing integrity](m08/README.md) | Whether position-feed faults or timing-label errors can mislead the measurements | Fault screens tested on planted faults, label counterfactuals, and a frozen evaluation on six unopened circuits |
 | [M08A: Claim-level evidence](m08a/README.md) | Which findings can be presented, and how precisely, given what each depends on | Evidence governance with dependency-local restrictions, target-lap integrity diagnostics, regression and cache remediation, further label-pathway tests |
+| [M09: Advanced corner analysis](m09/README.md) | What braking, corner speed, throttle and gear say about decisive qualifying battles across sessions | Six-phase corner measurements under four registration methods, an evidence gate, repeated-lap cohorts, three pre-registered hypotheses on a six-session panel |
 
 **M07 outcome:** I closed the verified software and engineering implementation while recording that the research acceptance benchmark was **not met** (36/41 complete, 87.8%, against 90%). The research chapter preserves the original assessment and prospective checks alongside the final result. Earlier published results remain accessible in their chapter folders.
 
@@ -31,6 +32,16 @@ I use experiments to determine which Formula One telemetry comparisons are defen
 - **Claim-level qualification.** Every registered finding now carries separate software, measurement, inference and application records. An open problem restricts only the claims that depend on it ([evidence governance](../engineering/evidence-governance.md)).
 - **Measurements.** COTA 2018's largest errors after reference repair are concentrated on laps whose own position stream disagrees with the official timing line. M08's G2 gap was a serialization effect (checked on Sochi 2020) and its G4 gap run metadata (offline default runs without figures, Hockenheim 2019 and Suzuka 2025). The provider-label question R0 is still unresolved.
 - **Reserve check.** It could not run: FastF1 failed to load the reserve without signing in, and a later unauthenticated request to a previously acquired session returned HTTP 401. All M08 verdicts are unchanged.
+
+**M09 outcome:**
+- **Corner measurements.** About a quarter of deciding-lap corner comparisons hold one direction under all four registration methods. Across each pair's laps, the repeats are speeds and gears; no braking, lift, pickup or full-throttle location separates in any cohort.
+- **Hypotheses.** H1 and H2 PASS as associations on the development panel; H3 is not evaluable.
+- **Publication.** Results are labelled by evidence level under the [publication policy v2.0](../engineering/publication-policy.md), with [measurement-specific uncertainty](../engineering/measurement-uncertainty.md). No corner-time gain or causal explanation is presented as a finding.
+- **R0.** The provider-label question is retired, still unresolved ([record](../docs/research/archive/r0-retired.md)).
+
+## Engineering archive
+
+Superseded approaches, retired investigations, earlier policy versions and review records are indexed in the [engineering archive](../docs/research/archive/README.md). The chapters above present the current research.
 
 ## Questions and evidence
 

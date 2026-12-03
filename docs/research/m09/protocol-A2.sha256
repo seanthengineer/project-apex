@@ -1,0 +1,15 @@
+# M09 freeze record protocol-A2.sha256, written 2026-12-03T13:56Z.
+# Amendment M09-A2: phases.py corrections after the independent review (C.3, F.4, G.1); written after the M09.5 panel results were seen, before the re-analysis.
+# SHA-256 of each file with CRLF normalised to LF (scripts/m09_protocol_freeze.py).
+3c939325e076e91bbce2fa2d98b8376a1f8636a7309c3e4a2e5aac8aab2bee93  docs/research/m09/protocol.md
+f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea  src/apex/corner_analysis/contracts.py
+60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc  src/apex/corner_analysis/evidence_gate.py
+dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7  src/apex/evidence/measurement.py
+78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884  src/apex/evidence/authorize.py
+2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17  src/apex/evidence/model.py
+63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668  src/apex/corner_analysis/session.py
+47ac4118b2543c06edab322220e1f13591c7fdbf395eaab1504ccb4107b874db  src/apex/corner_analysis/phases.py
+4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73  src/apex/corner_analysis/cohort.py
+e5b4985ccbf8d5cdc03dcdf039fa7898a1daaf41805bccd8aa46dbbc0ab48b24  src/apex/corner_analysis/downstream.py
+f61365d324170ed3699de2edb4cbb15ec9da97b52c81cdc02adf5b1d2b2ce7e1  src/apex/corner_analysis/pipeline.py
+c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b  src/apex/corner_analysis/hypotheses.py

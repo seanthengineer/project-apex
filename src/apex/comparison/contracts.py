@@ -214,6 +214,10 @@ class ComparisonResult:
     battles: list[BattleResult]
     reasons: list[Reason] = field(default_factory=list)   # session-level
     output_dir: Path | None = None
+    # in memory only (M09): the prepared session (FastF1 session, discovery, lap store, race
+    # control, markers) so a downstream analysis reuses it instead of preparing it again;
+    # never serialised (to_dict ignores it)
+    context: dict = field(default_factory=dict, repr=False, compare=False)
 
     @property
     def status(self) -> str:

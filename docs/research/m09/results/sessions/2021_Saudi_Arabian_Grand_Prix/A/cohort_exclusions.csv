@@ -1,0 +1,7 @@
+driver,lap_number,zone_id,descriptor,status
+BOT,20,4,approach_ref_speed_kmh,disqualified
+BOT,20,4,approach_ref_gear,not_assessed
+BOT,2,2,brake_on,not_assessed
+BOT,2,2,decel_onset,disqualified
+BOT,20,3,full_throttle,not_assessed
+BOT,20,5,end_speed_kmh,disqualified

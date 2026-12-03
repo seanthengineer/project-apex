@@ -9,3 +9,9 @@ docs/research/m06/selection/F1.md text eol=lf
 docs/research/m06/selection/F1.sha256 text eol=lf
 docs/research/m06/selection/descriptors.csv text eol=lf
 scripts/m06_select.py text eol=lf
+
+# M09 protocol freeze (docs/research/m09/protocol.md, section H). Hashes are taken on
+# LF-normalised bytes; the files are also checked out with LF.
+docs/research/m09/protocol.md text eol=lf
+docs/research/m09/protocol*.sha256 text eol=lf
+src/apex/corner_analysis/*.py text eol=lf

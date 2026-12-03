@@ -1,0 +1,15 @@
+# M09 freeze record protocol-A3.sha256, written 2026-12-03T14:29Z.
+# Amendment M09-A3: G.1 provenance completion (downstream.py, phases.py, pipeline.py); written after the M09.5 and M09-A2 results were seen, before the tables were regenerated. No value, status or eligibility changes.
+# SHA-256 of each file with CRLF normalised to LF (scripts/m09_protocol_freeze.py).
+11533ef78db793ee0c329ce38746045ca3e9cd90159a9692534d2b5c37ec95f6  docs/research/m09/protocol.md
+f5c87f11513b10c7da552c6298edfb986b97e002c481418c6411ecac49460eea  src/apex/corner_analysis/contracts.py
+60eb8713a6a74e718700b871fb25e4a7b670f617b14eb8a1344523b7b71006dc  src/apex/corner_analysis/evidence_gate.py
+dfc964eb7d7659bddff7a282eb55cb26a5f691b47dd00085d3c7f496d2cc4fd7  src/apex/evidence/measurement.py
+78c187c8b416f2039666a68ba6c5b1d307116107d706276a0287a8a25ff14884  src/apex/evidence/authorize.py
+2a39e358e4384fb177caa20db08dde952b62b1ac6f12b8fd5219dd8c1dc95a17  src/apex/evidence/model.py
+63e9b108806b9734e30bc1f647d6562eca8c04b3bb7025e3a603460035b50668  src/apex/corner_analysis/session.py
+b470bc2721884dacdb6e9132d360318448c3844b7ca62b6e48c38d058284e6d0  src/apex/corner_analysis/phases.py
+4cfdfcd8c9cdfa0eceb6ed3e7135d96206af3e1fadf391f29f151dcdb9677e73  src/apex/corner_analysis/cohort.py
+b4315b4d711f96e5155a002553e301e28c882ae15703e35e04d70b26f807e700  src/apex/corner_analysis/downstream.py
+746050bd74e6d83edd0409c81228b1189e424c182ed55a649a2456034895837b  src/apex/corner_analysis/pipeline.py
+c377fc8d6aad178391bc093f4b4bc1bd0b1545b2ae331ffe3b1b1e22517a9a5b  src/apex/corner_analysis/hypotheses.py

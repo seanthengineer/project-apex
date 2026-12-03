@@ -1,0 +1,57 @@
+{
+  "protocol": "M09 protocol v1.0 + M09-A1",
+  "sessions": [
+    "2020_Tuscan_Grand_Prix",
+    "2024_Bahrain_Grand_Prix",
+    "2026_Spanish_Grand_Prix",
+    "2024_Singapore_Grand_Prix",
+    "2021_Saudi_Arabian_Grand_Prix",
+    "2021_Mexico_City_Grand_Prix"
+  ],
+  "code_commit": "596b4c8cadaf623b5d66b84b074d9d714c8b70eb",
+  "evaluated_utc": "2026-12-03T15:13:48Z",
+  "results": {
+    "H1": {
+      "hypothesis": "H1",
+      "verdict": "PASS",
+      "estimate": 0.20763547621435496,
+      "low": 0.13235755029015855,
+      "high": 0.27527479925577747,
+      "n_clusters": 11,
+      "n_class1": 338,
+      "n_class0": 708,
+      "p_class1": 0.21893491124260356,
+      "p_class0": 0.011299435028248588,
+      "defined_fraction": 1.0,
+      "reason": "decision rule applied"
+    },
+    "H2": {
+      "hypothesis": "H2",
+      "verdict": "PASS",
+      "estimate": 0.3437513211854733,
+      "low": 0.23148687918860045,
+      "high": 0.4299811387524148,
+      "n_clusters": 6,
+      "n_class1": 2604,
+      "n_class0": 2616,
+      "p_class1": 0.3544546850998464,
+      "p_class0": 0.010703363914373088,
+      "defined_fraction": 1.0,
+      "reason": "decision rule applied"
+    },
+    "H3": {
+      "hypothesis": "H3",
+      "verdict": "NOT EVALUABLE",
+      "estimate": null,
+      "low": null,
+      "high": null,
+      "n_clusters": 6,
+      "n_class1": 3,
+      "n_class0": 47,
+      "p_class1": 0.3333333333333333,
+      "p_class0": 0.10638297872340426,
+      "defined_fraction": null,
+      "reason": "6 sessions (needs 4), 3 vs 47 items (needs 20 in each class)"
+    }
+  }
+}
