@@ -22,6 +22,7 @@ Historical development material: superseded approaches, retired investigations, 
 | M05 original record (15 Nov 2026) | corrected after an independent audit (frozen car-feed frames, the T11–T12 claim withdrawn) | [archived original](../m05/archive/2026-11-15-original/README.md), [correction](../m05/correction-2026-11-26.md) |
 | Early geometry diagnostics, OpenF1 audit, dataset selection | superseded by M02b and later | [M02 history](../m02-history/) |
 | M06 F2 validation amendment | frozen, never used | [F2 amendment](../m06/F2-validation-amendment.md) |
+| M07 superseded backend planning proposal | historical owner-approved plan from the divergent `docs/m07-backend-plan` branch; current implementation and research take precedence | [archived planning proposal](m07-backend-planning-proposal.md), [current M07 research](../../../research/m07/README.md) |
 | Corner-level time allocation | unresolved in every milestone; not published | [M04](../m04/report.md), [M06](../m06/report.md), [R0 record](r0-retired.md) |
 
 ## Earlier publication-policy versions
