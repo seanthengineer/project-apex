@@ -1,110 +1,142 @@
-# M10 | Approved Visual Direction
+# M10 | APEX Visual Identity and Experience Direction
 
-**Status: VISUAL DIRECTION APPROVED, 4 December 2026**
+**Status: VISUAL IDENTITY APPROVED; INTERACTION AND COMPOSITION OPEN FOR DESIGN, 4 December 2026.**
 
-I have approved the three generated APEX concept screens as the authoritative visual targets for the M10 website. I want to reproduce their actual appearance and composition as faithfully as possible, then make the experiences interactive. They are no longer brainstorming references or requests to explore alternative designs.
+## 1. What the approval means
 
-This document is a design-fidelity contract, not an instruction to treat fabricated text in the images as research data.
+I approved the three APEX concept images because they capture the identity I want: premium Formula 1 engineering, carbon fiber, deep graphite/navy, cyan and amber, metallic APEX typography, elegant instruments, carefully arranged technical drawings and cinematic atmosphere.
 
-## Canonical visual references
+**They are a visual north star, not a pixel-perfect screen specification or a feature constraint.** The website should unmistakably feel like those images, but the implementation may improve their composition, spacing, hierarchy, navigation, realism, responsive layout, motion and information design.
 
-The approved full-resolution PNGs are preserved in the companion ChatGPT package `APEX_M10_Approved_Visual_References.zip`. These files must be copied into a suitable project design-reference folder before frontend implementation. This documentation alone does not mean that the PNGs are already present in Git.
+Do not reduce M10 to reproducing three images or to building a generic dark UI kit. Preserve the product requirements and interactions already agreed for Trackside and Research Lab. The images contain obvious AI-rendered artifacts; remove these instead of reproducing them.
 
-1. `01_Landing_Approved.png`: APEX cinematic landing experience.
-2. `02_Trackside_Approved.png`: dark, professional telemetry workstation.
-3. `03_Research_Lab_Approved.png`: blueprint-driven engineering research environment.
+This revision supersedes the earlier literal design-fidelity wording. Avoid repeated alternative-theme exploration. Improvements within the approved identity are welcome; changes to the underlying identity need owner approval.
 
-Do not replace these screenshots with generic UI templates, alternate visual explorations or unrelated moodboards. Use them as the primary target in every desktop visual review.
+### The three reference images
 
-## Global visual language
+The exact PNG references were prepared in the companion conversation package `APEX_M10_Approved_Visual_References.zip`. **They are not yet checked into the repository.** Copy the three source images into dedicated project design references before detailed UI work, using the original images rather than screenshots of chat.
 
-- Near-black graphite and deep navy backgrounds, with subtle engineering grids and layered technical texture.
-- Metallic silver and warm-white text, fine instrument-like outlines, restrained depth and high-precision spacing.
-- Electric cyan and warm amber as the two dominant accents, matching the reference images. Derive initial production tokens from the reference PNG pixels, then refine by visual comparison rather than inventing a new palette.
-- Carbon-fiber finishes, blueprint drafting lines, aerodynamic contours, measured glows and realistic technical object materials.
-- APEX wordmark styled like the approved metallic angular mark. Recreate it as an original reusable vector identity. Golden-ratio construction may guide proportions, but must not change the approved feel.
-- Crisp, restrained typography for data displays; editorial technical typography for Research Lab. Match the reference hierarchy.
-- Interfaces should be clean and useful despite their visual richness. Animations settle when readers start analyzing or reading.
-- Responsive layouts and accessible text contrast. Motion respects reduced-motion preferences.
+- `01_Landing_Approved.png`: approved identity, carbon-fiber car, wordmark, atmosphere and two destinations.
+- `02_Trackside_Approved.png`: approved workstation design, driver panels, maps, charts, corner inspector and control density.
+- `03_Research_Lab_Approved.png`: approved visual mood of an *opened research chapter*, with layered engineering drawings, aero-element detail and amber editorial treatment.
 
-## Landing page: faithful composition
+## 2. The aesthetic to preserve
 
-The landing reference establishes the hierarchy:
-- APEX metallic wordmark and precision drafting geometry in the upper visual area.
-- An atmospheric 2026-generation F1 engineering vehicle form, rendered in a realistic premium material treatment.
-- Two clearly presented, equally important destinations, Trackside in cyan and Research Lab in amber.
-- A direct route into either experience without a forced long animation.
-- Cinematic wireframe-to-object or sketch-to-material transitions during entry and navigation, with a functional static fallback.
+- Near-black graphite and deep navy backgrounds, warm-white and metallic silver typography, instrument-like lines and restrained high-quality borders.
+- Cyan for Trackside and warm amber for Research Lab, with carefully controlled brightness.
+- The carbon-fiber 2026-regulation F1 car as the prominent landing visual. **Keep the car and material treatment**, but design a convincing, technically accurate entrance and scene transition around it.
+- Precise drafting lines, subtle grid systems, real technical annotations, appropriate engineering diagrams, golden-ratio-influenced original APEX wordmark geometry.
+- Serious, sophisticated motorsport engineering rather than a conventional F1 news site, gaming HUD or corporate SaaS template.
 
-Do not replace this with a generic centered hero card, a racing-news template or a conventional marketing landing page.
+### Removing the AI-generated look
 
-## Trackside: faithful composition
+The reference images have the right atmosphere but also several visual defects that must not survive into production:
+- Avoid excessive glowing outlines, equally rounded floating cards, random decorative glyphs, overwhelming visual noise and arbitrarily textured backgrounds.
+- Use a small consistent type scale, real font metrics, balanced whitespace, coherent alignment and intentional contrast instead of image-generator pseudo-design.
+- Use real UI text, real circuit geometry, correct driver and qualifying metadata, and real sources. Never copy garbled labels, imagined dimensions, impossible car details or placeholder data.
+- Render the carbon-fiber car as a controlled, technically credible asset, not as an incoherent synthetic mash-up of bodywork.
+- Give each graphic a reason to exist. Technical details should either explain the engineering or establish a convincing visual atmosphere.
+- Preserve the reference's richness and personality. Do not overcorrect into generic flat minimalism.
 
-The approved reference is a three-region desktop workstation:
-- Left: driver cards, identifying lap/session information, compact official timing and comparison context.
-- Center: selectable circuit visual, synchronized telemetry charts and a playback timeline.
-- Right: focused corner inspector with measurement rows, differences, units and measurement context.
-- Top: efficient selectors and controls for supported year, Grand Prix, qualifying battle and replay.
-- Speed, throttle, binary brake status and gear are the essential aligned views.
-- Clicking a corner focuses the plots, updates the inspector, and highlights the corresponding circuit region.
-- Scrubbing a common reference station updates the map cursor and synchronized plots.
-- Derived ranges, missing values and method sensitivity must be presented legibly without visually overwhelming the user.
+## 3. Homepage, car introduction and two equal destination cards
 
-Use verified outputs of the existing APEX engine. The illustration includes placeholder or scientifically unsupported values that must **not** become product claims:
-- Do not display a precise corner-time delta, such as the concept's `-0.012 s`, when corner-time allocation is unavailable.
-- Brake is binary on/off in the available public car feed, not a measured brake-pressure percentage.
-- Do not present illustrative corner radii, track geometry or other fictitious geometry as measured facts.
-- Never show a direction or value for an Unavailable comparison. A comparison within resolution should say no resolved difference.
-- Historic driver/session metadata must remain accurate. The interface theme colors do not establish actual driver or team colors.
+The homepage still leads to **two equal destinations**: Trackside and Research Lab. Their cards appear as part of a composed cinematic scene, not as unrelated floating marketing tiles.
 
-Sources of truth: `engineering/measurement-uncertainty.md`, `engineering/publication-policy.md`, the current research tables, and APEX's recorded provenance.
+**Proposed entrance sequence for storyboarding, subject to visual iteration:**
 
-## Research Lab: faithful composition
+1. **Engineering emergence.** Begin in a near-black environment, with precise engineering construction lines and a subtle aerodynamic contour. The APEX mark appears as a designed reveal, not a stock text glitch.
+2. **Carbon-fiber reveal.** The 2026-generation car comes into view through controlled lighting, camera movement and blueprint-to-material transformation. The user should recognize the car silhouette and material quality without losing the composition.
+3. **Interface formation.** The perspective settles. Technical elements pull back into a restrained background. Two substantial, beautifully designed entry cards resolve in the scene: cyan Trackside and amber Research Lab.
+4. **Meaningful preview.** Hover or focus on Trackside emphasizes a circuit/telemetry treatment; Research Lab emphasizes drawings/chapter material. The car can subtly change orientation or lighting in response, without expensive gratuitous motion.
+5. **Destination transition.** The chosen card expands or hands off to a related scene. Trackside could transform a car contour or technical line into the circuit/workstation; Research Lab could transform a drawing into the chapter library. Navigation settles immediately afterward.
 
-- Match the approved dark technical editorial atmosphere, with warm amber highlights and select parchment-like drafting inserts.
-- An atmospheric explorable engineering image spans a substantial part of the reading view.
-- Blueprint overlays, exploded component diagrams and blueprint-to-real transitions give chapters their visual identity.
-- Provide navigation to individual M01 through M09 chapters, with M08A accessible, and keep the current chapter clearly selected.
-- Preserve legible scientific figures, methods, results and limitations. The interactive chapter sequence should not obstruct normal reading.
-- Engineering Archive exists as a distinct secondary section, not the center of the current Research Lab presentation.
-- Historical or schematic vehicle depictions must comply with the separate 2026 vehicle-art rule below.
+This is an initial choreography, **not** a fixed storyboard. Explore the exact car placement, reveal, card emergence and transition timing as a focused motion-design problem before writing the final scene. The cards must be easy to find from first paint, keyboard accessible and never dependent on watching a lengthy opening. Include skip/reduced-motion and static fallbacks.
 
-## 2026 F1 car art rule
+Keep the logo-led reveal influence from Delta Cafés, subtle ambient motion from Preymaker, precision object staging from ZRK, and mechanical drafting-to-reality from Pragenhatlen, without copying their pages.
 
-**Every newly created depiction of a Formula 1 car in this website uses the current 2026 regulation generation**, regardless of whether the surrounding chapter studies earlier seasons.
+## 4. Research Lab: the M01 to M10 card sequence is mandatory
 
-Verify silhouette and key technical proportions against contemporary FIA/F1 references, especially the smaller/nimbler body concept and the movable front and rear wing elements used for active aerodynamics. Do not depict the obsolete 2022 to 2025 car configuration as if current.
+**Do not replace the original interactive milestone-card idea with the generated Research Lab screenshot.** The public Research Lab entrance should have a designed, scrollable collection of individual milestone cards **M01 through M10**, inspired in part by Arc Marumo's progressive card/project storytelling and Huyml's card transitions.
 
-Official references:
+- Each card represents one milestone, with its specific engineering purpose, illustrative artwork or verified research figure, succinct description, and a distinctive reveal or navigation animation.
+- Keep the visual hierarchy clear enough to browse without watching animations. Preserve individual access to M01, M02, M03, M04, M05, M06, M07, M08, **M08A**, M09 and M10. M08A can be visually nested/related while remaining accessible.
+- M10's card represents the *website/product engineering milestone*, not another validated scientific experiment. Never misrepresent an uncompleted chapter as finished.
+- **Clicking a card opens its full research chapter.** This is where the third approved concept image belongs: an immersive technical editorial chapter page with large diagrams, blueprint-to-reality layers, sophisticated amber atmosphere, and focused research content.
+- Actual chapters contain the question, methods, approved figures, measured findings, limitations, provenance, reproducibility and technical details. Keep the article legible, scrollable and usable without 3D.
+- Give the Engineering Archive its own secondary entrance. Historical and failed experiments remain accessible but do not crowd the current research-card experience.
+
+The journey is **Research Lab entrance → M01–M10 milestone card collection → individual chapter scene → deeper report / sources / archive as appropriate**. The generated Research Lab image depicts a chapter's inner experience, not the whole Research Lab navigation architecture.
+
+Map the scroll sequencing influence from Arc Marumo, technical annotation from Heron AI, selective cinematic storytelling from A24, and carefully engineered card transitions from Huyml into this experience.
+
+## 5. Trackside: preserve the approved workstation
+
+The Trackside screenshot successfully conveys the intended core desktop layout. **Retain its functional three-part composition:**
+
+- **Left:** two drivers, timing context, lap/session information and compact comparison metadata.
+- **Center:** large selectable circuit, synchronized speed / throttle / binary brake / gear plots and scrub/replay timeline.
+- **Right:** corner inspector, measured values, differences, evidence levels, uncertainty, and following-straight interpretation.
+- **Top:** supported year, Grand Prix, session, lap and driver/battle controls, with honest unsupported-state handling.
+
+The interface should feel like the approved image, but be constructed with real components rather than a background screenshot. The selected corner highlights on the map and in every trace. A shared cursor coordinates the circuit and plots. Replay is meaningful, with carefully labeled distance/reference assumptions.
+
+Product features agreed earlier remain in scope, including corner entry, sampled minimum speed (not necessarily true geometric apex), exit, braking, throttle, gear, downstream-straight effects, zoom, inspection and comparison.
+
+Start with supported qualifying battles from the verified backend. Additional arbitrary driver pairing and broader season coverage must be implemented and validated rather than assumed.
+
+**No fabricated science:**
+- Do not render the mockup's invented precise corner-time delta. APEX currently does not resolve reliable corner/zone time allocation.
+- Brake is a binary status, not brake pressure or percentage. Throttle is pedal position, not delivered torque.
+- Do not display fictitious corner radii, impossible circuit layouts or unverified telemetry as factual.
+- Respect Measured, Supported, Exploratory and Unavailable levels from `engineering/publication-policy.md`, along with per-quantity ranges and resolution in `engineering/measurement-uncertainty.md`.
+- Use valid driver/track/session metadata and prepared data with provenance.
+- A 2026-style illustration alongside historic telemetry must be plainly illustrative, not an inaccurate claim about that year's actual vehicle.
+
+Motion during navigation should settle when someone analyzes data. Use subtle purposeful interactions, not continuous animation around graphs.
+
+## 6. All nine inspiration websites must visibly influence M10
+
+These references are **interaction and storytelling vocabulary**. They must contribute specific behaviors, not merely appear as names in a brief. Do not copy proprietary content, page designs or assets.
+
+| Reference | Element to translate into APEX | Primary experience |
+|---|---|---|
+| `pragenhatlen.com` | Exploded mechanical reveal and sketch/blueprint becoming a credible realistic material | Car entrance; chapter technical illustration |
+| `arcmarumo.com` | Scroll-progressive project sequence | M01–M10 milestone-card browsing |
+| `deltacafes.com/en` | Central brand/logo reveal resolving into the main navigation | Homepage entrance |
+| `preymaker.com` | Subtle atmospheric changes without overwhelming navigation | Landing ambient scene |
+| `zrk.technology` | 3D vehicle/object movement coordinated with contextual information | Car entrance and selected technical storytelling |
+| `a24.raviklaassens.com` | Cinematic progression through distinct visual chapters | Research Lab transitions |
+| `forgeautomotive.co.uk` | Polished transitions between experiences and scenes | Landing → destinations; chapter transitions |
+| `huyml.co` | Tactile, polished card transformations, but **not** its landing push effect | M01–M10 cards and destination cards |
+| `heronaiapp.com` | Blueprint layers, explanatory technical annotations, restrained diagrams | Research chapter figures and explanatory overlays |
+
+Apply all nine selectively. Not every page needs nine effects. Every effect must earn its place, have a performance budget and preserve legibility.
+
+**The principle remains: cinematic during navigation, calm and precise during use.**
+
+## 7. 2026 vehicle generation and asset integrity
+
+Every **newly created F1 car illustration or 3D depiction** for APEX should follow the current 2026-generation technical regulations, regardless of what era a research article studies. Verify the car's overall dimensions, body and wing geometry, and movable aerodynamic features against credible contemporary references rather than accepting image-generation shapes unquestioningly.
+
+Reference material:
 - https://www.fia.com/news/f1s-new-era-everything-you-need-know-about-how-fia-making-formula-1-more-competitive-more
 - https://www.formula1.com/en/page/2026-f1-regulations
 
-If a 2026-style graphic illustrates a historical session, label it as illustrative and never imply it represents the historical car's exact specification. Vehicle illustrations and 3D assets need original or properly licensed source material. Check appropriate image, trademark and data permissions before public launch.
+Keep the approved carbon-fiber visual treatment. Use original or licensed artwork and clarify where a generic 2026 design illustrates a historical study. Historical technical pictures preserved as research evidence should remain accurate to their source and clearly differentiated from new illustrative car artwork.
 
-## Motion reference mapping
+## 8. What Claude should build and how to review it
 
-These websites are references for behavior, not sources to clone:
-- `pragenhatlen.com`: exploded mechanical views and drafting-to-real transitions.
-- `arcmarumo.com`: chapter scroll progression, especially Research Lab milestone navigation.
-- `deltacafes.com/en`: logo-led introduction and reveal.
-- `preymaker.com`: controlled atmospheric motion on landing.
-- `zrk.technology`: synchronized 3D engineering object and changing information.
-- `a24.raviklaassens.com`: cinematic scroll storytelling.
-- `forgeautomotive.co.uk`: sophisticated page and scene transitions.
-- `huyml.co`: refined cards and transitions, **not** its landing push effect.
-- `heronaiapp.com`: technical blueprints and annotations.
+The current phase is **design-realization and implementation**, not another round of broad alternative visual concepts.
 
-**Cinematic during navigation, calm and precise during interaction.** Never add motion that compromises frame rate, accessibility, or telemetry readability.
+1. Import the exact three reference PNGs into project design assets. Do not confuse these reference images with runtime assets.
+2. Produce one brief motion storyboard for the carbon-fiber car entrance and formation of two destination cards. Prioritize visually coherent camera/light choreography, logo role and usable navigation.
+3. Create the Research Lab M01–M10 card collection and one sample inner chapter using the third image's atmosphere.
+4. Create the Trackside workstation with the reference layout, initially using clearly labeled development fixtures before connecting approved real telemetry.
+5. Build the interactive elements as actual accessible UI components, not a static picture or imitation controls.
+6. Check rendered desktop screenshots beside the reference images for identity and quality; compare what matters without mechanically matching every pixel.
+7. Inspect for AI-generated-design symptoms: excessive glow, fake labels, identical cards, nonsensical drawings, visual clutter, inaccessible controls.
+8. Integrate source-backed APEX data, then test numerical fidelity, scientific labeling, navigation, interaction, viewport behavior and performance.
+9. Keep the Engineering Archive and publication history intact. Do not reopen M09 research without a genuine numerical integrity reason.
+10. Seek owner approval for the opening scene storyboard and any major creative departure, not for routine implementation details.
 
-## Implementation method and acceptance
-
-1. Add all three approved reference images to versioned design assets before writing the final UI. Their pixel content is a visual target, not a shortcut to a fake static screenshot app.
-2. Create a real HTML/CSS/SVG/Canvas interface matching the screens closely. Do not embed the screenshots as backgrounds to simulate functionality.
-3. Start with the global design tokens and three static-but-functional page shells, then introduce genuine responsive behavior and interactions.
-4. Compare desktop screenshots at matched viewports against the approved references. Review spacing, panel geometry, typography, luminosity, color, detail and visual density.
-5. Wire Trackside to measured data and test displayed values against the APEX source records. No mock metrics in the released application.
-6. Add cinematic transitions from the approved inspiration references while keeping reading and analysis stable.
-7. Validate layout on mobile, keyboard accessibility, reduced-motion behavior and representative browsers.
-8. Preserve these references and this approval as source of truth throughout M10. Any major visual redesign requires owner approval.
-
-The design direction is approved. Implementation remains subject to regular engineering and scientific correctness checks.
+The final product should feel unmistakably like the approved APEX images, while being a better-designed, convincing, fully interactive and original website. **Identity approved; features, choreography and craftsmanship retain room to grow.**
