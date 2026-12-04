@@ -140,3 +140,30 @@ The current phase is **design-realization and implementation**, not another roun
 10. Seek owner approval for the opening scene storyboard and any major creative departure, not for routine implementation details.
 
 The final product should feel unmistakably like the approved APEX images, while being a better-designed, convincing, fully interactive and original website. **Identity approved; features, choreography and craftsmanship retain room to grow.**
+
+
+## 9. Approved APEX wordmark, favicon direction and corner-to-APEX reveal (4 December 2026)
+
+**New owner decision, superseding generic placeholder-logo freedom:** The owner supplied a cropped visual reference showing an angular metallic **APEX** wordmark, with a long silver-to-amber arc spanning above the lettering and a small bright amber terminal accent. **This wordmark's visual direction is approved.** It should retain the engineered letter shapes, metallic atmosphere, curved geometry and restrained premium automotive finish. The original user-provided image must be given to Claude as an actual local file or VS Code chat attachment; it is not present merely because this document describes it.
+
+The owner wants the landing logo to **emerge from a racing corner's geometry**, not from a typing or generic text-reveal animation:
+
+1. A purposeful curve appears, resembling a racing line or the shape of a real corner; it should not be a random flourish.
+2. The line progresses through the turn/apex and resolves into the signature silver-to-amber arc above the **APEX** wordmark.
+3. The metallic letterforms resolve naturally from that corner movement, so the mark feels engineered and causally tied to the racing line.
+4. A restrained, very brief automotive-advertising-style light/glint passes over the finished logo.
+5. The completed APEX identity settles as the 2026 carbon-fiber F1 car and the two equal Trackside/Research Lab destination cards are introduced in the homepage scene.
+
+This sequence is an **animation design direction**, not an approved exact storyboard. Prototype and review the visual timing, path shape, lighting and layout. Do not reveal text as a typewriter effect. Do not create a looping glint or distracting permanent animation. Respect direct navigation and reduced motion.
+
+**Vector source:** Treat the reference as visual input for original, controlled SVG artwork, with geometry review at large and small sizes. A raster logo embedded inside SVG does not count as a vector recreation. Preserve the golden-ratio-inspired geometric spirit without distorting the owner's approved look.
+
+**Favicon:** The complete horizontal wordmark is too wide to be the only small browser favicon. Four exploratory alternatives have been visualized but **none is owner approved yet**:
+- Geometric **A** alone.
+- Geometric **A** with the signature corner/arc above it (**preliminary design recommendation**).
+- Corner/racing-line arc alone.
+- Compact APEX wordmark with the arc (mainly useful at larger app-icon sizes; verify legibility at 16/32 px).
+
+Before selecting, show actual 16×16 and 32×32 tests on a dark and a light browser tab. Favor recognition, technical relationship with the main wordmark, simple geometry and contrast over tiny metallic shading. Produce favicon.svg / favicon.ico and PNG sizes only after the owner chooses a concept.
+
+**How Claude learns the visual requirement:** This document and instructions describe intent, but they do **not** substitute for image references. Supply the actual original cropped logo and the three approved M10 screen references directly in the `project-apex` workspace or Claude Code chat. Claude should read the image, create a vector prototype, render it in the browser, then compare the output against the input and seek owner feedback. Never declare pixel-faithful reconstruction based on a text description alone.
