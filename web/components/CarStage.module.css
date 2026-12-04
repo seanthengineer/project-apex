@@ -1,0 +1,80 @@
+.stage {
+  position: relative;
+  width: 100%;
+  height: clamp(13rem, 30vh, 22rem);
+  margin-top: var(--sp-5);
+  /* Drafting grid: an instrument surface, kept faint */
+  background-image:
+    linear-gradient(var(--line-draft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: center;
+  mask-image: radial-gradient(75% 85% at 50% 55%, #000 55%, transparent 100%);
+  -webkit-mask-image: radial-gradient(
+    75% 85% at 50% 55%,
+    #000 55%,
+    transparent 100%
+  );
+}
+
+.frame {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  fill: none;
+}
+
+.frame path {
+  vector-effect: non-scaling-stroke;
+}
+
+.reg {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+}
+
+.datum {
+  stroke: rgb(168 186 210 / 0.32);
+  stroke-width: 1;
+}
+
+.centre {
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 6;
+}
+
+.ticks {
+  stroke: rgb(168 186 210 / 0.32);
+  stroke-width: 1;
+}
+
+.label {
+  position: absolute;
+  left: 50%;
+  top: 46%;
+  transform: translate(-50%, -50%);
+  width: min(30rem, 86%);
+  padding: var(--sp-3) var(--sp-4);
+  text-align: center;
+  background: rgb(11 14 19 / 0.78);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.labelTitle {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+  color: var(--text-2);
+}
+
+.labelBody {
+  margin-top: var(--sp-1);
+  font-size: var(--step--1);
+  color: var(--text-3);
+}
