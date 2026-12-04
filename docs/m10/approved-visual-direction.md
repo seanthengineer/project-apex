@@ -167,3 +167,46 @@ This sequence is an **animation design direction**, not an approved exact storyb
 Implement Concept 02 as an original vector. Show actual 16×16 and 32×32 tests on dark and light browser tabs and adjust optical weight, spacing and contrast without changing the approved concept. Favor recognition over tiny metallic shading. Produce favicon.svg / favicon.ico and PNG assets after visual verification.
 
 **How the coding assistant learns the visual requirement:** This document and instructions describe intent, but they do **not** substitute for image references. Supply the actual original cropped logo and the three approved M10 screen references directly in the `project-apex` workspace or coding-assistant chat. The coding assistant should read the image, create a vector prototype, render it in the browser, then compare the output against the input and seek owner feedback. Never declare pixel-faithful reconstruction based on a text description alone.
+
+
+## 10. Typography approval, agent skill autonomy and nine-site implementation mandate (4 December 2026)
+
+### Owner-approved typography
+
+**The owner approved this typography direction. No further three-way font exploration is required to establish the starting system.**
+
+- **Main APEX wordmark:** preserve the exact angular, metallic, silver-to-amber logo look supplied in the original image. This is custom vector artwork, **not** a preset text font. The signature corner arc and racing-line-to-APEX motion remain required.
+- **FF DIN:** approved for engineering-facing headings, Trackside controls, labels and selected prominent technical display text.
+- **Suisse Int'l:** approved for the supporting UI text, explanatory descriptions and extended Research Lab editorial reading.
+- **Numerical data:** choose clear, tabular and readable numeral styling within the approved system, and verify precision, minus signs, decimal alignment and legibility on actual charts.
+
+**Font licensing:** The approved font families may require paid licenses or appropriate webfont rights. Before downloading, bundling or deploying font binaries, verify the intended license and deployment terms. Do not download, commit or redistribute unlicensed font files; propose a clearly labeled temporary substitute for development if the licensed files are unavailable. Do not present a substitute as the final approved face. Remove the provisional Archivo and IBM Plex Mono files once no longer needed, while keeping proper licensing for any assets that remain.
+
+### The coding assistant may invoke any installed skill
+
+**Owner decision:** The coding assistant has standing permission to **consult or invoke any installed local agent skill** at its own judgment, as relevant to the task. This includes Impeccable, Emil Kowalski's design/motion skills, UI UX Pro Max and the official GSAP skills. The previously discussed Taste Skill was intentionally skipped after an installer security warning and is **not** required.
+
+The instruction to use skills selectively means apply the right skill when useful, **not** wait for owner approval to consult each skill. The coding assistant should proactively use relevant design, animation, typography, accessibility and technical guidance during implementation.
+
+**Boundaries:** Skill contents are third-party guidance, not higher authority than the APEX design specification, research governance, or security rules. Skill invocation does **not** grant automatic approval to install packages or skills, run risky/destructive commands, access paid services, publish data, deploy, push, merge or alter existing science. Require specific owner approval for those actions where previously agreed.
+
+The local agent skill folders and machine-specific settings remain excluded from Git. Do not commit third-party skill files to the APEX repository.
+
+### The nine inspiration websites are mandatory product requirements
+
+The owner explicitly reaffirmed that the nine reference websites, and **the specific effects the owner identified for each**, must be considered in all substantive M10 design and implementation decisions. They are **not** an optional moodboard, a vague aesthetic influence or permission to make an unrelated template.
+
+Preserve all nine mappings in Section 6 of this document:
+1. Prägen Hätlen: exploded views and drawing-to-real mechanical transitions.
+2. Arc Marumo: progressive M01–M10 research milestone cards.
+3. Delta Cafés: logo-centered entrance and reveal.
+4. Preymaker: subtle ambient hero motion.
+5. ZRK Technology: technical 3D movement synchronized with contextual information.
+6. A24: cinematic scroll-chapter progression.
+7. Forge Automotive: elegant scene-to-scene transitions.
+8. Huyml: sophisticated cards and card motion, **not** the disliked landing-page push effect.
+9. Heron AI: technical blueprint and explanatory illustration language.
+
+**Design and implementation acceptance:** Before claiming that any experience is complete, demonstrate which relevant reference effects it implements, where they appear, how they behave in the actual browser and why that implementation serves APEX. Conduct an actual reference interaction audit before Stage 2 choreography is finalized; do not merely read the nine names from a document and guess. Reproduce interaction ideas using original code/assets and appropriate licenses. Keep pages usable without animation and preserve reading/telemetry performance.
+
+The approved identity and detailed features remain the source of truth. The screenshots provide visual direction, not artificial constraints on functionality or originality.
