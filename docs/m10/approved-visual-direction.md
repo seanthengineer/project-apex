@@ -158,12 +158,12 @@ This sequence is an **animation design direction**, not an approved exact storyb
 
 **Vector source:** Treat the reference as visual input for original, controlled SVG artwork, with geometry review at large and small sizes. A raster logo embedded inside SVG does not count as a vector recreation. Preserve the golden-ratio-inspired geometric spirit without distorting the owner's approved look.
 
-**Favicon:** The complete horizontal wordmark is too wide to be the only small browser favicon. Four exploratory alternatives have been visualized but **none is owner approved yet**:
+**Favicon: OWNER APPROVED, 4 December 2026.** The owner selected **Concept 02: the geometric A with the signature corner/arc above it**. This is the official direction for the APEX browser favicon and small-square brand symbol. The exact vector artwork and optical tuning remain implementation work. The complete horizontal wordmark is too wide to be the only small browser favicon. Four concepts were considered:
 - Geometric **A** alone.
-- Geometric **A** with the signature corner/arc above it (**preliminary design recommendation**).
+- **CHOSEN: Geometric A with the signature corner/arc above it.**
 - Corner/racing-line arc alone.
 - Compact APEX wordmark with the arc (mainly useful at larger app-icon sizes; verify legibility at 16/32 px).
 
-Before selecting, show actual 16×16 and 32×32 tests on a dark and a light browser tab. Favor recognition, technical relationship with the main wordmark, simple geometry and contrast over tiny metallic shading. Produce favicon.svg / favicon.ico and PNG sizes only after the owner chooses a concept.
+Implement Concept 02 as an original vector. Show actual 16×16 and 32×32 tests on dark and light browser tabs and adjust optical weight, spacing and contrast without changing the approved concept. Favor recognition over tiny metallic shading. Produce favicon.svg / favicon.ico and PNG assets after visual verification.
 
 **How the coding assistant learns the visual requirement:** This document and instructions describe intent, but they do **not** substitute for image references. Supply the actual original cropped logo and the three approved M10 screen references directly in the `project-apex` workspace or coding-assistant chat. The coding assistant should read the image, create a vector prototype, render it in the browser, then compare the output against the input and seek owner feedback. Never declare pixel-faithful reconstruction based on a text description alone.
