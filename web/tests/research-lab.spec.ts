@@ -1,11 +1,15 @@
 import { expect, test, type Page } from "@playwright/test";
 
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): the light exhibition gallery
- * at /lab/research-gallery-02. The suite's server sets APEX_LAB=1.
+ * The Research Lab at /research: the owner-approved light exhibition gallery
+ * (Research Lab Prototype 02), promoted to production in M10 Stage 3B. The
+ * lab route /lab/research-gallery-02 renders the same component with a
+ * prototype note and is checked at the end.
  */
 
-const URL = "/lab/research-gallery-02";
+const URL = "/research";
+const LAB_URL = "/lab/research-gallery-02";
+const HEADING = "Nine chapters exploring the science of Formula 1 qualifying performance.";
 const CODES = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M09"];
 
 /** Owner-approved gallery copy (final revision, 5 December 2026), verbatim. */
@@ -37,7 +41,7 @@ const trigger = (page: Page) => page.locator("button[class*='menuTrigger']");
 
 async function open(page: Page, path = URL) {
   // Returning visitor by default: the entrance is tested on its own.
-  await page.addInitScript(() => sessionStorage.setItem("apex-lab-gallery02-intro", "1"));
+  await page.addInitScript(() => sessionStorage.setItem("apex-research-intro", "1"));
   await page.goto(path);
   await page.waitForFunction(() => Boolean(window.__apexGallery02));
 }
@@ -70,7 +74,7 @@ async function visiblePoint(page: Page, i: number) {
   return point!;
 }
 
-test.describe("Research Lab gallery prototype 02", () => {
+test.describe("Research Lab", () => {
   test("nine plates, M01 to M09, M08A folded into M08, counter 01 / 09", async ({ page }) => {
     await open(page);
     await expect(plates(page)).toHaveCount(9);
@@ -108,9 +112,7 @@ test.describe("Research Lab gallery prototype 02", () => {
     page,
   }) => {
     await open(page);
-    await expect(page.getByRole("heading", { level: 1 })).toHaveText(
-      "Nine chapters exploring the science of Formula 1 qualifying performance.",
-    );
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
     await expect(
       page.getByText(
         "From telemetry measurement and spatial alignment to corner dynamics, repeatability, timing uncertainty and the interpretation of evidence.",
@@ -323,5 +325,98 @@ test.describe("Research Lab gallery prototype 02", () => {
       await page.setViewportSize(size);
       await settledOn(page, 4);
     }
+  });
+
+  test("homepage destination opens it; Back and Forward move between them", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("apex-research-intro", "1"));
+    await page.goto("/");
+    await page
+      .getByRole("navigation", { name: "Destinations" })
+      .getByRole("link", { name: "Research Lab", exact: true })
+      .click();
+    // Server latency under the full parallel suite: see home.spec.ts.
+    // The gallery may record the chapter in view (#m01) once the page has scrolled.
+    await expect(page).toHaveURL(/\/research(#m01)?$/, { timeout: 15_000 });
+    await page.waitForFunction(() => Boolean(window.__apexGallery02));
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+    await expect(plates(page)).toHaveCount(9);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    expect(await page.evaluate(() => document.documentElement.hasAttribute("data-research-lab"))).toBe(false);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/research(#m01)?$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveText(HEADING);
+    await expect(plates(page)).toHaveCount(9);
+  });
+
+  test("production page: no prototype note, every plate links its chapter, M08A from M08", async ({
+    page,
+  }) => {
+    await open(page);
+    await expect(page.getByText(/lab only|prototype/i)).toHaveCount(0);
+    const slugs = CODES.map((c) => c.toLowerCase());
+    for (const [i, slug] of slugs.entries()) {
+      await expect(plates(page).nth(i)).toHaveAttribute("href", `/research/${slug}`);
+    }
+    await expect(page.locator("a[href='/research/m10']")).toHaveCount(0);
+    // M08A is reached from M08: its caption, and the index sheet.
+    await page.evaluate(() => window.__apexGallery02!.goTo(7));
+    await settledOn(page, 7);
+    const m08a = page.locator("[class*='captionMore'] a[href='/research/m08a']");
+    await expect(m08a).toBeVisible();
+    await m08a.click();
+    await expect(page).toHaveURL(/\/research\/m08a$/);
+    await expect(page.getByRole("heading", { level: 1 })).toContainText("the evidence it depends on");
+  });
+
+  test("Back from a chapter returns to the plate it was opened from; Forward reopens it", async ({
+    page,
+  }) => {
+    await open(page);
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowRight");
+    await settledOn(page, 2);
+    await expect(page).toHaveURL(/\/research#m03$/);
+    const c = await visiblePoint(page, 2);
+    await page.mouse.click(c.x, c.y);
+    await expect(page).toHaveURL(/\/research\/m03$/);
+    await page.goBack();
+    await expect(page).toHaveURL(/\/research#m03$/);
+    await page.waitForFunction(() => Boolean(window.__apexGallery02));
+    await settledOn(page, 2);
+    await expect(page.locator("[data-counter]")).toHaveText(/03\s*\/\s*09/);
+    await page.goForward();
+    await expect(page).toHaveURL(/\/research\/m03$/);
+  });
+
+  test("one wheel notch travels to the next chapter", async ({ page, isMobile }) => {
+    test.skip(isMobile, "the wheel is a desktop input; touch is covered by the swipe evidence");
+    await open(page);
+    await page.mouse.move(720, 450);
+    await page.mouse.wheel(0, 120);
+    // The plates travel through intermediate positions (scroll-linked motion), then settle on 1.
+    const seen = await page.evaluate(
+      () =>
+        new Promise<number[]>((resolve) => {
+          const out: number[] = [];
+          const f = () => {
+            out.push(window.__apexGallery02!.p);
+            if (out.length < 40) requestAnimationFrame(f);
+            else resolve(out);
+          };
+          requestAnimationFrame(f);
+        }),
+    );
+    expect(seen.some((v) => v > 0.02 && v < 0.98)).toBe(true);
+    await settledOn(page, 1);
+  });
+
+  test("the lab prototype is kept for comparison, with its note", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("apex-lab-gallery02-intro", "1"));
+    await page.goto(LAB_URL);
+    await page.waitForFunction(() => Boolean(window.__apexGallery02));
+    await expect(plates(page)).toHaveCount(9);
+    // Under the introduction and at the foot of the index sheet.
+    await expect(page.getByText("Prototype 02 · lab only")).toHaveCount(2);
   });
 });

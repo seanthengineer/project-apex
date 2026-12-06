@@ -2,7 +2,7 @@
 
 LAB PROTOTYPE support script. It reads the local FastF1 cache OFFLINE (no
 network, no credentials) and writes small, rounded drawing data to
-web/lab/gallery02/data/geometry.json:
+web/components/research-lab/data/geometry.json:
 
   * circuit outlines: the X/Y position samples of each session's fastest
     lap, scaled into a 1000-unit box (aspect kept). Geometry only.
@@ -29,7 +29,7 @@ import numpy as np
 
 ROOT = Path(__file__).resolve().parents[2]
 CACHE = ROOT / "data" / "cache"
-OUT = ROOT / "web" / "lab" / "gallery02" / "data" / "geometry.json"
+OUT = ROOT / "web" / "components" / "research-lab" / "data" / "geometry.json"
 
 # (key, year, event name, used by)
 SESSIONS = [

@@ -1,7 +1,7 @@
 "use client";
 
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): the discreet index control.
+ * The Research Lab's discreet index control (approved in Prototype 02).
  *
  * An original control in the spirit of the owner's Forge reference: a quiet
  * "Index" label with two unequal rules at the top right, no header bar. It
@@ -16,7 +16,7 @@ import { useCallback, useEffect, useId, useRef, type CSSProperties } from "react
 import { NAV_ITEMS } from "@/lib/navigation";
 import { ApexMarkInk } from "./ApexMarkInk";
 import type { ExhibitEntry } from "./content";
-import s from "./gallery02.module.css";
+import s from "./gallery.module.css";
 
 type Props = {
   open: boolean;
@@ -26,11 +26,13 @@ type Props = {
   onChapter: (index: number) => void;
   /** Elements made inert while the sheet is open. */
   inertTargets: () => (Element | null)[];
+  /** Lab only: the prototype note at the foot of the sheet. */
+  labNote?: string;
 };
 
 const DESTINATIONS = [{ href: "/", label: "Home" }, ...NAV_ITEMS];
 
-export function IndexMenu({ open, onOpenChange, exhibits, onChapter, inertTargets }: Props) {
+export function IndexMenu({ open, onOpenChange, exhibits, onChapter, inertTargets, labNote }: Props) {
   const sheetId = useId();
   const trigger = useRef<HTMLButtonElement>(null);
   const sheet = useRef<HTMLDivElement>(null);
@@ -189,7 +191,7 @@ export function IndexMenu({ open, onOpenChange, exhibits, onChapter, inertTarget
             Project APEX. Independent engineering research using public Formula 1 timing and
             telemetry via FastF1. Not affiliated with Formula 1 or the FIA.
           </p>
-          <p>Research Lab prototype 02 · lab only</p>
+          {labNote ? <p>{labNote}</p> : null}
         </div>
       </div>
     </>

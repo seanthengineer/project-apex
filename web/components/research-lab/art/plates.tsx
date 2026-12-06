@@ -1,5 +1,6 @@
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): the ten chapter drawings.
+ * The Research Lab's chapter drawings (approved in Prototype 02). Ten are
+ * drawn; the gallery shows M01 to M09 (content.ts), and M10's is kept.
  *
  * Rendered on the server, so the drawing data never ships to the browser.
  * Two kinds of geometry, kept apart and labelled on each plate:
@@ -12,7 +13,7 @@
  */
 import type { ReactNode } from "react";
 import geo from "../data/geometry.json";
-import s from "../gallery02.module.css";
+import s from "../gallery.module.css";
 import {
   Arrow,
   Bracket,

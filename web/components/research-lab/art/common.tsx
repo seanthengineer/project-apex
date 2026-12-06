@@ -1,12 +1,12 @@
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): drafting primitives for the
- * ten exhibition plates. Every plate is drawn in one 300 x 300 frame with the
+ * The Research Lab's drafting primitives (approved in Prototype 02) for the
+ * exhibition plates. Every plate is drawn in one 300 x 300 frame with the
  * same stroke system (ink, secondary ink, construction hairline, amber accent)
  * so the collection reads as one set of drawings. Colours come from the
- * plate's material through CSS custom properties (gallery02.module.css).
+ * plate's material through CSS custom properties (gallery.module.css).
  */
 import type { ReactNode } from "react";
-import s from "../gallery02.module.css";
+import s from "../gallery.module.css";
 
 export type Pt = readonly [number, number];
 

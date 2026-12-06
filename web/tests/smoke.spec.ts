@@ -4,7 +4,8 @@ import { CHAPTERS } from "../lib/milestones";
 const ROUTES = [
   { path: "/", h1: "APEX" },
   { path: "/trackside", h1: "Trackside" },
-  { path: "/research", h1: "Research Lab" },
+  // The Research Lab gallery (Stage 3B): its heading is the approved introduction.
+  { path: "/research", h1: "Nine chapters exploring the science of Formula 1 qualifying performance." },
   ...CHAPTERS.map((c) => ({ path: `/research/${c.slug}`, h1: c.title })),
 ];
 
@@ -92,9 +93,14 @@ test.describe("primary navigation", () => {
   test("header links navigate, mark the current page and support back", async ({
     page,
   }) => {
-    // The landing page has no navigation bar (Stage 2e); every other page has the header.
-    await page.goto("/research");
+    // The landing page has no navigation bar (Stage 2e), and the Research Lab gallery uses its
+    // own index control (Stage 3B); the chapter pages and Trackside have the header.
+    await page.goto("/research/m05");
     const primary = page.getByRole("navigation", { name: "Primary" });
+    await expect(primary.getByRole("link", { name: "Research Lab" })).toHaveAttribute(
+      "aria-current",
+      "location",
+    );
 
     await primary.getByRole("link", { name: "Trackside" }).click();
     await expect(page).toHaveURL(/\/trackside$/);
@@ -105,13 +111,16 @@ test.describe("primary navigation", () => {
 
     await primary.getByRole("link", { name: "Research Lab" }).click();
     await expect(page).toHaveURL(/\/research$/);
-    await expect(
-      primary.getByRole("link", { name: "Research Lab" }),
-    ).toHaveAttribute("aria-current", "page");
+    await expect(page.locator("[data-immersive]")).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/trackside$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trackside");
+    // Next keeps the gallery in the DOM, hidden, after Back: its paper theme must not stay.
+    await expect(primary).toBeVisible();
+    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(
+      "rgb(237, 235, 229)",
+    );
 
     await page.getByRole("link", { name: "APEX home" }).click();
     await expect(page).toHaveURL(/\/$/);
@@ -148,18 +157,19 @@ test.describe("primary navigation", () => {
 });
 
 test.describe("research chapters", () => {
-  test("index links every chapter, with M08A nested under M08", async ({ page }) => {
+  test("the Research Lab links M01 to M09, with M08A reached from M08 and no M10 plate", async ({
+    page,
+  }) => {
+    // Detailed gallery behaviour is in research-lab.spec.ts.
     await page.goto("/research");
-    const nav = page.getByRole("navigation", { name: "Research chapters" });
-    for (const c of CHAPTERS) {
-      await expect(nav.getByRole("link", { name: c.title, exact: true })).toHaveAttribute(
-        "href",
-        `/research/${c.slug}`,
-      );
+    const plates = page.locator("[data-slug]");
+    const gallery = CHAPTERS.filter((c) => c.slug !== "m08a" && c.slug !== "m10");
+    await expect(plates).toHaveCount(gallery.length);
+    for (const [i, c] of gallery.entries()) {
+      await expect(plates.nth(i)).toHaveAttribute("href", `/research/${c.slug}`);
     }
-    const m08Item = nav.locator("ol > li").filter({ hasText: "M08A" });
-    await expect(m08Item).toHaveCount(1);
-    await expect(m08Item.getByRole("list", { name: "Supplements to M08" })).toBeVisible();
+    await expect(page.locator("a[href='/research/m08a']")).toHaveCount(2); // M08's caption and the index
+    await expect(page.locator("a[href='/research/m10']")).toHaveCount(0);
   });
 
   test("chapter rail marks the current chapter; pager moves between chapters", async ({
