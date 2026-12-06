@@ -412,6 +412,7 @@ test.describe("Research Lab", () => {
   });
 
   test("the lab prototype is kept for comparison, with its note", async ({ page }) => {
+    test.skip(process.env.APEX_TEST_SITE_ONLY === "1", "the lab is not built in the site-only run");
     await page.addInitScript(() => sessionStorage.setItem("apex-lab-gallery02-intro", "1"));
     await page.goto(LAB_URL);
     await page.waitForFunction(() => Boolean(window.__apexGallery02));
