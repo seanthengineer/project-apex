@@ -1,0 +1,231 @@
+/* LAB PROTOTYPE styles for the engineering-to-carbon car transition. */
+
+.transition {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+/* Stage and its caption: side by side where there is room, stacked otherwise. */
+.frame {
+  display: grid;
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+@media (min-width: 70rem) {
+  .frame {
+    grid-template-columns: minmax(0, 1fr) 17rem;
+  }
+}
+
+.stage,
+.poster {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background:
+    radial-gradient(60% 50% at 50% 62%, #16303d 0%, rgba(11, 21, 36, 0) 70%),
+    radial-gradient(120% 140% at 18% 0%, #0f2633 0%, var(--navy-900) 38%, var(--graphite-950) 100%);
+  overflow: hidden;
+}
+
+.stage:focus-visible {
+  outline: 2px solid var(--cyan-strong);
+  outline-offset: 3px;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  color: var(--text-2);
+  text-align: center;
+}
+
+/* Dimension labels, positioned per frame from projected 3D anchors. */
+.labels {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+
+.label {
+  position: absolute;
+  top: 0;
+  left: 0;
+  padding: 0.05rem 0.3rem;
+  border-radius: 2px;
+  background: rgb(7 14 22 / 0.72);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  color: var(--cyan-strong);
+  opacity: 0;
+  will-change: transform, opacity;
+}
+
+/* Chapter slug: a title card in the corner of the frame, never over the car. */
+.slugWrap {
+  position: absolute;
+  top: var(--sp-4);
+  left: var(--sp-4);
+  pointer-events: none;
+}
+
+.slug {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-family: var(--font-din);
+  font-size: var(--step-0);
+  letter-spacing: 0.04em;
+  text-transform: uppercase;
+  color: var(--text);
+  pointer-events: none;
+  animation: slug-in 420ms var(--ease-out) both;
+}
+
+.number {
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan-strong);
+}
+
+@keyframes slug-in {
+  from {
+    opacity: 0;
+    clip-path: inset(0 100% 0 0);
+  }
+  to {
+    opacity: 1;
+    clip-path: inset(0 0 0 0);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .slug {
+    animation: none;
+  }
+}
+
+@media (max-width: 40rem) {
+  .slugWrap {
+    top: var(--sp-3);
+    left: var(--sp-3);
+  }
+
+  .slug {
+    font-size: var(--step--1);
+  }
+}
+
+.caption {
+  display: grid;
+  gap: var(--sp-4);
+  align-content: start;
+}
+
+.lede {
+  max-width: 48ch;
+  color: var(--text-2);
+}
+
+.data {
+  display: grid;
+  gap: 0;
+  font-size: var(--step--1);
+}
+
+.data div {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: var(--sp-2) 0;
+  border-top: 1px solid var(--line);
+}
+
+.data dt {
+  color: var(--text-3);
+}
+
+.data dd {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  text-align: right;
+  color: var(--text);
+}
+
+.data div[data-docked="false"] dd {
+  color: var(--text-3);
+}
+
+.data div[data-docked="true"] dd {
+  color: var(--cyan-strong);
+}
+
+/* Chapter rail: navigation and progress in one row. */
+.rail {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: var(--sp-2);
+  list-style: none;
+}
+
+.rail button {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  align-items: baseline;
+  gap: var(--sp-1) var(--sp-2);
+  width: 100%;
+  min-height: 2.75rem;
+  padding: var(--sp-2) 0 0;
+  border: 0;
+  background: none;
+  font-family: var(--font-din);
+  font-size: var(--step--1);
+  text-align: left;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.rail button:hover,
+.rail button[aria-current="step"] {
+  color: var(--text);
+}
+
+.rail button:focus-visible {
+  outline: 2px solid var(--cyan-strong);
+  outline-offset: 2px;
+}
+
+.railNumber {
+  font-variant-numeric: tabular-nums;
+  color: var(--cyan-strong);
+}
+
+.track {
+  grid-column: 1 / -1;
+  height: 2px;
+  background: var(--line);
+  overflow: hidden;
+}
+
+.bar {
+  display: block;
+  height: 100%;
+  background: var(--cyan);
+  transform: scaleX(0);
+  transform-origin: left center;
+}
+
+@media (max-width: 40rem) {
+  .rail {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+
+  .rail button > span:nth-child(2) {
+    display: none;
+  }
+}

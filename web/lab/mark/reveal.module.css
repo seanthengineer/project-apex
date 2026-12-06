@@ -1,0 +1,54 @@
+/*
+ * Corner-to-APEX reveal artwork (approved 4 December 2026). Shared by the
+ * logo lab and the homepage; moved unchanged from app/lab/logo/logo.module.css.
+ */
+
+.construct line,
+.construct path {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+  opacity: 0.18;
+}
+
+.construct path {
+  stroke-dasharray: 2 4;
+}
+
+/*
+ * Paths that draw on use pathLength="1" dashes, computed in user space, so
+ * they must not use vector-effect: non-scaling-stroke (Chrome then dashes in
+ * screen space and the hidden state leaks). Widths are in user units; the
+ * stage renders at about 2.3 px per unit on a 1440 px desktop.
+ */
+.corner path {
+  fill: none;
+  stroke: #8c9aa6;
+  stroke-width: 0.5;
+  opacity: 0.6;
+}
+
+.corner .kerb {
+  stroke: #c9d2d9;
+  stroke-width: 3;
+  stroke-dasharray: 3 3;
+  opacity: 0.4;
+}
+
+.line,
+.warmLine {
+  fill: none;
+  stroke-width: 0.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.line {
+  stroke: #dfe7ec;
+}
+
+.outline path {
+  fill: none;
+  stroke: #c6d2da;
+  stroke-width: 0.4;
+}

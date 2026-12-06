@@ -252,12 +252,25 @@ legend {
   font-family: var(--font-din);
 }
 
+/*
+ * Reduced motion. Transitions are switched off (0 s), not shortened: a
+ * non-zero duration on every element, whose transition-property defaults to
+ * "all", turned each inline style change into a transition that still showed
+ * the old value for a frame (the intermittent /lab/logo reduced-motion test,
+ * M10 Stage 2f). A designed reduced-motion fade opts in with data-rm-fade and
+ * animates opacity only.
+ */
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
   *::after {
-    transition-duration: 1ms !important;
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
     animation-duration: 1ms !important;
     animation-iteration-count: 1 !important;
+  }
+
+  [data-rm-fade] {
+    transition: opacity 0.4s linear !important;
   }
 }

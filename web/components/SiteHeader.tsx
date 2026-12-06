@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { Wordmark } from "./Wordmark";
+import { ApexMarkStatic } from "@/lab/mark/ApexMarkStatic";
 import { NavLinks } from "./NavLinks";
 import { NAV_ITEMS } from "@/lib/navigation";
 import styles from "./SiteHeader.module.css";
@@ -25,7 +25,7 @@ export function SiteHeader() {
     <header className={styles.header}>
       <div className={styles.inner}>
         <Link href="/" className={styles.home} aria-label="APEX home">
-          <Wordmark id="header-mark" className={styles.mark} title={null} />
+          <ApexMarkStatic id="header-mark" className={styles.mark} title={null} />
         </Link>
         <nav aria-label="Primary" className={styles.nav}>
           <Suspense fallback={<NavFallback />}>

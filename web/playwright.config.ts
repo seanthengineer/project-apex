@@ -32,5 +32,8 @@ export default defineConfig({
     // run instead of silently serving an older build.
     reuseExistingServer: false,
     timeout: 180_000,
+    // The prototype lab (/lab) is served in production builds only when
+    // APEX_LAB=1; the suite tests it, the deployed site never sets it.
+    env: { APEX_LAB: "1" },
   },
 });
