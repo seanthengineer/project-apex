@@ -22,7 +22,7 @@ const DESTINATIONS = [
     title: "Research Lab",
     Art: ResearchArt,
     summary:
-      "The research chapters M01 to M10, from the first telemetry comparison to evidence-governed corner analysis, including what did not work.",
+      "Nine research chapters, M01 to M09, from the first telemetry comparison to evidence-governed corner analysis, including what did not work.",
     status: "Chapter index in place. Full chapters arrive in Stage 3.",
     action: "Open Research Lab",
   },
@@ -31,7 +31,7 @@ const DESTINATIONS = [
 /*
  * Panel line art. Schematic only: no measured lap, circuit or result is drawn.
  * Trackside: two lines through one corner over its kerb, with station ticks.
- * Research Lab: the ten chapters M01 to M10 set along the APEX arc.
+ * Research Lab: the nine chapters M01 to M09 set along the APEX arc.
  */
 function TracksideArt({ className }: { className?: string }) {
   return (
@@ -49,7 +49,7 @@ function TracksideArt({ className }: { className?: string }) {
 }
 
 function ResearchArt({ className }: { className?: string }) {
-  const n = 10;
+  const n = 9;
   const ticks = Array.from({ length: n }, (_, i) => {
     const u = i / (n - 1);
     const a = Math.PI * (0.94 - 0.88 * u);

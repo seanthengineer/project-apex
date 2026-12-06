@@ -57,6 +57,9 @@ test.describe("landing", () => {
 
     const cards = nav.locator("article");
     await expect(cards).toHaveCount(2);
+    // The Research Lab card describes the gallery's nine chapters (Stage 3C correction).
+    await expect(cards.filter({ hasText: "Research Lab" })).toContainText("Nine research chapters, M01 to M09");
+    await expect(cards.filter({ hasText: "Research Lab" })).not.toContainText("M10");
     const [a, b] = await Promise.all([
       cards.nth(0).boundingBox(),
       cards.nth(1).boundingBox(),
