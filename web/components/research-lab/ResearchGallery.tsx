@@ -170,6 +170,8 @@ type Sim = {
   /** Last chapter the plates came to rest on, and the resize lock. */
   settled: number;
   resizing: boolean;
+  /** A chapter link was followed: no more #slug writes, which would cancel the navigation. */
+  leaving: boolean;
   goTo: (i: number) => void;
 };
 
@@ -199,6 +201,7 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
     rm: false,
     settled: 0,
     resizing: false,
+    leaving: false,
     goTo: () => {},
   });
 
@@ -218,6 +221,8 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
   useGSAP(
     () => {
       const S = sim.current;
+      // Shown again (first visit, or Back after Next kept the page hidden): links may write #slug.
+      S.leaving = false;
       const trackEl = track.current!;
       const stageEl = stage.current!;
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
@@ -277,6 +282,9 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
         setSwapped(true);
         window.clearTimeout(settleTimer);
         settleTimer = window.setTimeout(() => {
+          // A history write during a pending client navigation cancels it (plates do not
+          // prefetch, so under load the chapter request can outlast this delay).
+          if (S.leaving) return;
           const e = exhibits[i];
           setAnnounce(`${e.code}, ${e.title}. Chapter ${i + 1} of ${n}.`);
           history.replaceState(history.state, "", `#${e.slug}`);
@@ -508,6 +516,8 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
     if (i !== Math.round(sim.current.target)) {
       e.preventDefault();
       sim.current.goTo(i);
+    } else {
+      sim.current.leaving = true;
     }
   };
 
