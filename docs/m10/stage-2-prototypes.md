@@ -5,6 +5,8 @@
 > Integrated cinematic homepage (logo, condensed build, sidepod close-up, destinations): [stage-2d-homepage.md](stage-2d-homepage.md).
 > Homepage revision (full screen, no navigation bar, carbon finish, side close-up rest, destinations on scroll): [stage-2e-revision.md](stage-2e-revision.md).
 > Landing page completion (full-screen research statement over the living car, drafting sheet, one-line attribution footer, QA and performance report): [stage-2f-landing.md](stage-2f-landing.md).
+> Research Lab Prototype 01 (milestone gallery on the corner arc, `/lab/research-gallery`): [stage-3-prototype-01-gallery.md](stage-3-prototype-01-gallery.md).
+> Research Lab Prototype 02 (art direction reset: approved light exhibition gallery of nine research chapters on an invisible arc, centred wordmark, index overlay, `/lab/research-gallery-02`): [stage-3-prototype-02-gallery.md](stage-3-prototype-02-gallery.md).
 
 Status: **prototypes for owner review** (4 December 2026). Nothing here is on the production site. Both prototypes live under `/lab`, which is not linked, is `noindex`, and returns 404 in production builds unless `APEX_LAB=1` is set at build time (the test suite sets it). Uncommitted on `feat/m10-website`.
 
