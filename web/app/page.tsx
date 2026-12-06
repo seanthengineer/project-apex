@@ -13,7 +13,7 @@ const DESTINATIONS = [
     Art: TracksideArt,
     summary:
       "Compare two qualifying laps on one shared circuit reference: speed, throttle, brake status and gear, corner by corner.",
-    status: "Workstation layout in place. Telemetry connects in Stage 5.",
+    status: "In development. Live lap telemetry is not yet connected.",
     action: "Open Trackside",
   },
   {
@@ -23,7 +23,7 @@ const DESTINATIONS = [
     Art: ResearchArt,
     summary:
       "Nine research chapters, M01 to M09, from the first telemetry comparison to evidence-governed corner analysis, including what did not work.",
-    status: "Chapter index in place. Full chapters arrive in Stage 3.",
+    status: "M01 is open as a full interactive chapter.",
     action: "Open Research Lab",
   },
 ] as const;

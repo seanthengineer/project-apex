@@ -290,9 +290,10 @@ test.describe("homepage statement (Stage 2f)", () => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)).toBe(0);
   });
 
-  test("other routes keep their own footer", async ({ page }) => {
+  test("other routes carry the same attribution footer, with no build label", async ({ page }) => {
     await page.goto("/research");
-    await expect(page.getByRole("contentinfo")).toContainText("Development build, M10 Stage 1");
+    await expect(page.getByRole("contentinfo")).toContainText("Not affiliated with Formula 1 or the FIA.");
+    await expect(page.getByText("Development build")).toHaveCount(0);
   });
 
   test("reduced motion: the statement resolves by opacity alone and the sheet does not draw", async ({ page }) => {
