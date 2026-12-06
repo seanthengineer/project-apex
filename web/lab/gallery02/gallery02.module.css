@@ -1,0 +1,1307 @@
+/*
+ * LAB PROTOTYPE (M10 Research Lab Prototype 02): light exhibition gallery.
+ *
+ * Paper, graphite ink and a restrained amber. Ten suspended plates travel on
+ * an invisible arc; their transforms are written by Gallery02.tsx from one
+ * continuous position. Everything here is scoped to this route: the shared
+ * site header, footer and lab banner are hidden only while a [data-immersive]
+ * page is mounted, and the dark site theme is untouched elsewhere.
+ */
+
+/* ---------------------------------------------------------------- page */
+
+:global(html:has([data-immersive])) {
+  color-scheme: light;
+  scrollbar-color: #b9b5ac #ecebe5;
+  background: #edebe5;
+}
+
+:global(body:has([data-immersive])) {
+  background: #edebe5;
+  color: #1d1f22;
+  caret-color: #9a5a12;
+}
+
+:global(body:has([data-immersive]) > header),
+:global(main > div:has(> [data-immersive]) > p:first-child) {
+  display: none;
+}
+
+:global(main > div:has(> [data-immersive])) {
+  max-width: none;
+  padding: 0;
+  gap: 0;
+}
+
+:global(body:has([data-immersive]) ::selection) {
+  background: #1d1f22;
+  color: #f3f1ec;
+}
+
+:global(body:has([data-immersive]) ::-webkit-scrollbar-track) {
+  background: #ecebe5;
+}
+
+:global(body:has([data-immersive]) ::-webkit-scrollbar-thumb) {
+  background: #c4c0b6;
+  border-color: #ecebe5;
+}
+
+/* The site footer closes the exhibition, in the light palette. */
+:global(body:has([data-immersive]) > footer) {
+  background: #edebe5;
+  border-top: 1px solid rgb(29 31 34 / 0.12);
+  color: #5f5d58;
+}
+
+:global(body:has([data-immersive]) > footer p) {
+  color: #5f5d58;
+}
+
+.root {
+  --paper: #edebe5;
+  --paper-deep: #e4e1d9;
+  --ink: #1d1f22;
+  --ink-2: rgb(29 31 34 / 0.74);
+  --ink-3: #5f5d58;
+  --hairline: rgb(29 31 34 / 0.14);
+  --amber-text: #8f5210;
+  --amber-mark: #c2741a;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
+
+  position: relative;
+  color: var(--ink);
+  background: var(--paper);
+  font-family: var(--font-text);
+}
+
+.root :focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 4px;
+  border-radius: 2px;
+}
+
+/* ---------------------------------------------------------------- track and stage */
+
+.track {
+  position: relative;
+  /* One viewport plus one step per chapter after the first. */
+  height: calc(100svh + (var(--n) - 1) * var(--step-h));
+  --step-h: 58svh;
+}
+
+.stage {
+  --cy: 45svh;
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  isolation: isolate;
+}
+
+/* Paper grain and a slightly deeper floor: light falls from above. */
+.stage::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 85% at 50% 22%, #f6f4ef 0%, var(--paper) 55%, var(--paper-deep) 100%);
+  z-index: -3;
+  pointer-events: none;
+}
+
+/* Extremely faint construction: registration crosses and one centre axis. */
+.geometry {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.stage::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.13;
+  z-index: -2;
+  pointer-events: none;
+}
+
+.axisLine {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 1px;
+  margin-left: -0.5px;
+  background: repeating-linear-gradient(to bottom, rgb(29 31 34 / 0.07) 0 2px, transparent 2px 8px);
+}
+
+.cross {
+  position: absolute;
+  width: 13px;
+  height: 13px;
+  --inset: clamp(0.6rem, 0.3rem + 1vw, 1.1rem);
+}
+
+.cross::before,
+.cross::after {
+  content: "";
+  position: absolute;
+  background: rgb(29 31 34 / 0.24);
+}
+
+.cross::before {
+  left: 6px;
+  top: 0;
+  width: 1px;
+  height: 13px;
+}
+
+.cross::after {
+  top: 6px;
+  left: 0;
+  width: 13px;
+  height: 1px;
+}
+
+.cross[data-at="tl"] {
+  left: var(--inset);
+  top: var(--inset);
+}
+
+.cross[data-at="tr"] {
+  right: var(--inset);
+  top: var(--inset);
+}
+
+.cross[data-at="bl"] {
+  left: var(--inset);
+  bottom: var(--inset);
+}
+
+.cross[data-at="br"] {
+  right: var(--inset);
+  bottom: var(--inset);
+}
+
+/* Entrance: hidden until the client starts it (only when it will play). */
+:global(html[data-g2-intro="play"]) .stage:not([data-ready]) .space,
+:global(html[data-g2-intro="play"]) .stage:not([data-ready]) .chrome {
+  opacity: 0;
+}
+
+.chrome {
+  transition: opacity 700ms var(--ease-out);
+}
+
+.stage[data-intro="on"] .chrome {
+  opacity: 0;
+}
+
+.stage[data-intro="on"] .chromeLate {
+  opacity: 0;
+}
+
+/* ---------------------------------------------------------------- the space */
+
+.field {
+  position: absolute;
+  inset: 0;
+}
+
+.space {
+  position: absolute;
+  left: 50%;
+  top: var(--cy);
+  width: 0;
+  height: 0;
+  perspective: 1500px;
+  perspective-origin: 50% 0;
+}
+
+.carousel {
+  position: absolute;
+  inset: 0;
+  transform-style: preserve-3d;
+}
+
+/* ---------------------------------------------------------------- plates */
+
+.plate {
+  --card-w: min(62vw, calc(0.74 * 52svh), 400px);
+  --step: 0.3;
+  position: absolute;
+  left: calc(var(--card-w) / -2);
+  top: calc(var(--card-w) * -0.66);
+  width: var(--card-w);
+  aspect-ratio: 100 / 132;
+  display: block;
+  color: inherit;
+  text-decoration: none;
+  transform-origin: 50% 50%;
+  will-change: transform, opacity;
+  backface-visibility: hidden;
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+  cursor: pointer;
+}
+
+.plate[data-active="true"] {
+  cursor: pointer;
+}
+
+.plate:focus-visible {
+  outline: none;
+}
+
+.plate:focus-visible .face {
+  outline: 2px solid var(--ink);
+  outline-offset: 6px;
+}
+
+/* Materials. Each plate keeps the same frame; the board differs. */
+.plate[data-material="graphite"] {
+  --face: #232528;
+  --a-ink: #eeebe4;
+  --a-ink2: rgb(238 235 228 / 0.64);
+  --a-hair: rgb(238 235 228 / 0.17);
+  --a-acc: #e3a858;
+  --a-acc-soft: rgb(227 168 88 / 0.16);
+  --edge: #121315;
+  --edge-2: #0b0c0d;
+  --grain-o: 0.22;
+  --ver: #5b8fe0;
+  --nor: #ff8a1f;
+}
+
+.plate[data-material="ivory"] {
+  --face: #faf8f3;
+  --a-ink: #1d1f22;
+  --a-ink2: rgb(29 31 34 / 0.62);
+  --a-hair: rgb(29 31 34 / 0.13);
+  --a-acc: #a85c13;
+  --a-acc-soft: rgb(168 92 19 / 0.1);
+  --edge: #d6d1c5;
+  --edge-2: #bcb6a8;
+  --grain-o: 0.35;
+}
+
+.plate[data-material="stone"] {
+  --face: #d8d3c7;
+  --a-ink: #22221e;
+  --a-ink2: rgb(34 34 30 / 0.66);
+  --a-hair: rgb(34 34 30 / 0.16);
+  --a-acc: #87490c;
+  --a-acc-soft: rgb(135 73 12 / 0.12);
+  --edge: #b7b0a2;
+  --edge-2: #9c9587;
+  --grain-o: 0.45;
+}
+
+.face {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  container-type: inline-size;
+  background: var(--face);
+  color: var(--a-ink);
+  border-radius: 2px;
+  overflow: hidden;
+  /* Board thickness lit from the upper left, then a soft ambient shadow. */
+  box-shadow:
+    1px 1px 0 var(--edge),
+    2px 2px 0 var(--edge),
+    3px 3px 0 var(--edge-2),
+    4px 4px 0 var(--edge-2),
+    0 40px 60px -36px rgb(52 44 30 / 0.42),
+    0 14px 24px -18px rgb(52 44 30 / 0.3);
+}
+
+.face::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: var(--grain-o);
+  mix-blend-mode: soft-light;
+  pointer-events: none;
+}
+
+.plate[data-material="graphite"] .face::after {
+  mix-blend-mode: screen;
+  opacity: 0.08;
+}
+
+.plateTop {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  padding: 5.4cqi 6cqi 0;
+  font-family: var(--font-din);
+  font-size: max(9px, 3.5cqi);
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--a-ink2);
+}
+
+.plateCode {
+  color: var(--a-ink);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.art {
+  position: relative;
+  min-height: 0;
+  padding: 1.5cqi 2.5cqi 0;
+}
+
+.artSvg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.plateFoot {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 3cqi;
+  margin: 0 6cqi;
+  padding: 3.4cqi 0 5.4cqi;
+  border-top: 1px solid var(--a-hair);
+}
+
+.plateTitle {
+  margin: 0;
+  font-family: var(--font-din);
+  font-weight: 500;
+  font-size: max(11px, 5.4cqi);
+  line-height: 1.08;
+  letter-spacing: -0.005em;
+  color: var(--a-ink);
+  text-wrap: balance;
+}
+
+.plateState {
+  display: inline-flex;
+  align-items: center;
+  gap: 1.6cqi;
+  font-family: var(--font-din);
+  font-size: max(8px, 3.1cqi);
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  white-space: nowrap;
+  color: var(--a-ink2);
+}
+
+/* Very small plates (phone landscape): the type floors would overflow the
+   plate, so the context and subject words leave the picture but stay in the
+   plate's accessible name. */
+@container (max-width: 200px) {
+  .plateContext,
+  .stateText {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+/* The contact-free floor shadow under each suspended plate. */
+.shadow {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--card-w) * 0.86);
+  width: calc(var(--card-w) * 0.92);
+  height: calc(var(--card-w) * 0.16);
+  margin-left: calc(var(--card-w) * -0.46);
+  border-radius: 50%;
+  background: radial-gradient(closest-side, rgb(60 50 34 / 0.2), rgb(60 50 34 / 0.08) 55%, transparent);
+  pointer-events: none;
+  will-change: transform, opacity;
+}
+
+/* ---------------------------------------------------------------- art strokes */
+
+.ln,
+.ln2,
+.hair,
+.accLine,
+.dashLine,
+.trace,
+.traceThin,
+.envelope,
+.ghost,
+.ghostAcc,
+.accDash,
+.accRing,
+.box,
+.boxAcc,
+.layer,
+.isoTop,
+.isoSide,
+.isoTopDash,
+.isoSideDash {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.ln {
+  stroke: var(--a-ink);
+  stroke-width: 1.25;
+}
+
+.ln2 {
+  stroke: var(--a-ink2);
+  stroke-width: 0.9;
+}
+
+.hair {
+  stroke: var(--a-hair);
+  stroke-width: 0.7;
+}
+
+.dashLine {
+  stroke: var(--a-ink2);
+  stroke-width: 1;
+  stroke-dasharray: 3 2.4;
+}
+
+.accLine {
+  stroke: var(--a-acc);
+  stroke-width: 1.1;
+}
+
+.accDash {
+  stroke: var(--a-acc);
+  stroke-width: 1;
+  stroke-dasharray: 2.5 2;
+}
+
+.accRing {
+  stroke: var(--a-acc);
+  stroke-width: 0.9;
+  fill: var(--face);
+}
+
+.envelope {
+  stroke: var(--a-acc-soft);
+  stroke-width: 9;
+}
+
+.trace {
+  stroke-width: 1.05;
+}
+
+.traceThin {
+  stroke-width: 0.7;
+}
+
+.ghost {
+  stroke: var(--a-ink2);
+  stroke-width: 0.55;
+  opacity: 0.7;
+}
+
+.ghostAcc {
+  stroke: var(--a-acc);
+  stroke-width: 0.55;
+  opacity: 0.8;
+}
+
+.envSoft {
+  fill: var(--a-hair);
+  stroke: none;
+}
+
+.envAcc {
+  fill: var(--a-acc-soft);
+  stroke: none;
+}
+
+.inkFill {
+  fill: var(--a-ink);
+}
+
+.inkFillSoft {
+  fill: var(--a-ink2);
+}
+
+.accFill {
+  fill: var(--a-acc);
+}
+
+.box {
+  stroke: var(--a-ink2);
+  stroke-width: 0.8;
+  fill: var(--face);
+}
+
+.boxAcc {
+  stroke: var(--a-acc);
+  stroke-width: 1;
+  fill: var(--a-acc-soft);
+}
+
+.layer {
+  stroke: var(--a-acc);
+  stroke-width: 0.8;
+  stroke-dasharray: 1 0;
+  fill: var(--a-acc-soft);
+}
+
+.isoTop {
+  stroke: var(--a-ink2);
+  stroke-width: 0.8;
+  fill: var(--face);
+}
+
+.isoSide {
+  stroke: var(--a-ink2);
+  stroke-width: 0.8;
+  fill: var(--a-hair);
+}
+
+.isoTopDash {
+  stroke: var(--a-acc);
+  stroke-width: 0.9;
+  stroke-dasharray: 3 2.2;
+  fill: var(--a-acc-soft);
+}
+
+.isoSideDash {
+  stroke: var(--a-acc);
+  stroke-width: 0.8;
+  stroke-dasharray: 3 2.2;
+  fill: none;
+}
+
+.lbl,
+.lblInk,
+.lblAcc {
+  font-family: var(--font-din);
+  font-size: 7.5px;
+  letter-spacing: 0.02em;
+  stroke: none;
+}
+
+.lbl {
+  fill: var(--a-ink2);
+}
+
+.lblInk {
+  fill: var(--a-ink);
+  font-weight: 500;
+}
+
+.lblAcc {
+  fill: var(--a-acc);
+  font-weight: 500;
+}
+
+.lblText {
+  font-family: var(--font-text);
+  letter-spacing: 0;
+}
+
+/* ---------------------------------------------------------------- descriptions */
+
+.captions {
+  position: absolute;
+  left: 50%;
+  top: calc(var(--cy) + min(62vw, calc(0.74 * 52svh), 400px) * 0.74);
+  width: min(88vw, 31rem);
+  transform: translateX(-50%);
+  display: grid;
+  text-align: center;
+}
+
+.caption {
+  grid-area: 1 / 1;
+  display: grid;
+  align-content: start;
+  justify-items: center;
+  gap: 0.45rem;
+  will-change: opacity, transform;
+}
+
+.captionTitle {
+  margin: 0;
+  font-family: var(--font-din);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--ink);
+}
+
+.captionText {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: var(--ink-2);
+  text-wrap: pretty;
+}
+
+.captionMore {
+  margin: 0.15rem 0 0;
+  font-size: 0.8125rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.captionMore a {
+  color: var(--amber-text);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+}
+
+.captionMore a:hover {
+  color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- chrome */
+
+.top {
+  position: absolute;
+  inset: 0 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: start;
+  padding: clamp(1rem, 0.6rem + 1.4vw, 1.75rem) clamp(1rem, 0.4rem + 2.4vw, 2.5rem) 0;
+  z-index: 3;
+  pointer-events: none;
+}
+
+.top > * {
+  pointer-events: auto;
+}
+
+.heading {
+  display: grid;
+  gap: 0.3rem;
+  justify-self: start;
+  max-width: 17rem;
+}
+
+.heading h1 {
+  margin: 0;
+  font-family: var(--font-din);
+  font-size: 0.9375rem;
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.22;
+  color: var(--ink);
+  text-wrap: balance;
+}
+
+.lede {
+  margin: 0;
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: var(--ink-3);
+}
+
+.labNote {
+  margin: 0.2rem 0 0;
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.wordmarkLink {
+  grid-column: 2;
+  display: block;
+  justify-self: center;
+  padding: 0.35rem;
+  line-height: 0;
+}
+
+.wordmark {
+  display: block;
+  width: clamp(6.5rem, 5.6rem + 2.4vw, 8.25rem);
+  height: auto;
+}
+
+.bottom {
+  position: absolute;
+  inset: auto 0 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  padding: 0 clamp(1rem, 0.4rem + 2.4vw, 2.5rem) clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  z-index: 3;
+  pointer-events: none;
+}
+
+.bottom > * {
+  pointer-events: auto;
+}
+
+.counter {
+  justify-self: start;
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+  line-height: 1;
+}
+
+.counterNow {
+  display: inline-block;
+  font-size: clamp(2rem, 1.4rem + 2.2vw, 3.25rem);
+  font-weight: 400;
+  letter-spacing: -0.02em;
+  min-width: 2ch;
+}
+
+.counterNowSwap {
+  animation: counterIn 420ms var(--ease-out) both;
+}
+
+@keyframes counterIn {
+  from {
+    opacity: 0;
+    transform: translateY(0.18em);
+    filter: blur(3px);
+  }
+}
+
+.counterOf {
+  font-size: 0.875rem;
+  letter-spacing: 0.08em;
+  color: var(--ink-3);
+}
+
+.ticks {
+  grid-column: 2;
+  position: relative;
+  display: flex;
+  gap: 0;
+  align-items: center;
+  height: 2.75rem;
+}
+
+.tick {
+  position: relative;
+  width: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.tick::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 1px;
+  height: 0.5rem;
+  margin-top: -0.25rem;
+  background: rgb(29 31 34 / 0.3);
+}
+
+.tick:hover::before {
+  background: var(--ink);
+  height: 0.75rem;
+  margin-top: -0.375rem;
+}
+
+.tickRail {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: 50%;
+  height: 1px;
+  background: rgb(29 31 34 / 0.1);
+  pointer-events: none;
+}
+
+.tickMarker {
+  position: absolute;
+  left: 0;
+  top: 50%;
+  width: clamp(1.25rem, 0.9rem + 1vw, 1.75rem);
+  height: 0;
+  pointer-events: none;
+  will-change: transform;
+}
+
+.tickMarker::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: -0.6rem;
+  width: 2px;
+  height: 1.2rem;
+  margin-left: -1px;
+  background: var(--amber-mark);
+}
+
+.hint {
+  justify-self: end;
+  margin: 0;
+  max-width: 14rem;
+  text-align: right;
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  letter-spacing: 0.12em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- index menu */
+
+.menuTrigger {
+  position: fixed;
+  top: calc(clamp(1rem, 0.6rem + 1.4vw, 1.75rem) - 0.5rem);
+  right: calc(clamp(1rem, 0.4rem + 2.4vw, 2.5rem) - 0.5rem);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.75rem;
+  min-height: 2.75rem;
+  padding: 0.5rem;
+  border: 0;
+  background: none;
+  color: var(--ink);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  cursor: pointer;
+  z-index: 30;
+}
+
+.menuLabel {
+  display: grid;
+}
+
+.menuLabel > span {
+  grid-area: 1 / 1;
+  transition:
+    opacity 220ms var(--ease-out),
+    transform 220ms var(--ease-out);
+}
+
+.menuLabel > span:last-child {
+  opacity: 0;
+  transform: translateY(0.4em);
+}
+
+.menuTrigger[aria-expanded="true"] .menuLabel > span:first-child {
+  opacity: 0;
+  transform: translateY(-0.4em);
+}
+
+.menuTrigger[aria-expanded="true"] .menuLabel > span:last-child {
+  opacity: 1;
+  transform: none;
+}
+
+.menuGlyph {
+  position: relative;
+  width: 1.5rem;
+  height: 0.75rem;
+}
+
+.menuGlyph > span {
+  position: absolute;
+  right: 0;
+  height: 1.5px;
+  background: currentColor;
+  transition:
+    transform 320ms var(--ease-drawer),
+    width 320ms var(--ease-drawer);
+}
+
+.menuGlyph > span:first-child {
+  top: 0.125rem;
+  width: 1.5rem;
+}
+
+.menuGlyph > span:last-child {
+  top: 0.5rem;
+  width: 0.95rem;
+}
+
+.menuTrigger:hover .menuGlyph > span:last-child {
+  width: 1.5rem;
+}
+
+.menuTrigger[aria-expanded="true"] .menuGlyph > span:first-child {
+  width: 1.25rem;
+  transform: translate(-0.125rem, 0.1875rem) rotate(45deg);
+}
+
+.menuTrigger[aria-expanded="true"] .menuGlyph > span:last-child {
+  width: 1.25rem;
+  transform: translate(-0.125rem, -0.1875rem) rotate(-45deg);
+}
+
+.menuTrigger:active .menuGlyph {
+  transform: scale(0.94);
+}
+
+.menu {
+  position: fixed;
+  inset: 0;
+  z-index: 20;
+  display: grid;
+  grid-template-rows: 1fr auto;
+  padding: clamp(5rem, 3.5rem + 6vh, 8rem) clamp(1rem, 0.4rem + 2.4vw, 2.5rem) clamp(1rem, 0.6rem + 1.4vw, 1.75rem);
+  background: #e7e4dc;
+  color: var(--ink);
+  clip-path: inset(0 0 100% 0);
+  visibility: hidden;
+  transition:
+    clip-path 460ms var(--ease-drawer),
+    visibility 0s linear 460ms;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.menu[data-open="true"] {
+  clip-path: inset(0 0 0 0);
+  visibility: visible;
+  transition:
+    clip-path 520ms var(--ease-drawer),
+    visibility 0s;
+}
+
+.menu::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--grain);
+  background-size: 180px 180px;
+  opacity: 0.12;
+  pointer-events: none;
+}
+
+/* The wordmark stays centred while the sheet is open. */
+.menuMark {
+  position: absolute;
+  left: 50%;
+  top: calc(clamp(1rem, 0.6rem + 1.4vw, 1.75rem) + 0.35rem);
+  transform: translateX(-50%);
+  line-height: 0;
+}
+
+.menuGrid {
+  position: relative;
+  display: grid;
+  grid-template-columns: minmax(0, 1.1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 1rem + 4vw, 6rem);
+  align-content: start;
+  max-width: 84rem;
+  width: 100%;
+  margin-inline: auto;
+}
+
+.menuKicker {
+  margin: 0 0 1rem;
+  padding-bottom: 0.6rem;
+  border-bottom: 1px solid var(--hairline);
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.menuMain,
+.menuChapters {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.menuMain a {
+  display: flex;
+  align-items: baseline;
+  gap: 1rem;
+  padding: 0.15rem 0;
+  font-family: var(--font-din);
+  font-size: clamp(2.25rem, 1.4rem + 3.6vw, 4.75rem);
+  font-weight: 500;
+  line-height: 1.02;
+  letter-spacing: -0.02em;
+  color: var(--ink);
+  text-decoration: none;
+}
+
+.menuMain a span {
+  font-size: 0.75rem;
+  letter-spacing: 0.16em;
+  font-weight: 500;
+  color: var(--ink-3);
+  transform: translateY(-0.4em);
+}
+
+.menuMain a:hover {
+  color: var(--amber-text);
+}
+
+.menuMain a[aria-current="page"]::after {
+  content: "";
+  align-self: center;
+  width: 0.5rem;
+  height: 0.5rem;
+  margin-left: 0.25rem;
+  background: var(--amber-mark);
+}
+
+.menuChapters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: 2rem;
+}
+
+.menuChapters li {
+  border-bottom: 1px solid var(--hairline);
+}
+
+.menuChapters a {
+  display: grid;
+  grid-template-columns: 3.25rem 1fr;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  align-items: center;
+  padding: 0.45rem 0;
+  color: var(--ink);
+  text-decoration: none;
+  font-size: 0.9375rem;
+  line-height: 1.3;
+}
+
+.menuChapters a b {
+  font-family: var(--font-din);
+  font-weight: 600;
+  font-size: 0.75rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-3);
+}
+
+.menuChapters a:hover b,
+.menuChapters a:hover {
+  color: var(--amber-text);
+}
+
+.menuSub {
+  display: block;
+  padding: 0 0 0.6rem 3.75rem;
+  font-size: 0.8125rem;
+  color: var(--ink-3);
+}
+
+.menuSub a {
+  display: inline;
+  min-height: 0;
+  padding: 0;
+  color: var(--amber-text);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 1px;
+  font-size: inherit;
+}
+
+.menuFoot {
+  position: relative;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.5rem 2rem;
+  max-width: 84rem;
+  width: 100%;
+  margin: 2.5rem auto 0;
+  padding-top: 0.8rem;
+  border-top: 1px solid var(--hairline);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--ink-3);
+}
+
+.menuFoot p {
+  margin: 0;
+  max-width: 60ch;
+}
+
+/* Items resolve from a slight blur as the sheet opens (once per open). */
+.menuItem {
+  opacity: 0;
+  transform: translateY(0.6rem);
+  filter: blur(4px);
+  transition:
+    opacity 260ms var(--ease-out),
+    transform 260ms var(--ease-out),
+    filter 260ms var(--ease-out);
+}
+
+.menu[data-open="true"] .menuItem {
+  opacity: 1;
+  transform: none;
+  filter: none;
+  transition-delay: calc(140ms + var(--k, 0) * 28ms);
+}
+
+/* ---------------------------------------------------------------- live region */
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+/* ---------------------------------------------------------------- responsive */
+
+@media (max-width: 900px) {
+  .hint {
+    display: none;
+  }
+
+  .bottom {
+    grid-template-columns: auto 1fr;
+  }
+
+  .ticks {
+    grid-column: 2;
+    justify-self: end;
+  }
+
+  .menuGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .stage {
+    --cy: 43svh;
+  }
+
+  .plate {
+    --card-w: min(64vw, calc(0.74 * 48svh), 340px);
+    --step: 0.235;
+  }
+
+  .captions {
+    top: calc(var(--cy) + min(64vw, calc(0.74 * 48svh), 340px) * 0.74);
+  }
+
+  .lede,
+  .labNote {
+    display: none;
+  }
+
+  .heading {
+    max-width: 8.5rem;
+  }
+
+  .heading h1 {
+    font-size: 0.75rem;
+    line-height: 1.25;
+  }
+
+  .tick {
+    width: 1.05rem;
+  }
+
+  .tickMarker {
+    width: 1.05rem;
+  }
+
+  .captionText {
+    font-size: 0.875rem;
+  }
+
+  .menuChapters {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* Phone landscape and other short windows: smaller plates, caption beside. */
+@media (max-height: 520px) and (min-width: 560px) {
+  .stage {
+    --cy: 50svh;
+  }
+
+  .space {
+    left: 36%;
+  }
+
+  /* The plates fade out before the caption column. */
+  .field {
+    mask-image: linear-gradient(to right, #000 0, #000 56%, transparent 68%);
+  }
+
+  .plate {
+    --card-w: min(34vw, calc(0.74 * 60svh), 340px);
+  }
+
+  .captions {
+    left: auto;
+    right: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
+    top: 50%;
+    width: min(29vw, 18rem);
+    transform: translateY(-50%);
+    text-align: left;
+  }
+
+  .caption {
+    justify-items: start;
+  }
+
+  .lede,
+  .labNote,
+  .hint {
+    display: none;
+  }
+
+  .counterNow {
+    font-size: 1.75rem;
+  }
+
+  .menu {
+    padding-top: 4rem;
+  }
+
+  .menuMain a {
+    font-size: 2rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .counterNowSwap {
+    animation: none;
+  }
+
+  .menuItem {
+    filter: none;
+    transform: none;
+  }
+}
