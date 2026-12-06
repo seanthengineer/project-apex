@@ -1,7 +1,7 @@
 /**
- * Marks provisional surfaces honestly during the staged M10 build.
- * Every instance names what is not built yet and which stage delivers it,
- * so nothing reads as a finished feature or as real data.
+ * Marks unfinished surfaces honestly, so nothing reads as a finished
+ * feature or as real data. `stage` records the internal M10 build stage
+ * that delivers the surface; it is not shown to visitors.
  */
 
 import styles from "./BuildNote.module.css";
@@ -11,10 +11,10 @@ interface BuildNoteProps {
   children: React.ReactNode;
 }
 
-export function BuildNote({ stage, children }: BuildNoteProps) {
+export function BuildNote({ children }: BuildNoteProps) {
   return (
     <p className={styles.note}>
-      <span className={styles.tag}>Stage {stage}</span>
+      <span className={styles.tag}>In development</span>
       <span>{children}</span>
     </p>
   );

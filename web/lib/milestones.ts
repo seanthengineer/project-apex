@@ -163,7 +163,7 @@ export const CHAPTERS: readonly Chapter[] = [
     contribution:
       "This website: Trackside lap comparison and the Research Lab. A product engineering milestone, not a scientific experiment.",
     state: "in-progress",
-    status: "In progress. Stage 1 of 6: website foundation.",
+    status: "In progress.",
     source: "docs/m10/implementation-roadmap.md",
   },
 ] as const;
