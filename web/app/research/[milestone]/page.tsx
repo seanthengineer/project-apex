@@ -12,8 +12,9 @@ import { ChapterRail } from "@/components/ChapterRail";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import styles from "./chapter.module.css";
 
+// M01 has its own full chapter at app/research/m01.
 export function generateStaticParams() {
-  return CHAPTERS.map((c) => ({ milestone: c.slug }));
+  return CHAPTERS.filter((c) => c.slug !== "m01").map((c) => ({ milestone: c.slug }));
 }
 
 export async function generateMetadata({
@@ -88,9 +89,9 @@ export default async function ChapterPage({
         </dl>
 
         <BuildNote stage={3}>
-          The chapter scene, with its methods, figures, measured findings,
-          limitations and provenance, is built in Stage 3 from the published
-          research record.
+          The full interactive chapter, with its methods, figures, measured
+          findings, limitations and provenance, is in preparation from the
+          published research record.
         </BuildNote>
 
         <nav className={styles.pager} aria-label="Adjacent chapters">

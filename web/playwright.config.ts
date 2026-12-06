@@ -34,6 +34,8 @@ export default defineConfig({
     timeout: 180_000,
     // The prototype lab (/lab) is served in production builds only when
     // APEX_LAB=1; the suite tests it, the deployed site never sets it.
-    env: { APEX_LAB: "1" },
+    // APEX_TEST_SITE_ONLY=1 builds without the lab, as deployed, for the
+    // production specs (home, smoke, research-lab, research-m01).
+    env: { APEX_LAB: process.env.APEX_TEST_SITE_ONLY === "1" ? "0" : "1" },
   },
 });
