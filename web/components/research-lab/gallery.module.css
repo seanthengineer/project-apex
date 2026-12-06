@@ -1,60 +1,67 @@
 /*
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): light exhibition gallery.
+ * The Research Lab (/research): light exhibition gallery, approved as
+ * Prototype 02 and promoted unchanged to production in M10 Stage 3B.
  *
- * Paper, graphite ink and a restrained amber. Ten suspended plates travel on
- * an invisible arc; their transforms are written by Gallery02.tsx from one
- * continuous position. Everything here is scoped to this route: the shared
- * site header, footer and lab banner are hidden only while a [data-immersive]
- * page is mounted, and the dark site theme is untouched elsewhere.
+ * Paper, graphite ink and a restrained amber. Nine suspended plates travel on
+ * an invisible arc; their transforms are written by ResearchGallery.tsx from
+ * one continuous position. Everything here is scoped to this route: the shared
+ * site header, footer and lab banner are restyled or hidden only while the
+ * gallery is shown, and the dark site theme is untouched elsewhere.
+ *
+ * The page theme keys off html[data-research-lab], which the route's inline
+ * script sets before the first paint and ResearchGallery holds in a layout
+ * effect. It is not a :has([data-immersive]) match: with cacheComponents,
+ * Next keeps a visited page in the DOM (hidden) after Back, and a :has rule
+ * would keep the paper theme and hide the header on the next page.
  */
 
 /* ---------------------------------------------------------------- page */
 
-:global(html:has([data-immersive])) {
+:global(html[data-research-lab]) {
   color-scheme: light;
   scrollbar-color: #b9b5ac #ecebe5;
   background: #edebe5;
 }
 
-:global(body:has([data-immersive])) {
+:global(html[data-research-lab] body) {
   background: #edebe5;
   color: #1d1f22;
   caret-color: #9a5a12;
 }
 
-:global(body:has([data-immersive]) > header),
-:global(main > div:has(> [data-immersive]) > p:first-child) {
+:global(html[data-research-lab] body > header),
+:global(html[data-research-lab] main > div:has(> [data-immersive]) > p:first-child) {
   display: none;
 }
 
-:global(main > div:has(> [data-immersive])) {
+:global(html[data-research-lab] main > div:has(> [data-immersive])) {
   max-width: none;
   padding: 0;
   gap: 0;
 }
 
-:global(body:has([data-immersive]) ::selection) {
+:global(html[data-research-lab] body ::selection) {
   background: #1d1f22;
   color: #f3f1ec;
 }
 
-:global(body:has([data-immersive]) ::-webkit-scrollbar-track) {
+:global(html[data-research-lab] body ::-webkit-scrollbar-track) {
   background: #ecebe5;
 }
 
-:global(body:has([data-immersive]) ::-webkit-scrollbar-thumb) {
+:global(html[data-research-lab] body ::-webkit-scrollbar-thumb) {
   background: #c4c0b6;
   border-color: #ecebe5;
 }
 
 /* The site footer closes the exhibition, in the light palette. */
-:global(body:has([data-immersive]) > footer) {
+:global(html[data-research-lab] body > footer) {
   background: #edebe5;
   border-top: 1px solid rgb(29 31 34 / 0.12);
   color: #5f5d58;
 }
 
-:global(body:has([data-immersive]) > footer p) {
+:global(html[data-research-lab] body > footer p) {
   color: #5f5d58;
 }
 

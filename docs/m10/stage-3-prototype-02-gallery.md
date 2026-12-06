@@ -13,6 +13,49 @@ This record covers the second Research Lab gallery. It replaces Prototype 01's d
 - Nothing is committed, pushed or deployed.
 - The landing page, Trackside, `/research`, the chapter pages, the M08A record and the Python research code are unchanged.
 
+## Stage 3B: promoted to the production Research Lab (6 December 2026)
+
+Owner direction "M10 Stage 3B: Production Research Lab Integration". The approved gallery is now the production page at `/research`. It replaces the Stage 1 development index, and its appearance, copy, motion and interaction are unchanged.
+
+**What changed**
+- **Shared module.** The gallery moved from `web/lab/gallery02/` to `web/components/research-lab/`. `Gallery02.tsx` became `ResearchGallery.tsx` and `gallery02.module.css` became `gallery.module.css`. Paths quoted in the sections below are the original lab paths.
+- **Routes.**
+  - `/research` renders the gallery without any prototype note and does not need `APEX_LAB`.
+  - `/lab/research-gallery-02` renders the same component with its "Prototype 02 · lab only" note, for comparison.
+  - The two routes keep separate once-per-session entrance keys (`intro.ts`).
+- **Chapter URLs.** Every chapter URL is unchanged: `/research/m01` to `/research/m10`, plus `/research/m08a`, which is reached from M08's caption and from the index.
+- **Removed.** The old placeholder (`app/research/research.module.css` and its chapter list) is gone.
+- **Geometry export.** `web/scripts/gallery_geometry.py` now writes to the module's new `data/` folder.
+
+**Defects found and fixed during integration** (the gallery's look and approved motion are unaffected)
+1. **Back left the paper theme behind.**
+   - Cause: with `cacheComponents`, Next keeps a visited page in the DOM, hidden, after Back. The gallery's `:has([data-immersive])` page rules therefore kept the paper background and the hidden header on Trackside.
+   - Fix: the page theme now keys off `html[data-research-lab]`. The route's inline script sets it before the first paint, and a layout effect holds it and removes it when the page is hidden or left.
+   - The lab prototype had the same latent defect.
+2. **An immediate scroll could stop between chapters.**
+   - Cause: ScrollTrigger schedules no snap for scrolling in its first half second of start-up. A wheel or swipe straight after a direct load could leave the plates between two chapters until the next scroll.
+   - Fix: a guarded fallback settles on the chapter in the direction of travel after 0.45 s of stillness. It never acts while a pointer is down, and does nothing after ScrollTrigger's own snap.
+   - Measured on the dev server: without the fallback, a slow nine-notch sweep stopped at 5.99 in one of two runs; with it, both runs ended on whole chapters.
+
+**Verification (6 December 2026)**
+- TypeScript and ESLint: clean.
+- Playwright: 205 passed, 9 skipped (single-device checks), 0 failed. The gallery suite now runs against `/research` (`tests/research-lab.spec.ts`), with new tests for:
+  - homepage to Research Lab with Back and Forward;
+  - plate links M01 to M09, no M10 plate, and M08A opened from M08;
+  - Back from an opened chapter returning to the same plate, and Forward reopening it;
+  - one wheel notch straight after load;
+  - the lab prototype and its note;
+  - the header and dark theme returning after Back (in `smoke.spec.ts`).
+- Production build without `APEX_LAB`:
+  - `/`, `/research`, `/research/m01`, `/research/m08a`, `/research/m09` and `/research/m10` return 200;
+  - `/lab` and `/lab/research-gallery-02` return 404.
+- axe: 0 violations at desktop, M09, laptop, tablet, phone, phone landscape and reduced motion, and with the index open on desktop and phone.
+- Horizontal overflow: 0 px at all five sizes.
+- Frame timing over three wheel sweeps: p99 17.1 to 17.2 ms, no frame over 25 ms, no long task.
+- Entrance: settles in 2.2 s with a largest frame gap of 18.5 ms, and is off on the second load.
+
+The M01 chapter direction is proposed separately: [stage-3b-m01-chapter-proposal.md](stage-3b-m01-chapter-proposal.md).
+
 ## Final revision: nine research chapters (approved, 5 December 2026)
 
 The owner approved Prototype 02's design, then asked for editorial corrections only ("PROJECT APEX | M10 Stage 3: Final Research Lab Gallery Revision and GitHub Push"). The design, motion, drawings, wordmark and navigation are unchanged. Everything below this section records the ten-plate version as it was reviewed.

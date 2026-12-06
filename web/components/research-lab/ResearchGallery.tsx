@@ -1,8 +1,10 @@
 "use client";
 
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): nine suspended plates on an
- * invisible arc.
+ * The Research Lab (/research): nine suspended plates on an invisible arc.
+ * Approved by the owner as Research Lab Prototype 02 (M10 Stage 3) and
+ * promoted unchanged to production in Stage 3B; the lab route
+ * /lab/research-gallery-02 renders the same component for comparison.
  *
  * Motion model (one continuous parameter):
  *   - The page scrolls natively. A tall track holds a sticky stage; a
@@ -32,6 +34,7 @@ import {
   useCallback,
   useEffect,
   useId,
+  useLayoutEffect,
   useRef,
   useState,
   type CSSProperties,
@@ -42,13 +45,13 @@ import {
 import { ApexMarkInk } from "./ApexMarkInk";
 import { IndexMenu } from "./IndexMenu";
 import type { ExhibitEntry } from "./content";
-import s from "./gallery02.module.css";
+import s from "./gallery.module.css";
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 
 declare global {
   interface Window {
-    /** Test and evidence hook (lab only): live motion state and direct selection. */
+    /** Test and evidence hook: live motion state and direct selection (read-only state). */
     __apexGallery02?: {
       readonly target: number;
       readonly p: number;
@@ -147,6 +150,8 @@ type Props = {
   exhibits: readonly ExhibitEntry[];
   /** One server-rendered drawing per exhibit, in the same order. */
   plates: readonly ReactNode[];
+  /** Lab only: the prototype note under the introduction and in the index sheet. */
+  labNote?: string;
 };
 
 type Sim = {
@@ -168,7 +173,7 @@ type Sim = {
   goTo: (i: number) => void;
 };
 
-export function Gallery02({ exhibits, plates }: Props) {
+export function ResearchGallery({ exhibits, plates, labNote }: Props) {
   const n = exhibits.length;
   const uid = useId();
   const root = useRef<HTMLDivElement>(null);
@@ -201,6 +206,14 @@ export function Gallery02({ exhibits, plates }: Props) {
   const [swapped, setSwapped] = useState(false);
   const [announce, setAnnounce] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+
+  // The page theme (gallery.module.css) follows this mark, set before paint on every visit,
+  // client navigations included, and removed when Next hides the page after Back.
+  useLayoutEffect(() => {
+    const d = document.documentElement;
+    d.setAttribute("data-research-lab", "");
+    return () => d.removeAttribute("data-research-lab");
+  }, []);
 
   useGSAP(
     () => {
@@ -332,6 +345,31 @@ export function Gallery02({ exhibits, plates }: Props) {
       };
       window.addEventListener("resize", onResize);
 
+      // Snap fallback. ScrollTrigger schedules no snap for scrolling in its first half second
+      // (its start-up guard), so an immediate wheel or swipe on a direct load could leave the
+      // plates resting between chapters. When the page has been still for a moment, off a
+      // whole chapter and with no pointer down, settle in the direction of travel. After
+      // ScrollTrigger's own snap this finds a whole chapter and does nothing.
+      let pressed = false;
+      const settleCheck = gsap
+        .delayedCall(0.45, () => {
+          if (pressed || S.resizing) return;
+          const t = S.target;
+          if (Math.abs(t - Math.round(t)) < 0.005) return;
+          S.goTo(st.direction < 0 ? Math.floor(t) : Math.ceil(t));
+        })
+        .pause();
+      const onDown = () => {
+        pressed = true;
+      };
+      const onUp = () => {
+        pressed = false;
+        settleCheck.restart(true);
+      };
+      window.addEventListener("pointerdown", onDown, { passive: true });
+      window.addEventListener("pointerup", onUp, { passive: true });
+      window.addEventListener("pointercancel", onUp, { passive: true });
+
       const st = ScrollTrigger.create({
         trigger: trackEl,
         start: "top top",
@@ -348,6 +386,7 @@ export function Gallery02({ exhibits, plates }: Props) {
           if (S.resizing) return; // the track is changing length: hold the chapter
           S.target = quantise(self.progress * (n - 1));
           S.interacted = true;
+          settleCheck.restart(true);
         },
         onRefresh: (self) => {
           measure();
@@ -452,6 +491,10 @@ export function Gallery02({ exhibits, plates }: Props) {
         window.removeEventListener("keydown", onKey);
         window.removeEventListener("hashchange", onHash);
         window.removeEventListener("resize", onResize);
+        window.removeEventListener("pointerdown", onDown);
+        window.removeEventListener("pointerup", onUp);
+        window.removeEventListener("pointercancel", onUp);
+        settleCheck.kill();
         window.clearTimeout(settleTimer);
         window.clearTimeout(resizeTimer);
         delete window.__apexGallery02;
@@ -516,7 +559,7 @@ export function Gallery02({ exhibits, plates }: Props) {
                 From telemetry measurement and spatial alignment to corner dynamics, repeatability,
                 timing uncertainty and the interpretation of evidence.
               </p>
-              <p className={s.labNote}>Prototype 02 · lab only</p>
+              {labNote ? <p className={s.labNote}>{labNote}</p> : null}
             </div>
             <Link href="/" className={s.wordmarkLink} aria-label="APEX, home">
               <ApexMarkInk id={`${uid}-mark`} className={s.wordmark} />
@@ -642,6 +685,7 @@ export function Gallery02({ exhibits, plates }: Props) {
         exhibits={exhibits}
         onChapter={onChapter}
         inertTargets={inertTargets}
+        labNote={labNote}
       />
     </div>
   );

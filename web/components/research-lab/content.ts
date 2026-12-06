@@ -1,5 +1,5 @@
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): the nine exhibition entries.
+ * The Research Lab's nine exhibition entries (approved in Prototype 02).
  *
  * Owner direction of 5 December 2026 (final gallery revision): the Research
  * Lab presents nine scientific investigations, M01 to M09.

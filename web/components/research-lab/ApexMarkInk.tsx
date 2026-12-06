@@ -1,5 +1,5 @@
 /**
- * LAB PROTOTYPE (M10 Research Lab Prototype 02): the approved APEX wordmark
+ * The Research Lab's APEX wordmark (approved in Prototype 02): the approved wordmark
  * for a light ground. Letterforms, arc blade and terminal are the approved
  * geometry (lab/mark/geometry.ts), unchanged; only the tones adapt, following
  * the owner-approved light-tab favicon (public/brand/apex-a-arc-light-tab.svg):

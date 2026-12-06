@@ -58,7 +58,8 @@ export default function LabIndex() {
             Research Lab gallery, prototype 02
             <span>
               Approved light exhibition: nine suspended research plates on an invisible arc,
-              centred wordmark and a discreet index control.
+              centred wordmark and a discreet index control. Now the production Research Lab at
+              /research; kept here for comparison.
             </span>
           </Link>
         </li>
