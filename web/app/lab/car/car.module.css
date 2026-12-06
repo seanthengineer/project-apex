@@ -1,0 +1,133 @@
+/* LAB PROTOTYPE styles for the rendering feasibility page. */
+
+.scene {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.stage,
+.poster {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background:
+    radial-gradient(60% 50% at 50% 62%, #16303d 0%, rgba(11, 21, 36, 0) 70%),
+    radial-gradient(120% 140% at 18% 0%, #0f2633 0%, var(--navy-900) 38%, var(--graphite-950) 100%);
+  overflow: hidden;
+}
+
+.stage {
+  cursor: grab;
+  touch-action: pan-y;
+}
+
+.stage:active {
+  cursor: grabbing;
+}
+
+.poster {
+  display: grid;
+  place-items: center;
+  padding: var(--sp-5);
+  color: var(--text-2);
+  text-align: center;
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  font-family: var(--font-din);
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+.controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.controls button,
+.controls select {
+  min-height: 2.5rem;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  background: var(--graphite-850);
+  color: var(--text);
+  font: inherit;
+}
+
+.controls button:hover:not(:disabled) {
+  border-color: var(--text-3);
+}
+
+.controls button:disabled {
+  opacity: 0.5;
+}
+
+.busy {
+  color: var(--text-3);
+}
+
+.stats {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+  gap: var(--sp-3);
+  font-size: var(--step--1);
+}
+
+.stats div {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-3);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.stats dt {
+  color: var(--text-3);
+}
+
+.stats dd {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: var(--step--1);
+  font-variant-numeric: tabular-nums;
+}
+
+.table caption {
+  padding-bottom: var(--sp-2);
+  text-align: left;
+  color: var(--text-2);
+}
+
+.table th,
+.table td {
+  padding: var(--sp-2) var(--sp-3);
+  border-bottom: 1px solid var(--line);
+  text-align: left;
+}
+
+.table td {
+  font-family: var(--font-din);
+}
+
+.table thead th {
+  color: var(--text-3);
+  font-weight: 500;
+}
+
+.tableWrap {
+  overflow-x: auto;
+}

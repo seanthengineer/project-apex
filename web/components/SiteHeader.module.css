@@ -28,8 +28,9 @@
 
 .mark {
   display: block;
-  width: 4.5rem;
+  width: 6.75rem;
   height: auto;
+  transition: opacity var(--dur-2) var(--ease-out);
 }
 
 .nav {

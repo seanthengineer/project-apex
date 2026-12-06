@@ -43,13 +43,14 @@ test.describe("routes", () => {
 });
 
 test.describe("landing", () => {
-  test("two equal destination cards are visible on first paint", async ({
-    page,
-  }) => {
+  // Since Stage 2e the first screen is the car alone; the destinations wait one scroll below it.
+  test("two equal destination panels wait one scroll below the car", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Destinations" });
     const trackside = nav.getByRole("link", { name: "Trackside", exact: true });
     const research = nav.getByRole("link", { name: "Research Lab", exact: true });
+    await expect(trackside).not.toBeInViewport();
+    await trackside.scrollIntoViewIfNeeded();
     await expect(trackside).toBeInViewport();
     await expect(research).toBeVisible();
 
@@ -72,8 +73,9 @@ test.describe("landing", () => {
     ]);
     expect(Math.abs(a!.height - b!.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(1);
-    // Both cards start inside the first 900px viewport.
-    expect(a!.y).toBeLessThan(900);
+    // Both panels sit inside the second viewport (the first is the car).
+    expect(a!.y).toBeGreaterThanOrEqual(900);
+    expect(a!.y + a!.height).toBeLessThanOrEqual(1800);
   });
 
   test("whole card navigates to its destination", async ({ page }) => {
@@ -90,7 +92,8 @@ test.describe("primary navigation", () => {
   test("header links navigate, mark the current page and support back", async ({
     page,
   }) => {
-    await page.goto("/");
+    // The landing page has no navigation bar (Stage 2e); every other page has the header.
+    await page.goto("/research");
     const primary = page.getByRole("navigation", { name: "Primary" });
 
     await primary.getByRole("link", { name: "Trackside" }).click();
@@ -112,6 +115,7 @@ test.describe("primary navigation", () => {
 
     await page.getByRole("link", { name: "APEX home" }).click();
     await expect(page).toHaveURL(/\/$/);
+    await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
   });
 
   test("keyboard: skip link first, then header links in order", async ({

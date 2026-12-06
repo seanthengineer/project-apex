@@ -1,0 +1,188 @@
+/* LAB PROTOTYPE layout. */
+
+.lab {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--sp-6) var(--gutter) var(--sp-9);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-7);
+}
+
+/* A full-bleed prototype (data-fullbleed) spans the window; the banner keeps the gutter. */
+.lab:has(> [data-fullbleed]) {
+  max-width: none;
+  padding: var(--sp-4) 0 0;
+  gap: var(--sp-4);
+}
+
+.lab:has(> [data-fullbleed]) > .banner {
+  padding-inline: var(--gutter);
+}
+
+.banner {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-3);
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+.tag {
+  padding: 0.05rem var(--sp-2);
+  border: 1px solid var(--amber-line);
+  border-radius: var(--radius-1);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--amber-strong);
+}
+
+.header {
+  display: grid;
+  gap: var(--sp-3);
+  max-width: 68ch;
+}
+
+.header h1 {
+  font-size: var(--step-4);
+  line-height: 1.05;
+}
+
+.lede {
+  color: var(--text-2);
+}
+
+.section {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.section h2 {
+  font-size: var(--step-2);
+}
+
+.note {
+  max-width: 68ch;
+  color: var(--text-2);
+}
+
+.list {
+  display: grid;
+  gap: var(--sp-2);
+  max-width: 72ch;
+  padding-left: 1.1rem;
+  color: var(--text-2);
+}
+
+.list strong {
+  color: var(--text);
+  font-family: var(--font-din);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+}
+
+.index {
+  display: grid;
+  gap: var(--sp-3);
+  list-style: none;
+}
+
+.index a {
+  display: grid;
+  gap: var(--sp-1);
+  padding: var(--sp-4);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  color: var(--text);
+  text-decoration: none;
+}
+
+.index a:hover {
+  border-color: var(--line-strong);
+}
+
+.index span {
+  color: var(--text-2);
+  font-size: var(--step--1);
+}
+
+/* Static mark samples */
+.samples {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--sp-6);
+  padding: var(--sp-6);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background: var(--graphite-950);
+}
+
+.sample {
+  display: grid;
+  min-width: 0;
+  max-width: 100%;
+  gap: var(--sp-2);
+  justify-items: start;
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* Favicon tiles */
+.tabs {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr));
+  gap: var(--sp-4);
+}
+
+.tab {
+  display: grid;
+  gap: var(--sp-3);
+  padding: var(--sp-4);
+  border-radius: var(--radius-2);
+}
+
+.tabDark {
+  background: #202124;
+  color: #e8eaed;
+}
+
+.tabLight {
+  background: #f1f3f4;
+  color: #202124;
+}
+
+.tabRow {
+  display: flex;
+  align-items: end;
+  gap: var(--sp-4);
+}
+
+.tabLabel {
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+}
+
+.refFrame {
+  width: 100%;
+  max-width: 557px;
+  background: #06141a;
+}
+
+/* 120 px tall where it fits; scales down with its viewBox on narrow screens. */
+.sample:first-child { flex: 0 1 556px; }
+.mark120 { display: block; width: 100%; height: auto; }
+.mark48 { display: block; height: 48px; width: auto; }
+.mark28 { display: block; height: 28px; width: auto; }
+
+.fav16 { display: block; width: 16px; height: 16px; }
+.fav32 { display: block; width: 32px; height: 32px; }
+.fav48 { display: block; width: 48px; height: 48px; }
+.fav64 { display: block; width: 64px; height: 64px; }
+
+.refFrame svg { display: block; width: 100%; height: auto; }

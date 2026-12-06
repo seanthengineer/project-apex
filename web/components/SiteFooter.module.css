@@ -24,3 +24,31 @@
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
 }
+
+/*
+ * Homepage (M10 Stage 2f): one small centred line that ends the page inside the
+ * pinned car scene. It overlaps the space the statement reserves at its foot
+ * (landing.module.css, --foot: 7.5rem), so the scene never unpins under it.
+ */
+:global(body:has([data-home])) .footer {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: flex-end;
+  min-height: 7.5rem;
+  margin-top: -7.5rem;
+  border-top: 0;
+}
+
+:global(body:has([data-home])) .inner {
+  justify-content: center;
+  width: 100%;
+  padding-block: var(--sp-5);
+  text-align: center;
+}
+
+:global(body:has([data-home])) .inner p {
+  max-width: none;
+  margin: 0;
+  text-wrap: balance;
+}

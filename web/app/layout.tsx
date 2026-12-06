@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import localFont from "next/font/local";
+import { NotOnHome } from "@/components/NotOnHome";
 import { SiteHeader } from "@/components/SiteHeader";
 import { SiteFooter } from "@/components/SiteFooter";
 import "./globals.css";
@@ -49,12 +50,14 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en-GB" className={`${dinSubstitute.variable} ${textSubstitute.variable}`}>
+    <html lang="en-GB" suppressHydrationWarning className={`${dinSubstitute.variable} ${textSubstitute.variable}`}>
       <body>
         <a className="skip-link" href="#main">
           Skip to content
         </a>
-        <SiteHeader />
+        <NotOnHome>
+          <SiteHeader />
+        </NotOnHome>
         <main id="main" tabIndex={-1}>
           {children}
         </main>
