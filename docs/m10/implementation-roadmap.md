@@ -1,6 +1,19 @@
 # M10 | Website Implementation Roadmap
 
-**Status: ACTIVE BUILD PLAN, 4 December 2026.** The owner approved starting M10 implementation on `feat/m10-website`. This roadmap defines a controlled build sequence; it does not claim any frontend feature is already implemented.
+**Status: ACTIVE BUILD PLAN, started 4 December 2026. Progress reconciled 9 December 2026 against branch `feat/m10-website` at `a4d25b0`.** The owner approved M10 implementation on `feat/m10-website`. The stage descriptions below are the original plan; the table here records what the commit history shows. For the continuation checkpoint see [HANDOVER.md](HANDOVER.md).
+
+| Stage | Status (verified from commits, not from test runs) | Evidence |
+|---|---|---|
+| 1 Foundation | Built | `9f5e7ca`, [stage-1-completion.md](stage-1-completion.md) |
+| 2 Homepage and car scene | Built, owner-approved prototypes | `94f4405`, `stage-2*.md` |
+| 3 Research Lab gallery | Built: nine chapter plates at `/research` | `5fe96fa`, `77da6f5`, `stage-3-prototype-0*.md` |
+| 3B M01 immersive chapter | Built and published at `/research/m01` | `f07875a`, [proposal](stage-3b-m01-chapter-proposal.md) |
+| 3 remaining chapters (M02 to M10, M08A) | Not started; these still use the generic chapter summary template | `web/app/research/[milestone]/page.tsx` |
+| 4 Telemetry contracts | Not started | none |
+| 5 Trackside comparison | Not started; `/trackside` is a placeholder ("In development") | `web/app/trackside/` |
+| 6 Polish and release | Not started; no deployment, no merge to `main` | none |
+
+Test, lint, build and CI results for this branch are **not recorded** in the repository. See HANDOVER.md, "Validation status".
 
 ## Source of truth
 
@@ -8,7 +21,7 @@
 2. [Frozen toolkit and anti-vibe-coded design standards (Notion)](https://app.notion.com/p/42c3bf956132816c918cf6199020af80).
 3. Existing scientific source-of-truth: `engineering/publication-policy.md`, `engineering/measurement-uncertainty.md`, `src/apex/`, and published milestone reports.
 
-The three approved full-resolution screenshots must be copied from the supplied `APEX_M10_Approved_Visual_References.zip` into a clearly labeled development-only `design-references/` location before detailed visual refinement. Do not deploy the screenshots as fake UI backgrounds. This archive is not yet in the repository.
+The approved full-resolution references are in `design-references/m10/` (committed in `63cc4ee`; see its `README.txt`). They are development-only. Do not deploy the screenshots as fake UI backgrounds.
 
 ## Fixed product contract
 
