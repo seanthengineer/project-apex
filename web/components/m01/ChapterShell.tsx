@@ -17,6 +17,7 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import type { ChapterSlug } from "./intro";
 import s from "./chapter.module.css";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -26,9 +27,17 @@ type Props = {
   plate: ReactNode;
   mark: ReactNode;
   children: ReactNode;
+  /**
+   * Which chapter this shell serves (default M01, the original). It names the
+   * page-theme attribute html[data-<chapter>-chapter], the entrance state
+   * html[data-<chapter>-intro], the root marker and the Research Lab return link.
+   */
+  chapter?: ChapterSlug;
 };
 
-export function ChapterShell({ scenes, plate, mark, children }: Props) {
+export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }: Props) {
+  const themeAttr = `data-${chapter}-chapter`;
+  const introData = `${chapter}Intro` as const;
   const root = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const frame = useRef<SVGRectElement>(null);
@@ -40,18 +49,18 @@ export function ChapterShell({ scenes, plate, mark, children }: Props) {
   // Hold the page theme while mounted (Next keeps hidden pages in the DOM after Back).
   useLayoutEffect(() => {
     const html = document.documentElement;
-    html.setAttribute("data-m01-chapter", "");
+    html.setAttribute(themeAttr, "");
     const mq = matchMedia("(prefers-reduced-motion: reduce)");
     const sync = () => setReduced(mq.matches);
     sync();
     mq.addEventListener("change", sync);
     return () => {
-      html.removeAttribute("data-m01-chapter");
+      html.removeAttribute(themeAttr);
       // The intro state is left alone: React re-runs effects in development, and a
       // reverted GSAP context must be able to start the pending entrance again.
       mq.removeEventListener("change", sync);
     };
-  }, []);
+  }, [themeAttr]);
 
   useGSAP(
     (_ctx, contextSafe) => {
@@ -93,7 +102,7 @@ export function ChapterShell({ scenes, plate, mark, children }: Props) {
             defaults: { ease: "power3.out" },
             onComplete: () => {
               gsap.set(ov, { autoAlpha: 0, display: "none" });
-              html.dataset.m01Intro = "done";
+              html.dataset[introData] = "done";
               cleanup();
             },
           });
@@ -130,12 +139,12 @@ export function ChapterShell({ scenes, plate, mark, children }: Props) {
           addEventListener("touchstart", finish, opts);
           addEventListener("keydown", finish);
           addEventListener("pointerdown", finish, opts);
-          html.dataset.m01Intro = "running";
+          html.dataset[introData] = "running";
           return { tl, cleanup };
         };
 
         let current: ReturnType<typeof build> | null = null;
-        const pending = html.dataset.m01Intro;
+        const pending = html.dataset[introData];
         if (pending === "play" || pending === "running") current = build();
         play.current = contextSafe!(() => {
           current?.tl.progress(1);
@@ -176,7 +185,7 @@ export function ChapterShell({ scenes, plate, mark, children }: Props) {
         // input listeners and return to "play", whose CSS fallback always clears the overlay.
         return () => {
           current?.cleanup();
-          if (html.dataset.m01Intro === "running") html.dataset.m01Intro = "play";
+          if (html.dataset[introData] === "running") html.dataset[introData] = "play";
         };
       });
 
@@ -209,13 +218,13 @@ export function ChapterShell({ scenes, plate, mark, children }: Props) {
   );
 
   return (
-    <div ref={root} className={s.root} data-m01-root>
+    <div ref={root} className={s.root} {...{ [`data-${chapter}-root`]: "" }}>
       <span className={s.progress} aria-hidden="true">
         <span ref={progress} />
       </span>
 
       <header className={s.top}>
-        <Link href="/research#m01" className={s.back}>
+        <Link href={`/research#${chapter}`} className={s.back}>
           <svg width="16" height="10" viewBox="0 0 16 10" aria-hidden="true">
             <path d="M16 5H2M6 1L2 5l4 4" fill="none" stroke="currentColor" strokeWidth="1.2" />
           </svg>

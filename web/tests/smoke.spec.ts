@@ -6,8 +6,11 @@ const ROUTES = [
   { path: "/trackside", h1: "Trackside" },
   // The Research Lab gallery (Stage 3B): its heading is the approved introduction.
   { path: "/research", h1: "Nine chapters exploring the science of Formula 1 qualifying performance." },
-  // M01 is the full chapter, whose heading carries its code.
-  ...CHAPTERS.map((c) => ({ path: `/research/${c.slug}`, h1: c.slug === "m01" ? `M01 ${c.title}` : c.title })),
+  // M01 and M02 are full chapters, whose headings carry their codes.
+  ...CHAPTERS.map((c) => ({
+    path: `/research/${c.slug}`,
+    h1: c.slug === "m01" || c.slug === "m02" ? `${c.slug.toUpperCase()} ${c.title}` : c.title,
+  })),
 ];
 
 test.describe("routes", () => {
