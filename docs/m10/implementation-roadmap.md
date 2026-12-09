@@ -1,6 +1,6 @@
 # M10 | Website Implementation Roadmap
 
-**Status: ACTIVE BUILD PLAN, started 4 December 2026. Progress reconciled 9 December 2026 against branch `feat/m10-website` at `a4d25b0`.** The owner approved M10 implementation on `feat/m10-website`. The stage descriptions below are the original plan; the table here records what the commit history shows. For the continuation checkpoint see [HANDOVER.md](HANDOVER.md).
+**Status: ACTIVE BUILD PLAN, started 4 December 2026. Progress reconciled 9 December 2026 against branch `feat/m10-website` at `a4d25b0`; M02 row added at the M02 release checkpoint the same day.** The owner approved M10 implementation on `feat/m10-website`. The stage descriptions below are the original plan; the table here records what the commit history shows. For the continuation checkpoint see [HANDOVER.md](HANDOVER.md).
 
 | Stage | Status (verified from commits, not from test runs) | Evidence |
 |---|---|---|
@@ -8,12 +8,13 @@
 | 2 Homepage and car scene | Built, owner-approved prototypes | `94f4405`, `stage-2*.md` |
 | 3 Research Lab gallery | Built: nine chapter plates at `/research` | `5fe96fa`, `77da6f5`, `stage-3-prototype-0*.md` |
 | 3B M01 immersive chapter | Built and published at `/research/m01` | `f07875a`, [proposal](stage-3b-m01-chapter-proposal.md) |
-| 3 remaining chapters (M02 to M10, M08A) | Not started; these still use the generic chapter summary template | `web/app/research/[milestone]/page.tsx` |
+| 3C M02 research chapter | Built at `/research/m02` on the M01 chapter system; owner visual and functional approval 9 December 2026 | commit `feat(m10): implement and validate M02 research chapter`, [HANDOVER.md](HANDOVER.md) |
+| 3 remaining chapters (M03 to M10, M08A) | Not started; these still use the generic chapter summary template. M03 awaits its implementation directive | `web/app/research/[milestone]/page.tsx` |
 | 4 Telemetry contracts | Not started | none |
 | 5 Trackside comparison | Not started; `/trackside` is a placeholder ("In development") | `web/app/trackside/` |
 | 6 Polish and release | Not started; no deployment, no merge to `main` | none |
 
-Test, lint, build and CI results for this branch are **not recorded** in the repository. See HANDOVER.md, "Validation status".
+Local lint, typecheck, build and Playwright results are recorded in HANDOVER.md, "Validation status" (baseline and M02 runs). CI results are recorded there only where `gh` confirmed them.
 
 ## Source of truth
 

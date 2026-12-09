@@ -12,9 +12,11 @@ import { ChapterRail } from "@/components/ChapterRail";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import styles from "./chapter.module.css";
 
-// M01 has its own full chapter at app/research/m01.
+// M01 and M02 have their own full chapters at app/research/m01 and app/research/m02.
+const FULL_CHAPTERS = new Set(["m01", "m02"]);
+
 export function generateStaticParams() {
-  return CHAPTERS.filter((c) => c.slug !== "m01").map((c) => ({ milestone: c.slug }));
+  return CHAPTERS.filter((c) => !FULL_CHAPTERS.has(c.slug)).map((c) => ({ milestone: c.slug }));
 }
 
 export async function generateMetadata({

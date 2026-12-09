@@ -219,15 +219,20 @@ test.describe("M01 research chapter", () => {
     await expect(page.locator("svg[class*='resWide']")).toBeHidden();
   });
 
-  test("leaving for M02 restores the site theme; Back re-themes the chapter", async ({ page }) => {
+  // M02 is now a full chapter on the same paper theme, so leaving for it hands the page to
+  // the M02 chapter's own theme attribute instead of the site theme. The site theme's return
+  // is checked on Back to the gallery (first test) and when leaving M02 (research-m02.spec.ts).
+  test("leaving for M02 hands the page to the M02 chapter; Back re-themes M01", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("apex-lab-m02-intro", "1"));
     await openSettled(page);
     await page.getByRole("link", { name: /M02, spatial and timing alignment/ }).click();
     await expect(page).toHaveURL(/\/research\/m02$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("M02 Spatial and timing alignment");
     await expect(page.locator("html")).not.toHaveAttribute("data-m01-chapter", "");
-    await expect(page.locator("body > header")).toBeVisible();
-    await expect(page.locator("body")).not.toHaveCSS("background-color", "rgb(237, 235, 229)");
+    await expect(page.locator("html")).toHaveAttribute("data-m02-chapter", "");
     await page.goBack();
     await expect(page).toHaveURL(new RegExp(`${URL}$`));
     await expect(page.locator("html")).toHaveAttribute("data-m01-chapter", "");
+    await expect(page.locator("html")).not.toHaveAttribute("data-m02-chapter", "");
   });
 });

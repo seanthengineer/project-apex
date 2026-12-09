@@ -8,38 +8,45 @@
  *
  * Page-level rules key off html[data-m01-chapter], set before first paint by
  * the route's inline script and held by ChapterShell while it is mounted, so
- * a page Next keeps hidden after Back is never restyled.
+ * a page Next keeps hidden after Back is never restyled. The M02 chapter
+ * shares this sheet: each page-level rule also names html[data-m02-chapter].
  */
 
 /* ---------------------------------------------------------------- page */
 
-:global(html[data-m01-chapter]) {
+:global(html[data-m01-chapter]),
+:global(html[data-m02-chapter]) {
   color-scheme: light;
   scrollbar-color: #b9b5ac #ecebe5;
   background: #edebe5;
   scroll-padding-top: 1.5rem;
 }
 
-:global(html[data-m01-chapter] body) {
+:global(html[data-m01-chapter] body),
+:global(html[data-m02-chapter] body) {
   background: #edebe5;
   color: #1d1f22;
 }
 
-:global(html[data-m01-chapter] body > header) {
+:global(html[data-m01-chapter] body > header),
+:global(html[data-m02-chapter] body > header) {
   display: none;
 }
 
-:global(html[data-m01-chapter] body > footer) {
+:global(html[data-m01-chapter] body > footer),
+:global(html[data-m02-chapter] body > footer) {
   background: #edebe5;
   border-top: 1px solid rgb(29 31 34 / 0.12);
   color: #5f5d58;
 }
 
-:global(html[data-m01-chapter] body > footer p) {
+:global(html[data-m01-chapter] body > footer p),
+:global(html[data-m02-chapter] body > footer p) {
   color: #5f5d58;
 }
 
-:global(html[data-m01-chapter] body ::selection) {
+:global(html[data-m01-chapter] body ::selection),
+:global(html[data-m02-chapter] body ::selection) {
   background: #1d1f22;
   color: #f3f1ec;
 }
@@ -588,7 +595,8 @@
 }
 
 /* Pre-paint state when the entrance will play; a fallback shows everything if script never runs. */
-:global(html[data-m01-intro="play"]) [data-intro] {
+:global(html[data-m01-intro="play"]) [data-intro],
+:global(html[data-m02-intro="play"]) [data-intro] {
   opacity: 0;
   animation: m01Show 0.4s ease 4.5s forwards;
 }
@@ -609,12 +617,14 @@
   background-color: rgb(237 235 229 / 1);
 }
 
-:global(html[data-m01-intro="play"]) .entrance {
+:global(html[data-m01-intro="play"]) .entrance,
+:global(html[data-m02-intro="play"]) .entrance {
   display: block;
   animation: m01Gone 0.4s ease 4.5s forwards;
 }
 
-:global(html[data-m01-intro="running"]) .entrance {
+:global(html[data-m01-intro="running"]) .entrance,
+:global(html[data-m02-intro="running"]) .entrance {
   display: block;
 }
 
