@@ -1,6 +1,8 @@
 # M10 Stage 3B: M01 immersive chapter, design proposal
 
-Status: **proposal for owner review. Nothing in this document is built.** M01's existing route, `/research/m01`, is unchanged until the direction is approved.
+Status (reconciled 9 December 2026): **built and published at `/research/m01` in commit `f07875a`**, whose message records it as the owner-approved chapter. The text below is the original proposal and is kept unchanged as the design record. The built chapter may differ from it in detail (for example, reading text is set in Times New Roman, per `f07875a`).
+
+Section 7's decisions 1 to 5 are treated as resolved by that approval, but the individual rulings are **not recorded in the repository**. **Decision 6 (committing the two-lap telemetry extract) has no recorded ruling.** The extract was committed in `5fe96fa` and is part of `f07875a`. Confirm or reverse it explicitly; see [HANDOVER.md](HANDOVER.md).
 
 ## 1. What M01 actually contains
 
