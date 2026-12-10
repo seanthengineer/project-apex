@@ -1,6 +1,6 @@
 # Trackside backend handover
 
-**Worktree** `outputs/tmp/trackside-backend` on `feat/trackside-backend`, based on `main@663e2fe`. The frontend checkpoint is `7116970`. The primary checkout and its Claude Code configuration are outside the backend write scope.
+**Worktree** `outputs/tmp/trackside-backend` on `feat/trackside-backend`, based on `main@663e2fe`. The initial contract checkpoint was `7116970`. Integrate from the current backend branch tip. The primary checkout and its Claude Code configuration are outside the backend write scope.
 
 ## Setup
 
@@ -24,9 +24,17 @@ Start FastAPI with `python -m uvicorn apex.trackside.api:create_app --factory --
 
 For the local site, set `TRACKSIDE_BACKEND_URL=http://127.0.0.1:8765`, `TRACKSIDE_LOCAL_REAL_DATA=1` and the same access key. Start with `npm.cmd run dev -- --hostname 127.0.0.1` from `web/`. Keep both services bound to loopback. Provider access is disabled by default. M10 A1 governs any redistribution.
 
-## Integration
+## Claude Code integration
 
-See the [v1 API contract](trackside-contract.md) and [synthetic fixtures](../../contracts/trackside/v1/README.md). Trigger catalogue refresh once to discover schedule coverage beyond the input inventory. A prepared selection returns HTTP 200. For HTTP 202, poll the job and fetch the matching ready components using its result URL. Preserve the current selection and revision checks. Synthetic fixtures work without a live service.
+The local `feat/trackside-backend` tip is the backend input. Keep Claude's interface work in its own worktree. The backend owns the API routes under `web/app/api/trackside/`, the proxy in `web/lib/server/trackside/`, and the shared contracts. The frontend owns `web/app/trackside/` and its client components and styles. [Ownership table](trackside-contract.md#loading-fixtures-and-ownership)
+
+1. In Claude's worktree, check `git status --short` and `git worktree list`. Save any frontend edits on its feature branch. If `docs/m10/trackside-contract.md` is an untracked preparation draft, move that draft to an unused name in the ignored `outputs/tmp/` directory before switching branches. Leave the project-local Claude configuration in place.
+2. For a new frontend branch, start from the validated backend tip using `git switch -c feat/trackside-frontend feat/trackside-backend`. For an existing frontend branch based on `663e2fe` or the initial contract checkpoint, create a separate local integration branch from its committed tip using `git switch -c integration/trackside-local`. On that integration branch run `git merge --no-ff --no-commit feat/trackside-backend`. Review `git diff --cached --name-only` before committing the local integration. Compare any overlap against the ownership table before resolving it. This keeps both feature branch tips available for review.
+3. For fixture development, use the committed `contracts/trackside/v1/fixtures/workstation.json` and its JSON Schemas. Use one client adapter for the real and fixture responses and label the synthetic source visibly. For live local development, run FastAPI from the backend worktree and Next.js from the Claude or integration worktree with the setup above. The browser uses relative URLs under `/api/trackside/v1`. The server-side proxy supplies the access key.
+4. Refresh the catalogue with `POST /catalog/refresh` if the available seasons are incomplete. Prepare a selected session before enabling its driver and lap selectors. Submit a comparison with `POST /sessions/{session_id}/comparison`, treating 200 as the final package and 202 as a job. Poll the returned job and fetch only the parts marked ready, matching the active selection, revision and IDs. Use the final summary after successful completion. [API routes and states](trackside-contract.md#http-contract)
+5. Run `npm run typecheck`, `npm run lint` and the frontend Trackside specs in the integration worktree. Exercise a fixture and a live cached comparison before review. Keep the servers on loopback and leave public data access gated by A1.
+
+The [v1 API contract](trackside-contract.md) and [synthetic fixtures](../../contracts/trackside/v1/README.md) are the integration inputs. Generated provider data stays in the private runtime folder.
 
 Use `python scripts/trackside_benchmark.py --refresh <session_id> ...` with the API environment above to exercise the service directly. `--free` checks an explicit pair outside the Official Battle on the first session and verifies the swapped order. It reports observed first-stage timestamps, preparation and warm retrieval times and response sizes. Run `python scripts/trackside_audit.py --benchmark-parity` against that package directory to verify checksums, SQLite consistency and the recorded benchmarks. The scripts run privately and print only operational metrics.
 
@@ -56,6 +64,24 @@ These are local observations, with one BLAS thread per worker. Session loading t
 - The package audit validated 84 JSON records, both FastF1 SQLite caches, five completed comparisons, and zero incomplete writes. Baku reproduced the M03 deciding-lap identities and official times and the M07 sector values and zone boundaries. Suzuka and Bahrain matched their recorded official margins. Every inspected corner-time value remained unavailable. [Baku benchmark](../../tests/qualifying/data/baku2026_benchmark.json) · [M07 verification](../research/m07/results/verification_summary.csv)
 - Direct FastAPI and live Next.js proxy checks passed against the cached Bahrain session. The backend returned 403 without the internal key and the bridge returned 403 for a foreign origin. Session preparation and discovery worked through the proxy and the M09 chapter returned HTTP 200. Next.js typecheck and lint passed. The production-build Research Lab and site integration suites passed all 164 browser checks across desktop and mobile.
 - The full Python regression run passed 1,099 tests, with 16 skips and three expected failures. Runs in the dedicated worktree used the separate Trackside cache configuration, so legacy tests that require artifacts at their own default paths could still skip. The final Trackside run passed all 17 tests, including the cold-branch transition, cache recovery, source revision changes, cancellation, retries and unavailable measurement handling. Ruff passed.
-- The authentic cold Bahrain download was completed through FastF1 before the restart, then processed and reused through the API after recovery. The acquisition itself was not timed. Automatic approval review declined a proposed second uncached Canadian qualifying download on the grounds that it treated acquisition approval as Bahrain-specific. The fresh-acquisition API branch is covered with a controlled provider test. No Canadian telemetry was acquired.
+- The authentic cold Bahrain download was completed through FastF1 before the restart, then processed and reused through the API after recovery. The acquisition itself was not timed. Canada subsequently closed the live cold-API validation gap.
+
+## Final live validation · Canada 2025 qualifying
+
+The checked primary cache and private acquisition cache initially had zero parsed files for this session. From discovery, the live loopback API accepted Official Battle A with HTTP 202 and acquired the session through authenticated FastF1. It saved ten parsed files (42.95 MB) in the private acquisition cache. The selected drivers' official times and the signed −160 ms difference cross-checked the published FIA qualifying classification. The full FIA transcription remains outside the local registry for this session, so the API keeps the classification provenance as provider-reported. [FIA Canada 2025 qualifying classification](https://www.fia.com/events/fia-formula-one-world-championship/season-2025/canadian-grand-prix/qualifying-classification)
+
+| Retrieval level | Observed result |
+| --- | --- |
+| Uncached session | 119.41 s end to end, including about 22.7 s acquiring and loading from FastF1. Timing and elapsed samples were readable at about 23.8 s, circuit geometry at 107.7 s and distance telemetry at 117.8 s. All six operational zones had validated observations at completion. |
+| Cached raw session | A different lap pair completed in 34.08 s after the API restarted with acquisition disabled. The calibrated reference was reused and the source files retained their sizes and modification times. |
+| Prepared comparison | An identical request returned HTTP 200 with the same validated package in 13.08 ms. A fresh API process with acquisition disabled returned the same package in 12.60 ms. |
+
+The cold run served 14 corner markers. Compressed responses were 11.2 kB for distance and 13.0 kB for elapsed telemetry. Both comparisons retained gaps and showed unavailable corner-time allocation in every zone. The audit validated all 29 Canada package records and both FastF1 SQLite caches, with zero incomplete writes. A clean regeneration matched all nine v1 schemas and the synthetic fixture. The live verifier is `scripts/trackside_live_check.py`. It requires a private store containing the historical catalogue and an uncached Canada session before starting the cold check. The completed Canada telemetry and packages remain available to cached verification.
+
+## Baseline test reconciliation
+
+The M10 baseline recorded 1,102 passes and three expected failures. Collection of `663e2fe` found all 1,105 baseline test IDs, and the final backend collection retained all of them and added 17 Trackside cases. The earlier 1,099-pass backend run contained 1,086 existing passes and 13 Trackside passes. Its 16 skips all had local Baku fixture conditions.
+
+All 16 skipped checks passed when rerun with the original offline inputs, FIA transcriptions and M04/M05 bundles. This covered M03 evidence, FIA transcript parity, M04 legacy parity and M05/M09 scientific regressions. Across the reconciled runs, all 1,102 baseline passing cases and all 17 Trackside cases passed, and the three expected failures retained their classification. The original test files, scientific records and safeguards were preserved. [Baseline verification](HANDOVER.md)
 
 Detailed machine logs and the provider caches stay under the ignored `outputs/tmp/trackside-runtime` directory. M10 A1 still governs public data use. Provider-backed browser serving is private and disabled by default, and real data carries the existing publication policy v2.0 restrictions. The optional historical OpenF1 path retains separate provenance and eligibility. [OpenF1 historical API documentation](https://openf1.org/docs/)
