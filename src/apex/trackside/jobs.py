@@ -27,6 +27,7 @@ class Cancelled(Exception):
 class Entry:
     view: Job
     limit: float
+    revision: str | None = None
     cancelled: Event = field(default_factory=Event)
     finished: float | None = None
 
@@ -41,7 +42,7 @@ class Jobs:
         self.active: dict[str, str] = {}
         self.lock = RLock()
 
-    def submit(self, key, kind, session_id, run):
+    def submit(self, key, kind, session_id, run, *, revision=None):
         with self.lock:
             now = monotonic()
             for ident, entry in list(self.entries.items()):
@@ -55,7 +56,7 @@ class Jobs:
             ident = uuid4().hex
             entry = Entry(Job(job_id=ident, kind=kind, session_id=session_id, state="queued",
                               stage="queued", message="Waiting for a processing slot.",
-                              retry_after_ms=750), self.timeout)
+                              retry_after_ms=750), self.timeout, revision)
             self.active[key] = ident
             self.entries[ident] = entry
             self.pool.submit(self._run, key, entry, run)
@@ -78,6 +79,11 @@ class Jobs:
                                                      "message": "Cancellation requested."})
             return self.get(ident)
 
+    def revision(self, ident):
+        with self.lock:
+            self.get(ident)
+            return self.entries[ident].revision
+
     def _run(self, key, entry, run):
         deadline = monotonic() + entry.limit
 
@@ -90,6 +96,8 @@ class Jobs:
                                    retryable=True)
             if stage is not None:
                 with self.lock:
+                    if revision := changes.pop("revision", None):
+                        entry.revision = revision
                     entry.view = entry.view.model_copy(update={
                         "state": "running", "stage": stage, "message": message, **changes})
 

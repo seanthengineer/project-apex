@@ -1,10 +1,14 @@
 """Trackside wire, queue, cache, eligibility and serving regressions."""
+# ruff: noqa: E402
 import json
 from pathlib import Path
 from threading import Event
 from time import monotonic, sleep
 
 import pytest
+
+pytest.importorskip("fastapi")
+
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
@@ -12,7 +16,7 @@ from apex.trackside import models as m, observations, series
 from apex.trackside.api import create_app
 from apex.trackside.config import Config
 from apex.trackside.jobs import Jobs, ServiceError
-from apex.trackside.provider import Provider, protected
+from apex.trackside.provider import Loaded, Provider, protected
 from apex.trackside.storage import Store
 
 FIXTURE = (Path(__file__).resolve().parents[2] /
@@ -83,6 +87,8 @@ def test_store_integrity_and_invalidation(tmp_path):
     next((tmp_path / "test").glob("*.json")).write_text(
         '{"checksum":"invalid","payload":{"value":2}}')
     assert store.read("test", "key") is None
+    store.write("test", "integer-keys", {"zones": {1: 2, 2: 3, 10: 4}})
+    assert store.read("test", "integer-keys") == {"zones": {"1": 2, "2": 3, "10": 4}}
 
 
 def _wait(jobs, ident):
@@ -198,3 +204,92 @@ def test_series_preserves_removed_samples_and_unknown_brake():
     assert "speed_kmh" in elapsed.points[1].break_before
     assert elapsed.points[1].values["brake"] is None
     assert all(p.values["speed_kmh"] != 99 for p in elapsed.points)
+
+
+def test_registration_round_trip_and_missing_methods(tmp_path):
+    import numpy as np
+
+    from apex.alignment.method_e import StationTrack
+    from apex.trackside.intermediates import read_tracks, track_records
+
+    start = 123.25
+    original = StationTrack("D", np.array([123.25, 123.28, 123.4]),
+                            np.array([0.0, 3.2, 10.05]), True, start)
+    store = Store(tmp_path)
+    store.write("laps", "lap", track_records({"D": original}))
+    stored = store.read("laps", "lap")
+    restored = read_tracks(stored, ("D",))["D"]
+    np.testing.assert_array_equal(restored.sigma, original.sigma)
+    np.testing.assert_array_equal(restored.t, original.t)
+    assert restored.t_start == start and restored.monotone
+    with pytest.raises(ValueError, match="Incomplete registration"):
+        read_tracks(stored, ("B", "D"))
+
+
+def test_downstream_uid_scope(fixture, monkeypatch):
+    from types import SimpleNamespace
+    import pandas as pd
+
+    comp = m.Envelope[m.Comparison].model_validate(
+        fixture["/sessions/2026_Synthetic_Grand_Prix/comparison?mode=official&battle=A"]).data
+    geometry = SimpleNamespace(zones=[SimpleNamespace(zone_id=1, exit_ref_m=140.0)])
+    keys = (("TSA", 8), ("TSB", 8))
+    records = {role: (SimpleNamespace(records=pd.DataFrame(), key=key), pd.DataFrame(), {})
+               for role, key in zip(("A", "B"), keys)}
+    monkeypatch.setattr(observations, "pair_comparisons", lambda *args, **kwargs: pd.DataFrame())
+
+    def check_keys(_ma, _mb, key_a, key_b, **_kwargs):
+        assert (key_a, key_b) == keys
+        return pd.DataFrame([{"zone_id": 1, "d_m": 50, "quantity": "speed_at_station",
+                              "comparison": "within_resolution", "delta_low": -1, "delta_high": 1}])
+
+    monkeypatch.setattr(observations, "pair_speeds", check_keys)
+    result, = observations.build(comp, geometry, records, {"A": None, "B": None}, {})
+    assert result.downstream[0].station_m == 190
+    assert result.downstream[0].value is None
+    assert result.observations[0].evidence_level == "unavailable"
+
+
+def test_uncached_provider_branch_transitions_to_cached(tmp_path, monkeypatch):
+    config = Config(tmp_path / "store", tmp_path / "inputs", tmp_path / "writes",
+                    tmp_path / "fia", last_year=2026)
+    store = Store(config.storage)
+    provider = Provider(config, store)
+    item = provider.summary(2025, "Example Grand Prix", 1, "Example", "2025-03-15")
+    provider.summaries[item.session_id] = item
+    operations = []
+
+    def fastf1(item, cache, *, offline):
+        operations.append(("read" if offline else "acquire", cache))
+        path = cache / "2025/2025-03-16_Example_Grand_Prix/2025-03-15_Qualifying"
+        if not offline:
+            path.mkdir(parents=True)
+            (path / "car_data.ff1pkl").write_bytes(b"synthetic car cache")
+            (path / "_extended_timing_data.ff1pkl").write_bytes(b"synthetic timing cache")
+            provider.source_files[item.session_id] = (cache, path)
+        return Loaded(object(), item, provider.fingerprint(item.session_id), {}, None)
+
+    monkeypatch.setattr(provider, "_load_fastf1", fastf1)
+    assert provider.fingerprint(item.session_id) is None
+    first = provider.load(item.session_id, lambda *_: None)
+    second = provider.load(item.session_id, lambda *_: None)
+    assert first.revision == second.revision and first.revision is not None
+    assert operations == [("acquire", config.acquisition_cache), ("read", config.acquisition_cache)]
+
+
+def test_stale_component_revision_is_rejected(tmp_path, fixture, monkeypatch):
+    from apex.trackside.service import Service
+
+    config = Config(tmp_path / "store", tmp_path / "inputs", tmp_path / "writes",
+                    tmp_path / "fia", last_year=2026)
+    service = Service(config)
+    comp = m.Envelope[m.Comparison].model_validate(
+        fixture["/sessions/2026_Synthetic_Grand_Prix/comparison?mode=official&battle=A"]).data
+    service.store.write("comparison-final", comp.comparison_id, comp)
+    monkeypatch.setattr(service.provider, "fingerprint", lambda _sid: "new-revision")
+    try:
+        with pytest.raises(ServiceError) as error:
+            service.series(comp.comparison_id, "elapsed")
+        assert (error.value.status, error.value.detail.code) == (409, "stale_revision")
+    finally:
+        service.close()

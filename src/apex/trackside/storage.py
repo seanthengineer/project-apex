@@ -32,7 +32,12 @@ class Store:
     def write(self, namespace: str, key: str, payload):
         path = self._path(namespace, key)
         path.parent.mkdir(parents=True, exist_ok=True)
-        data = payload.model_dump(mode="json") if hasattr(payload, "model_dump") else payload
+        if hasattr(payload, "model_dump"):
+            data = payload.model_dump(mode="json")
+        else:
+            # JSON object keys become strings on the wire. Hash that same shape so
+            # an integer-keyed scientific table validates after being read back.
+            data = json.loads(json.dumps(payload, allow_nan=False))
         with self._lock:
             tmp = None
             try:

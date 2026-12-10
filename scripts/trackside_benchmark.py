@@ -1,6 +1,7 @@
 """Exercise the private API with authentic sessions and report observed timings."""
 import argparse
 import json
+import logging
 import os
 from time import perf_counter, sleep
 
@@ -20,6 +21,9 @@ def terminal(response, client, start):
             status = client.get(f"{ROOT}/jobs/{ident}").json()["data"]
             if status["stage"] != previous:
                 phases[status["stage"]] = round(perf_counter() - start, 3)
+                print(json.dumps({"job_stage": status["stage"], "session": status["session_id"],
+                                  "state": status["state"], "t_s": phases[status["stage"]]}),
+                      flush=True)
                 previous = status["stage"]
             if status["state"] == "succeeded":
                 return client.get(status["result_url"]), phases
@@ -99,7 +103,7 @@ def main():
                               "sessions": len(catalogue["sessions"]), "phases": phases}), flush=True)
         for sid in args.sessions:
             original = case(client, sid, {"mode": "official", "battle": "A"})
-            if not args.free:
+            if not args.free or sid != args.sessions[0]:
                 continue
             details = checked(client.get(f"{ROOT}/sessions/{sid}"))
             original_ids = {lap["lap_id"] for lap in original["roles"].values() if lap}
@@ -116,4 +120,6 @@ def main():
 
 
 if __name__ == "__main__":
+    logging.basicConfig(level=logging.WARNING)
+    logging.getLogger("apex.trackside").setLevel(logging.INFO)
     main()
