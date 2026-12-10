@@ -376,6 +376,8 @@ type Run = Token & {
   loaded: Partial<Record<Part, string>>;
   zoneData: ZoneObservations | null;
   inflight: Map<string, Promise<void>>;
+  /** `${part}|${key}` of fetches that failed. Only retry() or an explicit zone pick clears them. */
+  failedKeys: Set<string>;
 };
 
 export function createTracksideStore(
@@ -500,6 +502,8 @@ export function createTracksideStore(
       }
     }
     const outcome = await client.prepareSession(sessionId, token.signal);
+    // A client that ignores abort may resolve after the selection changed.
+    if (!live(token)) throw abortError(token.signal);
     if (outcome.kind === "ready") return outcome.envelope;
     set({ job: outcome.job, session: loading(outcome.job.message) });
     const final = await pollResilient(client, outcome.job, token.signal, (j) => {
@@ -624,6 +628,7 @@ export function createTracksideStore(
       loaded: {},
       zoneData: null,
       inflight: new Map(),
+      failedKeys: new Set(),
     };
     active = run;
     revs.comparison = null;
@@ -857,8 +862,12 @@ export function createTracksideStore(
         try {
           const env = await client.comparison(run.sessionId, run.selection, run.signal);
           applySummary(run, env);
-        } catch {
-          // 409 comparison_pending or a transient failure: the next progress tick tries again.
+        } catch (error) {
+          if (isAbortError(error) || !live(run)) return;
+          const err = asTracksideError(error);
+          // 409 comparison_pending is expected while the summary is not written yet; other
+          // failures are transient here. Either way the next progress tick tries again.
+          if (!(err.status === 409 && err.code === "comparison_pending")) noteDisabled(err);
         }
       });
     }
@@ -885,6 +894,8 @@ export function createTracksideStore(
   function launch(run: Run, part: Part, work: () => Promise<void>) {
     const key = keyFor(run, part);
     if (key === null) return;
+    // A failed key is not hammered on every poll tick; retry() clears it.
+    if (run.failedKeys.has(`${part}|${key}`)) return;
     if (run.loaded[part] === key) {
       if (part === "zone" && run.zoneData && state.zone.status !== "ready") {
         setPart("zone", ready(run.zoneData));
@@ -894,8 +905,13 @@ export function createTracksideStore(
     track(run, `${part}|${key}`, work);
   }
 
+  function clearFailed(run: Run, part: Part) {
+    for (const k of [...run.failedKeys]) if (k.startsWith(`${part}|`)) run.failedKeys.delete(k);
+  }
+
   function mismatch(run: Run, part: Part, key: string) {
     if (!partCurrent(run, part, key)) return;
+    run.failedKeys.add(`${part}|${key}`);
     setPart(
       part,
       failed(
@@ -913,6 +929,7 @@ export function createTracksideStore(
     if (isAbortError(error) || !partCurrent(run, part, key)) return;
     const err = asTracksideError(error);
     noteDisabled(err);
+    run.failedKeys.add(`${part}|${key}`);
     setPart(
       part,
       failed(err, err.status === 403 || err.status === 404 ? "unavailable" : "error"),
@@ -961,9 +978,13 @@ export function createTracksideStore(
     if (!partCurrent(run, axis, key)) return;
     const ref = run.summary?.data.reference_id ?? null;
     const d = env.data;
-    // An elapsed preview may carry no reference yet; a distance series must name the reference.
+    // Elapsed may be ready before the reference association: a series without a reference, one
+    // naming the summary's reference, or any reference while the summary has none yet is fine
+    // (elapsed reloads once the summary gains its reference_id). Distance must name the reference.
     const referenceOk =
-      axis === "elapsed" ? d.reference_id === null || d.reference_id === ref : d.reference_id === ref;
+      axis === "elapsed"
+        ? d.reference_id === null || ref === null || d.reference_id === ref
+        : d.reference_id === ref;
     if (
       d.comparison_id !== comparisonId ||
       d.axis !== axis ||
@@ -1068,12 +1089,18 @@ export function createTracksideStore(
         return;
       }
       const run = active;
-      if (!run || !run.summary) return;
+      if (!run) return;
+      if (!run.summary) {
+        // Recorded now; applySummary and the job ticks load it once the reference is known.
+        set({ zoneId, zone: loading(pendingMessage(run)) });
+        return;
+      }
       if (run.summary.data.status === "rejected") {
         set({ zoneId: null, zone: unavailable(reasonMessage(run)) });
         return;
       }
       if (zoneId === state.zoneId && state.zone.status === "ready") return;
+      clearFailed(run, "zone");
       set({ zoneId, zone: loading(pendingMessage(run)) });
       syncPanes(run);
       ensureParts(run);
@@ -1083,7 +1110,10 @@ export function createTracksideStore(
     setInspection(range) {
       if (disposed) return;
       const valid = range !== null && Number.isFinite(range[0]) && Number.isFinite(range[1]);
-      set({ inspection: valid ? [range[0], range[1]] : null });
+      const next: [number, number] | null = valid ? [range[0], range[1]] : null;
+      const now = state.inspection;
+      if (now === next || (now && next && now[0] === next[0] && now[1] === next[1])) return;
+      set({ inspection: next });
     },
 
     async retry(pane) {
@@ -1107,6 +1137,7 @@ export function createTracksideStore(
         // Only the failed part: drop its record and ask for it again.
         if (pane === "zone" && state.zoneId === null) return;
         delete run.loaded[pane];
+        clearFailed(run, pane);
         setPart(pane, loading(pendingMessage(run)));
         ensureParts(run);
         await settle(run);
