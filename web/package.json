@@ -11,7 +11,8 @@
     "test:e2e": "playwright test",
     "favicon": "node scripts/favicon.mjs",
     "trackside:types": "node lib/trackside/generate-types.mjs",
-    "test:unit": "vitest run"
+    "test:unit": "vitest run",
+    "trackside:fixture": "node lib/trackside/sync-fixture.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",

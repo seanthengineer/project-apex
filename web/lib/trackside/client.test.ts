@@ -3,11 +3,17 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { createClient, pollJob, selectionQuery, TracksideError } from "./client";
+import {
+  createClient,
+  defaultTransport,
+  httpTransport,
+  pollJob,
+  selectionQuery,
+  TracksideError,
+} from "./client";
 import type { Transport } from "./client";
-import type { Envelope, Job } from "./contract";
+import type { Envelope, FixtureFile, Job } from "./contract";
 import { fixtureTransport } from "./fixtureTransport";
-import type { FixtureFile } from "./fixtureTransport";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
 const fixture = JSON.parse(
@@ -433,5 +439,81 @@ describe("fixtureTransport", () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe("vendored fixture", () => {
+  it("equals the contract fixture byte for byte (run `npm run trackside:fixture` after contract changes)", () => {
+    const contract = readFileSync(
+      path.resolve(here, "../../../contracts/trackside/v1/fixtures/workstation.json"),
+    );
+    const vendored = readFileSync(
+      path.resolve(here, "../../public/trackside/fixtures/workstation.json"),
+    );
+    expect(Buffer.compare(vendored, contract)).toBe(0);
+  });
+});
+
+describe("httpTransport", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it("calls fetch under /api/trackside/v1/ with no-store, the method, JSON body and signal", async () => {
+    const fetchMock = vi.fn(async () => new Response(JSON.stringify({ ok: true }), { status: 202 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+    const res = await httpTransport({
+      method: "POST",
+      path: `sessions/${SESSION}/comparison`,
+      body: { mode: "official", battle: "A" },
+      signal: controller.signal,
+    });
+    expect(res).toEqual({ status: 202, body: { ok: true } });
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe(`/api/trackside/v1/sessions/${SESSION}/comparison`);
+    expect(init.method).toBe("POST");
+    expect(init.cache).toBe("no-store");
+    expect(init.body).toBe(JSON.stringify({ mode: "official", battle: "A" }));
+    expect(init.signal).toBe(controller.signal);
+    expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+  });
+
+  it("sends no body for GET and returns a null body for unreadable responses", async () => {
+    const fetchMock = vi.fn(async () => new Response("<html>bad gateway</html>", { status: 502 }));
+    vi.stubGlobal("fetch", fetchMock);
+    const res = await httpTransport({ method: "GET", path: "catalog" });
+    expect(res).toEqual({ status: 502, body: null });
+    const [url, init] = fetchMock.mock.calls[0] as unknown as [string, RequestInit];
+    expect(url).toBe("/api/trackside/v1/catalog");
+    expect(init.body).toBeUndefined();
+    expect(init.cache).toBe("no-store");
+  });
+});
+
+describe("defaultTransport", () => {
+  afterEach(() => {
+    vi.unstubAllGlobals();
+    vi.unstubAllEnvs();
+  });
+
+  it("is the HTTP transport unless NEXT_PUBLIC_TRACKSIDE_FIXTURE is 1", () => {
+    vi.stubEnv("NEXT_PUBLIC_TRACKSIDE_FIXTURE", "");
+    expect(defaultTransport()).toBe(httpTransport);
+  });
+
+  it("fetches the vendored fixture once at runtime in fixture mode", async () => {
+    vi.stubEnv("NEXT_PUBLIC_TRACKSIDE_FIXTURE", "1");
+    const fetchMock = vi.fn(async () => Response.json(fixture));
+    vi.stubGlobal("fetch", fetchMock);
+    const client = createClient(defaultTransport());
+    const first = await client.catalogue();
+    await client.reference("synthetic-reference-v1");
+    expect(first.data.sessions[0].session_id).toBe(SESSION);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+    expect((fetchMock.mock.calls[0] as unknown as [string])[0]).toBe(
+      "/trackside/fixtures/workstation.json",
+    );
   });
 });

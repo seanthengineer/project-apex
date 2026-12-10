@@ -4,15 +4,9 @@
 
 import { abortError, selectionQuery } from "./client";
 import type { Transport } from "./client";
-import type { Envelope, FailureEnvelope, Job, Selection } from "./contract";
+import type { Envelope, FixtureFile, Job, Selection } from "./contract";
 
-export type FixtureFile = {
-  label: string;
-  /** Keys are API paths relative to /api/trackside/v1 (a leading slash is allowed), query included. */
-  responses: Record<string, unknown>;
-  /** A sample retryable failure envelope. */
-  error: FailureEnvelope;
-};
+export type { FixtureFile } from "./contract";
 
 export type FixtureOptions = {
   /** Artificial delay applied to every request; aborting the signal ends it early. */
