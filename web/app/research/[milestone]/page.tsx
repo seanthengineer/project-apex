@@ -12,8 +12,8 @@ import { ChapterRail } from "@/components/ChapterRail";
 import { ArrowLeft, ArrowRight } from "@/components/Icons";
 import styles from "./chapter.module.css";
 
-// M01 and M02 have their own full chapters at app/research/m01 and app/research/m02.
-const FULL_CHAPTERS = new Set(["m01", "m02"]);
+// M01 to M09 have their own full chapters at app/research/m01 ... app/research/m09.
+const FULL_CHAPTERS = new Set(["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09"]);
 
 export function generateStaticParams() {
   return CHAPTERS.filter((c) => !FULL_CHAPTERS.has(c.slug)).map((c) => ({ milestone: c.slug }));
@@ -90,11 +90,24 @@ export default async function ChapterPage({
           </div>
         </dl>
 
-        <BuildNote stage={3}>
-          The full interactive chapter, with its methods, figures, measured
-          findings, limitations and provenance, is in preparation from the
-          published research record.
-        </BuildNote>
+        {chapter.slug === "m08a" ? (
+          <BuildNote stage={3} tag="Read in M08">
+            This supplement is presented inside the{" "}
+            <Link href="/research/m08">M08 chapter</Link>, with its claim
+            registry. Its own record stays in the APEX repository.
+          </BuildNote>
+        ) : chapter.slug === "m10" ? (
+          <BuildNote stage={3}>
+            This is the website you are using. The Research Lab is open;
+            Trackside, its second destination, is still in development.
+          </BuildNote>
+        ) : (
+          <BuildNote stage={3}>
+            The full interactive chapter, with its methods, figures, measured
+            findings, limitations and provenance, is in preparation from the
+            published research record.
+          </BuildNote>
+        )}
 
         <nav className={styles.pager} aria-label="Adjacent chapters">
           {previous ? (

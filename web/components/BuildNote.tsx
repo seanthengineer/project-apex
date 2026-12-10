@@ -8,13 +8,15 @@ import styles from "./BuildNote.module.css";
 
 interface BuildNoteProps {
   stage: number;
+  /** Label for the note; "In development" unless the surface is not unfinished. */
+  tag?: string;
   children: React.ReactNode;
 }
 
-export function BuildNote({ children }: BuildNoteProps) {
+export function BuildNote({ children, tag = "In development" }: BuildNoteProps) {
   return (
     <p className={styles.note}>
-      <span className={styles.tag}>In development</span>
+      <span className={styles.tag}>{tag}</span>
       <span>{children}</span>
     </p>
   );

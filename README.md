@@ -17,6 +17,7 @@ APEX uses Python, FastF1, numerical methods and vehicle-dynamics principles. I d
 | [Theoretical framework](research/theoretical-framework/README.md) | Physics, mathematics and measurement assumptions |
 | [Engineering documentation](engineering/README.md) | Architecture, methodology, data and reproducibility |
 | [Testing](tests/README.md) | What the tests verify and why |
+| [Website (M10)](web/README.md) | The source of the APEX website: the Research Lab with its nine interactive chapters, M01 to M09. Trackside is not built and the site is not deployed |
 | [Research limitations](engineering/limitations.md) | What the measurements can and cannot support |
 | [Engineering archive](docs/research/archive/README.md) | Superseded approaches, retired investigations and historical reviews |
 
