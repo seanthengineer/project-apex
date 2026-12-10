@@ -838,3 +838,259 @@ describe("useTrackside", () => {
     expect(store.getState().catalogue.error).toBeInstanceOf(TracksideError);
   });
 });
+
+describe("store: review fixes", () => {
+  const SUMMARY_PATH = `sessions/${SESSION}/comparison?mode=official&battle=A`;
+
+  it("I1: a failed part is not re-requested on every poll tick; retry requests it once more", async () => {
+    const { transport, paths } = spy(fixtureTransport(fixture, { asJobs: true }), (req) =>
+      req.path.includes("axis=distance")
+        ? Promise.resolve(failure(500, "serving_failure", "Distance traces failed."))
+        : undefined,
+    );
+    const store = storeFor(transport);
+    const seen: string[] = [];
+    store.subscribe(() => {
+      const status = store.getState().distance.status;
+      if (seen.at(-1) !== status) seen.push(status);
+    });
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(store.getState().job?.state).toBe("succeeded");
+    expect(store.getState().distance.status).toBe("error");
+    expect(paths().filter((p) => p.includes("axis=distance"))).toHaveLength(1);
+    // Once it fails it stays failed: no loading flicker back.
+    expect(seen.slice(seen.indexOf("error"))).toEqual(["error"]);
+    expect(store.getState().elapsed.status).toBe("ready");
+
+    await store.retry("distance");
+    expect(paths().filter((p) => p.includes("axis=distance"))).toHaveLength(2);
+    expect(store.getState().distance.status).toBe("error");
+  });
+
+  it("I2: a prepareSession that resolves after a reselect leaves the new selection untouched", async () => {
+    const other = "2025_Other_Grand_Prix";
+    const catalogue = catalogueWith([
+      { session_id: SESSION, season: 2026, availability: "ready" },
+      { session_id: other, season: 2025, availability: "ready" },
+    ]);
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const inner = fixtureTransport(fixture);
+    const lateJob: Job = {
+      job_id: "late-job",
+      kind: "session",
+      session_id: other,
+      comparison_id: null,
+      state: "running",
+      stage: "loading",
+      message: "Late job message.",
+      result_url: null,
+      availability: {},
+      error: null,
+      retry_after_ms: 500,
+    };
+    const { transport, paths } = spy(async (req) => {
+      if (req.path === "catalog") return { status: 200, body: catalogue };
+      if (req.path === `sessions/${other}`) {
+        return failure(409, "session_pending", "Not prepared.", true);
+      }
+      if (req.path === `sessions/${other}/prepare`) {
+        await held; // ignores the abort signal on purpose
+        return { status: 202, body: { schema_version: 1, revision: "synthetic-v1", data: lateJob } };
+      }
+      return inner(req);
+    });
+    const store = storeFor(transport);
+    await store.init();
+    expect(store.getState().sessionId).toBe(SESSION);
+    const first = store.selectSession(other);
+    await flush();
+    expect(store.getState().session.status).toBe("loading");
+    const second = store.selectSession(SESSION);
+    await flush();
+    release?.();
+    await vi.advanceTimersByTimeAsync(5000);
+    await Promise.all([first, second]);
+    const s = store.getState();
+    expect(s.sessionId).toBe(SESSION);
+    expect(s.session.status).toBe("ready");
+    expect(s.session.message).toBeNull();
+    expect(s.job).toBeNull();
+    expect(s.comparison.data?.comparison_id).toBe("synthetic-comparison-v1");
+    expect(paths().some((p) => p.includes("jobs/late-job"))).toBe(false);
+  });
+
+  it("M7: elapsed carrying a reference is accepted while the summary has none, then reloads once", async () => {
+    let jobGets = 0;
+    const inner = fixtureTransport(fixture, { asJobs: true });
+    const { transport, paths } = spy(async (req) => {
+      const res = await inner(req);
+      const body = res.body as { data: Record<string, unknown> };
+      if (req.method === "GET" && req.path.startsWith("jobs/")) {
+        jobGets += 1;
+        if (jobGets === 1) {
+          // Live-backend order: elapsed is ready before the reference association.
+          return {
+            status: 200,
+            body: {
+              ...body,
+              data: {
+                ...body.data,
+                availability: {
+                  timing: "ready",
+                  reference: "pending",
+                  distance: "pending",
+                  elapsed: "ready",
+                  observations: "pending",
+                },
+              },
+            },
+          };
+        }
+      }
+      if (req.path === SUMMARY_PATH && jobGets < 2) {
+        return { status: 200, body: { ...body, data: { ...body.data, reference_id: null } } };
+      }
+      return res;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(800);
+    let s = store.getState();
+    expect(s.comparison.data?.reference_id).toBeNull();
+    expect(s.elapsed.status).toBe("ready");
+    expect(s.elapsed.data?.reference_id).toBe("synthetic-reference-v1");
+    expect(s.reference.status).toBe("loading");
+    expect(paths().filter((p) => p.includes("axis=elapsed"))).toHaveLength(1);
+
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    s = store.getState();
+    expect(s.comparison.data?.reference_id).toBe("synthetic-reference-v1");
+    expect(s.elapsed.status).toBe("ready");
+    expect(s.reference.status).toBe("ready");
+    expect(s.distance.status).toBe("ready");
+    // Loaded once without the reference association, once after it appeared.
+    expect(paths().filter((p) => p.includes("axis=elapsed"))).toHaveLength(2);
+  });
+
+  it("M7: elapsed without a reference is accepted when the summary has one", async () => {
+    const inner = fixtureTransport(fixture);
+    const transport: Transport = async (req) => {
+      const res = await inner(req);
+      if (req.path.includes("axis=elapsed")) {
+        const body = res.body as { data: Record<string, unknown> };
+        return { status: 200, body: { ...body, data: { ...body.data, reference_id: null } } };
+      }
+      return res;
+    };
+    const store = storeFor(transport);
+    await store.init();
+    expect(store.getState().elapsed.status).toBe("ready");
+    expect(store.getState().elapsed.data?.reference_id).toBeNull();
+  });
+
+  it("M7: a different non-null reference is still a mismatch once the summary names one", async () => {
+    const inner = fixtureTransport(fixture);
+    const transport: Transport = async (req) => {
+      const res = await inner(req);
+      if (req.path.includes("axis=elapsed")) {
+        const body = res.body as { data: Record<string, unknown> };
+        return {
+          status: 200,
+          body: { ...body, data: { ...body.data, reference_id: "other-reference" } },
+        };
+      }
+      return res;
+    };
+    const store = storeFor(transport);
+    await store.init();
+    expect(store.getState().elapsed.status).toBe("error");
+    expect(store.getState().elapsed.data).toBeNull();
+  });
+
+  it("M3: selectZone before the summary exists is recorded and loaded once the summary arrives", async () => {
+    let release: (() => void) | undefined;
+    const held = new Promise<void>((resolve) => {
+      release = resolve;
+    });
+    const inner = fixtureTransport(fixture);
+    const { transport, paths } = spy(async (req) => {
+      if (req.method === "POST" && req.path.endsWith("/comparison")) await held;
+      return inner(req);
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await flush();
+    expect(store.getState().comparison.status).toBe("loading");
+    await store.selectZone(1);
+    expect(store.getState().zoneId).toBe(1);
+    expect(store.getState().zone.status).toBe("loading");
+    expect(paths().some((p) => p.includes("/zones/"))).toBe(false);
+    release?.();
+    await done;
+    const s = store.getState();
+    expect(s.zoneId).toBe(1);
+    expect(s.zone.status).toBe("ready");
+    expect(s.zone.data?.zone_id).toBe(1);
+    expect(paths().filter((p) => p.includes("/zones/1"))).toHaveLength(1);
+    // A selection change still clears it.
+    await store.selectOfficial("B");
+    expect(store.getState().zoneId).toBeNull();
+  });
+
+  it("M2: 409 comparison_pending on the preview summary is retried quietly", async () => {
+    let tries = 0;
+    const { transport } = spy(fixtureTransport(fixture, { asJobs: true }), (req) => {
+      if (req.method === "GET" && req.path === SUMMARY_PATH) {
+        tries += 1;
+        if (tries <= 2) {
+          return Promise.resolve(failure(409, "comparison_pending", "Not written yet.", true));
+        }
+      }
+      return undefined;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    const s = store.getState();
+    expect(s.connection).toBe("connected");
+    expect(s.comparison.status).toBe("limited");
+    expect(s.reference.status).toBe("ready");
+  });
+
+  it("M2: 403 real_data_disabled on the preview summary sets connection disabled", async () => {
+    const { transport } = spy(fixtureTransport(fixture, { asJobs: true }), (req) =>
+      req.method === "GET" && req.path === SUMMARY_PATH
+        ? Promise.resolve(failure(403, "real_data_disabled", "Real data access is disabled."))
+        : undefined,
+    );
+    const store = storeFor(transport);
+    const done = store.init();
+    await flush();
+    expect(store.getState().connection).toBe("disabled");
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+  });
+
+  it("M5: setInspection with an identical range does not notify", async () => {
+    const { store } = fixtureStore();
+    await store.init();
+    const listener = vi.fn();
+    store.subscribe(listener);
+    store.setInspection([10, 20]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    store.setInspection([10, 20]);
+    expect(listener).toHaveBeenCalledTimes(1);
+    store.setInspection([10, 21]);
+    expect(listener).toHaveBeenCalledTimes(2);
+    store.setInspection(null);
+    store.setInspection(null);
+    expect(listener).toHaveBeenCalledTimes(3);
+  });
+});
