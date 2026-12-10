@@ -6,6 +6,7 @@ import type {
   Catalogue,
   Comparison,
   Envelope,
+  FixtureFile,
   Job,
   Reference,
   Selection,
@@ -14,7 +15,6 @@ import type {
   ZoneObservations,
 } from "./contract";
 
-import type { FixtureFile } from "./fixtureTransport";
 
 export type { Envelope, Role, Selection } from "./contract";
 
@@ -84,6 +84,7 @@ export interface TracksideClient {
 }
 
 const API_ROOT = "/api/trackside/v1/";
+const FIXTURE_URL = "/trackside/fixtures/workstation.json";
 
 /** `mode=official&battle=A` or `mode=free&lap_a=..&lap_b=..` with each value URI-encoded. */
 export function selectionQuery(s: Selection): string {
@@ -307,15 +308,24 @@ export const httpTransport: Transport = async ({ method, path, body, signal }) =
 /** Fixture transport when NEXT_PUBLIC_TRACKSIDE_FIXTURE is "1", otherwise the HTTP transport. */
 export function defaultTransport(): Transport {
   if (process.env.NEXT_PUBLIC_TRACKSIDE_FIXTURE !== "1") return httpTransport;
-  // Loaded on first use so the fixture never reaches a normal bundle.
+  // The vendored fixture (public/trackside/fixtures, synced by `npm run trackside:fixture`) is
+  // fetched at runtime on first use, so it never reaches a bundle.
   let ready: Promise<Transport> | null = null;
   return async (req) => {
-    ready ??= Promise.all([
-      import("./fixtureTransport"),
-      import("../../../contracts/trackside/v1/fixtures/workstation.json"),
-    ]).then(([module, file]) =>
-      module.fixtureTransport(file.default as unknown as FixtureFile, { latencyMs: 120 }),
-    );
-    return (await ready)(req);
+    ready ??= (async () => {
+      const [{ fixtureTransport }, res] = await Promise.all([
+        import("./fixtureTransport"),
+        fetch(FIXTURE_URL, { cache: "no-store" }),
+      ]);
+      if (!res.ok) throw new Error(`Fixture request failed with HTTP ${res.status}.`);
+      return fixtureTransport((await res.json()) as FixtureFile, { latencyMs: 120 });
+    })();
+    try {
+      return await (await ready)(req);
+    } catch (error) {
+      // A failed load may be retried; request-level failures must not discard the loaded fixture.
+      if (!isAbortError(error) && !(error instanceof TracksideError)) ready = null;
+      throw error;
+    }
   };
 }
