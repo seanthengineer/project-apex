@@ -6,7 +6,15 @@ Written 9 December 2026. Facts below were read from Git and the repository on th
 
 **Read this first.** It supersedes the position below, which is kept as the 9 December record.
 
-**Owner's corrections, applied 10 December 2026 (latest; read with [visual-refinement.md](visual-refinement.md) section 6).**
+**Frontend audit fixes and merge, 10 December 2026 (latest; read with [visual-refinement.md](visual-refinement.md) section 7).**
+- Three audit defects were fixed at their causes, each pinned by a regression test that failed before the fix (`home.spec.ts`, "homepage audit fixes"):
+  - reduced motion no longer moves the camera with scroll;
+  - keyboard focus on the pinned prompt and control is never left under the content scrolled over them (WCAG 2.4.11);
+  - a scene that finishes loading after the visitor has left no longer starts the car sequence or drift on the hidden page.
+  - found while validating these: a smooth-wheel glide started just after a native scroll was cancelled at once (stale position record in `smoothWheel.ts`).
+- The owner authorised committing, pushing and merging into `main` on successful validation. The visual refinement and these fixes were committed on `feat/m10-visual-refinement` and merged into `main`; see `git log`. Not deployed (A1 remains a release blocker).
+
+**Owner's corrections, applied 10 December 2026 (read with [visual-refinement.md](visual-refinement.md) section 6).**
 - **Landing:**
   - Only "Watch the full build" remains; the sequence labels are gone.
   - The scroll was fixed at four measured causes: a mid-scroll scene build, a repainting drafting sheet, native wheel steps and the sheets' SVG grain.
@@ -23,9 +31,9 @@ Written 9 December 2026. Facts below were read from Git and the repository on th
   - Header and menu links checked on all 15 routes, and a real click opened the GitHub URL.
 - **Evidence:** `outputs/generated/m10-visual-refinement/corrections/final/` (47 captures and a phone contact sheet; `wip/` holds superseded intermediate captures).
 - **New owner decision:** release-blockers C10 (WCAG 2.2.2: the car's drift has no pause control now that Pause was removed).
-- Still uncommitted; commit, push, merge and deployment are not authorised. **Stopped for owner review.**
+- At that point uncommitted and stopped for owner review; since committed and merged (see the block above).
 
-- Branch `feat/m10-visual-refinement`, created from `main` at `901ec03`. All work is **uncommitted** in the working tree. Commit, push, merge and deployment are **not authorised**. The work is **stopped for owner review**.
+- Branch `feat/m10-visual-refinement`, created from `main` at `901ec03`. (Record of Stages 1 to 10; the work has since been committed and merged into `main`, see the first block. Deployment is not authorised.)
 - Plan, decisions (section 3) and stage record: [visual-refinement.md](visual-refinement.md). Stages 1 to 10 are done.
 - Validation (local only; no web CI exists, B1):
   - `npm run lint` and `npm run typecheck` pass.

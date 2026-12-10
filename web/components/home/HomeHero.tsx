@@ -18,7 +18,7 @@
  *   D             rest: "Scroll to continue"; the car breathes in a slow light drift
  *                 (none under reduced motion). Scrolling brings the two destination panels up over the pinned
  *                 scene while the camera eases a little back (ZRK: the object stays alive
- *                 while the information arrives).
+ *                 while the information arrives; under reduced motion it holds its frame).
  *   E             (Stage 2f) the research statement takes the full screen: the panels
  *                 leave upwards, the car settles further back under a deeper veil, its
  *                 blueprint floor returns and a drafting sheet draws over it (Pragen
@@ -185,6 +185,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
   const use3DRef = useRef(false);
   const wheel = useRef<SmoothWheel | null>(null);
   const homeSeq = useRef<Script | null>(null);
+  /** The content that scrolls up over the pinned scene (destinations, statement, footer). */
+  const after = useRef<HTMLDivElement>(null);
 
   /* ------------------------------------------------------------ helpers --- */
 
@@ -561,6 +563,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
       const html = document.documentElement;
       st.leaving = false;
       st.reduced = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      // Reduced motion: scrolling fades the page's veils and the floor grid but never moves the camera.
+      compRef.current.still = st.reduced;
       // With cacheComponents, Next keeps this route in a hidden <Activity> while the visitor
       // is elsewhere: effects are cleaned up on hide and run again on return, with refs (and
       // the live scene) intact. A return is always settled; the intro played already.
@@ -728,7 +732,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
         }
         root.style.setProperty("--q", q.toFixed(4));
         const comp = compRef.current;
-        const changed = Math.abs(p - comp.scroll) > 1e-4 || Math.abs(q - comp.statement) > 1e-4;
+        // Held still (reduced motion), the frame changes with the statement's floor grid only.
+        const changed = (!comp.still && Math.abs(p - comp.scroll) > 1e-4) || Math.abs(q - comp.statement) > 1e-4;
         comp.scroll = p;
         comp.statement = q;
         if (changed && !owed) drawCar();
@@ -785,6 +790,34 @@ export function HomeHero({ children }: { children: ReactNode }) {
       stopDrift();
     };
   }, [measure, renderCar, startDrift, stopDrift]);
+
+  /*
+   * Keyboard focus is never hidden (WCAG 2.4.11). The prompt and the controls are pinned with the
+   * scene, under the content that scrolls up over it, and to the browser a pinned element is always
+   * on screen, so focus reaching one (Shift+Tab back from the destinations) never scrolled it into
+   * view: it stayed under the panels, the statement or the footer. When that content covers the
+   * focused control, the page scrolls back just far enough for it to clear the control and its
+   * focus ring, as the browser does for any element out of view. Pointer focus is left alone.
+   * On phones the control sits closer than RING to the scene's foot, so that is the very top of
+   * the page (the target is clamped to 0, which at the top is no scroll at all).
+   */
+  useEffect(() => {
+    const scene = hero.current;
+    if (!scene) return;
+    const RING = 8; // the 2 px focus ring, its 2 px offset, and a little air
+    const onFocus = (e: FocusEvent) => {
+      const el = e.target;
+      const content = after.current;
+      if (!(el instanceof HTMLElement) || !content || !el.matches(":focus-visible")) return;
+      const over = el.getBoundingClientRect().bottom + RING - content.getBoundingClientRect().top;
+      if (over <= 0) return;
+      const top = Math.max(0, window.scrollY - over);
+      if (wheel.current) wheel.current.glideTo(top);
+      else window.scrollTo({ top, behavior: s.current.reduced ? "auto" : "smooth" });
+    };
+    scene.addEventListener("focusin", onFocus);
+    return () => scene.removeEventListener("focusin", onFocus);
+  }, []);
 
   // Interruption: any key, a click on the stage, a wheel or a touch scroll resolves the intro.
   useEffect(() => {
@@ -970,7 +1003,9 @@ export function HomeHero({ children }: { children: ReactNode }) {
         </div>
       </section>
 
-      <div className={styles.after}>{children}</div>
+      <div ref={after} className={styles.after}>
+        {children}
+      </div>
     </div>
   );
 }

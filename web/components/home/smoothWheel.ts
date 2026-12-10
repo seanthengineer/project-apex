@@ -78,6 +78,15 @@ export function attachSmoothWheel(): SmoothWheel {
     raf = requestAnimationFrame(frame);
   };
 
+  /**
+   * A glide starts from where the page is now. `written` must start there too: a scroll event
+   * still queued from a native scroll just before (focus, a key, scrollTo) would otherwise be
+   * compared with an old position and taken for another input, cancelling the glide at once.
+   */
+  const startFromHere = () => {
+    target = current = written = window.scrollY;
+  };
+
   const run = () => {
     if (raf) return;
     last = 0;
@@ -99,7 +108,7 @@ export function attachSmoothWheel(): SmoothWheel {
     if (innerScroller(e.target, e.deltaY)) return;
     const unit = e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? window.innerHeight : 1;
     e.preventDefault();
-    if (!raf) target = current = window.scrollY;
+    if (!raf) startFromHere();
     target = limit(target + e.deltaY * unit * GAIN);
     run();
   };
@@ -123,7 +132,7 @@ export function attachSmoothWheel(): SmoothWheel {
 
   return {
     glideTo: (y) => {
-      if (!raf) target = current = window.scrollY;
+      if (!raf) startFromHere();
       target = limit(y);
       run();
     },

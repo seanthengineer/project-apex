@@ -125,6 +125,12 @@ export type Composition = {
    * and above, and the blueprint floor the car was drawn on returns beneath it.
    */
   statement: number;
+  /**
+   * Reduced motion: the resting camera holds its frame however far the visitor
+   * scrolls (no easing back, no lowering under the statement). The statement
+   * still brings the blueprint floor back, which is a fade, not a movement.
+   */
+  still?: boolean;
 };
 
 /** The resting frame as the visitor scrolls (p and q in [0, 1]). */
@@ -177,7 +183,10 @@ export function homeScript(anchor: DecalAnchor | null, comp: Composition): Scrip
       return c >= HOME_DURATION && comp.statement > 0 ? { ...ch, grid: statementGrid(comp.statement) } : ch;
     },
     camera: (c, aspect) => {
-      const base = c >= HOME_DURATION ? restOrbit(comp.scroll, comp.statement) : cameraAt(keys, c);
+      // Under reduced motion scrolling never reaches the camera (Composition.still).
+      const scrolled = !comp.still;
+      const base =
+        c >= HOME_DURATION ? (scrolled ? restOrbit(comp.scroll, comp.statement) : restOrbit(0)) : cameraAt(keys, c);
       // Into the rest, a portrait frame centres the cockpit and looks a little more from above.
       const rest = smooth(span(c, 4.7, HOME_DURATION));
       const tall = clamp01((REFERENCE_ASPECT / Math.max(0.2, aspect) - 1) / 2.5) * rest;
@@ -185,7 +194,7 @@ export function homeScript(anchor: DecalAnchor | null, comp: Composition): Scrip
       const k = 0.85 + (REST_FIT - 0.85) * rest;
       // The page band only matters once the mark has settled at the top; ease it in. On a
       // portrait screen the statement's words take the upper half, so the car lowers under them.
-      const lower = STATEMENT_LOWER * tall * smooth(clamp01(comp.statement));
+      const lower = scrolled ? STATEMENT_LOWER * tall * smooth(clamp01(comp.statement)) : 0;
       return poseOf(o, aspect, comp.shiftY * smooth(span(c, 2.4, 4.0)) + lower, k);
     },
     explode: homeExplode,

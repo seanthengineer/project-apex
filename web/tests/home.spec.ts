@@ -416,3 +416,152 @@ test("first visit: the server-rendered settled controls never show while the int
   await expect(build).toBeHidden();
 });
 
+/*
+ * Frontend audit, 10 December 2026: three defects, each pinned by a regression test.
+ */
+
+/**
+ * True while any page content that scrolls over the pinned scene lies over the focused control
+ * (at its centre or a corner). The content's own boxes count even where they are transparent:
+ * the focus ring must never sit under the panels, the statement or the footer.
+ */
+async function coveredByContent(page: Page) {
+  return page.evaluate(() => {
+    const el = document.activeElement as HTMLElement;
+    const scene = document.querySelector("section[aria-labelledby='landing-title']")!;
+    const r = el.getBoundingClientRect();
+    const points = [
+      [r.left + r.width / 2, r.top + r.height / 2],
+      [r.left + 1, r.top + 1],
+      [r.right - 1, r.top + 1],
+      [r.left + 1, r.bottom - 1],
+      [r.right - 1, r.bottom - 1],
+    ];
+    // Hit-test every box, including those that take no clicks.
+    const all = document.createElement("style");
+    all.textContent = "* { pointer-events: auto !important; }";
+    document.head.append(all);
+    try {
+      return points.some(([x, y]) => {
+        if (x < 0 || y < 0 || x >= innerWidth || y >= innerHeight) return true;
+        const stack = document.elementsFromPoint(x, y);
+        const at = stack.findIndex((e) => e === el || el.contains(e));
+        return at < 0 || stack.slice(0, at).some((e) => !scene.contains(e) && e.closest("[data-home]"));
+      });
+    } finally {
+      all.remove();
+    }
+  });
+}
+
+test.describe("homepage audit fixes (10 December 2026)", () => {
+  test("reduced motion: scrolling never moves the camera, while the floor grid still fades in", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.goto("/");
+    await sceneReady(page);
+    const rest = (await info(page)).snapshot!.camera;
+    await toEnd(page);
+    // The statement redraws the car (its blueprint floor returns), so the snapshot is current.
+    await expect.poll(async () => (await info(page)).snapshot!.visible.grid).toBe(true);
+    const i = await info(page);
+    expect(i.composition.statement).toBeGreaterThan(0.95);
+    const end = i.snapshot!.camera;
+    end.pos.forEach((v, k) => expect(v).toBeCloseTo(rest.pos[k], 6));
+    end.target.forEach((v, k) => expect(v).toBeCloseTo(rest.target[k], 6));
+  });
+
+  test("keyboard focus on the scene's controls is never hidden under the content scrolled over them", async ({ page }) => {
+    await page.goto("/");
+    await hooked(page);
+    await page.evaluate(() => window.__apexHome!.skip());
+    await sceneReady(page);
+    const first = page.getByRole("navigation", { name: "Destinations" }).getByRole("link").first();
+    const build = page.getByRole("button", { name: "Watch the full build" });
+    const prompt = page.getByRole("link", { name: "Scroll to continue" });
+    for (const end of [false, true]) {
+      for (const [control, presses] of [[build, 1], [prompt, 2]] as const) {
+        await first.focus();
+        if (end) await toEnd(page);
+        await expect.poll(() => page.evaluate(() => window.scrollY)).toBeGreaterThan(200);
+        for (let n = 0; n < presses; n++) await page.keyboard.press("Shift+Tab");
+        await expect(control).toBeFocused();
+        await expect.poll(() => coveredByContent(page), { timeout: 5000 }).toBe(false);
+      }
+    }
+  });
+
+  test("a glide started just after a native scroll is not mistaken for another input and cancelled", async ({ page }) => {
+    await page.goto("/");
+    await hooked(page);
+    await page.evaluate(() => window.__apexHome!.skip());
+    const target = await page.evaluate(
+      () => document.getElementById("destinations")!.getBoundingClientRect().top + window.scrollY,
+    );
+    for (let run = 0; run < 3; run++) {
+      await page.evaluate(() => window.scrollTo(0, 0));
+      await expect.poll(() => page.evaluate(() => window.scrollY)).toBe(0);
+      // A native scroll, then "Scroll to continue" glides in the same task, while that scroll's
+      // event is still queued (as when focus has just scrolled the page natively).
+      await page.evaluate(() => {
+        window.scrollTo(0, 300);
+        document.querySelector<HTMLAnchorElement>("[data-testid='home-prompt']")!.click();
+      });
+      await expect.poll(() => page.evaluate(() => Math.round(window.scrollY)), { timeout: 5000 }).toBe(Math.round(target));
+    }
+  });
+
+  test("a scene that finishes loading after the visitor has left starts nothing on the hidden page", async ({ page }) => {
+    // Shader compilation is held (KHR_parallel_shader_compile answers "not yet") until released,
+    // so the scene is certain to finish loading after the navigation, on any machine. Animation
+    // frames are counted: the hidden page draws nothing (R3F applies no frameloop while hidden),
+    // so a car sequence or light drift started there shows only as frames that never stop.
+    await page.addInitScript(() => {
+      const w = window as unknown as { __holdCompile: boolean; __frames: number };
+      w.__holdCompile = true;
+      w.__frames = 0;
+      const proto = WebGL2RenderingContext.prototype;
+      const status = proto.getProgramParameter;
+      proto.getProgramParameter = function (this: WebGL2RenderingContext, program: WebGLProgram, pname: number) {
+        if (pname === 0x91b1 && w.__holdCompile) return false;
+        return status.call(this, program, pname);
+      } as typeof proto.getProgramParameter;
+      const raf = window.requestAnimationFrame.bind(window);
+      window.requestAnimationFrame = (cb) =>
+        raf((t) => {
+          w.__frames++;
+          cb(t);
+        });
+    });
+    const marked = (name: string) => page.evaluate((n) => performance.getEntriesByName(n).length > 0, name);
+    const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
+    const framesIn = async (ms: number) => {
+      const a = await frames();
+      await page.waitForTimeout(ms);
+      return (await frames()) - a;
+    };
+    await page.goto("/");
+    await hooked(page);
+    // The intro holds for the scene, which has its context and is compiling.
+    await expect.poll(() => marked("apex:env"), { timeout: 30_000 }).toBe(true);
+    await page.evaluate(() =>
+      document.querySelector<HTMLAnchorElement>("nav[aria-label='Destinations'] a[href='/trackside']")!.click(),
+    );
+    await expect(page).toHaveURL(/\/trackside$/, { timeout: 15_000 });
+    expect(await marked("apex:warm")).toBe(false);
+    await page.waitForTimeout(500);
+    const baseline = await framesIn(2000);
+    await page.evaluate(() => ((window as unknown as { __holdCompile: boolean }).__holdCompile = false));
+    await expect.poll(() => marked("apex:warm"), { timeout: 30_000 }).toBe(true);
+    await page.waitForTimeout(500);
+    // No car sequence and no light drift on the hidden page: no more frames than before it was ready
+    // (a running loop adds about 120 in two seconds).
+    expect(await framesIn(2000)).toBeLessThan(baseline + 30);
+    // Back home, the page is settled and the scene, ready all along, takes the stage and drifts.
+    await page.goBack();
+    await expect(page).toHaveURL(/\/$/);
+    await hooked(page);
+    await expect.poll(async () => (await info(page)).ready).toBe(true);
+    expect((await info(page)).phase).toBe("settled");
+    await expect.poll(async () => (await info(page)).drifting).toBe(true);
+  });
+});
