@@ -150,3 +150,17 @@ Evidence (git-ignored): `outputs/generated/m10-visual-refinement/corrections/fin
 - M01 to M09, top and a scene;
 - desktop and phone;
 - a 1:1 paper and grid crop.
+
+## 7. Frontend audit fixes (10 December 2026)
+
+Three defects from a frontend audit, each fixed at its cause, and one found while validating them. No visual, animation or normal scrolling behaviour changed; each fix has a regression test in `web/tests/home.spec.ts` ("homepage audit fixes") that failed before the fix and passes after it.
+
+| Defect | Cause | Fix |
+|---|---|---|
+| The camera moved with scroll under reduced motion (`HomeHero.tsx`, scroll handler) | Scroll and statement progress fed the resting camera (`restOrbit`) whatever the motion preference. | `Composition.still` (`lab/transition/homeScript.ts`), set from the reduced-motion preference: the camera holds its resting frame. The statement still fades the blueprint floor in, which is an opacity change, not movement. |
+| Keyboard focus hidden under scrolled panels (WCAG 2.4.11) | "Scroll to continue" and "Watch the full build" are pinned with the scene, under the content that scrolls over it. To the browser a pinned element is always on screen, so Shift+Tab back to them never scrolled them into view (measured: on a phone the Research Lab sheet covered the focused prompt). | On keyboard focus (`:focus-visible`) of a pinned control that the content covers, the page scrolls back just far enough for the content to clear the control and its focus ring. Pointer focus is unaffected. |
+| The scene could finish loading after navigation away and start an animation that was never stopped (`HomeScene.tsx`, `onCreated`) | The asynchronous start-up (environment, `compileAsync`, warm-up frame) handed the ready scene to the page however long it took. With the route hidden in its `<Activity>`, the page's cleanup had already run, so the car sequence or light drift it started was never stopped (measured: 60 extra animation frames a second on the hidden page, indefinitely). | The scene is handed over only while the page is shown; one that becomes ready while the page is hidden is held and handed over on return. A scene removed for good stops after its current step and reports nothing. |
+| Found while validating the focus fix: a glide could be cancelled the moment it started (`smoothWheel.ts`) | A glide started from rest reset its target but not its record of the last position it wrote, so a scroll event still queued from a native scroll just before (focus, a key, `scrollTo`) was taken for another input and cancelled it (reproduced in 2 of 3 runs with "Scroll to continue" right after a scroll). | A glide records the current position as its own before it starts; another input during a glide still takes over at once. |
+
+**Validation.** See HANDOVER, "Current checkpoint".
+

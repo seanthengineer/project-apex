@@ -18,7 +18,7 @@
  * hence shadows="percentage" below.
  */
 import { Canvas, type RootState } from "@react-three/fiber";
-import { Component, useCallback, useInsertionEffect, useRef, useState, type ReactNode } from "react";
+import { Component, useCallback, useEffect, useInsertionEffect, useRef, useState, type ReactNode } from "react";
 import * as THREE from "three";
 import { studioEnvironment } from "@/lab/car2026/materials";
 import { HERO_VIEW, TONE_EXPOSURE } from "@/lab/car2026/stage";
@@ -103,6 +103,27 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
     [rig],
   );
 
+  /*
+   * Start-up (onCreated) is asynchronous and can finish after the visitor has left. Handing the
+   * ready scene to a page that is not showing started the car sequence or the light drift there,
+   * after the page's own cleanup had run, so nothing ever stopped it (measured: 60 extra frames a
+   * second on the hidden page, indefinitely). `shown` follows the passive effects, which the
+   * <Activity> cleans up on hide and runs again on return: a scene that becomes ready while the
+   * page is hidden is held and handed over when the page is shown again. A scene removed for good
+   * (`gone`) stops where it is and hands nothing over.
+   */
+  const shown = useRef(false);
+  const held = useRef<SceneApi | null>(null);
+  useEffect(() => {
+    shown.current = true;
+    const api = held.current;
+    held.current = null;
+    if (api) onReady(api);
+    return () => {
+      shown.current = false;
+    };
+  }, [onReady]);
+
   const render = useCallback(
     (script: Script, t: number) => {
       const s = state.current;
@@ -137,6 +158,7 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
         // Yield between the heavy steps so input (skip, scroll) is served in between.
         const yieldTask = () => new Promise<void>((r) => setTimeout(r, 0));
         await yieldTask();
+        if (gone.current) return;
         const tPm = performance.now();
         const pmrem = new THREE.PMREMGenerator(gl);
         scene.environment = pmrem.fromScene(studioEnvironment(HOME_ROOM), 0.02).texture;
@@ -144,10 +166,12 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
         const envMs = performance.now() - tPm;
         performance.mark("apex:env");
         await yieldTask();
+        if (gone.current) return;
         // Every layer visible at once, so compileAsync sees every program.
         rig.apply(warmUp.t, camera as THREE.PerspectiveCamera, scene, warmUp.script);
         const t0 = performance.now();
         await gl.compileAsync(scene, camera);
+        if (gone.current) return;
         const compileMs = performance.now() - t0;
         const programsCompiled = gl.info.programs?.length ?? 0;
         performance.mark("apex:compiled");
@@ -158,7 +182,7 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
         performance.mark("apex:warm");
         setFrameloop("demand");
         if (last.current) render(last.current.script, last.current.t);
-        onReady({
+        const api: SceneApi = {
           rig,
           render,
           rerender: () => {
@@ -173,9 +197,11 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
             parallel: gl.extensions.has("KHR_parallel_shader_compile"),
             programs: [programsCompiled, programsWarm],
           },
-        });
+        };
+        if (shown.current) onReady(api);
+        else held.current = api;
       } catch (err) {
-        onError(err instanceof Error ? err.message : String(err));
+        if (!gone.current) onError(err instanceof Error ? err.message : String(err));
       }
     },
     [assembleMs, onError, onReady, render, rig, warmUp],
