@@ -23,7 +23,7 @@ const DESTINATIONS = [
     Art: ResearchArt,
     summary:
       "Nine research chapters, M01 to M09, from the first telemetry comparison to evidence-governed corner analysis, including what did not work.",
-    status: "M01 is open as a full interactive chapter.",
+    status: "All nine chapters are open as full interactive chapters.",
     action: "Open Research Lab",
   },
 ] as const;

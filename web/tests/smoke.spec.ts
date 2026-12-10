@@ -1,15 +1,22 @@
 import { expect, test } from "@playwright/test";
 import { CHAPTERS } from "../lib/milestones";
+import { EXHIBITS } from "../components/research-lab/content";
+
+const FULL_CHAPTERS = new Set(["m01", "m02", "m03", "m04", "m05", "m06", "m07", "m08", "m09"]);
 
 const ROUTES = [
   { path: "/", h1: "APEX" },
   { path: "/trackside", h1: "Trackside" },
   // The Research Lab gallery (Stage 3B): its heading is the approved introduction.
   { path: "/research", h1: "Nine chapters exploring the science of Formula 1 qualifying performance." },
-  // M01 and M02 are full chapters, whose headings carry their codes.
+  // Full chapters (M01 to M09, added one by one) carry their codes in the heading, with the
+  // title of the gallery plate the visitor opened (components/research-lab/content.ts). For
+  // M01 to M05 it equals the milestone register's title; from M06 the gallery's is shorter.
   ...CHAPTERS.map((c) => ({
     path: `/research/${c.slug}`,
-    h1: c.slug === "m01" || c.slug === "m02" ? `${c.slug.toUpperCase()} ${c.title}` : c.title,
+    h1: FULL_CHAPTERS.has(c.slug)
+      ? `${c.slug.toUpperCase()} ${EXHIBITS.find((e) => e.slug === c.slug)!.title}`
+      : c.title,
   })),
 ];
 
@@ -101,8 +108,10 @@ test.describe("primary navigation", () => {
     page,
   }) => {
     // The landing page has no navigation bar (Stage 2e), and the Research Lab gallery uses its
-    // own index control (Stage 3B); the chapter pages and Trackside have the header.
-    await page.goto("/research/m05");
+    // own index control (Stage 3B); the generic chapter page and Trackside have the header.
+    // Was /research/m05: M01 to M09 are now full chapters drawn without the site header
+    // (Research Lab completion run, 9 Dec 2026), so the one generic chapter route left, M10, is used.
+    await page.goto("/research/m10");
     const primary = page.getByRole("navigation", { name: "Primary" });
     await expect(primary.getByRole("link", { name: "Research Lab" })).toHaveAttribute(
       "aria-current",
@@ -192,8 +201,12 @@ test.describe("research chapters", () => {
     const pager = page.getByRole("navigation", { name: "Adjacent chapters" });
     await pager.getByRole("link", { name: /Next/ }).click();
     await expect(page).toHaveURL(/\/research\/m09$/);
-    await pager.getByRole("link", { name: /Previous/ }).click();
+    // M09 is a full chapter without the generic pager (M10 completion run): return to
+    // M08A and take its Previous link instead, so both directions stay covered.
+    await page.goBack();
     await expect(page).toHaveURL(/\/research\/m08a$/);
+    await pager.getByRole("link", { name: /Previous/ }).click();
+    await expect(page).toHaveURL(/\/research\/m08$/);
   });
 });
 

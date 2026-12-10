@@ -8,7 +8,7 @@
 export const M01_INTRO_KEY = "apex-lab-m01-intro";
 
 /** Chapters with a full chapter page. html.dataset keys are `${chapter}Intro`. */
-export type ChapterSlug = "m01" | "m02";
+export type ChapterSlug = "m01" | "m02" | "m03" | "m04" | "m05" | "m06" | "m07" | "m08" | "m09";
 
 export const introKey = (chapter: ChapterSlug) => `apex-lab-${chapter}-intro`;
 

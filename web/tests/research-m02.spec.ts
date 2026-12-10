@@ -75,18 +75,23 @@ test.describe("M02 research chapter", () => {
     await expect(page.locator("html")).toHaveAttribute("data-m02-chapter", "");
   });
 
-  test("the return link goes to the M02 plate; leaving for M03 restores the site theme", async ({ page }) => {
+  // Changed with the M03 chapter: /research/m03 is no longer the generic page, so leaving M02 for M03 hands
+  // the page to the M03 chapter theme. The site-theme return is asserted when a chapter's return link
+  // leaves for the Research Lab (research-chapters.spec.ts).
+  test("the return link goes to the M02 plate; leaving for M03 hands the page to the M03 chapter", async ({ page }) => {
+    await page.addInitScript(() => sessionStorage.setItem("apex-lab-m03-intro", "1"));
     await openSettled(page);
     await expect(page.locator("[data-m02-root] header a").first()).toHaveAttribute("href", "/research#m02");
     const onward = page.getByRole("link", { name: /M03, decisive qualifying battles/ });
     await expect(onward).toHaveAttribute("href", "/research/m03");
     await onward.click();
     await expect(page).toHaveURL(/\/research\/m03$/);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName("M03 Decisive qualifying battles");
     await expect(page.locator("html")).not.toHaveAttribute("data-m02-chapter", "");
-    await expect(page.locator("body > header")).toBeVisible();
-    await expect(page.locator("body")).not.toHaveCSS("background-color", "rgb(237, 235, 229)");
+    await expect(page.locator("html")).toHaveAttribute("data-m03-chapter", "");
     await page.goBack();
     await expect(page.locator("html")).toHaveAttribute("data-m02-chapter", "");
+    await expect(page.locator("html")).not.toHaveAttribute("data-m03-chapter", "");
   });
 
   test("prints the recorded M02 values and the eight scenes in order", async ({ page }) => {
