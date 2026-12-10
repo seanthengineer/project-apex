@@ -31,7 +31,6 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import { useGSAP } from "@gsap/react";
 import {
-  useCallback,
   useEffect,
   useId,
   useLayoutEffect,
@@ -42,8 +41,7 @@ import {
   type MouseEvent,
   type ReactNode,
 } from "react";
-import { ApexMarkInk } from "./ApexMarkInk";
-import { IndexMenu } from "./IndexMenu";
+import { CHAPTER_EVENT } from "@/components/SiteMenu";
 import type { ExhibitEntry } from "./content";
 import s from "./gallery.module.css";
 
@@ -97,7 +95,9 @@ function pose(d: number, step: number, sway: number, intro: number): Pose {
   const ad = Math.abs(d);
   const th = clamp(d, -4.4, 4.4) * step;
   const lift = 1 - smoothstep(0, 1, ad);
-  const fade = 1 - 0.2 * smoothstep(1.25, 2.3, ad) - 0.8 * smoothstep(2.35, 3.6, ad);
+  // Opaque while on the stage, fading only as it leaves (from 2.6 chapters out). Over the burgundy
+  // room a part-faded board is neither dark nor light (owner's corrections, 10 December 2026).
+  const fade = 1 - smoothstep(2.6, 3.6, ad);
   return {
     x: R_W * Math.sin(th),
     y: R_W * (1 - Math.cos(th)) - LIFT_W * lift + 0.18 * intro,
@@ -208,7 +208,6 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
   const [active, setActive] = useState(0);
   const [swapped, setSwapped] = useState(false);
   const [announce, setAnnounce] = useState("");
-  const [menuOpen, setMenuOpen] = useState(false);
 
   // The page theme (gallery.module.css) follows this mark, set before paint on every visit,
   // client navigations included, and removed when Next hides the page after Back.
@@ -461,7 +460,7 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
 
       const onKey = (e: KeyboardEvent) => {
         if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
-        if (document.documentElement.dataset.g2Menu === "open") return;
+        if (document.documentElement.dataset.siteMenu === "open") return;
         const t = e.target as HTMLElement | null;
         if (t?.closest("input, textarea, select, [contenteditable='true']")) return;
         const dir =
@@ -526,29 +525,18 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
     if (i !== Math.round(sim.current.target)) sim.current.goTo(i);
   };
 
-  const onMenu = useCallback((open: boolean) => {
-    setMenuOpen(open);
-    if (open) document.documentElement.dataset.g2Menu = "open";
-    else delete document.documentElement.dataset.g2Menu;
-  }, []);
-
-  // Chosen from the index: focus moves to that plate once the sheet has closed
-  // and the page is no longer inert (child effects run before this one).
-  const pendingFocus = useRef<number | null>(null);
-  const onChapter = useCallback((i: number) => {
-    sim.current.goTo(i);
-    pendingFocus.current = i;
-  }, []);
+  // Chosen from the site menu (components/SiteMenu.tsx): the plate comes to the centre and
+  // takes focus. The menu sends the event once its sheet has closed and the page is no longer inert.
   useEffect(() => {
-    if (menuOpen || pendingFocus.current === null) return;
-    cards.current[pendingFocus.current]?.focus({ preventScroll: true });
-    pendingFocus.current = null;
-  }, [menuOpen]);
-
-  const inertTargets = useCallback(
-    () => [track.current, document.querySelector("body > footer"), document.querySelector("body > .skip-link")],
-    [],
-  );
+    const onChapter = (e: Event) => {
+      const i = (e as CustomEvent<number>).detail;
+      if (!Number.isInteger(i) || i < 0 || i >= n) return;
+      sim.current.goTo(i);
+      cards.current[i]?.focus({ preventScroll: true });
+    };
+    window.addEventListener(CHAPTER_EVENT, onChapter);
+    return () => window.removeEventListener(CHAPTER_EVENT, onChapter);
+  }, [n]);
 
   return (
     <div ref={root} className={s.root} data-immersive="">
@@ -571,9 +559,7 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
               </p>
               {labNote ? <p className={s.labNote}>{labNote}</p> : null}
             </div>
-            <Link href="/" className={s.wordmarkLink} aria-label="APEX, home">
-              <ApexMarkInk id={`${uid}-mark`} className={s.wordmark} />
-            </Link>
+            <p className={s.hint}>Scroll, swipe or use the arrow keys. Select the centred plate to open its chapter.</p>
           </div>
 
           <div className={s.field}>
@@ -671,7 +657,6 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
               ))}
               <span ref={marker} className={s.tickMarker} />
             </div>
-            <p className={s.hint}>Scroll, swipe or use the arrow keys. Select the centred plate to open its chapter.</p>
           </div>
 
           {/* Drawing descriptions, referenced by each plate (aria-describedby); not read twice in sequence. */}
@@ -688,15 +673,6 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
           </p>
         </div>
       </div>
-
-      <IndexMenu
-        open={menuOpen}
-        onOpenChange={onMenu}
-        exhibits={exhibits}
-        onChapter={onChapter}
-        inertTargets={inertTargets}
-        labNote={labNote}
-      />
     </div>
   );
 }

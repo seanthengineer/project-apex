@@ -4,6 +4,7 @@
  * No hooks, so these components render on the server and inside client
  * components alike.
  */
+import type { SVGProps } from "react";
 import {
   ARC_CIRCLE,
   LETTERS,
@@ -60,17 +61,19 @@ export function MarkDefs({ id }: { id: string }) {
         <stop offset="0.5" stopColor="#ffffff" stopOpacity="0.35" />
         <stop offset="1" stopColor="#dfe9f0" stopOpacity="0.55" />
       </linearGradient>
-      {/* Warm reflection of the amber terminal on the E and X. */}
-      <radialGradient
-        id={`${id}-warm`}
+      {/* The terminal's fine machined edge: bright from above, deeper steel below. */}
+      <linearGradient
+        id={`${id}-tip`}
         gradientUnits="userSpaceOnUse"
-        cx="500"
-        cy="100"
-        r="150"
+        x1="0"
+        y1="84"
+        x2="0"
+        y2="96"
       >
-        <stop offset="0" stopColor={MARK_COLOURS.terminal} stopOpacity="0.1" />
-        <stop offset="1" stopColor={MARK_COLOURS.terminal} stopOpacity="0" />
-      </radialGradient>
+        {MARK_COLOURS.terminalEdge.map((s) => (
+          <stop key={s.offset} offset={s.offset} stopColor={s.color} />
+        ))}
+      </linearGradient>
       <linearGradient
         id={`${id}-arc`}
         gradientUnits="userSpaceOnUse"
@@ -93,9 +96,10 @@ export function MarkDefs({ id }: { id: string }) {
 }
 
 /**
- * Machined-steel letters: steel tone, horizon reflection, faint warm bounce
- * from the terminal, and an edge highlight, all clipped to the letterforms
- * (the stroke is drawn on the edge, so only its inner half shows).
+ * Machined-steel letters: steel tone, horizon reflection and an edge
+ * highlight, all clipped to the letterforms (the stroke is drawn on the edge,
+ * so only its inner half shows). The warm bounce of the former amber terminal
+ * is gone with the amber.
  */
 export function MarkLetters({ id }: { id: string }) {
   return (
@@ -105,7 +109,6 @@ export function MarkLetters({ id }: { id: string }) {
       ))}
       <g clipPath={`url(#${id}-letters)`}>
         <rect x="0" y="100" width="560" height="70" fill={`url(#${id}-reflect)`} />
-        <rect x="0" y="100" width="560" height="70" fill={`url(#${id}-warm)`} />
         {LETTERS.map((l) => (
           <path
             key={l.id}
@@ -122,6 +125,25 @@ export function MarkLetters({ id }: { id: string }) {
 }
 
 export const ARC_BLADE_PATH = arcBladePath();
+
+/**
+ * The burgundy terminal with its fine silver edge. The edge is a 1 px
+ * non-scaling stroke, so it stays fine from the 108 px header mark to the
+ * 940 px intro mark.
+ */
+export function MarkTerminal({ id, ...rest }: { id: string } & SVGProps<SVGPathElement>) {
+  return (
+    <path
+      d={TERMINAL_PATH}
+      fill={MARK_COLOURS.terminal}
+      stroke={`url(#${id}-tip)`}
+      strokeWidth={1}
+      strokeLinejoin="miter"
+      vectorEffect="non-scaling-stroke"
+      {...rest}
+    />
+  );
+}
 
 interface MarkProps {
   id: string;
@@ -148,7 +170,7 @@ export function ApexMarkStatic({ id, className, title = "APEX", viewBox = MARK_V
         <MarkDefs id={id} />
       </defs>
       <path d={ARC_BLADE_PATH} fill={`url(#${id}-arc)`} />
-      <path d={TERMINAL_PATH} fill={MARK_COLOURS.terminal} />
+      <MarkTerminal id={id} />
       <MarkLetters id={id} />
     </svg>
   );

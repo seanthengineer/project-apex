@@ -196,7 +196,7 @@ export function Atlas({ zones, a, b, compare, drivers, events, names, start }: P
           </svg>
           <p className={s.axisNote}>
             Station on the shared reference, m. Each bar spans the last sample before a transition and the first after it; the mark is its midpoint.
-            The amber line is the reference minimum-speed station. {hi < z.end ? `The zone continues to ${Math.round(z.end)} m.` : ""}
+            The burgundy line is the reference minimum-speed station. {hi < z.end ? `The zone continues to ${Math.round(z.end)} m.` : ""}
           </p>
         </div>
 

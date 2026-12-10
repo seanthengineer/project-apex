@@ -1,6 +1,13 @@
-/* Operate mode: calm, dense, precise. Cyan marks Trackside identity. */
+/*
+ * Operate mode: calm, dense, precise (M10 visual refinement, Stage 8). Porcelain
+ * type on the burgundy environment; no panels, cards or fills: the workstation's
+ * sections are divided by machined-silver hairlines, the one restrained metal.
+ * Content and behaviour are unchanged.
+ */
 
 .page {
+  --rule: rgb(198 201 207 / 0.32);
+  --rule-strong: rgb(198 201 207 / 0.6);
   width: 100%;
   max-width: var(--content-max);
   margin-inline: auto;
@@ -14,7 +21,7 @@
   justify-content: space-between;
   gap: var(--sp-5);
   padding-bottom: var(--sp-5);
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--rule-strong);
 }
 
 .headText {
@@ -25,7 +32,7 @@
 .title {
   font-size: var(--step-4);
   letter-spacing: -0.025em;
-  color: var(--cyan-strong);
+  color: var(--text);
 }
 
 .lede {
@@ -52,20 +59,30 @@
 }
 
 .field label {
+  font-family: var(--font-din);
   font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
   color: var(--text-3);
 }
 
+/* An underline field, not a box. */
 .field select {
   min-width: 9rem;
   min-height: 2.5rem;
-  padding: 0 var(--sp-3);
+  padding: 0 var(--sp-1);
   font: inherit;
   font-size: var(--step--1);
   color: var(--text-2);
-  background: var(--graphite-950);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-1);
+  background: transparent;
+  border: 0;
+  border-bottom: 1px solid var(--rule-strong);
+  border-radius: 0;
+}
+
+.field select option {
+  color: var(--text);
+  background: var(--burgundy);
 }
 
 .field select:disabled {
@@ -81,17 +98,16 @@
 .workstation {
   display: grid;
   grid-template-columns: 16rem minmax(0, 1fr) 19rem;
-  gap: var(--sp-4);
+  gap: var(--sp-6);
   align-items: start;
 }
 
+/* Each section opens with a silver hairline; nothing is boxed or filled. */
 .panel,
 .drivers,
 .inspector {
-  padding: var(--sp-4);
-  background: var(--graphite-850);
-  border: 1px solid var(--line);
-  border-radius: var(--radius-2);
+  padding-top: var(--sp-4);
+  border-top: 1px solid var(--rule-strong);
 }
 
 .drivers,
@@ -111,7 +127,7 @@
   letter-spacing: 0.08em;
   font-size: 0.8125rem;
   font-weight: 600;
-  color: var(--text-2);
+  color: var(--text);
 }
 
 .panel .panelTitle {
@@ -136,15 +152,14 @@
   grid-template-columns: 12px minmax(0, 1fr);
   gap: var(--sp-3);
   align-items: baseline;
-  padding: var(--sp-3);
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-1);
+  padding: var(--sp-3) 0;
+  border-bottom: 1px solid var(--rule);
 }
 
 .roleMark {
   width: 10px;
   height: 10px;
-  border: 1.5px solid var(--text-3);
+  border: 1.5px solid var(--metal);
   border-radius: 50%;
 }
 
@@ -163,12 +178,6 @@
   min-height: 18rem;
   padding: var(--sp-5);
   text-align: center;
-  border: 1px dashed var(--line);
-  border-radius: var(--radius-1);
-  background-image:
-    linear-gradient(var(--line-draft) 1px, transparent 1px),
-    linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
-  background-size: 32px 32px;
 }
 
 .mapEmpty p {
@@ -187,7 +196,7 @@
   gap: var(--sp-4);
   align-items: stretch;
   padding: var(--sp-3) 0;
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
 }
 
 .channelLabel {
@@ -206,7 +215,7 @@
   font-family: var(--font-din);
   font-variant-numeric: tabular-nums;
   font-size: 0.75rem;
-  color: var(--cyan);
+  color: var(--metal);
 }
 
 .channelNote {
@@ -217,8 +226,8 @@
 
 .trace {
   min-height: 3.5rem;
-  border-left: 1px solid var(--line-strong);
-  border-bottom: 1px solid var(--line-strong);
+  border-left: 1px solid var(--rule-strong);
+  border-bottom: 1px solid var(--rule-strong);
   background-image: linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
   background-size: 10% 100%;
 }
@@ -230,7 +239,12 @@
   color: var(--text-3);
 }
 
-/* Inspector */
+/*
+ * Inspector. The four evidence levels (engineering/publication-policy.md,
+ * section 3) keep their functional classification colours (globals.css, exempt
+ * from the brand palette as a scientific encoding) and add shape, so no level
+ * relies on hue alone: filled, filled, ring, dashed ring, in order of strength.
+ */
 .evidence {
   display: grid;
   gap: var(--sp-3);
@@ -246,10 +260,12 @@
   content: "";
   grid-row: 1;
   align-self: center;
-  width: 8px;
-  height: 8px;
+  box-sizing: border-box;
+  width: 9px;
+  height: 9px;
   border-radius: 50%;
-  background: var(--ev-colour);
+  border: 1.5px solid var(--ev-colour);
+  background: var(--ev-fill, var(--ev-colour));
 }
 
 .evidence > div[data-level="measured"] {
@@ -262,10 +278,16 @@
 
 .evidence > div[data-level="exploratory"] {
   --ev-colour: var(--ev-exploratory);
+  --ev-fill: transparent;
 }
 
 .evidence > div[data-level="unavailable"] {
   --ev-colour: var(--ev-unavailable);
+  --ev-fill: transparent;
+}
+
+.evidence > div[data-level="unavailable"]::before {
+  border-style: dashed;
 }
 
 .evidence dt {
@@ -281,7 +303,7 @@
 
 .footnote {
   padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
+  border-top: 1px solid var(--rule);
   font-size: 0.8125rem;
   color: var(--text-2);
 }

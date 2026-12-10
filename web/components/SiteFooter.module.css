@@ -1,6 +1,6 @@
+/* Porcelain type on the burgundy environment, below the content (M10 visual refinement). */
 .footer {
   margin-top: auto;
-  border-top: 1px solid var(--line);
 }
 
 .inner {
@@ -30,7 +30,7 @@
  * pinned car scene. It overlaps the space the statement reserves at its foot
  * (landing.module.css, --foot: 7.5rem), so the scene never unpins under it.
  */
-:global(body:has([data-home])) .footer {
+:global(html[data-home-page]) .footer {
   position: relative;
   z-index: 2;
   display: flex;
@@ -40,14 +40,14 @@
   border-top: 0;
 }
 
-:global(body:has([data-home])) .inner {
+:global(html[data-home-page]) .inner {
   justify-content: center;
   width: 100%;
   padding-block: var(--sp-5);
   text-align: center;
 }
 
-:global(body:has([data-home])) .inner p {
+:global(html[data-home-page]) .inner p {
   max-width: none;
   margin: 0;
   text-wrap: balance;

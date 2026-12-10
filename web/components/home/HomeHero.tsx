@@ -15,8 +15,8 @@
  *   C  H+3.6-8.4  (c 3.0-7.0) one slow push-in that comes to rest on a low side
  *                 close-up of the cockpit, sidepod and engine cover; one reflection
  *                 pass crosses the carbon
- *   D             rest: "Scroll to continue"; the car breathes in a slow, pausable light
- *                 drift. Scrolling brings the two destination panels up over the pinned
+ *   D             rest: "Scroll to continue"; the car breathes in a slow light drift
+ *                 (none under reduced motion). Scrolling brings the two destination panels up over the pinned
  *                 scene while the camera eases a little back (ZRK: the object stays alive
  *                 while the information arrives).
  *   E             (Stage 2f) the research statement takes the full screen: the panels
@@ -36,7 +36,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import dynamic from "next/dynamic";
-import { useCallback, useEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type MouseEvent, type ReactNode } from "react";
 import { addReveal, REVEAL_DURATION, RevealArt, setRevealFinal } from "@/lab/mark/reveal";
 import {
   blendScript,
@@ -53,6 +53,7 @@ import { Blueprint } from "./Blueprint";
 import type { SceneApi } from "./HomeScene";
 import styles from "./home.module.css";
 import { INTRO_SESSION_KEY } from "./session";
+import { attachSmoothWheel, type SmoothWheel } from "./smoothWheel";
 
 gsap.registerPlugin(useGSAP);
 
@@ -79,7 +80,7 @@ const WARM_UP_C = 2.7;
 const BLEND = 1.8;
 
 type Phase = "intro" | "build" | "settled";
-type Motion = "running" | "paused" | "reduced";
+type Motion = "running" | "reduced";
 
 type HomeInfo = {
   phase: Phase;
@@ -128,7 +129,8 @@ function webgl2(): boolean {
   return typeof window.WebGL2RenderingContext === "function";
 }
 
-const TONES: Record<string, string> = { cyan: "#52c7d6", amber: "#dea54c" };
+/** The car's light answering a woken destination: machined silver for Trackside, porcelain for the Research Lab. */
+const TONES: Record<string, string> = { trackside: "#c6c9cf", research: "#f5f1eb" };
 
 export function HomeHero({ children }: { children: ReactNode }) {
   const home = useRef<HTMLDivElement>(null);
@@ -139,10 +141,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
   const frame = useRef<HTMLDivElement>(null);
   const titleBlock = useRef<HTMLDivElement>(null);
   const markWrap = useRef<HTMLSpanElement>(null);
-  const readout = useRef<HTMLParagraphElement>(null);
 
   const [phase, setPhase] = useState<Phase>("settled");
-  const [motion, setMotion] = useState<Motion>("running");
   const [data, setData] = useState<RigData | null>(null);
   const [use3D, setUse3D] = useState(false);
   /** Opens once the reveal has played (or at once when there is no intro): the scene mounts only then. */
@@ -169,9 +169,12 @@ export function HomeHero({ children }: { children: ReactNode }) {
     chapter: "",
     rest: null as { script: Script; t: number } | null,
     drift: 0,
+    /** performance.now() of the last car frame: the drift skips a tick that scrolling already drew. */
+    drawnAt: 0,
+    /** A scroll frame is queued: it draws the car, so the drift does not draw that frame too. */
+    scrollPending: false,
     driftOn: false,
     visible: true,
-    paused: false,
     waitCall: null as gsap.core.Tween | null,
     snapshot: null as Snapshot | null,
     workerMs: null as number | null,
@@ -180,6 +183,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
   });
   const compRef = useRef<Composition>({ shiftY: 0, scroll: 0, statement: 0 });
   const use3DRef = useRef(false);
+  const wheel = useRef<SmoothWheel | null>(null);
   const homeSeq = useRef<Script | null>(null);
 
   /* ------------------------------------------------------------ helpers --- */
@@ -188,17 +192,30 @@ export function HomeHero({ children }: { children: ReactNode }) {
     document.documentElement.dataset.intro = v;
   };
 
+  // Route marker for page-level rules (app/globals.css: the scene runs under the fixed header).
+  // Set before paint, on client navigations too; removed when Next hides the page after a
+  // navigation, which a :has() rule on main could not see.
+  useLayoutEffect(() => {
+    const html = document.documentElement;
+    html.dataset.homePage = "";
+    return () => {
+      delete html.dataset.homePage;
+    };
+  }, []);
+
+  /**
+   * The sequence's current chapter, kept for the test and evidence hooks only. Since the
+   * owner's corrections of 10 December 2026 no phase label is drawn on the stage.
+   */
   const setReadout = useCallback((text: string) => {
-    const st = s.current;
-    if (st.chapter === text) return;
-    st.chapter = text;
-    if (readout.current) readout.current.textContent = text;
+    s.current.chapter = text;
   }, []);
 
   const renderCar = useCallback((script: Script, t: number) => {
     const st = s.current;
     if (!st.api) return;
     st.snapshot = st.api.render(script, t);
+    st.drawnAt = performance.now();
   }, []);
 
   /** The car sits in the band between the settled mark and the bottom of the screen. */
@@ -220,15 +237,15 @@ export function HomeHero({ children }: { children: ReactNode }) {
 
   const startDrift = useCallback(() => {
     const st = s.current;
-    if (st.drift || !st.driftOn || st.paused || st.reduced || !st.visible || document.hidden) return;
+    if (st.drift || !st.driftOn || st.reduced || !st.visible || document.hidden) return;
     if (!st.api || !st.rest) return;
     const mood = st.api.rig.mood;
     const start = performance.now();
-    let last = 0;
     const loop = (now: number) => {
       st.drift = requestAnimationFrame(loop);
-      if (now - last < 33) return; // 30 fps cap
-      last = now;
+      // About 30 fps (every other frame at 60 Hz), one cadence shared with the scroll handler's
+      // car frames (drawnAt), so scrolling never adds frames to it.
+      if (st.scrollPending || performance.now() - st.drawnAt < 28) return;
       const sec = (now - start) / 1000;
       const w = (2 * Math.PI) / 24; // one 24 s cycle
       mood.keyAz = 0.22 * Math.sin(w * sec);
@@ -330,8 +347,10 @@ export function HomeHero({ children }: { children: ReactNode }) {
     gsap.set(wrap, { clearProps: "transform" });
     const m = wrap.getBoundingClientRect();
     const r = st.getBoundingClientRect();
-    // The reveal's view box (540 units) is wider than the mark (500): size the mark itself.
-    const targetW = Math.min(r.width * 0.62, 940);
+    // The approved centred size gives the 540-unit reveal frame 62 % of the stage (at most 940 px).
+    // Since the M10 visual refinement the wrap is the 500-unit mark itself (home.module.css), so
+    // the mark is sized as 500/540 of that, which keeps the approved size exactly.
+    const targetW = Math.min(r.width * 0.62, 940) * (500 / 540);
     const scale = targetW / m.width;
     gsap.set(wrap, {
       x: r.left + r.width / 2 - (m.left + m.width / 2),
@@ -470,21 +489,14 @@ export function HomeHero({ children }: { children: ReactNode }) {
     st.build = tl;
   }, [renderCar, setReadout, settle, stopDrift]);
 
-  const togglePause = useCallback(() => {
-    const st = s.current;
-    st.paused = !st.paused;
-    setMotion(st.paused ? "paused" : "running");
-    if (st.paused) stopDrift();
-    else startDrift();
-  }, [startDrift, stopDrift]);
-
   /** "Scroll to continue": the destinations, smoothly unless motion is reduced. */
   const toDestinations = useCallback((e: MouseEvent<HTMLAnchorElement>) => {
     const target = document.getElementById("destinations");
     if (!target) return;
     e.preventDefault();
     const top = target.getBoundingClientRect().top + window.scrollY;
-    window.scrollTo({ top, behavior: s.current.reduced ? "auto" : "smooth" });
+    if (wheel.current) wheel.current.glideTo(top);
+    else window.scrollTo({ top, behavior: s.current.reduced ? "auto" : "smooth" });
     target.querySelector<HTMLAnchorElement>("a[href]")?.focus({ preventScroll: true });
   }, []);
 
@@ -566,7 +578,6 @@ export function HomeHero({ children }: { children: ReactNode }) {
         }
         st.mode = html.dataset.intro === "play" && !st.reduced && !seen ? "play" : "settled";
       }
-      if (st.reduced) setMotion("reduced");
       // The poster is hidden during the intro, so the browser would decode it only when a skip
       // or a fallback first shows it, inside that frame. Decode it now, off the main thread.
       poster.current?.decode().catch(() => {
@@ -677,10 +688,30 @@ export function HomeHero({ children }: { children: ReactNode }) {
     if (hero.current) ro.observe(hero.current);
 
     let raf = 0;
+    /**
+     * Car frames while scrolling share the drift's cadence (about 30 fps). The page itself
+     * scrolls on the compositor over the pinned scene at the display rate; redrawing the car on
+     * every scrolled frame was measured to halve that rate (a full-screen PBR frame costs more
+     * than one 60 Hz frame of GPU time). A frame skipped by the cadence is drawn as soon as the
+     * cadence allows (by the drift if it runs, otherwise here), so the last position is always drawn.
+     */
+    let owed = 0;
+    const canDraw = () => st.visible && st.phase === "settled" && Boolean(st.rest);
+    const drawCar = () => {
+      owed = 0;
+      if (!canDraw() || !st.rest) return;
+      if (performance.now() - st.drawnAt < 28) {
+        if (!st.drift) owed = requestAnimationFrame(drawCar);
+        return;
+      }
+      renderCar(st.rest.script, st.rest.t);
+    };
     const onScroll = () => {
       if (raf) return;
+      st.scrollPending = true;
       raf = requestAnimationFrame(() => {
         raf = 0;
+        st.scrollPending = false;
         // Hidden (the route is kept in an <Activity> while the visitor is elsewhere): no layout.
         if (root.offsetParent === null && getComputedStyle(root).display === "none") return;
         const p = Math.min(1, Math.max(0, window.scrollY / Math.max(1, window.innerHeight)));
@@ -700,13 +731,13 @@ export function HomeHero({ children }: { children: ReactNode }) {
         const changed = Math.abs(p - comp.scroll) > 1e-4 || Math.abs(q - comp.statement) > 1e-4;
         comp.scroll = p;
         comp.statement = q;
-        if (changed && st.visible && st.phase === "settled" && st.rest && !st.drift) {
-          renderCar(st.rest.script, st.rest.t);
-        }
+        if (changed && !owed) drawCar();
       });
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
+    // Damped wheel scrolling (smoothWheel.ts); reduced motion keeps the browser's own.
+    if (!st.reduced) wheel.current = attachSmoothWheel();
     // A resize moves the statement relative to the fold without a scroll event.
     window.addEventListener("resize", onScroll, { passive: true });
 
@@ -719,7 +750,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
     });
     if (hero.current) seen.observe(hero.current);
 
-    // Panels enter once, as they come into view (Forge: the hairline draws, the plate follows).
+    // The destinations enter once, as they come into view.
     const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
     const io = new IntersectionObserver(
       (entries) => {
@@ -746,7 +777,10 @@ export function HomeHero({ children }: { children: ReactNode }) {
       seen.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onScroll);
+      wheel.current?.destroy();
+      wheel.current = null;
       if (raf) cancelAnimationFrame(raf);
+      if (owed) cancelAnimationFrame(owed);
       document.removeEventListener("visibilitychange", onVisibility);
       stopDrift();
     };
@@ -771,7 +805,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
     };
   }, [skip]);
 
-  // Destination tactility (Huyml): the car's light answers the hovered or focused panel.
+  // Destination tactility (Huyml): the car's light answers the hovered or focused destination.
   useEffect(() => {
     const root = home.current;
     if (!root) return;
@@ -791,7 +825,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
       });
     };
     const toneOf = (t: EventTarget | null) =>
-      (t instanceof Element ? t.closest("article[data-tone]")?.getAttribute("data-tone") : null) ?? null;
+      (t instanceof Element ? t.closest("a[data-tone]")?.getAttribute("data-tone") : null) ?? null;
     let current: string | null = null;
     const over = (e: Event) => {
       const tone = toneOf(e.target);
@@ -823,7 +857,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
           poster: st.poster,
           carClock: st.carClock,
           chapter: st.chapter,
-          motion: st.reduced ? "reduced" : st.paused ? "paused" : "running",
+          motion: st.reduced ? "reduced" : "running",
           drifting: Boolean(st.drift),
           decal: Boolean(st.api?.rig.decal),
           snapshot: st.snapshot,
@@ -915,8 +949,6 @@ export function HomeHero({ children }: { children: ReactNode }) {
           <Blueprint />
         </div>
 
-        <p ref={readout} className={styles.readout} aria-hidden="true" data-testid="home-readout" />
-
         <a href="#destinations" className={styles.prompt} onClick={toDestinations} data-testid="home-prompt">
           <span>Scroll to continue</span>
           <span className={styles.promptLine} aria-hidden="true" />
@@ -925,21 +957,11 @@ export function HomeHero({ children }: { children: ReactNode }) {
         {/* Server-rendered settled; on a first visit data-intro="play" hides them until hydration. */}
         <div className={styles.controls} role="group" aria-label="Homepage animation">
           {phase === "settled" ? (
-            <>
-              {motion !== "reduced" ? (
-                <button type="button" onClick={togglePause} aria-pressed={motion === "paused"} data-when="settled">
-                  {motion === "paused" ? "Play motion" : "Pause motion"}
-                </button>
-              ) : null}
-              <button type="button" onClick={startIntro} data-when="settled">
-                Replay intro
+            use3D ? (
+              <button type="button" onClick={fullBuild} data-when="settled">
+                Watch the full build
               </button>
-              {use3D ? (
-                <button type="button" onClick={fullBuild} data-when="settled">
-                  Watch the full build
-                </button>
-              ) : null}
-            </>
+            ) : null
           ) : (
             <button type="button" onClick={skip}>
               {phase === "build" ? "Skip build" : "Skip intro"}
