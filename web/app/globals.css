@@ -1,0 +1,276 @@
+/*
+ * APEX design system, Stage 1 foundation.
+ *
+ * Identity (docs/m10/approved-visual-direction.md): near-black graphite and
+ * deep navy, warm-white and metallic silver type, hairline instrument
+ * borders, cyan for Trackside, amber for Research Lab. Accents are used for
+ * identity and state, never as decorative glow.
+ */
+
+:root {
+  color-scheme: dark;
+
+  /* Base surfaces */
+  --graphite-950: #07090c;
+  --graphite-900: #0b0e13;
+  --graphite-850: #10141b;
+  --navy-900: #0b1524;
+  --navy-800: #122036;
+  --navy-700: #1a2c47;
+
+  /* Type */
+  --text: #ece8e0; /* warm white */
+  --text-2: #b0b6bf; /* silver */
+  --text-3: #858e9a; /* graphite silver, >= 4.5:1 on graphite-900 */
+  --text-on-accent: #071016;
+
+  /* Lines: instrument hairlines */
+  --line: rgb(168 186 210 / 0.13);
+  --line-strong: rgb(168 186 210 / 0.26);
+  --line-draft: rgb(140 170 205 / 0.07);
+
+  /* Destination accents, controlled brightness */
+  --cyan: #52c7d6;
+  --cyan-strong: #7fdbe6;
+  --cyan-wash: rgb(82 199 214 / 0.07);
+  --cyan-line: rgb(82 199 214 / 0.42);
+  --amber: #dea54c;
+  --amber-strong: #ecc07a;
+  --amber-wash: rgb(222 165 76 / 0.07);
+  --amber-line: rgb(222 165 76 / 0.42);
+
+  /* Evidence levels (engineering/publication-policy.md section 3) */
+  --ev-measured: #c9d2dc;
+  --ev-supported: var(--cyan);
+  --ev-exploratory: var(--amber);
+  --ev-unavailable: #6d7682;
+
+  /*
+   * Typography roles (owner approved, 4 December 2026):
+   * - DIN role: FF DIN for engineering-facing headings, controls, labels,
+   *   codes and numerical data (tabular figures).
+   * - Text role: Suisse Int'l for supporting text and research reading.
+   * Licensed files are not in the repository yet. Until they are, the
+   * roles use clearly labelled OFL substitutes (see app/layout.tsx):
+   * Barlow for FF DIN, Inter for Suisse Int'l. Swapping in the licensed
+   * faces changes app/layout.tsx only.
+   */
+  --font-din: var(--font-din-substitute), system-ui, sans-serif;
+  --font-text: var(--font-text-substitute), system-ui, sans-serif;
+  --font-code: ui-monospace, "Cascadia Code", Consolas, monospace;
+
+  --step--1: 0.8125rem; /* 13 */
+  --step-0: 1rem; /* 16 */
+  --step-1: 1.125rem; /* 18 */
+  --step-2: 1.375rem; /* 22 */
+  --step-3: 1.75rem; /* 28 */
+  --step-4: clamp(2rem, 1.5rem + 2vw, 2.75rem);
+  --step-5: clamp(2.5rem, 1.6rem + 3.6vw, 4rem);
+
+  /* Spacing: 4px base */
+  --sp-1: 0.25rem;
+  --sp-2: 0.5rem;
+  --sp-3: 0.75rem;
+  --sp-4: 1rem;
+  --sp-5: 1.5rem;
+  --sp-6: 2rem;
+  --sp-7: 3rem;
+  --sp-8: 4rem;
+  --sp-9: 6rem;
+
+  --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
+  --content-max: 84rem;
+  --header-h: 3.5rem;
+
+  /* Shape: instrument-like, nearly square */
+  --radius-1: 2px;
+  --radius-2: 4px;
+
+  /* Depth: offset, soft blur */
+  --shadow-panel: 0 18px 40px -24px rgb(0 0 0 / 0.75);
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --dur-1: 140ms;
+  --dur-2: 240ms;
+  --dur-3: 480ms;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html {
+  -webkit-text-size-adjust: 100%;
+  text-size-adjust: 100%;
+  scrollbar-color: var(--navy-700) var(--graphite-950);
+  scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+}
+
+body {
+  margin: 0;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--graphite-900);
+  background-image: radial-gradient(
+    120% 70% at 50% -10%,
+    var(--navy-900) 0%,
+    var(--graphite-900) 62%
+  );
+  background-attachment: fixed;
+  color: var(--text);
+  font-family: var(--font-text);
+  font-size: var(--step-0);
+  line-height: 1.55;
+  font-feature-settings: "kern";
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  caret-color: var(--cyan);
+}
+
+h1,
+h2,
+h3,
+h4 {
+  margin: 0;
+  font-family: var(--font-din);
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.015em;
+  text-wrap: balance;
+}
+
+p {
+  margin: 0;
+  text-wrap: pretty;
+}
+
+ul,
+ol,
+dl,
+dd,
+figure {
+  margin: 0;
+  padding: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration-color: var(--line-strong);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.22em;
+  transition: text-decoration-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out);
+}
+
+a:hover {
+  text-decoration-color: currentColor;
+}
+
+code,
+kbd,
+samp {
+  font-family: var(--font-code);
+  font-size: 0.92em;
+}
+
+/* Browser surfaces carry the design */
+::selection {
+  background: var(--cyan);
+  color: var(--text-on-accent);
+}
+
+:focus {
+  outline: none;
+}
+
+:focus-visible {
+  outline: 2px solid var(--cyan-strong);
+  outline-offset: 3px;
+  border-radius: var(--radius-1);
+}
+
+::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--graphite-950);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--navy-700);
+  border: 2px solid var(--graphite-950);
+  border-radius: 6px;
+}
+
+/* Utilities */
+.visually-hidden {
+  position: absolute !important;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip-link {
+  position: absolute;
+  left: var(--gutter);
+  top: var(--sp-2);
+  z-index: 100;
+  padding: var(--sp-2) var(--sp-4);
+  background: var(--text);
+  color: var(--graphite-950);
+  font-weight: 600;
+  border-radius: var(--radius-1);
+  transform: translateY(-200%);
+  transition: transform var(--dur-2) var(--ease-out);
+}
+
+.skip-link:focus-visible {
+  transform: translateY(0);
+}
+
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Interface text in the DIN role */
+button,
+input,
+select,
+label,
+legend {
+  font-family: var(--font-din);
+}
+
+/*
+ * Reduced motion. Transitions are switched off (0 s), not shortened: a
+ * non-zero duration on every element, whose transition-property defaults to
+ * "all", turned each inline style change into a transition that still showed
+ * the old value for a frame (the intermittent /lab/logo reduced-motion test,
+ * M10 Stage 2f). A designed reduced-motion fade opts in with data-rm-fade and
+ * animates opacity only.
+ */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    transition-duration: 0s !important;
+    transition-delay: 0s !important;
+    animation-duration: 1ms !important;
+    animation-iteration-count: 1 !important;
+  }
+
+  [data-rm-fade] {
+    transition: opacity 0.4s linear !important;
+  }
+}
