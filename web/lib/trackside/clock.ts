@@ -133,7 +133,7 @@ export function createClock(o: ClockOptions = {}): PlaybackClock {
 
   const clampElapsed = (ms: number) => Math.min(Math.max(ms, 0), snap.durationMs);
 
-  return {
+  const api: PlaybackClock = {
     getSnapshot: () => snap,
 
     subscribe(fn) {
@@ -168,8 +168,9 @@ export function createClock(o: ClockOptions = {}): PlaybackClock {
     },
 
     toggle() {
-      if (snap.playing) this.pause();
-      else this.play();
+      // No `this`: every method must stay safe to pass as `onClick={clock.toggle}`.
+      if (snap.playing) api.pause();
+      else api.play();
     },
 
     restart() {
@@ -218,4 +219,5 @@ export function createClock(o: ClockOptions = {}): PlaybackClock {
       listeners.clear();
     },
   };
+  return api;
 }

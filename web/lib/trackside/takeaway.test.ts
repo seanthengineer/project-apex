@@ -128,7 +128,7 @@ describe("takeaway body", () => {
       m({ quantity: "min_speed_kmh", label: "minimum sampled speed", scope: "pair", value: 3.4 }),
     ]);
     const t = takeaway(comparison(), NAMES, z, "Zone 1");
-    expect(t.body).toEqual(["In Zone 1, NOR's minimum sampled speed was 3.4 km/h higher (Measured)."]);
+    expect(t.body).toEqual(["In Zone 1, NOR's minimum sampled speed was 3.4 km/h higher than VER's (Measured)."]);
   });
 
   it("states a negative difference as lower and an event station as earlier or later", () => {
@@ -145,8 +145,8 @@ describe("takeaway body", () => {
       }),
     ]);
     const t = takeaway(comparison(), NAMES, z, "Zone 2");
-    expect(t.body).toContain("In Zone 2, NOR's minimum sampled speed was 2.5 km/h lower (Measured).");
-    expect(t.body).toContain("In Zone 2, NOR's braking onset (brake on) was 5 m later (Measured).");
+    expect(t.body).toContain("In Zone 2, NOR's minimum sampled speed was 2.5 km/h lower than VER's (Measured).");
+    expect(t.body).toContain("In Zone 2, NOR's braking onset (brake on) was 5 m later than VER's (Measured).");
   });
 
   it("no directional claim from within-resolution pair", () => {
@@ -190,7 +190,7 @@ describe("takeaway body", () => {
     expect(takeaway(comparison(), NAMES, null, null).body).toEqual([]);
     const z = zone([m({ quantity: "min_speed_kmh", label: "minimum sampled speed", scope: "pair", value: 1.2 })]);
     expect(takeaway(comparison(), NAMES, z, null).body[0]).toBe(
-      "In the selected zone, NOR's minimum sampled speed was 1.2 km/h higher (Measured).",
+      "In the selected zone, NOR's minimum sampled speed was 1.2 km/h higher than VER's (Measured).",
     );
   });
 
@@ -200,6 +200,48 @@ describe("takeaway body", () => {
       m({ quantity: "corner_time", label: "Corner-time allocation", phase: "corner", unit: "ms", scope: "pair", value: -80 }),
     ]);
     expect(takeaway(comparison(), NAMES, z, "Zone 1").body).toEqual([]);
+  });
+});
+
+describe("takeaway with one driver on both sides", () => {
+  const SAME: Record<Role, { code: string; name: string; lap?: string }> = {
+    A: { code: "VER", name: "Max Verstappen", lap: "lap 14" },
+    B: { code: "VER", name: "Max Verstappen", lap: "lap 16" },
+  };
+  const z = zone([
+    m({ quantity: "min_speed_kmh", label: "minimum sampled speed", scope: "pair", value: -3.4 }),
+  ]);
+
+  it("tells the two laps apart in the headline and the body", () => {
+    const t = takeaway(comparison({ timing_delta: { lap_ms: -160, sector_ms: [0, 0, -160] } }), SAME, z, "Zone 3");
+    expect(t.headline).toBe("VER (lap 14) was 0.160 s faster on the official lap time");
+    expect(t.body).toEqual([
+      "In Zone 3, VER (lap 14)'s minimum sampled speed was 3.4 km/h lower than VER (lap 16)'s (Measured).",
+    ]);
+    const b = takeaway(comparison({ timing_delta: { lap_ms: 160, sector_ms: [0, 0, 160] } }), SAME, null, null);
+    expect(b.headline).toBe("VER (lap 16) was 0.160 s faster on the official lap time");
+  });
+
+  it("falls back to lap A and lap B when no lap names are given", () => {
+    const bare = { A: { code: "VER", name: "Max Verstappen" }, B: { code: "VER", name: "Max Verstappen" } };
+    const t = takeaway(comparison(), bare, z, "Zone 3");
+    expect(t.headline).toBe("VER (lap A) was 0.160 s faster on the official lap time");
+    expect(t.body[0]).toContain("VER (lap A)'s minimum sampled speed was 3.4 km/h lower than VER (lap B)'s");
+  });
+
+  it("leaves distinct driver codes plain even when lap names are given", () => {
+    const t = takeaway(
+      comparison(),
+      { A: { ...NAMES.A, lap: "lap 14" }, B: { ...NAMES.B, lap: "lap 16" } },
+      null,
+      null,
+    );
+    expect(t.headline).toBe("NOR was 0.160 s faster on the official lap time");
+  });
+
+  it("keeps causal wording out of the disambiguated text", () => {
+    const t = takeaway(comparison(), SAME, z, "Zone 3");
+    expect([t.headline, ...t.body, ...t.caveats].join("\n")).not.toMatch(CAUSAL);
   });
 });
 

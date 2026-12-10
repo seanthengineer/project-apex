@@ -40,7 +40,7 @@ export function stationToXY(line: RefPoint[], stationM: number, lengthM?: number
   const b: RefPoint =
     lo + 1 < n ? line[lo + 1] : { station_m: length, x_m: line[0].x_m, y_m: line[0].y_m };
   const span = b.station_m - a.station_m;
-  const f = span > 0 ? (s - a.station_m) / span : 0;
+  const f = span > 0 ? Math.min(Math.max((s - a.station_m) / span, 0), 1) : 0;
   const dx = b.x_m - a.x_m;
   const dy = b.y_m - a.y_m;
   return {
@@ -151,7 +151,7 @@ export type Axis = "elapsed" | "distance";
 function axisOf(s: LapSeries, override?: Axis): Axis {
   if (override) return override;
   const first = s.points[0];
-  return first && first.elapsed_ms === null ? "distance" : "elapsed";
+  return first && typeof first.elapsed_ms !== "number" ? "distance" : "elapsed";
 }
 
 function axisValue(p: SeriesPoint, axis: Axis): number {
@@ -261,7 +261,11 @@ export function valueAt(
   const prevValue = prev.values[key] ?? null;
   if (!inside(iv, prevAt)) return null;
 
-  if (kind === "discrete") return prevValue;
+  if (kind === "discrete") {
+    // Hold the sample only up to the next one: a break for this key before it ends the hold.
+    if (prevAt !== at && points[i + 1]?.break_before.includes(key)) return null;
+    return prevValue;
+  }
 
   if (typeof prevValue !== "number") return null;
   if (prevAt === at) return prevValue;

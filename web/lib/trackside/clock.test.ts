@@ -197,6 +197,31 @@ describe("playback clock", () => {
     expect(h.pending()).toBe(1);
   });
 
+  it("every method works when detached from the clock object", () => {
+    const h = harness();
+    const { toggle, configure, seekElapsed, setRate, scrubDistance, hover, restart, pause, play, reset, getSnapshot, subscribe } =
+      h.clock;
+    const fn = vi.fn();
+    const off = subscribe(fn);
+    configure({ durationMs: 1000, lengthM: 5000 });
+    toggle();
+    expect(getSnapshot().playing).toBe(true);
+    toggle();
+    expect(getSnapshot().playing).toBe(false);
+    play();
+    pause();
+    seekElapsed(200);
+    setRate(2);
+    hover(7);
+    restart();
+    scrubDistance(10);
+    expect(getSnapshot()).toMatchObject({ mode: "distance", stationM: 10, rate: 2, hoverM: 7 });
+    reset();
+    expect(getSnapshot().elapsedMs).toBe(0);
+    expect(fn).toHaveBeenCalled();
+    off();
+  });
+
   it("toggle flips between playing and paused", () => {
     const h = harness();
     h.clock.configure({ durationMs: 1000, lengthM: 5000 });

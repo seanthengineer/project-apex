@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { decimalsFor, displayUnit, lapTime, measurement, sectorTime, signedMs } from "./format";
+import {
+  decimalsFor,
+  displayUnit,
+  lapTime,
+  measurement,
+  sectorTime,
+  signedMeasurement,
+  signedMs,
+  signedNumber,
+} from "./format";
 
 const MINUS = "−";
 
@@ -96,8 +105,19 @@ describe("measurement", () => {
     expect(measurement(Number.NaN, "km/h", 0.1)).toBe("Unavailable");
     expect(measurement(null, "gear", null)).toBe("Unavailable");
   });
-  it("falls back to one decimal when the resolution is unknown", () => {
+  it("falls back to one decimal when the resolution is unknown, except metres and gear", () => {
     expect(measurement(130, "km/h", null)).toBe("130.0 km/h");
-    expect(measurement(113.04, "m", 0)).toBe("113.0 m");
+    expect(measurement(1.234, "g", 0)).toBe("1.2 g");
+    expect(measurement(3.14, "m/s2", null)).toBe("3.1 m/s²");
+  });
+  it("prints stations in whole metres when the resolution is null or 0", () => {
+    expect(measurement(113.04, "m", 0)).toBe("113 m");
+    expect(measurement(113.6, "m", null)).toBe("114 m");
+    expect(signedMeasurement(5, "m", 0)).toBe("+5 m");
+    expect(signedMeasurement(-4.6, "m", null)).toBe(`${MINUS}5 m`);
+    expect(signedNumber(5, "m", null)).toBe("+5");
+    expect(measurement(113.04, "m", 0.1)).toBe("113.0 m");
+    expect(measurement(4, "gear", 0)).toBe("4");
+    expect(signedMeasurement(1, "gear", null)).toBe("+1");
   });
 });
