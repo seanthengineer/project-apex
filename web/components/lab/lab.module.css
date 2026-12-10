@@ -9,44 +9,26 @@
 
 /* ---------------------------------------------------------------- entrance plates */
 
-/* Ivory and stone boards, as the gallery draws them (gallery.module.css). Doubled
-   class so each outranks .platePaper's graphite values whatever the order. */
+/* The ivory board, as the gallery draws it (gallery.module.css). Doubled class so
+   it outranks .platePaper's dark values whatever the order. The stone board was
+   retired by the owner's corrections of 10 December 2026 (dark or light only). */
 .plateIvory.plateIvory {
-  --face: #faf8f3;
+  --face: #faf8f4;
   --a-ink: #1d1f22;
   --a-ink2: rgb(29 31 34 / 0.62);
   --a-hair: rgb(29 31 34 / 0.13);
-  --a-acc: #a85c13;
-  --a-acc-soft: rgb(168 92 19 / 0.1);
+  --a-acc: #490a16;
+  --a-acc-soft: rgb(73 10 22 / 0.1);
 }
 
 .plateIvory > span {
   box-shadow:
-    1px 1px 0 #d6d1c5,
-    2px 2px 0 #d6d1c5,
-    3px 3px 0 #bcb6a8,
-    4px 4px 0 #bcb6a8,
-    0 40px 60px -36px rgb(52 44 30 / 0.42),
-    0 14px 24px -18px rgb(52 44 30 / 0.3);
-}
-
-.plateStone.plateStone {
-  --face: #d8d3c7;
-  --a-ink: #22221e;
-  --a-ink2: rgb(34 34 30 / 0.66);
-  --a-hair: rgb(34 34 30 / 0.16);
-  --a-acc: #87490c;
-  --a-acc-soft: rgb(135 73 12 / 0.12);
-}
-
-.plateStone > span {
-  box-shadow:
-    1px 1px 0 #b7b0a2,
-    2px 2px 0 #b7b0a2,
-    3px 3px 0 #9d9688,
-    4px 4px 0 #9d9688,
-    0 40px 60px -36px rgb(52 44 30 / 0.45),
-    0 14px 24px -18px rgb(52 44 30 / 0.32);
+    1px 1px 0 #c6c9cf,
+    2px 2px 0 #c6c9cf,
+    3px 3px 0 #a7acb4,
+    4px 4px 0 #a7acb4,
+    0 40px 60px -36px rgb(24 6 10 / 0.42),
+    0 14px 24px -18px rgb(24 6 10 / 0.3);
 }
 
 /* ---------------------------------------------------------------- figure marks */
@@ -105,7 +87,7 @@
 
 .cut {
   fill: none;
-  stroke: var(--amber-mark);
+  stroke: var(--accent-mark);
   stroke-width: 1.2;
 }
 
@@ -115,7 +97,7 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  fill: var(--amber-text);
+  fill: var(--accent-text);
 }
 
 .trace {
@@ -187,13 +169,19 @@
   margin: 0;
 }
 
+/* A table wider than a phone scrolls: its region is focusable so the keyboard can scroll it (WCAG 2.1.1). */
+.tableWrap:focus-visible {
+  outline: 2px solid var(--burgundy);
+  outline-offset: 2px;
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
   font-family: var(--font-din);
   font-size: 0.875rem;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--type);
 }
 
 .table caption {
@@ -220,7 +208,7 @@
   font-weight: 500;
   letter-spacing: 0.06em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 .table td.num,
@@ -232,11 +220,39 @@
   font-weight: 600;
 }
 
+/*
+ * On the 12-column grid (wider than 760 px), a table's columns are whole grid columns: each
+ * <col> (Parts.tsx, Cols) is --span columns plus the gutter after them, and that gutter is the
+ * cell's right padding, so every column's text starts on a grid column and numbers end on one.
+ * The last column takes the rest. Phones keep the automatic layout; there the table scrolls.
+ */
+@media (min-width: 761px) {
+  .table:has(> colgroup) {
+    table-layout: fixed;
+  }
+
+  .table col {
+    width: calc(var(--span, 1) * (var(--col) + var(--g)));
+  }
+
+  .table col:last-child {
+    width: auto;
+  }
+
+  .table:has(> colgroup) :is(th, td) {
+    padding-right: var(--g);
+  }
+
+  .table:has(> colgroup) :is(th, td):last-child {
+    padding-right: 0;
+  }
+}
+
 .cellNote {
   display: block;
   margin-top: 0.15rem;
   font-size: 0.75rem;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 /* Evidence level, written out (Measured, Exploratory, Supported, Unavailable). */
@@ -246,12 +262,12 @@
   font-weight: 600;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--type);
   white-space: nowrap;
 }
 
 .levelSoft {
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 /* ---------------------------------------------------------------- instrument controls */
@@ -269,13 +285,14 @@
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
+/* Six columns each, on the chapter grid (m01/chapter.module.css, .main). */
 .figGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  gap: clamp(2rem, 1rem + 4vw, 5rem) var(--g);
   align-items: start;
 }
 

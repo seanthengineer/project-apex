@@ -1,35 +1,72 @@
 /*
- * APEX design system, Stage 1 foundation.
+ * APEX design system.
  *
- * Identity (docs/m10/approved-visual-direction.md): near-black graphite and
- * deep navy, warm-white and metallic silver type, hairline instrument
- * borders, cyan for Trackside, amber for Research Lab. Accents are used for
- * identity and state, never as decorative glow.
+ * Brand palette (owner specification, 10 December 2026; frozen; see
+ * docs/m10/visual-refinement.md): Mugello burgundy is the one continuous
+ * environment of every route, porcelain white is type on burgundy and the
+ * Research Lab's paper, jet black is Research Lab type, machined silver is a
+ * physical material reserved for the logo, the header rods, the Hungaroring
+ * object and selected car parts (never ordinary text or interface). Hierarchy
+ * comes from spacing, type and composition, not extra colours or boxes.
+ * Scientific and official Formula 1 colours are outside this palette and are
+ * never restyled by it.
  */
 
 :root {
   color-scheme: dark;
 
-  /* Base surfaces */
-  --graphite-950: #07090c;
-  --graphite-900: #0b0e13;
-  --graphite-850: #10141b;
-  --navy-900: #0b1524;
-  --navy-800: #122036;
-  --navy-700: #1a2c47;
+  /* Brand palette (frozen) */
+  --burgundy: #490a16;
+  --silver: #c6c9cf;
+  --porcelain: #f5f1eb;
+  --jet: #000000;
 
-  /* Type */
-  --text: #ece8e0; /* warm white */
-  --text-2: #b0b6bf; /* silver */
-  --text-3: #858e9a; /* graphite silver, >= 4.5:1 on graphite-900 */
-  --text-on-accent: #071016;
+  /*
+   * Legacy surface names, kept so existing components resolve: every one now
+   * points at the burgundy environment (no second background colour).
+   */
+  --graphite-950: var(--burgundy);
+  --graphite-900: var(--burgundy);
+  --graphite-850: var(--burgundy);
+  --navy-900: var(--burgundy);
+  --navy-800: var(--burgundy);
+  --navy-700: var(--burgundy);
 
-  /* Lines: instrument hairlines */
-  --line: rgb(168 186 210 / 0.13);
-  --line-strong: rgb(168 186 210 / 0.26);
-  --line-draft: rgb(140 170 205 / 0.07);
+  /* Type on burgundy: porcelain at three strengths (contrast on #490a16: 13.9, 9.6, 5.9 to 1) */
+  --text: var(--porcelain);
+  --text-2: rgb(245 241 235 / 0.84);
+  --text-3: rgb(245 241 235 / 0.62);
+  --text-on-accent: var(--burgundy);
 
-  /* Destination accents, controlled brightness */
+  /* Lines on burgundy: porcelain hairlines */
+  --line: rgb(245 241 235 / 0.14);
+  --line-strong: rgb(245 241 235 / 0.3);
+  --line-draft: rgb(245 241 235 / 0.07);
+
+  /*
+   * Machined satin silver (section 2.3): a slightly cool, restrained metal.
+   * The rod gradient describes a lit cylinder; it is material, never a text
+   * treatment.
+   */
+  --metal-hi: #f1f3f6;
+  --metal: var(--silver);
+  --metal-mid: #a7acb4;
+  --metal-lo: #6e737b;
+  --metal-rod: linear-gradient(
+    to bottom,
+    #7d828a 0%,
+    #e9ecf0 22%,
+    #f6f7f9 34%,
+    #c6c9cf 52%,
+    #9ba0a8 74%,
+    #5e636b 100%
+  );
+
+  /*
+   * Superseded destination accents (cyan, amber). Kept for the prototype lab
+   * pages (/lab, never deployed); public routes no longer use them as brand
+   * colour. Their only remaining public role is the evidence levels below.
+   */
   --cyan: #52c7d6;
   --cyan-strong: #7fdbe6;
   --cyan-wash: rgb(82 199 214 / 0.07);
@@ -39,10 +76,14 @@
   --amber-wash: rgb(222 165 76 / 0.07);
   --amber-line: rgb(222 165 76 / 0.42);
 
-  /* Evidence levels (engineering/publication-policy.md section 3) */
+  /*
+   * Evidence levels (engineering/publication-policy.md section 3): functional
+   * classification colours, unchanged by the brand palette. Literal values, so
+   * no brand token can move them.
+   */
   --ev-measured: #c9d2dc;
-  --ev-supported: var(--cyan);
-  --ev-exploratory: var(--amber);
+  --ev-supported: #52c7d6;
+  --ev-exploratory: #dea54c;
   --ev-unavailable: #6d7682;
 
   /*
@@ -80,7 +121,20 @@
 
   --gutter: clamp(1rem, 0.5rem + 2.5vw, 2.5rem);
   --content-max: 84rem;
-  --header-h: 3.5rem;
+
+  /*
+   * Permanent header geometry, shared by the header, the homepage's settled
+   * mark (which lands exactly in the header's logo slot) and every surface that
+   * starts below the header. The mark's view box is 500 by 108 units; the
+   * letters' vertical centre sits at 0.625 of its height, where the rods run.
+   */
+  --hdr-logo-w: clamp(6.75rem, 4.5rem + 5vw, 11rem);
+  --hdr-logo-h: calc(var(--hdr-logo-w) * 0.216);
+  --hdr-pad: clamp(0.75rem, 0.4rem + 1.2vw, 1.4rem);
+  --header-h: calc(var(--hdr-pad) * 2 + var(--hdr-logo-h));
+  --hdr-rod-y: calc(var(--hdr-pad) + var(--hdr-logo-h) * 0.625);
+  /* The burgundy frame round the Research Lab's porcelain plane (section 8). */
+  --frame: clamp(0.5rem, 0.1rem + 1.6vw, 1.5rem);
 
   /* Shape: instrument-like, nearly square */
   --radius-1: 2px;
@@ -91,6 +145,8 @@
 
   /* Motion */
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* The Research Lab's drawer curve (gallery.module.css), shared by the site menu. */
+  --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
   --dur-1: 140ms;
   --dur-2: 240ms;
   --dur-3: 480ms;
@@ -105,8 +161,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: var(--navy-700) var(--graphite-950);
+  scrollbar-color: rgb(245 241 235 / 0.28) var(--burgundy);
   scroll-padding-top: calc(var(--header-h) + var(--sp-4));
+  background: var(--burgundy);
 }
 
 body {
@@ -114,13 +171,8 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  background-color: var(--graphite-900);
-  background-image: radial-gradient(
-    120% 70% at 50% -10%,
-    var(--navy-900) 0%,
-    var(--graphite-900) 62%
-  );
-  background-attachment: fixed;
+  /* One continuous burgundy environment: no gradient, no second colour. */
+  background-color: var(--burgundy);
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--step-0);
@@ -128,7 +180,17 @@ body {
   font-feature-settings: "kern";
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  caret-color: var(--cyan);
+  caret-color: var(--porcelain);
+}
+
+/* Every route starts below the fixed header, except the landing, whose car scene runs under it. */
+main {
+  padding-top: var(--header-h);
+}
+
+/* Route markers on html, set before paint by each page (see components/home/HomeHero.tsx). */
+html[data-home-page] main {
+  padding-top: 0;
 }
 
 h1,
@@ -179,8 +241,8 @@ samp {
 
 /* Browser surfaces carry the design */
 ::selection {
-  background: var(--cyan);
-  color: var(--text-on-accent);
+  background: var(--porcelain);
+  color: var(--burgundy);
 }
 
 :focus {
@@ -188,7 +250,7 @@ samp {
 }
 
 :focus-visible {
-  outline: 2px solid var(--cyan-strong);
+  outline: 2px solid var(--porcelain);
   outline-offset: 3px;
   border-radius: var(--radius-1);
 }
@@ -199,12 +261,12 @@ samp {
 }
 
 ::-webkit-scrollbar-track {
-  background: var(--graphite-950);
+  background: var(--burgundy);
 }
 
 ::-webkit-scrollbar-thumb {
-  background: var(--navy-700);
-  border: 2px solid var(--graphite-950);
+  background: rgb(245 241 235 / 0.28);
+  border: 2px solid var(--burgundy);
   border-radius: 6px;
 }
 
@@ -227,8 +289,8 @@ samp {
   top: var(--sp-2);
   z-index: 100;
   padding: var(--sp-2) var(--sp-4);
-  background: var(--text);
-  color: var(--graphite-950);
+  background: var(--porcelain);
+  color: var(--jet);
   font-weight: 600;
   border-radius: var(--radius-1);
   transform: translateY(-200%);

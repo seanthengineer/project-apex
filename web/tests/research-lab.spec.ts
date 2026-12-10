@@ -142,16 +142,16 @@ test.describe("Research Lab", () => {
     expect(shown).not.toMatch(/\b(complete|open limits|in progress|software verified|acceptance not met)\b/i);
   });
 
-  test("the wordmark is centred, there is no header strip and no lab banner", async ({ page }) => {
+  test("the header's logo is centred and stays centred, with no lab banner", async ({ page }) => {
+    // Since the visual refinement (10 Dec 2026) the permanent site header replaces the gallery's
+    // own wordmark: its logo, not a second mark, is the centred anchor over the gallery.
     await open(page);
-    await expect(page.locator("body > header")).toBeHidden();
+    await expect(page.locator("body > header")).toBeVisible();
     await expect(page.getByText("Isolated work for owner review")).toBeHidden();
+    const logo = page.locator("body > header").getByRole("link", { name: "APEX home" });
     const centre = async () =>
-      page.evaluate(() => {
-        const svgs = [...document.querySelectorAll<SVGElement>("svg[class*='wordmark']")].filter(
-          (s) => s.getBoundingClientRect().width > 0 && getComputedStyle(s).visibility !== "hidden",
-        );
-        const r = svgs[svgs.length - 1].getBoundingClientRect();
+      logo.evaluate((el) => {
+        const r = el.getBoundingClientRect();
         return r.left + r.width / 2 - document.documentElement.clientWidth / 2;
       });
     expect(Math.abs(await centre())).toBeLessThan(1);
@@ -411,13 +411,16 @@ test.describe("Research Lab", () => {
     await settledOn(page, 1);
   });
 
-  test("the lab prototype is kept for comparison, with its note", async ({ page }) => {
+  test("the lab prototype is kept for comparison, with its note", async ({ page }, info) => {
     test.skip(process.env.APEX_TEST_SITE_ONLY === "1", "the lab is not built in the site-only run");
     await page.addInitScript(() => sessionStorage.setItem("apex-lab-gallery02-intro", "1"));
     await page.goto(LAB_URL);
     await page.waitForFunction(() => Boolean(window.__apexGallery02));
     await expect(plates(page)).toHaveCount(9);
-    // Under the introduction and at the foot of the index sheet.
-    await expect(page.getByText("Prototype 02 · lab only")).toHaveCount(2);
+    // Under the introduction. (Its second copy sat at the foot of the gallery's own index sheet,
+    // which the visual refinement replaced with the site-wide header menu.)
+    await expect(page.getByText("Prototype 02 · lab only")).toHaveCount(1);
+    // Phones hide it with the lede, as they always have (gallery.module.css).
+    if (info.project.name === "desktop") await expect(page.getByText("Prototype 02 · lab only")).toBeVisible();
   });
 });

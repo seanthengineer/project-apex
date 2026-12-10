@@ -16,22 +16,22 @@
 /* The M02 plate as the gallery shows it: the ivory board. Doubled class so it
    outranks .platePaper's graphite values whatever the stylesheet order. */
 .plateIvory.plateIvory {
-  --face: #faf8f3;
+  --face: #faf8f4;
   --a-ink: #1d1f22;
   --a-ink2: rgb(29 31 34 / 0.62);
   --a-hair: rgb(29 31 34 / 0.13);
-  --a-acc: #a85c13;
-  --a-acc-soft: rgb(168 92 19 / 0.1);
+  --a-acc: #490a16;
+  --a-acc-soft: rgb(73 10 22 / 0.1);
 }
 
 .plateIvory > span {
   box-shadow:
-    1px 1px 0 #d6d1c5,
-    2px 2px 0 #d6d1c5,
-    3px 3px 0 #bcb6a8,
-    4px 4px 0 #bcb6a8,
-    0 40px 60px -36px rgb(52 44 30 / 0.42),
-    0 14px 24px -18px rgb(52 44 30 / 0.3);
+    1px 1px 0 #c6c9cf,
+    2px 2px 0 #c6c9cf,
+    3px 3px 0 #a7acb4,
+    4px 4px 0 #a7acb4,
+    0 40px 60px -36px rgb(24 6 10 / 0.42),
+    0 14px 24px -18px rgb(24 6 10 / 0.3);
 }
 
 /* ---------------------------------------------------------------- shared figure type */
@@ -124,15 +124,16 @@
   font-family: var(--font-din);
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 /* ---------------------------------------------------------------- 03 error scale */
 
+/* Four grid columns, the width of the instrument's side panel below it, so both edges are on the grid. */
 .errControl {
   display: grid;
   gap: 0.35rem;
-  min-width: min(100%, 20rem);
+  width: min(100%, calc(4 * var(--col) + 3 * var(--g)));
 }
 
 .errLabel {
@@ -142,14 +143,14 @@
   gap: 1rem;
   font-family: var(--font-din);
   font-size: 0.8125rem;
-  color: var(--ink-2);
+  color: var(--type-2);
 }
 
 .errValue {
   font-size: 1.375rem;
   font-weight: 500;
   font-variant-numeric: tabular-nums;
-  color: var(--ink);
+  color: var(--type);
 }
 
 .range {
@@ -165,14 +166,14 @@
   min-height: 1.4rem;
   font-family: var(--font-din);
   font-size: 0.75rem;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 .textButton {
   min-height: 1.5rem;
   padding: 0;
   font: inherit;
-  color: var(--ink);
+  color: var(--type);
   background: none;
   border: 0;
   border-bottom: 1px solid var(--hair-2);
@@ -235,7 +236,7 @@
 .noteFig {
   font-family: var(--font-din);
   font-size: 0.8125rem;
-  color: var(--ink);
+  color: var(--type);
 }
 
 /* ---------------------------------------------------------------- 05 held-out strips */
@@ -253,7 +254,7 @@
   font-size: 0.75rem;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 .rowName {
@@ -328,14 +329,14 @@
   font-weight: 600;
   letter-spacing: 0.1em;
   text-transform: uppercase;
-  color: var(--ink);
+  color: var(--type);
 }
 
 .paired dd {
   margin: 0;
   font-size: 0.875rem;
   line-height: 1.5;
-  color: var(--ink-2);
+  color: var(--type-2);
 }
 
 .pairedRow {
@@ -347,19 +348,20 @@
   font-family: var(--font-din);
   font-variant-numeric: tabular-nums;
   font-size: 0.875rem;
-  color: var(--ink);
+  color: var(--type);
 }
 
 .pairedRow span:first-child {
-  color: var(--ink-3);
+  color: var(--type-3);
 }
 
 /* ---------------------------------------------------------------- 06 ranking and coverage */
 
+/* Six columns each, on the chapter grid (chapter.module.css, .main). */
 .rankGrid {
   display: grid;
   grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  gap: clamp(2rem, 1rem + 4vw, 5rem) var(--g);
   align-items: start;
 }
 

@@ -18,7 +18,8 @@
  */
 import { CHAPTERS } from "@/lib/milestones";
 
-export type Material = "graphite" | "ivory" | "stone";
+/** Plate boards: "graphite" is the Jet Black board, "ivory" the light one (owner's corrections, 10 December 2026). */
+export type Material = "graphite" | "ivory";
 
 export interface ExhibitEntry {
   slug: string;
@@ -70,7 +71,7 @@ const TEXT: Record<
     description:
       "Identifying the laps that determine pole position and qualifying progression through official classification rules and timing evidence.",
     context: "Knockout",
-    material: "stone",
+    material: "ivory",
     artLabel:
       "Schematic drawing of a qualifying ladder: twenty positions in Q1, fifteen in Q2 and ten in Q3, with the elimination cuts and the pole boundary marked as the three battles. No real classification is shown.",
   },
@@ -100,7 +101,7 @@ const TEXT: Record<
     description:
       "Quantifying reconstruction errors across circuits and investigating the uncertainty associated with local timing estimates.",
     context: "12 circuits",
-    material: "stone",
+    material: "ivory",
     artLabel:
       "Drawing of the twelve M06 circuits, each outline taken from position data of the session's fastest qualifying lap, set into one common grid of registration frames.",
   },

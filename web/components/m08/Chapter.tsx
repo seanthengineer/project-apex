@@ -13,12 +13,11 @@
  */
 import type { ReactNode } from "react";
 import Link from "next/link";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import l from "@/components/lab/lab.module.css";
 import { Absorption } from "./Absorption";
 import { Detection } from "./Detection";
@@ -273,9 +272,10 @@ function Reference({ data }: { data: M08Data }) {
       </div>
 
       <figure className={`${m.figure} ${l.block}`}>
-        <div className={l.tableWrap}>
+        <div className={l.tableWrap} role="region" aria-label="Hockenheim 2019, the circuit reference" tabIndex={0}>
           <table className={l.table}>
             <caption>Hockenheim 2019, the circuit reference</caption>
+            <Cols spans={[6, 3, 3]} />
             <thead>
               <tr>
                 <th scope="col">Builder</th>
@@ -493,9 +493,10 @@ function Prospective({ data }: { data: M08Data }) {
       </figure>
 
       <figure className={`${m.figure} ${l.block}`}>
-        <div className={l.tableWrap}>
+        <div className={l.tableWrap} role="region" aria-label="The frozen gates" tabIndex={0}>
           <table className={l.table}>
             <caption>The frozen gates</caption>
+            <Cols spans={[4, 6, 2]} />
             <thead>
               <tr>
                 <th scope="col">Gate</th>
@@ -638,7 +639,6 @@ export function Chapter({ data, plateArt }: { data: M08Data; plateArt: ReactNode
       chapter="m08"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m08" art={plateArt} />}
-      mark={<ApexMarkInk id="m08c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <Reference data={data} />

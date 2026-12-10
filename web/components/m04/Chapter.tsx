@@ -13,12 +13,11 @@
  * draws only the committed summary tables.
  */
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import l from "@/components/lab/lab.module.css";
 import { EVENTS, EVENT_NAME, RECORD, type M04Data } from "./facts";
 import { Atlas, type AtlasDriver } from "./Atlas";
@@ -270,7 +269,7 @@ function Reference({ data }: { data: M04Data }) {
         <figcaption className={s.caption}>
           Zones from the committed zone table: a zone holds one speed minimum of the reference speed profile with at least 15&nbsp;km/h
           prominence, and its boundaries are the fastest points between minima. Dots are the reference minimum speed at its station, the
-          slowest point of the median calibration lap, not a geometric apex. Amber lines are the official timing lines. Zones are labelled Z1
+          slowest point of the median calibration lap, not a geometric apex. Burgundy lines are the official timing lines. Zones are labelled Z1
           to Z10, distinct from the circuit&apos;s turns T1 to T20.
         </figcaption>
       </figure>
@@ -530,9 +529,10 @@ function Events({ data }: { data: M04Data }) {
       </div>
 
       <figure className={`${m.figure} ${l.block}`}>
-      <div className={l.tableWrap}>
+      <div className={l.tableWrap} role="region" aria-label="Speed differences held over hundreds of metres, observed, interpolated between samples" tabIndex={0}>
         <table className={l.table}>
           <caption>Speed differences held over hundreds of metres, observed, interpolated between samples</caption>
+          <Cols spans={[4, 2, 2, 2, 2]} />
           <thead>
             <tr>
               <th scope="col">Section</th>
@@ -825,7 +825,6 @@ export function Chapter({ data, plateArt }: { data: M04Data; plateArt: ReactNode
       chapter="m04"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m04" art={plateArt} />}
-      mark={<ApexMarkInk id="m04c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <Reference data={data} />

@@ -64,15 +64,22 @@ function arc() {
 const ARC = arc();
 const VIEWBOX = "14 39 168 168";
 
+// M10 visual refinement: the logo's only two changes apply here too. The orange
+// terminal is Mugello Burgundy (#490A16) with a fine machined-silver edge (e),
+// and the arc no longer fades to orange: it ends in graphite on light tabs and
+// in silver on dark ones.
 const PALETTES = {
-  // For dark tabs: light machined steel, bright amber.
-  "dark-tab": { a0: "#f4f8fb", a1: "#b7c5cf", r0: "#e3eaef", r1: "#f3a23d", t: "#f6a840" },
-  // For light tabs: dark steel, deeper amber (contrast on white).
-  "light-tab": { a0: "#3c4a56", a1: "#1b252d", r0: "#56656f", r1: "#d9781a", t: "#dc7612" },
+  // For dark tabs: light machined steel; the silver edge carries the terminal.
+  "dark-tab": { a0: "#f4f8fb", a1: "#b7c5cf", r0: "#e3eaef", r1: "#c6c9cf", t: "#490a16", e: "#c6c9cf" },
+  // For light tabs: dark steel.
+  "light-tab": { a0: "#3c4a56", a1: "#1b252d", r0: "#56656f", r1: "#3c4a56", t: "#490a16", e: "#a7acb4" },
   // One colour set that holds on both: mid steel balanced at about 3.5:1 against
   // white and Chrome's dark tab (#35363a) (ICO, where nothing can adapt).
-  neutral: { a0: "#86939e", a1: "#76838e", r0: "#7d8b96", r1: "#e2821f", t: "#e2821f" },
+  neutral: { a0: "#86939e", a1: "#76838e", r0: "#7d8b96", r1: "#76838e", t: "#490a16", e: "#a7acb4" },
 };
+
+/** The terminal's silver edge, in view-box units (about 0.3 px at 16 px). */
+const EDGE = 3;
 
 function svg(p, title = "APEX") {
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}" role="img" aria-label="${title}">
@@ -81,7 +88,7 @@ function svg(p, title = "APEX") {
 <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="34" y1="0" x2="176" y2="0"><stop offset="0" stop-color="${p.r0}"/><stop offset="0.55" stop-color="${p.r0}" stop-opacity="0.9"/><stop offset="1" stop-color="${p.r1}"/></linearGradient>
 </defs>
 <path d="${ARC.blade}" fill="url(#r)"/>
-<path d="${ARC.terminal}" fill="${p.t}"/>
+<path d="${ARC.terminal}" fill="${p.t}" stroke="${p.e}" stroke-width="${EDGE}" stroke-linejoin="round"/>
 <path d="${path(A)}" fill="url(#a)"/>
 </svg>
 `;
@@ -93,15 +100,15 @@ function adaptive() {
   const D = PALETTES["dark-tab"];
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${VIEWBOX}" role="img" aria-label="APEX">
 <style>
-.a0{stop-color:${L.a0}}.a1{stop-color:${L.a1}}.r0{stop-color:${L.r0}}.r1{stop-color:${L.r1}}.t{fill:${L.t}}
-@media (prefers-color-scheme:dark){.a0{stop-color:${D.a0}}.a1{stop-color:${D.a1}}.r0{stop-color:${D.r0}}.r1{stop-color:${D.r1}}.t{fill:${D.t}}}
+.a0{stop-color:${L.a0}}.a1{stop-color:${L.a1}}.r0{stop-color:${L.r0}}.r1{stop-color:${L.r1}}.t{fill:${L.t};stroke:${L.e}}
+@media (prefers-color-scheme:dark){.a0{stop-color:${D.a0}}.a1{stop-color:${D.a1}}.r0{stop-color:${D.r0}}.r1{stop-color:${D.r1}}.t{fill:${D.t};stroke:${D.e}}}
 </style>
 <defs>
 <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="30" y1="100" x2="140" y2="166"><stop offset="0" class="a0"/><stop offset="1" class="a1"/></linearGradient>
 <linearGradient id="r" gradientUnits="userSpaceOnUse" x1="34" y1="0" x2="176" y2="0"><stop offset="0" class="r0"/><stop offset="0.55" class="r0" stop-opacity="0.9"/><stop offset="1" class="r1"/></linearGradient>
 </defs>
 <path d="${ARC.blade}" fill="url(#r)"/>
-<path d="${ARC.terminal}" class="t"/>
+<path d="${ARC.terminal}" class="t" stroke-width="${EDGE}" stroke-linejoin="round"/>
 <path d="${path(A)}" fill="url(#a)"/>
 </svg>
 `;

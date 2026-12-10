@@ -65,12 +65,21 @@ type Props = {
   onError: (message: string) => void;
 };
 
+/** The reflection room and floor in deep burgundy (M10 visual refinement): the car's
+ * clearcoat mirrors the environment it stands in instead of a blue-black studio. */
+const HOME_ROOM = { room: "#1c040a", floor: "#2a0710" };
+
+/** Rim light intensity (a directional light from behind and above; see assembleRig). */
+const HOME_RIM_LIGHT = 1.8;
+
 export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Props) {
   const [{ rig, assembleMs }] = useState(() => {
     performance.mark("apex:assemble");
     const t0 = performance.now();
     // The homepage car is carbon all over (Stage 2e); the lab pages keep the reference paint.
-    const r = assembleRig(data, { finish: "carbon" });
+    // M10 visual refinement: no driver's head (the cockpit and halo stay), machined silver
+    // halo and rims, and a rim light from behind (lab/transition/rig.ts, assembleRig).
+    const r = assembleRig(data, { finish: "carbon", driver: false, rimLight: HOME_RIM_LIGHT });
     return { rig: r, assembleMs: performance.now() - t0 };
   });
   const state = useRef<RootState | null>(null);
@@ -130,7 +139,7 @@ export default function HomeScene({ data, warmUp, maxDpr, onReady, onError }: Pr
         await yieldTask();
         const tPm = performance.now();
         const pmrem = new THREE.PMREMGenerator(gl);
-        scene.environment = pmrem.fromScene(studioEnvironment(), 0.02).texture;
+        scene.environment = pmrem.fromScene(studioEnvironment(HOME_ROOM), 0.02).texture;
         pmrem.dispose();
         const envMs = performance.now() - tPm;
         performance.mark("apex:env");

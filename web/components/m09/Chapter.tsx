@@ -11,12 +11,11 @@
  * policy v2.0 as the published figures apply it.
  */
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import l from "@/components/lab/lab.module.css";
 import { Anatomy } from "./Anatomy";
 import { Cohorts } from "./Cohorts";
@@ -211,6 +210,7 @@ function Panel({ data }: { data: M09Data }) {
         <div className={l.tableWrap}>
           <table className={l.table}>
             <caption>The panel, in its frozen order</caption>
+            <Cols spans={[5, 2, 3, 2]} />
             <thead>
               <tr>
                 <th scope="col">Session</th>
@@ -601,6 +601,7 @@ function Interpretation({ data }: { data: M09Data }) {
         <div className={l.tableWrap}>
           <table className={l.table}>
             <caption>What may be presented</caption>
+            <Cols spans={[2, 10]} />
             <thead>
               <tr>
                 <th scope="col">Level</th>
@@ -643,7 +644,6 @@ export function Chapter({ data, plateArt }: { data: M09Data; plateArt: ReactNode
       chapter="m09"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m09" art={plateArt} />}
-      mark={<ApexMarkInk id="m09c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <Panel data={data} />

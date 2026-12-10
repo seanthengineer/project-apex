@@ -251,15 +251,31 @@ export const MARK_COLOURS = {
     { offset: 0.86, color: "#ffffff", opacity: 0.04 },
     { offset: 1, color: "#ffffff", opacity: 0.24 },
   ],
-  /** Arc: silver at the hairline start, warming to amber at the terminal. */
+  /**
+   * Arc: machined silver along its whole length (owner specification, 10
+   * December 2026). It used to warm from silver to amber towards the terminal;
+   * the amber stops are replaced by the arc's own steel tones, so the blade
+   * reads as one machined part. Geometry, taper and curve are unchanged.
+   * (Owner to confirm: docs/m10/visual-refinement.md, decision 1.)
+   */
   arc: [
     { offset: 0, color: "#eef2f5" },
-    { offset: 0.45, color: "#e4d9d1" },
-    { offset: 0.72, color: "#dcb38f" },
-    { offset: 0.9, color: "#eda455" },
-    { offset: 1, color: "#f3a23d" },
+    { offset: 0.45, color: "#dfe6eb" },
+    { offset: 0.72, color: "#c9d2d9" },
+    { offset: 0.9, color: "#dde4e9" },
+    { offset: 1, color: "#b9c3cb" },
   ],
-  terminal: "#f3a23d",
+  /**
+   * The terminal: Mugello burgundy (the first authorised logo change), held
+   * apart from the identical burgundy ground by a fine machined-silver edge
+   * (the second). Same polygon as before.
+   */
+  terminal: "#490a16",
+  terminalEdge: [
+    { offset: 0, color: "#f4f8fb" },
+    { offset: 0.55, color: "#c6cdd3" },
+    { offset: 1, color: "#8f9aa3" },
+  ],
   /** Pale line colour for drafting strokes. */
   draft: "#c6d2da",
 } as const;

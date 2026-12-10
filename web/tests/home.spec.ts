@@ -2,7 +2,8 @@ import { expect, test, type Page } from "@playwright/test";
 
 /**
  * M10 Stage 2d, revised in Stage 2e and completed in Stage 2f: the integrated cinematic homepage. Full
- * screen with no navigation bar; the intro (logo reveal, condensed car build,
+ * screen; since the visual refinement (10 Dec 2026) the permanent site header (silver rods,
+ * GitHub, LinkedIn, menu) frames it, and the hero mark itself is the header's logo. The intro (logo reveal, condensed car build,
  * push-in to a resting side close-up) must never stand between the visitor and
  * the two destinations, which wait one scroll below, and must degrade to a
  * settled page.
@@ -50,7 +51,10 @@ test.describe("homepage intro", () => {
       .locator("h1#landing-title > span")
       .evaluate((el) => getComputedStyle(el).transform);
     expect(["none", "matrix(1, 0, 0, 1, 0, 0)"]).toContain(transform);
-    await expect(page.getByRole("button", { name: "Replay intro" })).toBeVisible();
+    // The settled control set is the single optional full build (owner's corrections,
+    // 10 Dec 2026): no pause, play or replay control duplicates it.
+    await expect(page.getByRole("button", { name: "Watch the full build" })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Replay intro|Pause motion|Play motion/ })).toHaveCount(0);
   });
 
   test("the skip control resolves the intro", async ({ page }) => {
@@ -175,11 +179,16 @@ test.describe("homepage stage", () => {
     expect((await info(page)).phase).toBe("settled");
   });
 
-  test("no navigation bar: the mark settles at the top as the brand anchor", async ({ page }) => {
+  test("the permanent header frames the page: the mark settles at the top centre as its logo", async ({ page }) => {
     await page.goto("/");
     await hooked(page);
+    // No text navigation bar; the header carries only the logo, rods and icon controls.
     await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
-    await expect(page.locator("header")).toHaveCount(0);
+    const header = page.getByRole("banner");
+    await expect(header).toHaveCount(1);
+    await expect(header.getByRole("button", { name: "Menu" })).toBeAttached();
+    // On the homepage the header's logo slot is the hero mark: there is no second logo link.
+    await expect(page.getByRole("link", { name: "APEX home" })).toHaveCount(0);
     await expect(page.getByText("Where Formula 1 qualifying is decided")).toHaveCount(0);
     await page.evaluate(() => window.__apexHome!.skip());
     const mark = await page.locator("h1#landing-title > span").boundingBox();
@@ -198,7 +207,7 @@ test.describe("homepage destinations", () => {
     await expect(prompt).toBeHidden();
     await page.evaluate(() => window.__apexHome!.skip());
     await expect(prompt).toBeVisible();
-    const panels = page.getByRole("navigation", { name: "Destinations" }).locator("article");
+    const panels = page.getByRole("navigation", { name: "Destinations" }).getByRole("link");
     await expect(panels.first()).not.toHaveAttribute("data-in", "");
     // Let the prompt's entrance finish first: a click that lands mid-animation is retried by
     // Playwright with forced scrollIntoView alignments, which for an element in a sticky
@@ -213,7 +222,7 @@ test.describe("homepage destinations", () => {
     expect((await info(page)).composition.scroll).toBeGreaterThan(0.8);
   });
 
-  test("keyboard focus brings a panel in at once and shows a focus edge", async ({ page }) => {
+  test("keyboard focus brings a destination in at once, wakes its object and rings its label", async ({ page }) => {
     await page.goto("/");
     await hooked(page);
     const link = page
@@ -224,10 +233,15 @@ test.describe("homepage destinations", () => {
       await page.keyboard.press("Tab");
     }
     await expect(link).toBeFocused();
-    const panel = page.locator('article[data-tone="cyan"]');
-    await expect.poll(() => panel.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
-    const edge = await panel.locator("span").first().evaluate((el) => getComputedStyle(el).backgroundColor);
-    expect(edge).toBe("rgb(127, 219, 230)");
+    await expect.poll(() => link.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
+    // The object wakes as it would under the pointer.
+    await expect(link).toHaveAttribute("data-state", "hover");
+    // A two-pixel Porcelain White ring around the label.
+    const ring = await link.getByText("Trackside", { exact: true }).evaluate((el) => {
+      const c = getComputedStyle(el);
+      return [c.outlineStyle, c.outlineWidth, c.outlineColor];
+    });
+    expect(ring).toEqual(["solid", "2px", "rgb(245, 241, 235)"]);
   });
 });
 
@@ -349,17 +363,18 @@ test.describe("homepage resilience and controls (Stage 2f)", () => {
     expect(errors).toEqual([]);
   });
 
-  test("pause stops the light drift and play resumes it; replay restarts the intro", async ({ page }) => {
+  test("settled: the light drift runs, the full build is the only control, and the replay hook restarts the intro", async ({ page }) => {
     await page.goto("/");
     await sceneReady(page);
     await page.evaluate(() => window.__apexHome!.skip());
     await expect.poll(async () => (await info(page)).drifting).toBe(true);
-    await page.getByRole("button", { name: "Pause motion" }).click();
-    expect((await info(page)).drifting).toBe(false);
-    await expect(page.getByRole("button", { name: "Play motion" })).toHaveAttribute("aria-pressed", "true");
-    await page.getByRole("button", { name: "Play motion" }).click();
-    expect((await info(page)).drifting).toBe(true);
-    await page.getByRole("button", { name: "Replay intro" }).click();
+    // Pause motion and Replay intro were removed (owner's corrections, 10 Dec 2026).
+    const controls = page.locator("button[data-when='settled']");
+    await expect(controls).toHaveCount(1);
+    await expect(controls).toHaveText("Watch the full build");
+    await expect(page.getByRole("button", { name: /Replay intro|Pause motion|Play motion/ })).toHaveCount(0);
+    // The replay path itself still works (test hook), and the intro stays skippable.
+    await page.evaluate(() => window.__apexHome!.replay());
     const r = await info(page);
     expect(r.phase).toBe("intro");
     expect(r.drifting).toBe(false);
@@ -379,10 +394,11 @@ test.describe("homepage resilience and controls (Stage 2f)", () => {
     // Played once this session: coming back is settled, with the scene hooks rebuilt.
     expect(await introAttr(page)).toBe("settled");
     expect((await info(page)).mode).toBe("settled");
-    await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
+    // Home: the hero mark is the logo, so the header has no logo link of its own.
+    await expect(page.getByRole("link", { name: "APEX home" })).toHaveCount(0);
     await page.goForward();
     await expect(page).toHaveURL(/\/trackside$/);
-    await expect(page.getByRole("navigation", { name: "Primary" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "APEX home" })).toBeVisible();
     // The homepage's hooks are gone once it is left.
     expect(await page.evaluate(() => typeof window.__apexHome)).toBe("undefined");
   });
@@ -392,10 +408,11 @@ test("first visit: the server-rendered settled controls never show while the int
   await page.goto("/");
   await hooked(page);
   await page.evaluate(() => window.__apexHome!.skip());
-  const pause = page.getByRole("button", { name: "Pause motion" });
-  await expect(pause).toBeVisible();
+  await sceneReady(page);
+  const build = page.getByRole("button", { name: "Watch the full build" });
+  await expect(build).toBeVisible();
   // The state the server HTML is in before hydration on a first visit: settled markup under "play".
   await page.evaluate(() => (document.documentElement.dataset.intro = "play"));
-  await expect(pause).toBeHidden();
-  await expect(page.getByRole("button", { name: "Replay intro" })).toBeHidden();
+  await expect(build).toBeHidden();
 });
+
