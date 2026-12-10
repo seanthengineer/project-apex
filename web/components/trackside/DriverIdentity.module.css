@@ -1,0 +1,197 @@
+/*
+ * Driver identity: a vertical stack directly on the burgundy. Constructor logo (on a small
+ * porcelain plate) beside the team name, the driver's full name, then an oversized typographic
+ * number in the identity colour, closed by a 3px identity-colour rule. Role B mirrors it.
+ */
+
+.identity {
+  --identity: var(--porcelain);
+  --halo: transparent;
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+  min-width: 0;
+}
+
+.identity[data-role="B"] {
+  justify-items: end;
+  text-align: right;
+}
+
+.team {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-3);
+  min-height: 1.75rem;
+  min-width: 0;
+}
+
+.identity[data-role="B"] .team {
+  flex-direction: row-reverse;
+}
+
+/* The files carry dark fills: a porcelain plate (radius 2px, 4px padding, 24px logo). */
+.plate {
+  display: inline-flex;
+  flex: none;
+  align-items: center;
+  padding: 4px;
+  background: var(--porcelain);
+  border-radius: var(--radius-1);
+}
+
+.logo {
+  display: block;
+  width: auto;
+  height: 24px;
+  max-width: 5.5rem;
+  object-fit: contain;
+}
+
+.teamName {
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1.25;
+  text-transform: uppercase;
+  color: var(--text-2);
+  overflow-wrap: anywhere;
+}
+
+.teamName[data-missing="true"] {
+  color: var(--text-3);
+}
+
+.name {
+  font-family: var(--font-din);
+  font-size: clamp(1.375rem, 1rem + 1vw, 1.875rem);
+  line-height: 1.1;
+  letter-spacing: 0.01em;
+  color: var(--text);
+  overflow-wrap: anywhere;
+}
+
+.given {
+  font-weight: 400;
+}
+
+.surname {
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.numberRow {
+  display: flex;
+  align-items: flex-end;
+  gap: var(--sp-4);
+}
+
+.identity[data-role="B"] .numberRow {
+  flex-direction: row-reverse;
+}
+
+/* The one intentional oblique: a skew, never a fake bold. Origin on the baseline edge. */
+.number {
+  font-family: var(--font-din);
+  font-size: clamp(4.5rem, 1rem + 8vw, 10.5rem);
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 0.78;
+  letter-spacing: -0.02em;
+  color: var(--identity);
+  transform: skewX(-9deg);
+  transform-origin: 0 100%;
+  /* A porcelain halo only where the official colour is too dark for the burgundy. */
+  -webkit-text-stroke: 3px var(--halo);
+  paint-order: stroke fill;
+  padding-block: 0.06em 0;
+}
+
+.identity[data-role="B"] .number {
+  transform-origin: 100% 100%;
+}
+
+.key {
+  display: grid;
+  gap: 2px;
+  justify-items: start;
+  padding-bottom: 0.2rem;
+}
+
+.identity[data-role="B"] .key {
+  justify-items: end;
+}
+
+.code {
+  font-family: var(--font-din);
+  font-size: 1.125rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.roleWord {
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.emptyText {
+  font-size: var(--step--1);
+  color: var(--text-3);
+  max-width: 26ch;
+}
+
+.rule {
+  align-self: stretch;
+  height: 3px;
+  margin-top: var(--sp-2);
+  background: var(--identity);
+}
+
+.identity[data-empty="true"] .rule {
+  background: var(--line-strong);
+  height: 1px;
+}
+
+@media (max-width: 47.99rem) {
+  .identity {
+    gap: var(--sp-1);
+  }
+
+  .logo {
+    height: 20px;
+    max-width: 4rem;
+  }
+
+  .team {
+    gap: var(--sp-2);
+    min-height: 1.5rem;
+  }
+
+  .teamName {
+    font-size: 0.6875rem;
+    letter-spacing: 0.08em;
+  }
+
+  .name {
+    font-size: 1.125rem;
+  }
+
+  .number {
+    font-size: 4.75rem;
+  }
+
+  .numberRow {
+    gap: var(--sp-2);
+  }
+
+  .code {
+    font-size: 1rem;
+  }
+}

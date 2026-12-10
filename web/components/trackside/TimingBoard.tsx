@@ -1,0 +1,205 @@
+"use client";
+
+import type { CSSProperties } from "react";
+
+import type { Comparison, Role, TimingValue } from "@/lib/trackside/contract";
+import { lapTime, sectorTime, signedMs } from "@/lib/trackside/format";
+import { BURGUNDY, PORCELAIN, contrast } from "@/lib/trackside/identity/resolve";
+import { useTrackside } from "@/lib/trackside/store";
+import type { TracksideStore } from "@/lib/trackside/store";
+import { timingProvenance } from "@/lib/trackside/workstation";
+
+import type { PairView, RoleView } from "./pair";
+import { PaneState } from "./PaneState";
+import { RoleKey } from "./RoleKey";
+import styles from "./TimingBoard.module.css";
+
+const LARGE_TEXT_CONTRAST = 3;
+
+/** Official qualifying timing for the pair. Differences are the backend's, A minus B. */
+export function TimingBoard({ store, pair }: { store: TracksideStore; pair: PairView }) {
+  const pane = useTrackside(store, (s) => s.comparison);
+  const data = pane.data;
+
+  if ((pane.status === "ready" || pane.status === "limited") && data && data.roles.A && data.roles.B) {
+    return <Board data={data} pair={pair} />;
+  }
+
+  if (pane.status === "rejected" && data) {
+    return (
+      <section className={styles.board} data-state="rejected">
+        <h2 className="visually-hidden">Official timing</h2>
+        <div className={styles.rejected}>
+          <p className={styles.rejectedHead}>Not comparable</p>
+          {data.reasons.length > 0 ? (
+            <ul className={styles.reasons}>
+              {data.reasons.map((r) => (
+                <li key={r.code}>{r.message}</li>
+              ))}
+            </ul>
+          ) : (
+            <p className={styles.reasonText}>No reason was recorded for this battle.</p>
+          )}
+          <p className={styles.note}>No lap times or differences are shown for a battle that cannot be compared.</p>
+        </div>
+      </section>
+    );
+  }
+
+  return (
+    <section className={styles.board} data-state={pane.status}>
+      <h2 className="visually-hidden">Official timing</h2>
+      <PaneState
+        pane={pane}
+        title="Official timing"
+        idleText="Official lap times and differences appear when a battle or two laps are chosen."
+        onRetry={() => void store.retry("comparison")}
+      />
+    </section>
+  );
+}
+
+function Board({ data, pair }: { data: Comparison; pair: PairView }) {
+  const A = data.roles.A!;
+  const B = data.roles.B!;
+  const delta = data.timing_delta;
+  const ranks = data.classification?.ranks;
+
+  const marks = new Map<string, string>();
+  for (const role of [A, B]) {
+    for (const v of [role.timing.lap, ...role.timing.sectors]) {
+      const p = timingProvenance(v);
+      if (p) marks.set(p.mark, p.legend);
+    }
+  }
+  const lapDelta = delta?.lap_ms ?? null;
+  const direction =
+    lapDelta === null || Math.round(lapDelta) === 0 ? "Level" : lapDelta < 0 ? "A faster" : "B faster";
+
+  return (
+    <section className={styles.board} data-state={data.status}>
+      <h2 className="visually-hidden">Official timing</h2>
+      {/* Keyed so a new comparison crossfades in (opacity only) instead of jumping. */}
+      <div key={`${data.comparison_id}|${A.lap_id}|${B.lap_id}`} className={styles.fade}>
+        <table className={styles.table}>
+          <caption className="visually-hidden">
+            Official lap and sector times in seconds, with the difference role A minus role B.
+          </caption>
+          <thead>
+            <tr>
+              <td className={styles.corner} />
+              <ColumnHead role="A" view={pair.A} rank={ranks?.A ?? null} />
+              <th scope="col" className={styles.deltaHead}>
+                <span className={styles.deltaLabel}>
+                  <span aria-hidden="true">Δ A − B</span>
+                  <span className="visually-hidden">Difference, A minus B</span>
+                </span>
+              </th>
+              <ColumnHead role="B" view={pair.B} rank={ranks?.B ?? null} />
+            </tr>
+          </thead>
+          <tbody>
+            <tr className={styles.lapRow}>
+              <th scope="row" className={styles.rowHead}>
+                Lap
+              </th>
+              <TimeCell role="A" value={A.timing.lap} view={pair.A} big />
+              <td className={styles.deltaCell}>
+                <span className={styles.deltaBig}>
+                  {signedMs(lapDelta)}
+                  {lapDelta !== null && <span className={styles.deltaUnit}>s</span>}
+                </span>
+                {lapDelta !== null && <span className={styles.direction}>{direction}</span>}
+              </td>
+              <TimeCell role="B" value={B.timing.lap} view={pair.B} big />
+            </tr>
+            {[0, 1, 2].map((i) => (
+              <tr key={i} className={styles.sectorRow}>
+                <th scope="row" className={styles.rowHead}>{`S${i + 1}`}</th>
+                <TimeCell role="A" value={A.timing.sectors[i]} view={pair.A} sector />
+                <td className={styles.deltaCell}>
+                  <span className={styles.deltaSmall}>{signedMs(delta?.sector_ms[i] ?? null)}</span>
+                </td>
+                <TimeCell role="B" value={B.timing.sectors[i]} view={pair.B} sector />
+              </tr>
+            ))}
+          </tbody>
+        </table>
+        <p className={styles.note}>
+          Seconds. Δ is role A minus role B: negative means A is faster.
+          {marks.size > 0 && (
+            <>
+              {" "}
+              {[...marks].map(([mark, description], i) => (
+                <span key={mark}>
+                  {i > 0 && " "}
+                  <b className={styles.legendMark}>{mark}</b> {description}.
+                </span>
+              ))}
+            </>
+          )}
+        </p>
+        {data.status === "limited" && data.reasons.length > 0 && (
+          <p className={styles.limited}>
+            <span className={styles.limitedWord}>Limited</span> {data.reasons.map((r) => r.message).join(" ")}
+          </p>
+        )}
+      </div>
+    </section>
+  );
+}
+
+function ColumnHead({ role, view, rank }: { role: Role; view: RoleView | null; rank: number | null }) {
+  return (
+    <th scope="col" className={styles.colHead} data-role={role}>
+      <span className={styles.colHeadInner}>
+        <RoleKey style={view?.style ?? null} />
+        <span className={styles.colCode}>
+          <span className="visually-hidden">{`Role ${role}, `}</span>
+          {view?.identity.code ?? role}
+        </span>
+        {rank !== null && <span className={styles.rank}>{`P${rank}`}</span>}
+      </span>
+    </th>
+  );
+}
+
+function TimeCell({
+  role,
+  value,
+  view,
+  big = false,
+  sector = false,
+}: {
+  role: Role;
+  value: TimingValue;
+  view: RoleView | null;
+  big?: boolean;
+  sector?: boolean;
+}) {
+  const text = sector ? sectorTime(value.value_ms) : lapTime(value.value_ms);
+  const unavailable = value.value_ms === null;
+  const provenance = timingProvenance(value);
+  const timing = view?.style?.colour ?? view?.identity.timingColour;
+  // The official colour is never altered: a numeral too dark for the burgundy stays porcelain
+  // and the colour key carries the identity instead.
+  const coloured = big && timing !== undefined && contrast(timing, BURGUNDY) >= LARGE_TEXT_CONTRAST;
+  const vars = { "--timing": coloured ? timing : PORCELAIN } as CSSProperties;
+  return (
+    <td className={styles.timeCell} data-role={role} data-size={big ? "big" : "small"} style={vars}>
+      <span className={styles.timeInner}>
+        <span className={big ? styles.timeBig : styles.timeSmall} data-unavailable={unavailable ? "true" : undefined}>
+          {text}
+        </span>
+        {provenance && (
+          <>
+            <span className={styles.mark} data-source={value.source} aria-hidden="true" title={provenance.description}>
+              {provenance.mark}
+            </span>
+            <span className="visually-hidden">{` (${provenance.description})`}</span>
+          </>
+        )}
+      </span>
+    </td>
+  );
+}

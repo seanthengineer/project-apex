@@ -1,0 +1,234 @@
+/*
+ * The Trackside workstation: a precision instrument on a burgundy bench. Calm, dense, exact.
+ * Hierarchy comes from type scale, alignment and spacing. Only the circuit and the telemetry
+ * sit in recessed wells (instrument faces); everything else is directly on the burgundy and
+ * organised by hairline rules. Nothing glows, floats or shimmers.
+ *
+ * Desktop (1280+): identities | timing | identities, then overview 22 | circuit 53 | inspector
+ * 25, then telemetry 77 | takeaway 23, then technical detail. Tablet (768 to 1279): identities
+ * side by side over the timing board, circuit full width, overview beside inspector, telemetry
+ * and takeaway full width. Mobile: one column, identities side by side.
+ */
+
+.workstation {
+  display: grid;
+  gap: var(--sp-5);
+  min-width: 0;
+}
+
+/* Title and selectors */
+.bar {
+  display: grid;
+  gap: var(--sp-3);
+  align-items: end;
+  min-width: 0;
+}
+
+.titleBlock {
+  display: grid;
+  gap: var(--sp-2);
+  justify-items: start;
+  align-content: end;
+}
+
+.title {
+  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
+  font-weight: 600;
+  letter-spacing: 0.02em;
+  line-height: 1;
+  color: var(--text);
+}
+
+/* Plain-language status under the bar (not connected, session loading, a problem and its retry). */
+.status {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-3);
+  max-width: 78ch;
+  padding-left: var(--sp-3);
+  border-left: 2px solid var(--line-strong);
+  font-size: var(--step--1);
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.status[data-kind="problem"] {
+  border-left-color: var(--text);
+}
+
+.statusStrong {
+  color: var(--text);
+  font-weight: 500;
+}
+
+.statusWord {
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+}
+
+.retry {
+  min-height: 2rem;
+  padding: 0 var(--sp-4);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.retry:hover {
+  border-color: var(--text);
+}
+
+.retry:active {
+  transform: scale(0.97);
+}
+
+.retry:focus-visible {
+  outline-offset: 2px;
+}
+
+/* Upper band: identity A, official timing, identity B (mirrored) */
+.band {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  grid-template-areas:
+    "a b"
+    "timing timing";
+  gap: var(--sp-5);
+  align-items: start;
+}
+
+.identityA {
+  grid-area: a;
+  min-width: 0;
+}
+
+.identityB {
+  grid-area: b;
+  min-width: 0;
+}
+
+.timing {
+  grid-area: timing;
+  min-width: 0;
+}
+
+/* Central band */
+.central {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas:
+    "circuit"
+    "overview"
+    "inspector";
+  gap: var(--sp-5);
+  align-items: stretch;
+}
+
+.overview {
+  grid-area: overview;
+  min-width: 0;
+}
+
+.circuit {
+  grid-area: circuit;
+  min-width: 0;
+  min-height: 18rem;
+}
+
+.inspector {
+  grid-area: inspector;
+  min-width: 0;
+}
+
+/* Lower band and the technical detail */
+.lower {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--sp-5);
+}
+
+.telemetry,
+.takeaway,
+.detail {
+  min-width: 0;
+}
+
+.telemetry {
+  min-height: 15rem;
+}
+
+/* A named slot: small heading, then its body. Later tasks replace only the body. */
+.slot {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-3);
+  height: 100%;
+  min-width: 0;
+}
+
+.slotTitle {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line-strong);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.slotBody {
+  min-width: 0;
+  min-height: 0;
+}
+
+@media (min-width: 48rem) {
+  .bar {
+    gap: var(--sp-4);
+  }
+
+  .band {
+    gap: var(--sp-5) var(--sp-6);
+  }
+
+  .central {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    grid-template-areas:
+      "circuit circuit"
+      "overview inspector";
+  }
+}
+
+@media (min-width: 80rem) {
+  .bar {
+    grid-template-columns: auto minmax(0, 1fr);
+    gap: var(--sp-7);
+  }
+
+  .band {
+    grid-template-columns: minmax(0, 1fr) minmax(30rem, 36rem) minmax(0, 1fr);
+    grid-template-areas: "a timing b";
+    align-items: stretch;
+  }
+
+  .central {
+    grid-template-columns: 22fr 53fr 25fr;
+    grid-template-areas: "overview circuit inspector";
+  }
+
+  .lower {
+    grid-template-columns: 77fr 23fr;
+  }
+}

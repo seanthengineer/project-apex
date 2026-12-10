@@ -1,0 +1,302 @@
+/*
+ * The central official timing board, directly on the burgundy. Role A left, role B right, the
+ * difference between them. Hierarchy from type scale, alignment and hairline rules, not boxes.
+ * Numerals are tabular DIN; "Unavailable" is quiet text, never zero.
+ */
+
+.board {
+  min-width: 0;
+  min-height: 10rem;
+}
+
+.fade {
+  animation: settle 180ms var(--ease-out) both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+}
+
+.table th,
+.table td {
+  padding: 0;
+  font-weight: 400;
+}
+
+.table .corner,
+.table .rowHead {
+  width: 2.5rem;
+}
+
+/* Column heads: key, code, rank. B mirrors A. */
+.table .colHead,
+.table .deltaHead {
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.colHeadInner {
+  display: flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.colHead[data-role="A"] .colHeadInner {
+  justify-content: flex-end;
+}
+
+.colHead[data-role="B"] .colHeadInner {
+  flex-direction: row-reverse;
+  justify-content: flex-end;
+}
+
+.colCode {
+  font-size: 0.9375rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  color: var(--text);
+}
+
+.rank {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  color: var(--text-2);
+}
+
+.table .deltaHead {
+  width: 9rem;
+  text-align: center;
+}
+
+.deltaLabel {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.table .rowHead {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  text-align: left;
+}
+
+.table .lapRow > * {
+  padding-block: var(--sp-2);
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table .sectorRow > * {
+  padding-block: 0.3rem;
+  border-bottom: 1px solid var(--line);
+  vertical-align: middle;
+}
+
+.table .sectorRow:last-child > * {
+  border-bottom: 0;
+}
+
+/* Time cells: A sits against the difference on its right, B against it on its left. */
+.timeCell[data-role="A"] .timeInner {
+  justify-content: flex-end;
+  flex-direction: row-reverse;
+}
+
+.timeCell[data-role="B"] .timeInner {
+  justify-content: flex-start;
+}
+
+.timeInner {
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  padding-inline: var(--sp-3);
+}
+
+.timeBig {
+  font-size: clamp(1.625rem, 1.2rem + 1.2vw, 2rem);
+  font-weight: 500;
+  letter-spacing: 0.005em;
+  line-height: 1.1;
+  color: var(--timing);
+  white-space: nowrap;
+}
+
+.timeSmall {
+  font-size: 0.9375rem;
+  font-weight: 400;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.timeBig[data-unavailable="true"],
+.timeSmall[data-unavailable="true"] {
+  font-size: var(--step--1);
+  color: var(--text-3);
+}
+
+/* Provenance mark: shape as well as word. FIA ruled, Provider dashed. */
+.mark {
+  flex: none;
+  padding: 0 4px;
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  line-height: 1.5;
+  text-transform: uppercase;
+  color: var(--text-2);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  cursor: help;
+}
+
+.mark[data-source="provider_reported"] {
+  border-style: dashed;
+}
+
+.table .deltaCell {
+  display: table-cell;
+  text-align: center;
+  vertical-align: middle;
+}
+
+.deltaBig {
+  display: block;
+  font-size: clamp(1.5rem, 1.1rem + 1.1vw, 1.875rem);
+  font-weight: 500;
+  line-height: 1.05;
+  color: var(--text);
+}
+
+.deltaUnit {
+  margin-left: 0.25em;
+  font-size: 0.8125rem;
+  font-weight: 400;
+  color: var(--text-2);
+}
+
+.direction {
+  display: block;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.deltaSmall {
+  font-size: 0.9375rem;
+  color: var(--text);
+}
+
+.note {
+  margin-top: var(--sp-2);
+  font-size: 0.6875rem;
+  line-height: 1.5;
+  color: var(--text-3);
+}
+
+.legendMark {
+  font-family: var(--font-din);
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.limited {
+  margin-top: var(--sp-1);
+  font-size: 0.75rem;
+  line-height: 1.5;
+  color: var(--text-2);
+}
+
+.limitedWord {
+  margin-right: var(--sp-1);
+  font-family: var(--font-din);
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+/* A battle that cannot be compared: the reasons stand where the times would. */
+.rejected {
+  display: grid;
+  gap: var(--sp-2);
+  align-content: start;
+  padding: var(--sp-3) 0 0;
+  border-top: 1px dashed var(--line-strong);
+}
+
+.rejectedHead {
+  font-family: var(--font-din);
+  font-size: 1.375rem;
+  font-weight: 500;
+  color: var(--text);
+}
+
+.reasons {
+  display: grid;
+  gap: var(--sp-1);
+  padding-left: 1.1em;
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+.reasonText {
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+@media (max-width: 47.99rem) {
+  .table .corner,
+  .table .rowHead {
+    width: 1.75rem;
+  }
+
+  .table .deltaHead {
+    width: 5.5rem;
+  }
+
+  .timeCell[data-role] .timeInner {
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 2px;
+    padding-inline: var(--sp-1);
+  }
+
+  .timeBig {
+    font-size: 1.5rem;
+  }
+
+  .deltaBig {
+    font-size: 1.375rem;
+  }
+
+  .colHead[data-role] .colHeadInner {
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: var(--sp-1) var(--sp-2);
+  }
+}
