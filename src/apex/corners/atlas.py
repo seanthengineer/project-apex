@@ -126,13 +126,18 @@ class PairAnalysis:
 def analyse_pair(tel_a: LapTelemetry, tel_b: LapTelemetry, circuit: CircuitModel, zones, *,
                  methods=METHODS, cfg: MethodEConfig = DEFAULT_CONFIG,
                  thr: EventThresholds = EventThresholds(), sigma_eps_s: float = SIGMA_EPS_S,
-                 curve_step_m: float = 5.0, gaps=None, partial: bool = False) -> PairAnalysis:
+                 curve_step_m: float = 5.0, gaps=None, partial: bool = False,
+                 registered_tracks: dict | None = None) -> PairAnalysis:
     """gaps: optional apex.corners.gaps.GapPolicy for the M05 gap-aware descriptors (M07 uses
     it with laps cleaned before registration); None keeps the published M04 path.
     partial (opt-in, M07): model times are NaN where a registration does not cover the
-    station (apex.corners.timing.time_at) instead of raising; False keeps M04."""
+    station (apex.corners.timing.time_at) instead of raising; False keeps M04.
+    registered_tracks may supply tracks already registered to this exact reference."""
     tel = {"A": tel_a, "B": tel_b}
-    tracks = {r: register_all(t, circuit.ref, circuit.lines, methods, cfg) for r, t in tel.items()}
+    tracks = registered_tracks
+    if tracks is None:
+        tracks = {r: register_all(t, circuit.ref, circuit.lines, methods, cfg)
+                  for r, t in tel.items()}
     stations = {r: {m: car_stations(tr, tel[r], cfg.lag) for m, tr in tracks[r].items()}
                 for r in tel}
     desc = []
