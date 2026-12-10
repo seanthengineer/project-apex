@@ -13,9 +13,9 @@
  * 1.20-2.40, letters draw 1.35-1.90 and fill 1.55-2.15, one glint 2.05-2.55.
  */
 import gsap from "gsap";
-import { ARC_BLADE_PATH, MarkDefs, MarkLetters } from "./ApexMarkStatic";
+import { ARC_BLADE_PATH, MarkDefs, MarkLetters, MarkTerminal } from "./ApexMarkStatic";
 import { buildCorner, lerpPolyline, logoArcLine, pointAlong, pointsPath } from "./corner";
-import { CONSTRUCTION, LETTERS, MARK_COLOURS, TERMINAL_CENTRE, TERMINAL_PATH, arcCentreline } from "./geometry";
+import { CONSTRUCTION, LETTERS, MARK_COLOURS, TERMINAL_CENTRE, arcCentreline } from "./geometry";
 import styles from "./reveal.module.css";
 
 export const REVEAL_VIEWBOX = "10 30 540 210";
@@ -79,10 +79,20 @@ export function RevealArt({ id, className, title = "APEX" }: Props) {
         {/* Racing line, then its warm twin as it becomes the arc. */}
         <path data-l="line" className={styles.line} d={finalArc} pathLength={1} opacity={0} />
         <path data-l="warm-line" className={styles.warmLine} d={finalArc} stroke={`url(#${id}-arc)`} opacity={0} />
-        <circle data-l="dot" r="2.6" cx="0" cy="0" fill={MARK_COLOURS.terminal} opacity={0} />
+        <circle
+          data-l="dot"
+          r="2.6"
+          cx="0"
+          cy="0"
+          fill={MARK_COLOURS.terminal}
+          stroke={`url(#${id}-tip)`}
+          strokeWidth={1}
+          vectorEffect="non-scaling-stroke"
+          opacity={0}
+        />
 
         <path data-l="blade" d={ARC_BLADE_PATH} fill={`url(#${id}-arc)`} />
-        <path data-l="terminal" d={TERMINAL_PATH} fill={MARK_COLOURS.terminal} />
+        <MarkTerminal id={id} data-l="terminal" />
 
         {/* Letters: drafting outlines, then metal revealed by a slanted wipe. */}
         <g data-l="outline" className={styles.outline} opacity={0}>

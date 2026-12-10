@@ -12,6 +12,7 @@
 | 3D M03 to M09 research chapters | Built on the M01 chapter system: `/research/m03` to `/research/m09`, M08A folded into M08 as a scene. Integration pass and final regression complete; merged to `main` with the integrated website (9 Dec 2026) | [HANDOVER.md](HANDOVER.md), "Research Lab completion run" |
 | 3E Whole-site integration | Homepage entry, Research Lab gallery, nine chapters, return and onward navigation walked in one session by `site-integration.spec.ts`; stale homepage and generic-page wording corrected | [HANDOVER.md](HANDOVER.md), "Whole-site integration" |
 | 3 generic routes (M08A, M10) | Kept on the generic chapter summary template, pending the owner's decision (M08A keeps its own record and route; M10 is the website, not a research chapter) | `web/app/research/[milestone]/page.tsx` |
+| Visual refinement | Owner specification of 10 December 2026: burgundy, porcelain and machined-silver identity; permanent header; object-led landing destinations; framed Research Lab; Trackside restyled. Implemented and locally validated on `feat/m10-visual-refinement`, **uncommitted, awaiting owner review** | [visual-refinement.md](visual-refinement.md) |
 | 4 Telemetry contracts | Not started | none |
 | 5 Trackside comparison | Not started; `/trackside` is a placeholder ("In development") | `web/app/trackside/` |
 | 6 Polish and release | Not started; no deployment. The website's code is on `main`; what blocks a release is in [release-blockers.md](release-blockers.md) | none |

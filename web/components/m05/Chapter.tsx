@@ -11,12 +11,11 @@
  * figure M05-07, which draws model zone-time differences, stays in the record.
  */
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import l from "@/components/lab/lab.module.css";
 import { RECORD, type Down, type M05Data } from "./facts";
 import { Spread, type SpreadDescriptor } from "./Spread";
@@ -318,9 +317,10 @@ function Repeat({ data }: { data: M05Data }) {
       </SceneHead>
 
       <figure className={m.figure}>
-        <div className={l.tableWrap}>
+        <div className={l.tableWrap} role="region" aria-label="The eleven contrasts, read as four observations" tabIndex={0}>
           <table className={l.table}>
             <caption>The eleven contrasts, read as four observations</caption>
+            <Cols spans={[2, 7, 3]} />
             <thead>
               <tr>
                 <th scope="col">Observation</th>
@@ -643,7 +643,6 @@ export function Chapter({ data, plateArt }: { data: M05Data; plateArt: ReactNode
       chapter="m05"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m05" art={plateArt} />}
-      mark={<ApexMarkInk id="m05c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <SpreadScene data={data} />

@@ -2,6 +2,55 @@
 
 Written 9 December 2026. Facts below were read from Git and the repository on that date; nothing was run. Update this file at the end of each M10 session.
 
+## Current checkpoint: visual refinement (10 December 2026)
+
+**Read this first.** It supersedes the position below, which is kept as the 9 December record.
+
+**Frontend audit fixes and merge, 10 December 2026 (latest; read with [visual-refinement.md](visual-refinement.md) section 7).**
+- Three audit defects were fixed at their causes, each pinned by a regression test that failed before the fix (`home.spec.ts`, "homepage audit fixes"):
+  - reduced motion no longer moves the camera with scroll;
+  - keyboard focus on the pinned prompt and control is never left under the content scrolled over them (WCAG 2.4.11);
+  - a scene that finishes loading after the visitor has left no longer starts the car sequence or drift on the hidden page.
+  - found while validating these: a smooth-wheel glide started just after a native scroll was cancelled at once (stale position record in `smoothWheel.ts`).
+- The owner authorised committing, pushing and merging into `main` on successful validation. The visual refinement and these fixes were committed on `feat/m10-visual-refinement` and merged into `main`; see `git log`. Not deployed (A1 remains a release blocker).
+
+**Owner's corrections, applied 10 December 2026 (read with [visual-refinement.md](visual-refinement.md) section 6).**
+- **Landing:**
+  - Only "Watch the full build" remains; the sequence labels are gone.
+  - The scroll was fixed at four measured causes: a mid-scroll scene build, a repainting drafting sheet, native wheel steps and the sheets' SVG grain.
+- **Header:** GitHub and LinkedIn link to the owner's URLs (C7 closed).
+- **Gallery:** it sits on burgundy, with black or porcelain plates and the hint at top right.
+- **Chapters:**
+  - No Replay entrance.
+  - The paper is textured, and the dashed 12-column grid has every block and table column on it.
+- **Validation (local; no web CI, B1):**
+  - lint and typecheck pass.
+  - Full suite with lab, two workers: 412 passed, 1 failed, 9 skipped. The failure is `research-lab.spec.ts:315` (B2), which then passed 3 of 3 alone.
+  - Site-only build: 349 passed, 62 failed, 11 skipped. 61 of the failures are `lab-*` specs, which need the lab build. The last is the same B2 test.
+  - axe-core 4.14.1: 0 violations on every route, desktop and mobile, and on the settled landing with and without reduced motion. A scroll-through audit catches the destination labels mid-fade (opacity 0.25 to 0.4), which is transitional, not a colour defect.
+  - Header and menu links checked on all 15 routes, and a real click opened the GitHub URL.
+- **Evidence:** `outputs/generated/m10-visual-refinement/corrections/final/` (47 captures and a phone contact sheet; `wip/` holds superseded intermediate captures).
+- **New owner decision:** release-blockers C10 (WCAG 2.2.2: the car's drift has no pause control now that Pause was removed).
+- At that point uncommitted and stopped for owner review; since committed and merged (see the block above).
+
+- Branch `feat/m10-visual-refinement`, created from `main` at `901ec03`. (Record of Stages 1 to 10; the work has since been committed and merged into `main`, see the first block. Deployment is not authorised.)
+- Plan, decisions (section 3) and stage record: [visual-refinement.md](visual-refinement.md). Stages 1 to 10 are done.
+- Validation (local only; no web CI exists, B1):
+  - `npm run lint` and `npm run typecheck` pass.
+  - The full Playwright suite (production build with lab, two workers): **413 passed, 0 failed, 9 skipped**.
+  - Site-only build (as deployed): every production spec passes (154 in the listed four-spec run, 350 tests across all eight production specs). The `lab-*` specs fail there by design because `/lab` is not built.
+  - Earlier full runs showed two load-sensitive failures: `research-lab.spec.ts:315` (B2) and `home.spec.ts:24` (a `#m01` hash written under load; passes 4 of 4 alone). Neither recurred in the final run.
+- Accessibility: axe-core 4.14.1, WCAG 2.0 and 2.1 A and AA, 0 violations on every route and state, desktop and mobile, after one fix (decision 17). Contrast was computed for the brand pairs (release-blockers B4, C9).
+- Evidence (git-ignored, persistent): `outputs/generated/m10-visual-refinement/`
+  - `baseline/`: 42 captures of `901ec03`.
+  - `after/`: the same 42 captures from the refined production build.
+  - `after/compare/`: 42 before and after sheets.
+  - `after/interaction/`: landing rest, hover, focus and activation; menu open.
+  - `after/axe.json`, `after/perf.json`, `after/perf-home-7.json`.
+  - `posters/`: new poster frames, with the originals in `old/`.
+- **Owner decisions:** visual-refinement.md section 3, items 1, 8, 9 and 13; the VER and NOR contrast (C9, pre-existing); the drift pause (C10). The LinkedIn URL (C7) was supplied and is closed. A1 (telemetry redistribution) remains a release blocker.
+- **Local preview:** from `web/`, run `npm run build`, then `npx next start -p 3000`, and open http://localhost:3000/. Alternatively run `npm run dev` for the development server. Clear the browser's session storage (or use a private window) to see the first-visit intro again.
+
 ## Position
 
 - Branch `feat/m10-website`, HEAD `73f17f8` (9 Dec 2026, this handover's checkpoint commit). `origin/feat/m10-website` is at the same commit. The M02 chapter work is uncommitted in the working tree (see Checkpoint).

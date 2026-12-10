@@ -56,7 +56,7 @@ test.describe("routes", () => {
 
 test.describe("landing", () => {
   // Since Stage 2e the first screen is the car alone; the destinations wait one scroll below it.
-  test("two equal destination panels wait one scroll below the car", async ({ page }) => {
+  test("two equal destination objects wait one scroll below the car", async ({ page }) => {
     await page.goto("/");
     const nav = page.getByRole("navigation", { name: "Destinations" });
     const trackside = nav.getByRole("link", { name: "Trackside", exact: true });
@@ -66,11 +66,15 @@ test.describe("landing", () => {
     await expect(trackside).toBeInViewport();
     await expect(research).toBeVisible();
 
-    const cards = nav.locator("article");
+    // Since the visual refinement each destination is one link named by its label alone.
+    const cards = nav.getByRole("link");
     await expect(cards).toHaveCount(2);
-    // The Research Lab card describes the gallery's nine chapters (Stage 3C correction).
-    await expect(cards.filter({ hasText: "Research Lab" })).toContainText("Nine research chapters, M01 to M09");
-    await expect(cards.filter({ hasText: "Research Lab" })).not.toContainText("M10");
+    await expect(cards.nth(0)).toHaveAccessibleName("Trackside");
+    await expect(cards.nth(1)).toHaveAccessibleName("Research Lab");
+    // The Research Lab object's sheets list the gallery's nine chapters (Stage 3C correction).
+    await expect(research).toContainText("Nine chapters");
+    for (const code of ["M01", "M05", "M09"]) await expect(research).toContainText(code);
+    await expect(research).not.toContainText("M10");
     const [a, b] = await Promise.all([
       cards.nth(0).boundingBox(),
       cards.nth(1).boundingBox(),
@@ -78,22 +82,22 @@ test.describe("landing", () => {
     expect(Math.abs(a!.width - b!.width)).toBeLessThanOrEqual(1);
   });
 
-  test("destination cards are side by side on desktop", async ({ page }, info) => {
+  test("destination objects are side by side on desktop", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop layout only");
     await page.goto("/");
-    const cards = page.getByRole("navigation", { name: "Destinations" }).locator("article");
+    const cards = page.getByRole("navigation", { name: "Destinations" }).getByRole("link");
     const [a, b] = await Promise.all([
       cards.nth(0).boundingBox(),
       cards.nth(1).boundingBox(),
     ]);
     expect(Math.abs(a!.height - b!.height)).toBeLessThanOrEqual(1);
     expect(Math.abs(a!.y - b!.y)).toBeLessThanOrEqual(1);
-    // Both panels sit inside the second viewport (the first is the car).
+    // Both destinations sit inside the second viewport (the first is the car).
     expect(a!.y).toBeGreaterThanOrEqual(900);
     expect(a!.y + a!.height).toBeLessThanOrEqual(1800);
   });
 
-  test("whole card navigates to its destination", async ({ page }) => {
+  test("the whole object navigates to its destination", async ({ page }) => {
     await page.goto("/");
     await page
       .getByRole("navigation", { name: "Destinations" })
@@ -104,46 +108,49 @@ test.describe("landing", () => {
 });
 
 test.describe("primary navigation", () => {
-  test("header links navigate, mark the current page and support back", async ({
+  test("header menu links navigate, mark the current page and support back", async ({
     page,
   }) => {
-    // The landing page has no navigation bar (Stage 2e), and the Research Lab gallery uses its
-    // own index control (Stage 3B); the generic chapter page and Trackside have the header.
-    // Was /research/m05: M01 to M09 are now full chapters drawn without the site header
-    // (Research Lab completion run, 9 Dec 2026), so the one generic chapter route left, M10, is used.
+    // Since the visual refinement (10 Dec 2026) every route carries the permanent header; its
+    // site links live in the menu sheet (the adopted Research Lab index). The generic chapter
+    // route, M10, still starts the walk.
     await page.goto("/research/m10");
-    const primary = page.getByRole("navigation", { name: "Primary" });
-    await expect(primary.getByRole("link", { name: "Research Lab" })).toHaveAttribute(
+    const menu = page.getByRole("button", { name: "Menu" });
+    const site = page.getByRole("dialog", { name: "Site index" }).getByRole("navigation", { name: "Site" });
+    await menu.click();
+    await expect(site.getByRole("link", { name: /Research Lab/ })).toHaveAttribute(
       "aria-current",
       "location",
     );
 
-    await primary.getByRole("link", { name: "Trackside" }).click();
+    await site.getByRole("link", { name: /Trackside/ }).click();
     await expect(page).toHaveURL(/\/trackside$/);
-    await expect(primary.getByRole("link", { name: "Trackside" })).toHaveAttribute(
+    await menu.click();
+    await expect(site.getByRole("link", { name: /Trackside/ })).toHaveAttribute(
       "aria-current",
       "page",
     );
 
-    await primary.getByRole("link", { name: "Research Lab" }).click();
+    await site.getByRole("link", { name: /Research Lab/ }).click();
     await expect(page).toHaveURL(/\/research$/);
     await expect(page.locator("[data-immersive]")).toBeVisible();
 
     await page.goBack();
     await expect(page).toHaveURL(/\/trackside$/);
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trackside");
-    // Next keeps the gallery in the DOM, hidden, after Back: its paper theme must not stay.
-    await expect(primary).toBeVisible();
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(
-      "rgb(237, 235, 229)",
-    );
+    // Next keeps the gallery in the DOM, hidden, after Back: its paper must not stay.
+    await expect(page.getByRole("banner")).toBeVisible();
+    await expect(page.getByRole("dialog", { name: "Site index" })).toBeHidden();
+    for (const paper of ["rgb(237, 235, 229)", "rgb(245, 241, 235)"]) {
+      expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).not.toBe(paper);
+    }
 
     await page.getByRole("link", { name: "APEX home" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.getByRole("navigation", { name: "Primary" })).toHaveCount(0);
   });
 
-  test("keyboard: skip link first, then header links in order", async ({
+  test("keyboard: skip link first, then the header's controls in order", async ({
     page,
   }, info) => {
     test.skip(info.project.name !== "desktop", "keyboard path checked on desktop");
@@ -158,14 +165,25 @@ test.describe("primary navigation", () => {
     await page.keyboard.press("Tab"); // skip link
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "APEX home" })).toBeFocused();
+    // Then, along the right-hand rod: GitHub, LinkedIn, menu.
     await page.keyboard.press("Tab");
-    await expect(
-      page.getByRole("navigation", { name: "Primary" }).getByRole("link", { name: "Trackside" }),
-    ).toBeFocused();
+    const github = page.getByRole("link", { name: /Project APEX on GitHub/ });
+    await expect(github).toBeFocused();
+    await expect(github).toHaveAttribute("href", "https://github.com/seanthengineer/project-apex");
     await page.keyboard.press("Tab");
-    const research = page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Research Lab" });
+    const linkedIn = page.getByRole("banner").getByRole("link", { name: /LinkedIn/ });
+    await expect(linkedIn).toBeFocused();
+    await expect(linkedIn).toHaveAttribute("href", "https://www.linkedin.com/in/seanthengineer");
+    await page.keyboard.press("Tab");
+    await expect(page.getByRole("button", { name: "Menu" })).toBeFocused();
+    await page.keyboard.press("Enter");
+    // The sheet opens with Home focused; Tab moves on through the site links.
+    const site = page.getByRole("dialog", { name: "Site index" }).getByRole("navigation", { name: "Site" });
+    await expect(site.getByRole("link", { name: /Home/ })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(site.getByRole("link", { name: /Trackside/ })).toBeFocused();
+    await page.keyboard.press("Tab");
+    const research = site.getByRole("link", { name: /Research Lab/ });
     await expect(research).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/research$/);

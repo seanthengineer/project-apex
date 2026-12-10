@@ -76,13 +76,13 @@ test.describe("site integration", () => {
     await expect(page.locator("html")).not.toHaveAttribute("data-m09-chapter", "");
   });
 
-  test("global navigation: the Research Lab index reaches Trackside and Home; the header returns to the Lab", async ({
+  test("global navigation: the site index reaches Trackside and Home, and returns to the Lab", async ({
     page,
   }) => {
     await page.addInitScript(() => sessionStorage.setItem("apex-research-intro", "1"));
     const indexSheet = () => page.getByRole("dialog", { name: "Site index" });
-    const openIndex = async () => {
-      await page.waitForFunction(() => Boolean(window.__apexGallery02));
+    const openIndex = async (onGallery = true) => {
+      if (onGallery) await page.waitForFunction(() => Boolean(window.__apexGallery02));
       await page.locator("button[class*='menuTrigger']").click();
       await expect(indexSheet()).toBeVisible();
     };
@@ -92,11 +92,9 @@ test.describe("site integration", () => {
     await indexSheet().getByRole("link", { name: /Trackside/ }).click();
     await expect(page).toHaveURL(/\/trackside$/, { timeout: 15_000 });
 
-    // Trackside carries the site header; its Research Lab link returns to the gallery.
-    await page
-      .getByRole("navigation", { name: "Primary" })
-      .getByRole("link", { name: "Research Lab" })
-      .click();
+    // Trackside carries the same permanent header and index; its Research Lab link returns to the gallery.
+    await openIndex(false);
+    await indexSheet().getByRole("navigation", { name: "Site" }).getByRole("link", { name: /Research Lab/ }).click();
     await expect(page).toHaveURL(/\/research(#m01)?$/, { timeout: 15_000 });
 
     await openIndex();
@@ -105,10 +103,14 @@ test.describe("site integration", () => {
     await expect(page.getByRole("navigation", { name: "Destinations" })).toBeAttached();
   });
 
-  test("the homepage Research Lab card says all nine chapters are open", async ({ page }) => {
+  test("the homepage Research Lab object lists all nine chapters", async ({ page }) => {
     await page.goto("/");
-    const card = page.locator("article[data-panel]", { hasText: "Research Lab" });
-    await expect(card).toContainText("All nine chapters are open as full interactive chapters.");
+    // Since the visual refinement the destination carries no status line: its sheets show the
+    // nine chapters by code and title, and nothing implies a chapter in preparation.
+    const card = page.locator("a[data-panel]", { hasText: "Research Lab" });
+    for (let i = 1; i <= 9; i++) await expect(card).toContainText(`M0${i}`);
+    await expect(card).toContainText("First telemetry comparison");
+    await expect(card).toContainText("Advanced corner analysis");
     await expect(card).not.toContainText("M01 is open");
   });
 
