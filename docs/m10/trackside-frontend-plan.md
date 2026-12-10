@@ -111,6 +111,7 @@ export function createTracksideStore(client: TracksideClient, o?: { initial?: Pa
 // TracksideStore: getState, subscribe, init(), selectSeason(y), selectSession(id), selectOfficial(code),
 // selectFree(lapA, lapB), swapRoles(), selectZone(id | null), setInspection(range | null), retry(pane), dispose().
 export function useTrackside<T>(store: TracksideStore, pick: (s: TracksideState) => T): T; // useSyncExternalStore
+export type UrlSelection = { session: string; mode: "official" | "free"; battle?: "A" | "B" | "C"; lapA?: string; lapB?: string; zone?: number };
 export function readUrlSelection(search: string): Partial<UrlSelection>; export function writeUrlSelection(s: TracksideState): string;
 ```
 Rules: every selection bumps a generation token and aborts the previous `AbortController`; results apply only if generation, `revision`, `comparison_id`, `reference_id` and `axis` match. A running job's `availability` drives which panes fetch (`ready` parts fetched once each). 403 `real_data_disabled` sets `connection: "disabled"`. Default selection: URL, else newest season's first `ready` session, Official Battle A. Session `409 session_pending` triggers `prepareSession` and job polling. Abandoning polling never sends DELETE. `synthetic` is true if any loaded payload is synthetic.
@@ -125,7 +126,8 @@ Rules: every selection bumps a generation token and aborts the previous `AbortCo
 **Interfaces (Produces):**
 ```ts
 // clock.ts
-export type ClockSnapshot = { mode: "elapsed" | "distance"; playing: boolean; elapsedMs: number; durationMs: number; rate: number; stationM: number | null };
+export type ClockSnapshot = { mode: "elapsed" | "distance"; playing: boolean; elapsedMs: number; durationMs: number; rate: number; stationM: number | null; hoverM: number | null };
+// hover(stationM | null): pointer inspection shared by map and charts; changes no mode and starts no frame loop.
 export function createClock(o?: { raf?: (cb: FrameRequestCallback) => number; caf?: (h: number) => void; now?: () => number }): PlaybackClock;
 // PlaybackClock: getSnapshot, subscribe(fn) => unsubscribe, configure({ durationMs, lengthM }), play, pause, toggle,
 // restart, seekElapsed(ms), setRate(0.25|0.5|1|2|4), scrubDistance(stationM) (pauses, mode "distance"), reset, dispose.
@@ -147,7 +149,7 @@ export function inspectorRows(z: ZoneObservations): InspectorRow[]; // fixed pha
 export function downstreamRows(z: ZoneObservations): { offsetM: number; stationM: number | null; A; B; pair }[];
 export function pairReading(p: Measurement | null): { kind: "directional" | "within" | "exploratory" | "unavailable"; text: string };
 // takeaway.ts
-export function takeaway(c: Comparison, ids: { A: DriverIdentity; B: DriverIdentity }, zone: ZoneObservations | null, zoneLabel: string | null): { headline: string; body: string[]; caveats: string[] };
+export function takeaway(c: Comparison, names: Record<Role, { code: string; name: string }>, zone: ZoneObservations | null, zoneLabel: string | null): { headline: string; body: string[]; caveats: string[] };
 ```
 - [ ] Tests: clock `one raf loop only while playing`, `stops at durationMs`, `scrubDistance pauses`, `dispose cancels frame`; geometry `stationToXY interpolates along line and wraps at length`, `roleStationAt null inside position gap and across break_before position`, `finished after coverage end`, `valueAt discrete uses previous sample, continuous never bridges null`; format exact strings above; observations `within resolution reads "Within resolution"`, `exploratory shows range only`, `unavailable never 0`, `corner_time row always Unavailable`; takeaway `uses official delta and names faster role`, `tie says level on official time`, `no directional claim from within-resolution pair`, `rejected comparison explains reason`, `no causal verbs (because, caused, due to)`.
 
