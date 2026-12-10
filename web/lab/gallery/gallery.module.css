@@ -1,0 +1,664 @@
+/*
+ * LAB PROTOTYPE (M10 Research Lab Prototype 01): the milestone cards on the
+ * APEX corner arc. Geometry presets here must match lab/gallery/geometry.ts
+ * (WIDE, NARROW): --R in px and --step in rad.
+ */
+
+.gallery {
+  --stage-h: calc(100dvh - var(--header-h));
+  --scroll-step: 60svh;
+
+  position: relative;
+  width: 100%;
+}
+
+.track {
+  position: relative;
+  height: calc(var(--stage-h) + (var(--stops) - 1) * var(--scroll-step));
+}
+
+/* ------------------------------------------------------------- stage --- */
+
+.stage {
+  /* Wide preset (geometry.ts WIDE). */
+  --R: 1500px;
+  --step: 0.24rad;
+  --sheet-w: 300px;
+  --sheet-h: 388px;
+  --gap: 20px;
+  --sum-gap: 24px;
+  --sum-w: 26rem;
+  --top-h: 8.5rem;
+  --inset: 30px;
+  --k: 1;
+  --crest: calc(var(--top-h) + (var(--sheet-h) + var(--gap)) * var(--k));
+
+  position: sticky;
+  top: var(--header-h);
+  height: var(--stage-h);
+  overflow: clip;
+  isolation: isolate;
+  background:
+    radial-gradient(90% 70% at 50% 62%, rgb(26 44 71 / 0.55) 0%, transparent 70%),
+    linear-gradient(180deg, var(--graphite-900) 0%, var(--navy-900) 100%);
+}
+
+@media (max-height: 860px) {
+  .stage { --k: 0.9; --top-h: 8rem; }
+}
+@media (max-height: 780px) {
+  .stage { --k: 0.78; --top-h: 7.25rem; }
+}
+
+/* Narrow preset (geometry.ts NARROW): a tighter circle, neighbours peek in at the edges. */
+@media (max-width: 719px) {
+  .stage {
+    --R: 760px;
+    --step: 0.342rad;
+    --sheet-w: 248px;
+    --sheet-h: 316px;
+    --gap: 16px;
+    --sum-gap: 20px;
+    --sum-w: min(20.5rem, calc(100vw - 2 * var(--gutter)));
+    --top-h: 9.25rem;
+    --k: 1;
+  }
+}
+@media (max-width: 719px) and (max-height: 760px) {
+  .stage { --k: 0.84; --top-h: 8.25rem; }
+}
+/*
+ * Compact (short screens, landscape phones): scaling the whole rig would make
+ * its text too small, so the card itself is smaller and keeps readable type,
+ * on the narrow circle. The lede stays for assistive technology only; the
+ * counter carries the position, so the ruler and instructions step aside.
+ */
+@media (max-height: 600px) {
+  .stage {
+    --R: 760px;
+    --step: 0.342rad;
+    --sheet-w: 176px;
+    --sheet-h: 180px;
+    --gap: 12px;
+    --sum-gap: 10px;
+    --sum-w: min(30rem, calc(100vw - 2 * var(--gutter)));
+    --top-h: 3.25rem;
+    --inset: 16px;
+    --k: 1;
+  }
+}
+
+/* Drafting paper behind everything, fading out towards the edges. */
+.paper {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background-image:
+    linear-gradient(var(--line-draft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
+  background-size: 48px 48px;
+  background-position: 50% var(--crest);
+  mask-image: radial-gradient(ellipse 75% 70% at 50% 58%, #000 25%, transparent 80%);
+}
+
+/* ------------------------------------------------------------ chrome --- */
+
+.top {
+  position: absolute;
+  top: 0;
+  left: 0;
+  z-index: 3;
+  max-width: 34rem;
+  padding: var(--sp-6) var(--gutter) 0;
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.title {
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.01em;
+}
+
+.lede {
+  margin: 0;
+  max-width: 34ch;
+  color: var(--text-2);
+  font-size: var(--step--1);
+  line-height: 1.5;
+}
+
+.counter {
+  position: absolute;
+  top: var(--sp-6);
+  right: var(--gutter);
+  z-index: 3;
+  margin: 0;
+  display: flex;
+  align-items: baseline;
+  gap: var(--sp-2);
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+}
+
+.counterNow {
+  font-size: clamp(2rem, 1.4rem + 1.6vw, 2.75rem);
+  font-weight: 500;
+  line-height: 1;
+  color: var(--amber-strong);
+}
+
+.counterOf {
+  font-size: var(--step-0);
+  color: var(--text-3);
+}
+
+.bottom {
+  position: absolute;
+  inset: auto 0 0;
+  z-index: 3;
+  padding: 0 var(--gutter) var(--sp-5);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  align-items: end;
+  gap: var(--sp-5);
+}
+
+.howto {
+  margin: 0;
+  max-width: 30ch;
+  color: var(--text-3);
+  font-size: var(--step--1);
+  line-height: 1.55;
+}
+
+.howtoTouch {
+  display: none;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  .howtoKeys { display: none; }
+  .howtoTouch { display: inline; }
+}
+
+.kbd {
+  display: inline-grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.375rem;
+  vertical-align: -0.35em;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  color: var(--text-2);
+}
+
+.kbd svg {
+  width: 0.875rem;
+  height: 0.875rem;
+}
+
+.ruler {
+  display: flex;
+  align-items: flex-end;
+}
+
+.rulerStop {
+  display: grid;
+  justify-items: center;
+  gap: 6px;
+  padding: 8px 5px 2px;
+  background: none;
+  border: 0;
+  color: var(--text-3);
+  cursor: pointer;
+}
+
+.rulerTick {
+  width: 1px;
+  height: 10px;
+  background: var(--line-strong);
+  transition: height var(--dur-2) var(--ease-out), background-color var(--dur-2) var(--ease-out);
+}
+
+.rulerCode {
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  letter-spacing: 0.04em;
+  font-variant-numeric: tabular-nums;
+  transition: color var(--dur-2) var(--ease-out);
+}
+
+.rulerStop[data-supplement] .rulerTick { height: 6px; }
+.rulerStop[data-supplement] .rulerCode { font-size: 0.5625rem; }
+
+.rulerStop:hover .rulerCode { color: var(--text-2); }
+
+.rulerStop[data-active] .rulerTick {
+  height: 18px;
+  background: var(--amber);
+}
+
+.rulerStop[data-active] .rulerCode { color: var(--amber-strong); }
+
+@media (max-width: 719px) {
+  .bottom {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+    gap: var(--sp-3);
+    padding-bottom: var(--sp-4);
+  }
+  .howto {
+    order: 2;
+    max-width: 34ch;
+    text-align: center;
+    font-size: 0.75rem;
+  }
+  .rulerStop { padding-inline: 4px; }
+  .rulerCode { font-size: 0.625rem; opacity: 0; }
+  .rulerStop[data-active] .rulerCode { opacity: 1; }
+}
+
+/* --------------------------------------------------------------- rig --- */
+
+/* A zero-size point at the crest of the arc: the apex. Everything on the arc is placed from here. */
+.rig {
+  position: absolute;
+  left: 50%;
+  top: var(--crest);
+  width: 0;
+  height: 0;
+  z-index: 2;
+  transform: scale(var(--k));
+  transform-origin: 0 0;
+}
+
+/*
+ * The drawing is a 1 px box at the circle's centre (R below the crest), drawn
+ * with overflow. The whole SVG turns about that point, as its own composited
+ * layer, so the arc is painted once and the compositor turns it.
+ */
+.arcSvg {
+  position: absolute;
+  left: 0;
+  top: var(--R);
+  overflow: visible;
+  pointer-events: none;
+  transform: rotate(calc((var(--p) - var(--intro)) * var(--step) * -1));
+  transform-origin: 0 0;
+  will-change: transform;
+}
+
+.arcNarrow { display: none; }
+
+@media (max-width: 719px), (max-height: 600px) {
+  .arcWide { display: none; }
+  .arcNarrow { display: block; }
+}
+
+.arcCircle {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 2 7;
+}
+
+.arcInner {
+  fill: none;
+  stroke: var(--line);
+  stroke-width: 1;
+}
+
+.tick {
+  stroke: var(--text-2);
+  stroke-width: 1.25;
+}
+
+.terminal { fill: var(--amber); }
+
+.bracket path {
+  fill: none;
+  stroke: var(--amber-line);
+  stroke-width: 1;
+}
+
+/* The apex: a fixed amber marker under the crest that every chapter passes over. */
+.apexMark {
+  position: absolute;
+  left: -6px;
+  top: 7px;
+  width: 12px;
+  height: 7px;
+  background: var(--amber);
+  clip-path: polygon(50% 0, 100% 100%, 0 100%);
+}
+
+/* ------------------------------------------------------------- cards --- */
+
+.cards {
+  position: absolute;
+  inset: 0 auto auto 0;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+/*
+ * A slot is a zero-size point at the crest that turns about the circle's
+ * centre (R below it) by its distance from the apex, so the card and its
+ * description ride the arc and lean with it. --d and --ad (|d|) are written
+ * per frame by ResearchGallery; the server renders the resting values.
+ */
+.slot {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 0;
+  height: 0;
+  transform-origin: 0 var(--R);
+  rotate: calc((var(--d) + var(--intro)) * var(--step));
+  z-index: calc(40 - var(--ad) * 8);
+  will-change: rotate;
+}
+
+/* A supplement sits inside the arc, on its own short bracket beside its parent. */
+.slot[data-supplement] {
+  transform: translateY(var(--inset));
+}
+
+.card {
+  position: absolute;
+  left: calc(var(--sheet-w) / -2);
+  bottom: var(--gap);
+  width: var(--sheet-w);
+  height: var(--sheet-h);
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  color: var(--text);
+  text-decoration: none;
+  background:
+    linear-gradient(180deg, rgb(18 32 54 / 0.96) 0%, rgb(11 14 19 / 0.98) 100%);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-2);
+  box-shadow: 0 34px 60px -34px rgb(0 0 0 / 0.85);
+  transform-origin: 50% 100%;
+  scale: calc(1 - 0.07 * min(var(--ad), 3));
+  opacity: clamp(0, 1.05 - 0.5 * var(--ad), 1);
+  transition:
+    border-color var(--dur-2) var(--ease-out),
+    background-color var(--dur-2) var(--ease-out),
+    translate var(--dur-2) var(--ease-out);
+}
+
+.slot[data-supplement] .card {
+  scale: calc((1 - 0.07 * min(var(--ad), 3)) * 0.9);
+}
+
+/* The sheet's inner border, as on a drawing sheet. */
+.card::before {
+  content: "";
+  position: absolute;
+  inset: 7px;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+  pointer-events: none;
+}
+
+.slot[data-active] .card {
+  border-color: var(--amber-line);
+  background-color: var(--amber-wash);
+}
+
+@media (hover: hover) {
+  .slot[data-active] .card:hover {
+    translate: 0 -4px;
+    border-color: var(--amber);
+  }
+  .slot:not([data-active]) .card:hover {
+    border-color: rgb(168 186 210 / 0.45);
+  }
+}
+
+.slot[data-active] .card:active {
+  translate: 0 -1px;
+}
+
+.card:focus-visible {
+  outline: 2px solid var(--amber-strong);
+  outline-offset: 5px;
+}
+
+.sheetHead {
+  position: relative;
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  padding: 22px 22px 0;
+}
+
+.code {
+  font-family: var(--font-din);
+  font-size: 3.25rem;
+  font-weight: 600;
+  line-height: 0.9;
+  letter-spacing: -0.015em;
+  font-variant-numeric: tabular-nums;
+}
+
+.supplementOf {
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--amber-strong);
+  text-align: right;
+}
+
+.field {
+  position: relative;
+  display: grid;
+  align-items: center;
+  margin: 0 22px;
+  background-image:
+    linear-gradient(var(--line-draft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
+  background-size: 16px 16px;
+  background-position: 50% 50%;
+}
+
+.cardArc {
+  display: block;
+  position: absolute;
+  inset: 10px 0 0;
+  width: 100%;
+  height: calc(100% - 10px);
+}
+
+.cardArcGuide {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 3 5;
+  vector-effect: non-scaling-stroke;
+}
+
+.cardArcTick {
+  stroke: var(--text-3);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.cardArcTick[data-passed] { stroke: var(--text-2); }
+
+.cardArcRing {
+  fill: none;
+  stroke: var(--amber-line);
+  stroke-width: 1;
+  vector-effect: non-scaling-stroke;
+}
+
+.cardArcAxis {
+  fill: none;
+  stroke: var(--line-strong);
+  stroke-width: 1;
+  stroke-dasharray: 9 4 2 4;
+  vector-effect: non-scaling-stroke;
+}
+
+.cardArcBlade { fill: var(--text-2); }
+
+.slot[data-active] .cardArcBlade { fill: #dfe7ed; }
+
+.cardArcNode,
+.cardArcTerminal {
+  fill: var(--amber);
+}
+
+.titleBlock {
+  position: relative;
+  display: grid;
+  gap: var(--sp-2);
+  padding: 14px 22px 22px;
+  border-top: 1px solid var(--line);
+}
+
+.cardTitle {
+  font-family: var(--font-din);
+  font-size: 1.3125rem;
+  font-weight: 500;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.state {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  letter-spacing: 0.04em;
+  color: var(--text-3);
+}
+
+.state::before {
+  content: "";
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ev-measured);
+}
+
+.state[data-state="complete-with-open-limits"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--amber);
+}
+
+.state[data-state="in-progress"]::before {
+  background: transparent;
+  box-shadow: inset 0 0 0 1.5px var(--cyan);
+}
+
+@media (max-width: 719px) {
+  .sheetHead { padding: 18px 18px 0; }
+  .code { font-size: 2.625rem; }
+  .field { margin: 0 18px; }
+  .titleBlock { padding: 12px 18px 18px; }
+  .cardTitle { font-size: 1.125rem; }
+  .supplementOf { font-size: 0.6875rem; }
+}
+
+/* The description beneath the card: read at the apex, gone by the next station. */
+.summary {
+  position: absolute;
+  top: var(--sum-gap);
+  left: calc(var(--sum-w) / var(--k) / -2);
+  width: calc(var(--sum-w) / var(--k));
+  margin: 0;
+  color: var(--text-2);
+  /* Counter-scaled: the rig may be scaled down by --k on short screens; the description is not. */
+  font-size: calc(0.9375rem / var(--k));
+  line-height: 1.55;
+  text-align: center;
+  text-wrap: pretty;
+  opacity: clamp(0, 1 - 2.4 * var(--ad), 1);
+  translate: 0 calc(min(var(--ad), 1) * 14px);
+  pointer-events: none;
+  /* A soft scrim of the stage's own navy: the arc and its construction lines pass behind the words. */
+  padding: 0.375rem 2rem;
+  margin-inline: -2rem;
+  box-sizing: content-box;
+  background: radial-gradient(farthest-side, rgb(14 26 44 / 0.92) 62%, rgb(14 26 44 / 0) 100%);
+}
+
+.slot[data-supplement] .summary {
+  top: calc(var(--sum-gap) - 4px);
+}
+
+@media (max-width: 719px) {
+  .summary { font-size: calc(0.875rem / var(--k)); }
+}
+
+@media (max-height: 600px) {
+  .top { padding-top: var(--sp-4); }
+  .title { font-size: 1.5rem; }
+  .lede {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+  .counter { top: var(--sp-4); }
+  .counterNow { font-size: 1.5rem; }
+  .bottom { display: none; }
+  .sheetHead { padding: 12px 14px 0; }
+  .code { font-size: 1.75rem; }
+  .supplementOf { font-size: 0.625rem; }
+  .field { margin: 0 14px; }
+  .titleBlock { gap: var(--sp-1); padding: 8px 14px 12px; }
+  .cardTitle { font-size: 0.9375rem; }
+  .state { font-size: 0.6875rem; }
+  .summary { font-size: 0.8125rem; line-height: 1.45; }
+}
+
+/* ---------------------------------------------------------- entrance --- */
+
+/*
+ * Once per session, from the first paint (no script needed): the sequence turns
+ * into place along the arc from the right (--intro, in stations, eases from 1.35
+ * to 0) while the stage fades up. --intro adds to every slot's distance from the
+ * apex and turns the arc with it. Reduced motion: the global rule collapses it.
+ */
+@property --intro {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 0;
+}
+
+:global(:root:not([data-gallery-intro="off"])) .stage {
+  animation: turn-in 1500ms cubic-bezier(0.25, 1, 0.5, 1) both;
+}
+
+:global(:root:not([data-gallery-intro="off"])) .rig {
+  animation: fade-in 900ms var(--ease-out) both;
+}
+
+:global(:root:not([data-gallery-intro="off"])) .top,
+:global(:root:not([data-gallery-intro="off"])) .counter {
+  animation: fade-in 700ms var(--ease-out) 350ms both;
+}
+
+:global(:root:not([data-gallery-intro="off"])) .bottom {
+  animation: fade-in 700ms var(--ease-out) 700ms both;
+}
+
+@keyframes turn-in {
+  from { --intro: 1.35; }
+  to { --intro: 0; }
+}
+
+@keyframes fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}

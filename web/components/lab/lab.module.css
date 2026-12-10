@@ -1,0 +1,286 @@
+/*
+ * Research Lab chapters M03 to M09: additions to the M01 chapter sheet, in the
+ * manner of components/m02/m02.module.css. Chart type, axes, wide and narrow
+ * drawings come from the M02 sheet (imported by each chapter as `m`); this file
+ * adds only the gallery plate materials for the entrance and the few elements
+ * the later chapters draw that M01 and M02 do not. M01 tokens only; no new
+ * colour or typeface. Measurement marks are ink.
+ */
+
+/* ---------------------------------------------------------------- entrance plates */
+
+/* Ivory and stone boards, as the gallery draws them (gallery.module.css). Doubled
+   class so each outranks .platePaper's graphite values whatever the order. */
+.plateIvory.plateIvory {
+  --face: #faf8f3;
+  --a-ink: #1d1f22;
+  --a-ink2: rgb(29 31 34 / 0.62);
+  --a-hair: rgb(29 31 34 / 0.13);
+  --a-acc: #a85c13;
+  --a-acc-soft: rgb(168 92 19 / 0.1);
+}
+
+.plateIvory > span {
+  box-shadow:
+    1px 1px 0 #d6d1c5,
+    2px 2px 0 #d6d1c5,
+    3px 3px 0 #bcb6a8,
+    4px 4px 0 #bcb6a8,
+    0 40px 60px -36px rgb(52 44 30 / 0.42),
+    0 14px 24px -18px rgb(52 44 30 / 0.3);
+}
+
+.plateStone.plateStone {
+  --face: #d8d3c7;
+  --a-ink: #22221e;
+  --a-ink2: rgb(34 34 30 / 0.66);
+  --a-hair: rgb(34 34 30 / 0.16);
+  --a-acc: #87490c;
+  --a-acc-soft: rgb(135 73 12 / 0.12);
+}
+
+.plateStone > span {
+  box-shadow:
+    1px 1px 0 #b7b0a2,
+    2px 2px 0 #b7b0a2,
+    3px 3px 0 #9d9688,
+    4px 4px 0 #9d9688,
+    0 40px 60px -36px rgb(52 44 30 / 0.45),
+    0 14px 24px -18px rgb(52 44 30 / 0.32);
+}
+
+/* ---------------------------------------------------------------- figure marks */
+
+.mark {
+  fill: var(--ink);
+}
+
+.markSoft {
+  fill: var(--ink);
+  opacity: 0.34;
+}
+
+.markHollow {
+  fill: var(--paper-hi);
+  stroke: var(--ink);
+  stroke-width: 1.3;
+}
+
+.markSel {
+  fill: var(--paper-hi);
+  stroke: var(--ink);
+  stroke-width: 1.8;
+}
+
+.markOff {
+  opacity: 0.08;
+}
+
+.bar {
+  fill: var(--ink);
+}
+
+.barSoft {
+  fill: rgb(29 31 34 / 0.3);
+}
+
+.barHatch {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+  stroke-dasharray: 2 2;
+}
+
+.rule {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1;
+}
+
+.ruleStrong {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.6;
+}
+
+.cut {
+  fill: none;
+  stroke: var(--amber-mark);
+  stroke-width: 1.2;
+}
+
+.cutLbl {
+  font-family: var(--font-din);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  fill: var(--amber-text);
+}
+
+.trace {
+  fill: none;
+  stroke: var(--ink);
+  stroke-width: 1.2;
+  stroke-linejoin: round;
+}
+
+.traceSoft {
+  fill: none;
+  stroke: var(--ink-3);
+  stroke-width: 1;
+  stroke-linejoin: round;
+}
+
+/*
+ * The published-figure thumbnails, held to their grid column. In the shared M01 rules a tall or near-square
+ * figure widens its column (by about a third at 390 px, enough to overflow the phone viewport on M04).
+ * M01 and M02 keep the shared rules unchanged; this applies to M03 to M09 only.
+ */
+.originalFit {
+  grid-template-columns: minmax(0, 1fr);
+  min-width: 0;
+}
+
+/* A small-multiple drawing that scales with its grid cell on every width (no wide and narrow pair). */
+.panel {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.band {
+  fill: rgb(29 31 34 / 0.08);
+}
+
+.slot {
+  fill: var(--paper-hi);
+  stroke: var(--hair-2);
+  stroke-width: 1;
+}
+
+.slotOn {
+  fill: var(--ink);
+}
+
+.slotLbl {
+  font-family: var(--font-din);
+  font-size: 11px;
+  font-variant-numeric: tabular-nums;
+  fill: var(--ink-3);
+}
+
+.slotLblOn {
+  fill: var(--paper-hi);
+  font-weight: 600;
+}
+
+/* ---------------------------------------------------------------- tables in the text */
+
+/* A second figure or table inside a scene: the scene rhythm of .twoCol. */
+.block {
+  margin-top: clamp(2.5rem, 2rem + 2vw, 4rem);
+}
+
+.tableWrap {
+  overflow-x: auto;
+  margin: 0;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-din);
+  font-size: 0.875rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--ink);
+}
+
+.table caption {
+  caption-side: top;
+  padding-bottom: 0.6rem;
+  text-align: left;
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+}
+
+.table th,
+.table td {
+  padding: 0.5rem 0.75rem 0.5rem 0;
+  border-top: 1px solid var(--hairline);
+  text-align: left;
+  vertical-align: top;
+}
+
+.table thead th {
+  border-top: 1px solid var(--ink);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.table td.num,
+.table th.num {
+  text-align: right;
+}
+
+.table tbody th {
+  font-weight: 600;
+}
+
+.cellNote {
+  display: block;
+  margin-top: 0.15rem;
+  font-size: 0.75rem;
+  color: var(--ink-3);
+}
+
+/* Evidence level, written out (Measured, Exploratory, Supported, Unavailable). */
+.level {
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink);
+  white-space: nowrap;
+}
+
+.levelSoft {
+  color: var(--ink-3);
+}
+
+/* ---------------------------------------------------------------- instrument controls */
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.controlsLbl {
+  margin-right: 0.25rem;
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+}
+
+.figGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: clamp(2rem, 1rem + 4vw, 5rem);
+  align-items: start;
+}
+
+@media (max-width: 900px) {
+  .figGrid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

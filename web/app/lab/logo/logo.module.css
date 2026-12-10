@@ -1,0 +1,95 @@
+/* LAB PROTOTYPE styles for the corner-to-APEX reveal. */
+
+.reveal {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.stage {
+  position: relative;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+  background:
+    radial-gradient(120% 140% at 18% 0%, #0f2633 0%, var(--navy-900) 38%, var(--graphite-950) 100%);
+  overflow: hidden;
+}
+
+.stageSvg {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 540 / 210;
+}
+
+/*
+ * Before the timeline takes over, hide the animated mark so the server-rendered
+ * final state does not flash. If JavaScript never runs, a failsafe reveals the
+ * finished mark after 2.5 s. Under reduced motion nothing is hidden.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  .stage[data-pending] [data-l="mark"] {
+    opacity: 0;
+    animation: failsafe 0s linear 2.5s forwards;
+  }
+}
+
+@keyframes failsafe {
+  to {
+    opacity: 1;
+  }
+}
+
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--sp-3) var(--sp-4);
+  font-family: var(--font-din);
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+.controls button,
+.controls select {
+  min-height: 2.5rem;
+  padding: 0 var(--sp-3);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  background: var(--graphite-850);
+  color: var(--text);
+  font: inherit;
+}
+
+.controls button:hover {
+  border-color: var(--text-3);
+}
+
+.scrub,
+.select,
+.check {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+}
+
+.scrub input {
+  width: min(22rem, 60vw);
+  accent-color: var(--amber);
+}
+
+.check input {
+  width: 1.1rem;
+  height: 1.1rem;
+  accent-color: var(--amber);
+}
+
+.clock {
+  min-width: 4.5rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--text);
+}
+
+.mode {
+  flex-basis: 100%;
+  color: var(--text-3);
+}

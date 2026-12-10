@@ -1,0 +1,333 @@
+/* Operate mode: calm, dense, precise. Cyan marks Trackside identity. */
+
+.page {
+  width: 100%;
+  max-width: var(--content-max);
+  margin-inline: auto;
+  padding: var(--sp-6) var(--gutter) var(--sp-8);
+}
+
+.head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: var(--sp-5);
+  padding-bottom: var(--sp-5);
+  border-bottom: 1px solid var(--line);
+}
+
+.headText {
+  display: grid;
+  gap: var(--sp-2);
+}
+
+.title {
+  font-size: var(--step-4);
+  letter-spacing: -0.025em;
+  color: var(--cyan-strong);
+}
+
+.lede {
+  color: var(--text-2);
+  max-width: 52ch;
+}
+
+.controls {
+  margin: 0;
+}
+
+.fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-3);
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.field {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.field label {
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.field select {
+  min-width: 9rem;
+  min-height: 2.5rem;
+  padding: 0 var(--sp-3);
+  font: inherit;
+  font-size: var(--step--1);
+  color: var(--text-2);
+  background: var(--graphite-950);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.field select:disabled {
+  cursor: not-allowed;
+  color: var(--text-3);
+}
+
+.statusBar {
+  padding: var(--sp-4) 0;
+}
+
+/* Workstation: drivers left, circuit and channels centre, inspector right */
+.workstation {
+  display: grid;
+  grid-template-columns: 16rem minmax(0, 1fr) 19rem;
+  gap: var(--sp-4);
+  align-items: start;
+}
+
+.panel,
+.drivers,
+.inspector {
+  padding: var(--sp-4);
+  background: var(--graphite-850);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-2);
+}
+
+.drivers,
+.inspector {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.centre {
+  display: grid;
+  gap: var(--sp-4);
+}
+
+.panelTitle {
+  font-family: var(--font-din);
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.panel .panelTitle {
+  margin-bottom: var(--sp-3);
+}
+
+.subTitle {
+  margin-top: var(--sp-2);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--text-2);
+}
+
+.empty {
+  font-size: var(--step--1);
+  color: var(--text-3);
+}
+
+/* Drivers: role A circle, role B square (identity rule from M04) */
+.driver {
+  display: grid;
+  grid-template-columns: 12px minmax(0, 1fr);
+  gap: var(--sp-3);
+  align-items: baseline;
+  padding: var(--sp-3);
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-1);
+}
+
+.roleMark {
+  width: 10px;
+  height: 10px;
+  border: 1.5px solid var(--text-3);
+  border-radius: 50%;
+}
+
+.driver[data-role="B"] .roleMark {
+  border-radius: 0;
+}
+
+.driverRole {
+  font-weight: 500;
+}
+
+/* Circuit */
+.mapEmpty {
+  display: grid;
+  place-items: center;
+  min-height: 18rem;
+  padding: var(--sp-5);
+  text-align: center;
+  border: 1px dashed var(--line);
+  border-radius: var(--radius-1);
+  background-image:
+    linear-gradient(var(--line-draft) 1px, transparent 1px),
+    linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
+  background-size: 32px 32px;
+}
+
+.mapEmpty p {
+  max-width: 40ch;
+}
+
+/* Channels */
+.channels {
+  list-style: none;
+  display: grid;
+}
+
+.channel {
+  display: grid;
+  grid-template-columns: 11rem minmax(0, 1fr);
+  gap: var(--sp-4);
+  align-items: stretch;
+  padding: var(--sp-3) 0;
+  border-top: 1px solid var(--line);
+}
+
+.channelLabel {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0 var(--sp-2);
+  align-items: baseline;
+}
+
+.channelName {
+  font-family: var(--font-din);
+  font-weight: 500;
+}
+
+.unit {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  font-size: 0.75rem;
+  color: var(--cyan);
+}
+
+.channelNote {
+  grid-column: 1 / -1;
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+.trace {
+  min-height: 3.5rem;
+  border-left: 1px solid var(--line-strong);
+  border-bottom: 1px solid var(--line-strong);
+  background-image: linear-gradient(90deg, var(--line-draft) 1px, transparent 1px);
+  background-size: 10% 100%;
+}
+
+.axis {
+  margin-top: var(--sp-2);
+  padding-left: calc(11rem + var(--sp-4));
+  font-size: 0.75rem;
+  color: var(--text-3);
+}
+
+/* Inspector */
+.evidence {
+  display: grid;
+  gap: var(--sp-3);
+}
+
+.evidence > div {
+  display: grid;
+  grid-template-columns: 10px minmax(0, 1fr);
+  gap: 0 var(--sp-3);
+}
+
+.evidence > div::before {
+  content: "";
+  grid-row: 1;
+  align-self: center;
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--ev-colour);
+}
+
+.evidence > div[data-level="measured"] {
+  --ev-colour: var(--ev-measured);
+}
+
+.evidence > div[data-level="supported"] {
+  --ev-colour: var(--ev-supported);
+}
+
+.evidence > div[data-level="exploratory"] {
+  --ev-colour: var(--ev-exploratory);
+}
+
+.evidence > div[data-level="unavailable"] {
+  --ev-colour: var(--ev-unavailable);
+}
+
+.evidence dt {
+  font-size: var(--step--1);
+  font-weight: 600;
+}
+
+.evidence dd {
+  grid-column: 2;
+  font-size: 0.8125rem;
+  color: var(--text-3);
+}
+
+.footnote {
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+  font-size: 0.8125rem;
+  color: var(--text-2);
+}
+
+/* Narrower desktops: inspector moves under the centre */
+@media (max-width: 75rem) {
+  .workstation {
+    grid-template-columns: 15rem minmax(0, 1fr);
+  }
+
+  .inspector {
+    grid-column: 2;
+  }
+}
+
+/* Tablet and phone: single column, workstation order preserved */
+@media (max-width: 50rem) {
+  .workstation {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .inspector {
+    grid-column: auto;
+  }
+
+  .fieldset {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .field select {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .controls {
+    width: 100%;
+  }
+
+  .channel {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-2);
+  }
+
+  .axis {
+    padding-left: 0;
+  }
+}
