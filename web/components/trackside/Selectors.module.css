@@ -1,0 +1,223 @@
+/*
+ * Selector bar: compact labelled fields with hairline borders on the burgundy, 36px high
+ * (44px for touch). The mode switch is a segmented control: the active option is marked by a
+ * 2px porcelain rule, never a filled pill.
+ */
+
+/* One line on a wide screen: the mode switch, then the fields. Free comparison adds a second line. */
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3) var(--sp-5);
+  min-width: 0;
+}
+
+.row {
+  display: contents;
+}
+
+.freeRow {
+  display: flex;
+  flex: 1 1 100%;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  gap: var(--sp-3);
+  min-width: 0;
+  padding-top: var(--sp-3);
+  border-top: 1px solid var(--line);
+}
+
+.field {
+  display: grid;
+  gap: var(--sp-1);
+  flex: 1 1 8.5rem;
+  min-width: 0;
+  max-width: 14rem;
+}
+
+.field[data-wide="true"] {
+  flex: 2 1 12rem;
+  max-width: 24rem;
+}
+
+.field label {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-transform: uppercase;
+  color: var(--text-3);
+}
+
+.select {
+  width: 100%;
+  min-width: 0;
+  height: 2.25rem;
+  padding: 0 2rem 0 var(--sp-3);
+  font-family: var(--font-din);
+  font-size: 0.875rem;
+  color: var(--text);
+  text-overflow: ellipsis;
+  background-color: var(--burgundy);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 10 6' width='10' height='6'%3E%3Cpath d='M1 1l4 4 4-4' fill='none' stroke='%23f5f1eb' stroke-opacity='.7' stroke-width='1.4'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 0.75rem center;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  appearance: none;
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+
+.select:hover:not(:disabled) {
+  border-color: var(--text-2);
+}
+
+.select:focus-visible,
+.swap:focus-visible,
+.modeOption:focus-visible {
+  outline: 2px solid var(--porcelain);
+  outline-offset: 2px;
+}
+
+.select:disabled {
+  color: var(--text-3);
+  background-image: none;
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.select option,
+.select optgroup {
+  color: var(--text);
+  background: var(--burgundy);
+}
+
+.select option:disabled {
+  color: var(--text-3);
+}
+
+/* Mode switch */
+.mode {
+  display: inline-flex;
+  align-self: flex-end;
+  gap: var(--sp-5);
+  padding-bottom: 0.15rem;
+}
+
+.modeOption {
+  min-height: 2rem;
+  padding: 0 0 var(--sp-1);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-3);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid transparent;
+  border-radius: 0;
+  cursor: pointer;
+  transition: color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out);
+}
+
+.modeOption[aria-checked="true"] {
+  color: var(--text);
+  border-bottom-color: var(--porcelain);
+}
+
+.modeOption:hover:not(:disabled):not([aria-checked="true"]) {
+  color: var(--text-2);
+}
+
+.modeOption:disabled {
+  cursor: not-allowed;
+  border-bottom-color: transparent;
+}
+
+.modeOption:disabled[aria-checked="true"] {
+  color: var(--text-3);
+  border-bottom-color: var(--line-strong);
+}
+
+.swap {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--sp-2);
+  height: 2.25rem;
+  padding: 0 var(--sp-3);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+
+.swap:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.swap:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.swap:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+  cursor: not-allowed;
+}
+
+.hint {
+  flex-basis: 100%;
+  font-size: 0.75rem;
+  color: var(--text-2);
+}
+
+@media (max-width: 47.99rem) {
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .row,
+  .freeRow {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .field,
+  .field[data-wide="true"] {
+    max-width: none;
+  }
+
+  .select,
+  .swap {
+    height: 2.75rem;
+    font-size: 1rem;
+  }
+
+  .modeOption {
+    min-height: 2.75rem;
+    padding-top: var(--sp-2);
+  }
+}
+
+@media (pointer: coarse) {
+  .select,
+  .swap {
+    height: 2.75rem;
+  }
+
+  .modeOption {
+    min-height: 2.75rem;
+  }
+}

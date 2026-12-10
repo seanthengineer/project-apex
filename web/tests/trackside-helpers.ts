@@ -1,0 +1,157 @@
+// Playwright helpers for Trackside: intercept /api/trackside/v1/** and answer from the synthetic
+// fixture (contracts/trackside/v1/fixtures/workstation.json), as the real backend would.
+//
+// The fixture transport (lib/trackside/fixtureTransport.ts) supplies the GET responses, 202
+// progressing jobs and one-shot 503s; this module adds the 403 "backend disabled" case and
+// derived synthetic variants (real team names, lap context). Every variant stays labelled
+// synthetic: nothing here is real telemetry.
+
+import { readFileSync } from "node:fs";
+import path from "node:path";
+
+import type { Page } from "@playwright/test";
+
+import type { FixtureFile } from "../lib/trackside/contract";
+import { fixtureTransport } from "../lib/trackside/fixtureTransport";
+
+const FIXTURE_PATH = path.join(__dirname, "..", "..", "contracts", "trackside", "v1", "fixtures", "workstation.json");
+
+export const SESSION = "2026_Synthetic_Grand_Prix";
+export const LAP_A = `${SESSION}:91:8`;
+export const LAP_B = `${SESSION}:92:8`;
+
+export function loadFixture(): FixtureFile {
+  return JSON.parse(readFileSync(FIXTURE_PATH, "utf8")) as FixtureFile;
+}
+
+export type MockOptions = {
+  /** Answer every request with 403 real_data_disabled, as a deployment without the backend does. */
+  disabled?: boolean;
+  /** POST comparison answers 202 with a job that progresses on each poll. */
+  asJobs?: boolean;
+  /** Paths (relative to /api/trackside/v1) whose first request fails with a retryable 503. */
+  failOnce?: string[];
+  latencyMs?: number;
+  /** Derive a variant of the fixture. The result must still be a synthetic-labelled fixture. */
+  transform?: (fixture: FixtureFile) => FixtureFile;
+};
+
+export type Mock = {
+  /** Every request seen, as "METHOD path". */
+  calls: string[];
+};
+
+const DISABLED_BODY = {
+  schema_version: 1,
+  error: {
+    code: "real_data_disabled",
+    message: "Private Trackside data access is disabled.",
+    retryable: false,
+    details: null,
+  },
+};
+
+const PREFIX = "/api/trackside/v1/";
+
+export async function mockTrackside(page: Page, options: MockOptions = {}): Promise<Mock> {
+  const calls: string[] = [];
+  const fixture = options.transform ? options.transform(loadFixture()) : loadFixture();
+  const transport = fixtureTransport(fixture, {
+    asJobs: options.asJobs,
+    failOnce: options.failOnce,
+    latencyMs: options.latencyMs ?? 0,
+  });
+
+  await page.route("**/api/trackside/v1/**", async (route) => {
+    const request = route.request();
+    const url = new URL(request.url());
+    const rel = url.pathname.slice(url.pathname.indexOf(PREFIX) + PREFIX.length) + url.search;
+    calls.push(`${request.method()} ${rel}`);
+    if (options.disabled) {
+      await route.fulfill({ status: 403, json: DISABLED_BODY });
+      return;
+    }
+    const body = request.method() === "POST" ? (request.postDataJSON() as unknown) : undefined;
+    const reply = await transport({ method: request.method() as "GET" | "POST" | "DELETE", path: rel, body });
+    await route.fulfill({ status: reply.status, json: reply.body });
+  });
+  return { calls };
+}
+
+// ---------------------------------------------------------------- derived variants
+
+type Json = null | boolean | number | string | Json[] | { [key: string]: Json };
+
+function rewrite(value: Json, fn: (key: string | null, v: Json) => Json | undefined): Json {
+  const walk = (key: string | null, v: Json): Json => {
+    const replaced = fn(key, v);
+    if (replaced !== undefined) return replaced;
+    if (Array.isArray(v)) return v.map((x) => walk(null, x));
+    if (v && typeof v === "object") {
+      return Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(k, x)]));
+    }
+    return v;
+  };
+  return walk(null, value);
+}
+
+const REAL_TEAMS: Record<string, string> = {
+  "Fixture Team A": "Red Bull Racing",
+  "Fixture Team B": "McLaren",
+};
+const REAL_NAMES: Record<string, string> = {
+  "Test Driver A": "Max Verstappen",
+  "Test Driver B": "Lando Norris",
+};
+
+/**
+ * The synthetic session with real 2025 team names and driver names, to check identity colours
+ * and logos. It is still synthetic data (provenance and label unchanged) and still stored under
+ * the synthetic ids; only the display strings change.
+ */
+export function withRealTeams(fixture: FixtureFile): FixtureFile {
+  return rewrite(fixture as unknown as Json, (key, v) => {
+    if (key === "season" && typeof v === "number") return 2025;
+    if (key === "seasons" && Array.isArray(v)) return [2025];
+    if (typeof v === "string" && key === "team" && v in REAL_TEAMS) return REAL_TEAMS[v];
+    if (typeof v === "string" && key === "name" && v in REAL_NAMES) return REAL_NAMES[v];
+    return undefined;
+  }) as unknown as FixtureFile;
+}
+
+/** Tyre, track and condition context on the two laps, plus two extra laps of driver A. */
+export function withLapContext(fixture: FixtureFile): FixtureFile {
+  const contexts: Record<string, Json> = {
+    [LAP_A]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: ["Track temperature 31 C"] },
+    [LAP_B]: { track_status: "1", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
+  };
+  const patched = rewrite(fixture as unknown as Json, (_key, v) => {
+    if (v && typeof v === "object" && !Array.isArray(v) && "lap_id" in v && "context" in v) {
+      const ctx = contexts[v.lap_id as string];
+      if (ctx) return { ...v, context: ctx };
+    }
+    return undefined;
+  }) as unknown as FixtureFile;
+
+  const key = `/sessions/${SESSION}`;
+  const details = patched.responses[key] as { data: { laps: Array<Record<string, unknown>> } };
+  const template = details.data.laps[0];
+  const extra = (n: number, segment: string, ms: number, selectable: boolean) => ({
+    ...template,
+    lap_id: `${SESSION}:91:${n}`,
+    lap_number: n,
+    segment,
+    selectable,
+    reasons: selectable ? [] : [{ code: "lap_deleted", message: "Lap time deleted for track limits" }],
+    timing: {
+      lap: { value_ms: ms, source: "fia_verified", source_ref: "synthetic-v1" },
+      sectors: [
+        { value_ms: 3100, source: "fia_verified", source_ref: "synthetic-v1" },
+        { value_ms: 3100, source: "fia_verified", source_ref: "synthetic-v1" },
+        { value_ms: ms - 6200, source: "fia_verified", source_ref: "synthetic-v1" },
+      ],
+    },
+  });
+  details.data.laps.push(extra(5, "Q2", 9900, true), extra(6, "Q1", 10100, false));
+  return patched;
+}
