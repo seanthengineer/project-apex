@@ -96,8 +96,8 @@ def build(comp, bundle, records, targets, zone_flags):
     a, b = records["A"], records["B"]
     paired = pair_comparisons(a[0], b[0], bundle.zones, target_a=targets["A"],
                               target_b=targets["B"])
-    downstream_pair = pair_speeds(a[2], b[2], target_a=targets["A"], target_b=targets["B"],
-                                  recs_a=a[1], recs_b=b[1])
+    downstream_pair = pair_speeds(a[2], b[2], a[0].key, b[0].key, target_a=targets["A"],
+                                  target_b=targets["B"], recs_a=a[1], recs_b=b[1])
     phase = {"A": a[0].records, "B": b[0].records, "pair": paired}
     down = {"A": a[1], "B": b[1], "pair": downstream_pair}
     for zone in bundle.zones:

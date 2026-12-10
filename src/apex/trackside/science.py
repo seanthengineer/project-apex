@@ -1,6 +1,7 @@
 """Prepare selections and orchestrate established APEX scientific checks."""
 import logging
 from dataclasses import dataclass
+from time import perf_counter
 
 import pandas as pd
 
@@ -15,13 +16,14 @@ from apex.comparison.laps import prepare_laps
 from apex.corner_analysis.evidence_gate import target_check
 from apex.corners import fastf1_adapter as corners
 from apex.corners.atlas import analyse_pair, consistency_report
-from apex.corners.registration import DEFAULT_CONFIG, PRIMARY_METHOD, car_stations, register_all
+from apex.corners.registration import (DEFAULT_CONFIG, METHODS, PRIMARY_METHOD, car_stations,
+                                       register_all)
 from apex.integrity.target import target_lap_integrity
 from apex.qualifying import fastf1_adapter as qualifying
 from apex.qualifying.numbers import car_number
 
 from . import models as m
-from . import observations, series
+from . import intermediates, observations, series
 from .jobs import ServiceError
 from .openf1 import Historical, VERSION
 from .storage import METHOD, stable_id
@@ -78,9 +80,10 @@ class Geometry:
 
 
 class Prepared:
-    def __init__(self, loaded, config, report):
+    def __init__(self, loaded, config, report, store):
         self.loaded = loaded
         self.config = config
+        self.store = store
         self.revision = loaded.revision
         self.sid = loaded.summary.session_id
         self.season = loaded.summary.season
@@ -89,12 +92,12 @@ class Prepared:
         self.discovery = None
         self.choices = {}
         self._raw_rows = {}
-        self._feed = {}
+        self._feed = intermediates.Recent(32)
         self._laps = None
-        self._references = {}
-        self._tracks = {}
+        self._references = intermediates.Recent(8)
+        self._tracks = intermediates.Recent(24)
         self._target = None
-        self._measurements = {}
+        self._measurements = intermediates.Recent(24)
         self.source_ref = self.session.source_ref if self.historical else (
             f"https://livetiming.formula1.com{self.session.api_path}")
         self.provenance = m.Provenance(
@@ -316,6 +319,19 @@ class Prepared:
         frozen = tuple(sorted(teams))
         if frozen in self._references:
             return self._references[frozen]
+        cache_key = stable_id("geometry", [self.revision, frozen])
+        previous = self.store.read("reference-inputs", cache_key)
+        if previous is not None:
+            try:
+                model, zones, calibration, check = intermediates.read_geometry(previous)
+                ref = m.Reference.model_validate(previous["reference"])
+                result = Geometry(ref, model, zones, calibration, check)
+            except (KeyError, TypeError, ValueError):
+                LOG.warning("Cached circuit calibration needs rebuilding: %s", self.sid)
+            else:
+                self._references[frozen] = result
+                return result
+        started = perf_counter()
         calibration = calibration_for(self._laps, teams)
         model, zones, _, check = build_battle_circuit(self._laps, calibration,
                                                       self.loaded.markers, gaps=GAPS)
@@ -339,6 +355,9 @@ class Prepared:
                           entry_m=series.num(z.entry_ref_m), min_speed_ref_m=z.apex_ref_m,
                           exit_m=series.num(z.exit_ref_m)) for z in zones])
         result = Geometry(ref, model, zones, calibration, check)
+        self.store.write("reference-inputs", cache_key,
+                         intermediates.geometry_record(model, zones, calibration, check, ref))
+        LOG.info("reference %s %.3fs", self.sid, perf_counter() - started)
         self._references[frozen] = result
         return result
 
@@ -348,8 +367,10 @@ class Prepared:
                                         message=self.loaded.marker_note)]
         report("calibrating", "Checking independent calibration laps and the circuit layout.")
         if self._laps is None:
+            started = perf_counter()
             _, raw = corners.all_lap_telemetry(self.session)
             self._laps = prepare_laps(raw)
+            LOG.info("cleaned session %s %.3fs", self.sid, perf_counter() - started)
         choices = {role: self.choices[lap.lap_id] for role, lap in comp.roles.items()}
         keys = {role: (row.driver, row.lap_number) for role, row in choices.items()}
         if any(key not in self._laps.laps for key in keys.values()):
@@ -383,8 +404,24 @@ class Prepared:
         for role, key in keys.items():
             cached = (bundle.reference.reference_id, key)
             if cached not in self._tracks:
-                self._tracks[cached] = register_all(tel[role], bundle.circuit.ref,
-                                                    bundle.circuit.lines)
+                disk_key = stable_id("lap", cached)
+                previous = self.store.read("lap-tracks", disk_key)
+                restored = None
+                if previous is not None:
+                    try:
+                        restored = intermediates.read_tracks(previous, METHODS)
+                    except (KeyError, TypeError, ValueError):
+                        LOG.warning("Cached lap registration needs rebuilding: %s", self.sid)
+                if restored is None:
+                    started = perf_counter()
+                    restored = register_all(tel[role], bundle.circuit.ref, bundle.circuit.lines)
+                    try:
+                        self.store.write("lap-tracks", disk_key,
+                                         intermediates.track_records(restored))
+                    except ValueError:
+                        LOG.warning("Partial registration is not reusable from disk: %s", self.sid)
+                    LOG.info("registered lap %s %.3fs", self.sid, perf_counter() - started)
+                self._tracks[cached] = restored
             tracks[role] = self._tracks[cached]
         registered = analyse_pair(tel["A"], tel["B"], bundle.circuit, bundle.zones,
                                   gaps=GAPS, partial=True, registered_tracks=tracks)
@@ -396,11 +433,13 @@ class Prepared:
             return None, frames, [m.Reason(code="internal_inconsistency",
                                             message="The registered pair failed consistency checks.")]
         if self._target is None:
+            started = perf_counter()
             el = self._laps.eligibility
             panel = [(r.driver, int(r.lap_number)) for r in el[el.eligible].itertuples()
                      if (r.driver, int(r.lap_number)) in self._laps.laps]
             records = target_lap_integrity([self._laps.laps[k].raw for k in panel]) if panel else []
             self._target = dict(zip(panel, records))
+            LOG.info("position integrity %s %.3fs", self.sid, perf_counter() - started)
         reasons = []
         if len(local) or (cov.missing_start_m > 0).any() or (cov.missing_end_m > 0).any():
             reasons.append(m.Reason(code="partial_coverage",
@@ -427,6 +466,7 @@ class Prepared:
         return self._target[key]
 
     def observations(self, comp, bundle, pair, keys, report):
+        started = perf_counter()
         report("qualifying", "Applying the M09 measurement and comparison evidence gates.")
         target = {role: self.target(key) for role, key in keys.items()}
         records = {}
@@ -443,4 +483,5 @@ class Prepared:
         if "zone_id" in flagged:
             for row in flagged.itertuples():
                 notes.setdefault(int(row.zone_id), []).append("Local race-control flag exposure.")
-        return observations.build(comp, bundle, records, target, notes)
+        yield from observations.build(comp, bundle, records, target, notes)
+        LOG.info("measurement evidence %s %.3fs", self.sid, perf_counter() - started)

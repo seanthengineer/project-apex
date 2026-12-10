@@ -7,6 +7,7 @@ from typing import Annotated
 from fastapi import FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from . import models as m
@@ -86,6 +87,10 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
                                          message="Check the Trackside request parameters.",
                                          details=where))
 
+    @app.exception_handler(HTTPException)
+    async def handle_http(_request, exc):
+        return failure(exc.status_code, m.ErrorDetail(code="http_error", message=str(exc.detail)))
+
     @app.get(f"{ROOT}/catalog", response_model=m.Envelope[m.Catalogue])
     def catalog(request: Request):
         return wrap(svc.provider.catalogue(), request=request)
@@ -103,7 +108,8 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
               responses={202: {"model": m.Envelope[m.Job]}})
     def prepare(sid: SID):
         data = svc.prepare(sid)
-        return wrap(data, 202 if isinstance(data, m.Job) else 200)
+        revision = svc.jobs.revision(data.job_id) if isinstance(data, m.Job) else None
+        return wrap(data, 202 if isinstance(data, m.Job) else 200, revision=revision)
 
     @app.get(f"{ROOT}/sessions/{{sid}}/comparison", response_model=m.Envelope[m.Comparison])
     def get_comparison(request: Request, sid: SID, selection: Annotated[m.Selection, Query()]):
@@ -114,7 +120,7 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
               responses={202: {"model": m.Envelope[m.Job]}})
     def start_comparison(sid: SID, selection: m.Selection):
         data = svc.request(sid, selection)
-        revision = svc.provider.fingerprint(sid) if isinstance(data, m.Job) else None
+        revision = svc.jobs.revision(data.job_id) if isinstance(data, m.Job) else None
         return wrap(data, 202 if isinstance(data, m.Job) else 200, revision=revision)
 
     @app.get(f"{ROOT}/references/{{ident}}", response_model=m.Envelope[m.Reference])
@@ -134,13 +140,13 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
     @app.get(f"{ROOT}/jobs/{{ident}}", response_model=m.Envelope[m.Job])
     def job(ident: ID):
         value = svc.jobs.get(ident)
-        revision = svc.provider.fingerprint(value.session_id) if value.session_id else None
+        revision = svc.jobs.revision(ident)
         return wrap(value, revision=revision)
 
     @app.delete(f"{ROOT}/jobs/{{ident}}", response_model=m.Envelope[m.Job])
     def cancel(ident: ID):
         value = svc.jobs.cancel(ident)
-        revision = svc.provider.fingerprint(value.session_id) if value.session_id else None
+        revision = svc.jobs.revision(ident)
         return wrap(value, revision=revision)
 
     return app

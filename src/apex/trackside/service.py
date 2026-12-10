@@ -67,7 +67,7 @@ class Service:
                     self.sessions.move_to_end(sid)
                     return existing
             loaded = self.provider.load(sid, report)
-            prepared = Prepared(loaded, self.config, report)
+            prepared = Prepared(loaded, self.config, report, self.store)
             report()
             self.store.write("session-details", prepared.revision, prepared.details)
             self.store.write("session-current", sid, {
@@ -89,9 +89,12 @@ class Service:
                 raise
 
         def run(report):
-            self._prepare(sid, report)
+            prepared = self._prepare(sid, report)
+            report("publishing", "Publishing verified session details.",
+                   revision=prepared.revision)
             return f"{ROOT}/sessions/{quote(sid)}"
-        return self.jobs.submit(f"session:{sid}", "session", sid, run)
+        return self.jobs.submit(f"session:{sid}", "session", sid, run,
+                                revision=self.provider.fingerprint(sid))
 
     @staticmethod
     def _id(sid, revision, selection):
@@ -140,14 +143,17 @@ class Service:
                     with self.guard:
                         self.partial.pop(comp.comparison_id, None)
             return url
-        return self.jobs.submit(key, "comparison", sid, run)
+        return self.jobs.submit(key, "comparison", sid, run,
+                                revision=self.provider.fingerprint(sid))
 
     def _preview(self, comp, report, stage, message, url):
-        report(stage, message, comparison_id=comp.comparison_id,
-               availability=comp.availability.copy(), result_url=url)
+        report()
         # Store a deep copy because the worker continues updating the live description.
         with self.guard:
             self.partial[comp.comparison_id] = comp.model_copy(deep=True)
+        report(stage, message, comparison_id=comp.comparison_id,
+               availability=comp.availability.copy(), result_url=url,
+               revision=comp.provenance.input_fingerprint)
 
     def _publish_series(self, comp, frames, axis, season):
         role_values = {role: series.payload(frames[role], comp.roles[role].lap_id, axis)
@@ -174,7 +180,7 @@ class Service:
         if comp.status == "rejected":
             report("publishing", "Publishing the qualifying evidence and rejection reasons.",
                    comparison_id=comp.comparison_id, availability=comp.availability.copy(),
-                   result_url=url)
+                   result_url=url, revision=comp.provenance.input_fingerprint)
             self.store.write("comparison-final", comp.comparison_id, comp)
             self.store.write("damaged", comp.comparison_id, False)
             return
@@ -214,7 +220,7 @@ class Service:
                     report()
                     self.store.write("observations", f"{comp.comparison_id}:{item.zone_id}", item)
                 comp.availability["observations"] = "ready"
-            except (ValueError, KeyError, ArithmeticError):
+            except (ValueError, KeyError, TypeError, ArithmeticError):
                 LOG.warning("Corner evidence unavailable for %s", comp.comparison_id, exc_info=True)
                 comp.reasons.append(m.Reason(code="observations_unavailable",
                                              message="Corner evidence is currently unavailable."))
@@ -222,8 +228,10 @@ class Service:
             comp.availability["observations"] = "unavailable"
         if not comp.reasons and all(v == "ready" for v in comp.availability.values()):
             comp.status = "complete"
+        self._current(comp.session_id, comp.provenance.input_fingerprint)
         report("publishing", "Publishing the validated comparison.", comparison_id=comp.comparison_id,
-               availability=comp.availability.copy(), result_url=url)
+               availability=comp.availability.copy(), result_url=url,
+               revision=comp.provenance.input_fingerprint)
         self.store.write("comparison-final", comp.comparison_id, comp)
         self.store.write("damaged", comp.comparison_id, False)
 
