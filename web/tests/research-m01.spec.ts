@@ -61,8 +61,8 @@ test.describe("M01 research chapter", () => {
     await expect(page.locator("html")).toHaveAttribute("data-m01-chapter", "");
     await expect(page.getByRole("slider")).toBeVisible();
 
-    // The wordmark returns home; neither chapter theme leaks onto the homepage.
-    await page.getByRole("link", { name: "APEX, home" }).click();
+    // The header's logo returns home; neither chapter theme leaks onto the homepage.
+    await page.getByRole("link", { name: "APEX home" }).click();
     await expect(page).toHaveURL(/\/$/);
     await expect(page.locator("html")).not.toHaveAttribute("data-m01-chapter", "");
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-research-lab"))).toBe(false);
@@ -193,9 +193,11 @@ test.describe("M01 research chapter", () => {
     await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
     await page.reload();
     await expect(page.locator("html")).toHaveAttribute("data-m01-intro", "off");
-    await page.getByRole("button", { name: "Replay entrance" }).click();
-    await expect(overlay).toBeVisible();
-    await expect(overlay).toBeHidden({ timeout: 6000 });
+    // The replay control was removed (owner's corrections, 10 Dec 2026): a second view in the
+    // session opens straight onto the chapter.
+    await expect(overlay).toBeHidden();
+    await expect(page.getByRole("button", { name: "Replay entrance" })).toHaveCount(0);
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   });
 
   test("reduced motion: no entrance, no replay control, content complete", async ({ browser }) => {

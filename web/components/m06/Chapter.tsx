@@ -11,12 +11,11 @@
  * VER-NOR section-time difference, stays in the research record.
  */
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, Kind, LabPlate, Ledger, NextScene, Originals, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import l from "@/components/lab/lab.module.css";
 import { Bench } from "./Bench";
 import { METHODS, RECORD, type M06Data } from "./facts";
@@ -274,9 +273,10 @@ function Test() {
       </figure>
 
       <figure className={`${m.figure} ${l.block}`}>
-        <div className={l.tableWrap}>
+        <div className={l.tableWrap} role="region" aria-label="The six methods scored" tabIndex={0}>
           <table className={l.table}>
             <caption>The six methods scored</caption>
+            <Cols spans={[2, 8, 2]} />
             <thead>
               <tr>
                 <th scope="col">Method</th>
@@ -696,7 +696,6 @@ export function Chapter({ data, plateArt }: { data: M06Data; plateArt: ReactNode
       chapter="m06"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m06" art={plateArt} />}
-      mark={<ApexMarkInk id="m06c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <Test />

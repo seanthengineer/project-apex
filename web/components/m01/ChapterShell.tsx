@@ -6,7 +6,8 @@
  * server; motion only ever starts from that complete state (gsap.from), so
  * with JavaScript or motion off the chapter reads exactly the same.
  *
- * Entrance (first visit per session, motion allowed, or "Replay entrance"):
+ * Entrance (first visit per session, motion allowed; no replay control since
+ * the owner's corrections of 10 December 2026):
  * the M01 plate appears as the gallery shows it, its frame opens out to the
  * page, and the opening composes itself: title, question, facts, then the
  * two real speed traces drawn left to right. About two seconds; any wheel,
@@ -25,7 +26,6 @@ gsap.registerPlugin(useGSAP, ScrollTrigger);
 type Props = {
   scenes: { id: string; label: string }[];
   plate: ReactNode;
-  mark: ReactNode;
   children: ReactNode;
   /**
    * Which chapter this shell serves (default M01, the original). It names the
@@ -35,35 +35,28 @@ type Props = {
   chapter?: ChapterSlug;
 };
 
-export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }: Props) {
+export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props) {
   const themeAttr = `data-${chapter}-chapter`;
   const introData = `${chapter}Intro` as const;
   const root = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const frame = useRef<SVGRectElement>(null);
   const progress = useRef<HTMLSpanElement>(null);
-  const play = useRef<(() => void) | null>(null);
   const [active, setActive] = useState(0);
-  const [reduced, setReduced] = useState(false);
 
   // Hold the page theme while mounted (Next keeps hidden pages in the DOM after Back).
   useLayoutEffect(() => {
     const html = document.documentElement;
     html.setAttribute(themeAttr, "");
-    const mq = matchMedia("(prefers-reduced-motion: reduce)");
-    const sync = () => setReduced(mq.matches);
-    sync();
-    mq.addEventListener("change", sync);
     return () => {
       html.removeAttribute(themeAttr);
       // The intro state is left alone: React re-runs effects in development, and a
       // reverted GSAP context must be able to start the pending entrance again.
-      mq.removeEventListener("change", sync);
     };
   }, [themeAttr]);
 
   useGSAP(
-    (_ctx, contextSafe) => {
+    () => {
       const el = root.current!;
       const html = document.documentElement;
       const q = gsap.utils.selector(el);
@@ -90,11 +83,15 @@ export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }:
         const build = () => {
           const ov = overlay.current!;
           const plateEl = ov.querySelector<HTMLElement>("[data-plate]")!;
-          const vw = innerWidth;
-          const vh = innerHeight;
           gsap.set(ov, { autoAlpha: 1, display: "block" });
           gsap.set(plateEl, { autoAlpha: 1, scale: 1, filter: "blur(0px)" });
-          const r = plateEl.getBoundingClientRect();
+          // The overlay is the reading plane (inset below the header since the M10 visual
+          // refinement): the frame is drawn in its coordinates and opens out to its edge.
+          const o = ov.getBoundingClientRect();
+          const vw = o.width;
+          const vh = o.height;
+          const p = plateEl.getBoundingClientRect();
+          const r = { left: p.left - o.left, top: p.top - o.top, width: p.width, height: p.height };
           const inset = Math.min(18, vw * 0.02);
           const intro = q("[data-intro]");
           const traces = q(`.${s.openTraces} svg`);
@@ -117,7 +114,7 @@ export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }:
               { attr: { x: inset, y: inset, width: vw - 2 * inset, height: vh - 2 * inset }, duration: 0.8, ease: "power3.inOut" },
               0.45,
             )
-            .to(ov, { backgroundColor: "rgba(237,235,229,0)", duration: 0.55, ease: "power1.out" }, 0.8)
+            .to(ov, { backgroundColor: "rgba(245,241,235,0)", duration: 0.55, ease: "power1.out" }, 0.8)
             .to(frame.current, { autoAlpha: 0, duration: 0.4 }, 1.2)
             // The opening composes: title leads, question and facts overlap it.
             .to(intro[0], { autoAlpha: 1, y: 0, duration: 0.75 }, 0.95)
@@ -146,12 +143,6 @@ export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }:
         let current: ReturnType<typeof build> | null = null;
         const pending = html.dataset[introData];
         if (pending === "play" || pending === "running") current = build();
-        play.current = contextSafe!(() => {
-          current?.tl.progress(1);
-          scrollTo({ top: 0, behavior: "instant" as ScrollBehavior });
-          gsap.set(overlay.current, { backgroundColor: "rgba(237,235,229,1)" });
-          current = build();
-        });
 
         /* ---------------------------------------------------- scroll reveals */
         ScrollTrigger.batch(q("[data-reveal]"), {
@@ -230,17 +221,6 @@ export function ChapterShell({ scenes, plate, mark, children, chapter = "m01" }:
           </svg>
           Research Lab
         </Link>
-        <Link href="/" className={s.wordmarkLink} aria-label="APEX, home">
-          {mark}
-        </Link>
-        <div className={s.topRight}>
-          {reduced ? null : (
-            <button type="button" className={s.replay} aria-label="Replay entrance" onClick={() => play.current?.()}>
-              <span className={s.replayLong}>Replay entrance</span>
-              <span className={s.replayShort}>Replay</span>
-            </button>
-          )}
-        </div>
       </header>
 
       <nav className={s.rail} aria-label="Chapter scenes">

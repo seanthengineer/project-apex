@@ -2,7 +2,12 @@
 
 Next.js, React and TypeScript frontend for Project APEX. Build plan:
 [`docs/m10/implementation-roadmap.md`](../docs/m10/implementation-roadmap.md).
-Visual identity: [`docs/m10/approved-visual-direction.md`](../docs/m10/approved-visual-direction.md).
+Visual identity: [`docs/m10/approved-visual-direction.md`](../docs/m10/approved-visual-direction.md),
+with its palette and chrome superseded by the visual refinement
+([`docs/m10/visual-refinement.md`](../docs/m10/visual-refinement.md)): Mugello
+Burgundy environment, Porcelain White type and paper, Machined Silver metal,
+Jet Black type on paper. That work is on `feat/m10-visual-refinement`,
+uncommitted, and awaits owner review.
 
 **Status: the Research Lab is complete; Trackside is not built; nothing is
 deployed.** The homepage with its 3D car scene, the Research Lab gallery at
@@ -34,7 +39,9 @@ Run from this `web/` folder (Node 20 or later, npm):
 | `app/` | Routes: `/`, `/trackside`, `/research`, `/research/m01` to `/research/m09` (one folder each, with an allowlisted `figures/[name]` route), `/research/[milestone]` (the generic template for M08A and M10), not-found |
 | `app/globals.css` | Design tokens and base styles |
 | `app/fonts/` | Temporary OFL substitutes: Barlow for FF DIN, Inter for Suisse Int'l (licences alongside). Not the approved faces. |
-| `components/` | Header, footer, chapter rail, icons; `home/` (homepage scene), `research-lab/` (gallery), `m01/` to `m09/` (one chapter each; each `facts.ts` reads the committed research tables at build time and fails the build if a recorded value stops reproducing), `lab/` (parts shared by M03 to M09) |
+| `components/` | Permanent header (`SiteHeader`: logo, silver rods, GitHub, LinkedIn, `SiteMenu` index sheet), footer, chapter rail, icons; `home/` (homepage scene; `Destinations`, `HungaroringObject` with its lazily loaded `hungaroringScene`, `ResearchSheets`), `research-lab/` (gallery), `m01/` to `m09/` (one chapter each; each `facts.ts` reads the committed research tables at build time and fails the build if a recorded value stops reproducing), `lab/` (parts shared by M03 to M09) |
+| `lib/site.ts` | Profile links: the GitHub repository; `LINKEDIN_URL` stays `null` until the owner supplies a verified URL |
+| `scripts/` | `favicon.mjs` (regenerates the favicon set), `hungaroring_geometry.py` (extracts the OpenStreetMap outline into `components/home/hungaroring.ts`, ODbL) and the chapter data scripts |
 | `lib/milestones.ts` | Chapter registry mirrored from `milestones/README.md`; statuses must never be upgraded here |
 | `proxy.ts` | Redirects non-lower-case chapter URLs before rendering |
 | `tests/` | Playwright: homepage, navigation smoke, the gallery, one spec for M01, one for M02, one table-driven spec for M03 to M09, and `site-integration.spec.ts` (homepage to M01 to M09 in one session) |

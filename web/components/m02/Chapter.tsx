@@ -16,7 +16,6 @@
 import Link from "next/link";
 import Image from "next/image";
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { COLOUR, type LapRecord, type M01Data } from "@/components/m01/facts";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import s from "@/components/m01/chapter.module.css";
@@ -869,7 +868,6 @@ export function Chapter({ data, m01, plateArt }: { data: M02Data; m01: M01Data; 
       chapter="m02"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<GalleryPlate art={plateArt} />}
-      mark={<ApexMarkInk id="m02c-mark" className={s.wordmark} />}
     >
       <Opening m01={m01} data={data} />
       <Rulers />

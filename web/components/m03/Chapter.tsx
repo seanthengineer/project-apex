@@ -13,12 +13,11 @@
  * v2.0: corner or zone time allocation is Unavailable).
  */
 import type { ReactNode } from "react";
-import { ApexMarkInk } from "@/components/research-lab/ApexMarkInk";
 import { ChapterShell } from "@/components/m01/ChapterShell";
 import { fmt } from "@/components/m02/model";
 import s from "@/components/m01/chapter.module.css";
 import m from "@/components/m02/m02.module.css";
-import { Kind, LabPlate, Ledger, NextScene, Originals, RoleMark, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
+import { Cols, Kind, LabPlate, Ledger, NextScene, Originals, RoleMark, SceneHead, type LedgerColumn } from "@/components/lab/Parts";
 import { Strips, type StripPoint } from "@/components/lab/Strips";
 import l from "@/components/lab/lab.module.css";
 import { RECORD, type Battle, type M03Data } from "./facts";
@@ -559,9 +558,10 @@ function Evidence({ data }: { data: M03Data }) {
       </figure>
 
       <figure className={`${m.figure} ${l.block}`}>
-        <div className={l.tableWrap}>
+        <div className={l.tableWrap} role="region" aria-label="Context of the battle laps, recorded, not used to exclude" tabIndex={0}>
           <table className={l.table}>
             <caption>Context of the battle laps, recorded, not used to exclude</caption>
+            <Cols spans={[1, 1, 1, 2, 2, 5]} />
             <thead>
               <tr>
                 <th scope="col">Driver</th>
@@ -698,7 +698,6 @@ export function Chapter({ data, plateArt }: { data: M03Data; plateArt: ReactNode
       chapter="m03"
       scenes={SCENES.map((x) => ({ id: x.id, label: x.label }))}
       plate={<LabPlate slug="m03" art={plateArt} />}
-      mark={<ApexMarkInk id="m03c-mark" className={s.wordmark} />}
     >
       <Opening data={data} />
       <Segments data={data} />

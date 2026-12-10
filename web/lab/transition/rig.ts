@@ -25,7 +25,7 @@
 import * as THREE from "three";
 import { DecalGeometry } from "three/examples/jsm/geometries/DecalGeometry.js";
 import { buildCar, envelopeLines, type Check, type MatKey } from "@/lab/car2026/build";
-import { createMaterials, type Finish } from "@/lab/car2026/materials";
+import { CAR_SILVER, createMaterials, machinedSilver, type Finish } from "@/lab/car2026/materials";
 import { GROUND_Z, HALF_WIDTH, PLANES } from "@/lab/car2026/spec";
 import { CENTRE_X, HERO_VIEW, LIGHTS, SHADOW_OPACITY, type Vec } from "@/lab/car2026/stage";
 import { drawnCount, GROUPS, piecesFromParts, SECTION_PITCH, sortSegments, type Piece } from "./drawing";
@@ -44,6 +44,13 @@ import {
 const G = GROUND_Z / 1000;
 const BLUEPRINT = "#7fdbe6";
 const SECTION = "#c6dbe5";
+/**
+ * The homepage's construction lines (M10 visual refinement): Machined Silver and
+ * a paler silver, in place of the lab's cyan, so the build draws in the site's
+ * own palette. The lab keeps BLUEPRINT and SECTION.
+ */
+const HOME_BLUEPRINT = "#c6c9cf";
+const HOME_SECTION = "#e4e6ea";
 
 /* ------------------------------------------------------------------ data --- */
 
@@ -352,10 +359,25 @@ export function createRig(): Rig {
   return assembleRig(computeRigData());
 }
 
-/** @param opts.finish the car surface; the lab keeps the approved "paint" reference finish. */
-export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig {
+/**
+ * Options for the homepage (M10 visual refinement); the lab passes none and is unchanged.
+ * @param opts.finish the car surface; the lab keeps the approved "paint" reference finish.
+ *   The homepage's "carbon" finish also draws its construction lines in silver and gives
+ *   the halo and the wheel rims a machined silver finish (materials.ts, machinedSilver).
+ * @param opts.driver false leaves out the driver's helmet and visor: the cockpit, the halo
+ *   and every other part are unchanged.
+ * @param opts.rimLight intensity of a rim light from behind and above the car, which draws
+ *   a bright edge along its upper surfaces against the dark ground (0 or absent: none).
+ */
+export function assembleRig(
+  data: RigData,
+  opts: { finish?: Finish; driver?: boolean; rimLight?: number } = {},
+): Rig {
   const cache = new Map<Typed, THREE.BufferAttribute>();
-  const pieces: Piece[] = data.pieces.map((p) => ({
+  const home = opts.finish === "carbon";
+  const bp = home ? HOME_BLUEPRINT : BLUEPRINT;
+  const shown = opts.driver === false ? data.pieces.filter((p) => !/^(helmet|visor)$/.test(p.source)) : data.pieces;
+  const pieces: Piece[] = shown.map((p) => ({
     ...p,
     geometry: fromGeoData(p.geometry, cache),
     offset: new THREE.Vector3(...p.offset),
@@ -373,11 +395,12 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
   const keepBehind2 = new THREE.Plane(new THREE.Vector3(-1, 0, 0), 0);
 
   const mats = createMaterials({ finish: opts.finish });
-  for (const m of Object.values(mats)) {
+  const haloMat = home ? machinedSilver(CAR_SILVER) : null;
+  for (const m of [...Object.values(mats), ...(haloMat ? [haloMat] : [])]) {
     m.clippingPlanes = [keepBehind2];
   }
   const primer = primerMaterial([keepBehind1, keepAhead2]);
-  const sectionMat = lineMaterial(SECTION, 0.46);
+  const sectionMat = lineMaterial(home ? HOME_SECTION : SECTION, 0.46);
   sectionMat.clippingPlanes = [keepAhead1];
 
   // Extent of the assembled car along X.
@@ -398,7 +421,7 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
   const nodes: Node[] = pieces.map((piece) => {
     const group = new THREE.Group();
     group.name = piece.name;
-    const matOf = (k: MatKey) => mats[k];
+    const matOf = (k: MatKey) => (haloMat && piece.source === "halo" ? haloMat : mats[k]);
     const carbon = new THREE.Mesh(
       piece.geometry,
       Array.isArray(piece.material) ? piece.material.map(matOf) : matOf(piece.material),
@@ -444,22 +467,23 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
     const mesh = new THREE.Mesh(fromGeoData(data.decal.geometry, cache), material);
     mesh.name = "sidepod wordmark";
     mesh.renderOrder = 2;
-    nodes[data.decal.host].group.add(mesh);
+    // data.decal.host indexes data.pieces; the driver may have been left out of `pieces`.
+    nodes[shown.indexOf(data.pieces[data.decal.host])].group.add(mesh);
     decal = { ...data.decal, mesh, material, artwork: false };
   }
 
   // Reference volumes, sorted nose to tail so they draw on in that order.
   const envGeo = new THREE.BufferGeometry();
   envGeo.setAttribute("position", new THREE.BufferAttribute(env.lines, 3));
-  const envMat = lineMaterial(BLUEPRINT, 0.62, false);
+  const envMat = lineMaterial(bp, 0.62, false);
   const envelope = new THREE.LineSegments(envGeo, envMat);
   envelope.renderOrder = 10;
   envelope.frustumCulled = false;
   root.add(envelope);
 
   const grid = blueprintGrid();
-  const gridMinorMat = lineMaterial(BLUEPRINT, 0.08);
-  const gridRefMat = lineMaterial(BLUEPRINT, 0.34);
+  const gridMinorMat = lineMaterial(bp, 0.08);
+  const gridRefMat = lineMaterial(bp, 0.34);
   const gridMinor = new THREE.LineSegments(grid.minor, gridMinorMat);
   const gridRef = new THREE.LineSegments(grid.ref, gridRefMat);
   root.add(gridMinor, gridRef);
@@ -474,9 +498,9 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
     0, G + sh, sw, 0, G, sw,
     0, G, sw, 0, G, -sw,
   ]);
-  const scanLineMat = lineMaterial(BLUEPRINT, 0.8);
+  const scanLineMat = lineMaterial(bp, 0.8);
   const scanFillMat = new THREE.MeshBasicMaterial({
-    color: BLUEPRINT,
+    color: bp,
     transparent: true,
     opacity: 0.06,
     side: THREE.DoubleSide,
@@ -506,6 +530,13 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
   ground.position.set(CENTRE_X, G - 0.001, 0);
   ground.receiveShadow = true;
   root.add(key, fillLight, front, ground);
+  // Homepage rim light: behind the car (seen from the hero camera) and high, no shadows.
+  const rim = opts.rimLight ? new THREE.DirectionalLight("#ffffff", opts.rimLight) : null;
+  if (rim) {
+    rim.position.set(CENTRE_X + 3.2, 3.4, -5.5);
+    rim.target.position.set(CENTRE_X, 0.4, 0);
+    root.add(rim, rim.target);
+  }
 
   const anchors: Anchor[] = [
     { id: "xf", text: "XF", at: new THREE.Vector3(0, G, 1.55) },
@@ -589,6 +620,7 @@ export function assembleRig(data: RigData, opts: { finish?: Finish } = {}): Rig 
 
     // Studio light: the approved values scaled by one ramp, plus the (default zero) mood.
     key.intensity = LIGHTS.key.intensity * c.light;
+    if (rim) rim.intensity = (opts.rimLight ?? 0) * c.light;
     fillLight.intensity = LIGHTS.fill.intensity * c.light;
     front.intensity = LIGHTS.front.intensity * c.light;
     if (mood.keyAz !== 0) {

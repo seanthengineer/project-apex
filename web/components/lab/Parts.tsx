@@ -6,7 +6,7 @@
  */
 import Image from "next/image";
 import Link from "next/link";
-import type { ReactNode } from "react";
+import type { CSSProperties, ReactNode } from "react";
 import { EXHIBITS } from "@/components/research-lab/content";
 import s from "@/components/m01/chapter.module.css";
 import l from "./lab.module.css";
@@ -32,7 +32,7 @@ export function RoleMark({ role, x, y, r, fill, className }: { role: "A" | "B"; 
 export function LabPlate({ slug, art }: { slug: string; art: ReactNode }) {
   const e = EXHIBITS.find((x) => x.slug === slug);
   if (!e) throw new Error(`No gallery entry for ${slug}`);
-  const material = e.material === "ivory" ? l.plateIvory : e.material === "stone" ? l.plateStone : "";
+  const material = e.material === "ivory" ? l.plateIvory : "";
   return (
     <span className={`${s.platePaper} ${material}`} data-plate>
       <span className={s.plateFace}>
@@ -184,5 +184,20 @@ export function NextScene({
         </dl>
       </footer>
     </section>
+  );
+}
+
+/**
+ * A text table's columns in whole grid columns: each span is n columns and the gutter after
+ * them, so every cell's text starts on a column of the chapter grid (lab.module.css, .table col).
+ * The spans add up to the grid's 12; on phones the table keeps its automatic layout and scrolls.
+ */
+export function Cols({ spans }: { spans: readonly number[] }) {
+  return (
+    <colgroup>
+      {spans.map((n, i) => (
+        <col key={i} style={{ "--span": n } as CSSProperties} />
+      ))}
+    </colgroup>
   );
 }

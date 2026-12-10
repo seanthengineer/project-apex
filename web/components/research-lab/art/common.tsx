@@ -1,7 +1,7 @@
 /**
  * The Research Lab's drafting primitives (approved in Prototype 02) for the
  * exhibition plates. Every plate is drawn in one 300 x 300 frame with the
- * same stroke system (ink, secondary ink, construction hairline, amber accent)
+ * same stroke system (ink, secondary ink, construction hairline, accent: burgundy or porcelain since the M10 visual refinement)
  * so the collection reads as one set of drawings. Colours come from the
  * plate's material through CSS custom properties (gallery.module.css).
  */

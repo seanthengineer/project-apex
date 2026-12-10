@@ -109,18 +109,52 @@ function carbonFinish(): Record<MatKey, THREE.Material> {
     normalScale: new THREE.Vector2(0.4, 0.4),
     anisotropy: 0.5,
   });
-  return { paint: shell, carbon, matte, ...shared() };
+  // M10 visual refinement: the homepage's wheel rims (and the tailpipe, which shares
+  // the material) are machined satin silver, a restrained accent on existing parts.
+  return { paint: shell, carbon, matte, ...shared(), rim: machinedSilver(CAR_SILVER) };
 }
+
+/**
+ * Machined satin silver (M10 visual refinement, the APEX metal): Machined Silver
+ * #C6C9CF, satin rather than mirror, with a directional (anisotropic) sheen like
+ * a turned or brushed finish. Used on the homepage car (halo and wheel rims) and
+ * on the landing page's Hungaroring object.
+ *
+ * @param tune overrides for a setting. A fully metallic surface shows only what
+ * it reflects, so in the car's dark burgundy studio it read as dark carbon
+ * (wip2 captures); the car therefore uses CAR_SILVER.
+ */
+export function machinedSilver(tune: Partial<Pick<THREE.MeshPhysicalMaterialParameters, "metalness" | "roughness" | "envMapIntensity">> = {}): THREE.MeshPhysicalMaterial {
+  return new THREE.MeshPhysicalMaterial({
+    color: "#c6c9cf",
+    metalness: 1,
+    roughness: 0.3,
+    anisotropy: 0.55,
+    envMapIntensity: 1,
+    ...tune,
+  });
+}
+
+/**
+ * The car's machined silver: a small diffuse share, so the key and rim lights
+ * show the metal's own colour, and stronger reflections of the studio's
+ * softboxes, so the satin highlights carry along the halo and the rim spokes.
+ */
+export const CAR_SILVER = { metalness: 0.8, roughness: 0.34, envMapIntensity: 1.8 } as const;
 
 /**
  * Procedural automotive studio for image-based lighting: a dark room with one
  * large overhead softbox, two long side strips and a low rear rim strip.
  * Clearcoats then carry clean highlight lines instead of mirroring a bright
  * room. Values above 1 make the panels HDR. No HDR file is downloaded.
+ *
+ * @param opts.room the room's (and floor's) colour. The lab keeps the approved
+ * near-black; the homepage (M10 visual refinement) uses a deep burgundy, so the
+ * car's reflections belong to the burgundy environment it stands in.
  */
-export function studioEnvironment(): THREE.Scene {
+export function studioEnvironment(opts: { room?: string; floor?: string } = {}): THREE.Scene {
   const scene = new THREE.Scene();
-  scene.background = new THREE.Color("#07090c");
+  scene.background = new THREE.Color(opts.room ?? "#07090c");
   const panel = (w: number, h: number, intensity: number, tint = "#ffffff") => {
     const m = new THREE.MeshBasicMaterial({ color: new THREE.Color(tint).multiplyScalar(intensity), side: THREE.DoubleSide });
     return new THREE.Mesh(new THREE.PlaneGeometry(w, h), m);
@@ -145,7 +179,7 @@ export function studioEnvironment(): THREE.Scene {
   front.rotation.y = Math.PI / 2;
   front.position.set(-6, 1.8, 1.5);
   scene.add(front);
-  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: "#16191d" }));
+  const floor = new THREE.Mesh(new THREE.PlaneGeometry(30, 30), new THREE.MeshBasicMaterial({ color: opts.floor ?? "#16191d" }));
   floor.rotation.x = -Math.PI / 2;
   floor.position.y = -0.02;
   scene.add(floor);
