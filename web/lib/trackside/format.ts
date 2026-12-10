@@ -57,7 +57,10 @@ export function displayUnit(unit: string): string {
 
 /** The digits of a magnitude at the right precision, and whether it rounds to zero. */
 export function magnitude(abs: number, unit: string, resolution: number | null): { text: string; zero: boolean } {
-  const decimals = unit === "gear" ? 0 : (decimalsFor(resolution) ?? FALLBACK_DECIMALS);
+  // Gear is an integer. Event stations (metres) with no recorded resolution print whole metres:
+  // a decimal would imply a precision the data lacks.
+  const unknownDecimals = unit === "m" ? 0 : FALLBACK_DECIMALS;
+  const decimals = unit === "gear" ? 0 : (decimalsFor(resolution) ?? unknownDecimals);
   const text = abs.toFixed(decimals);
   return { text, zero: Number(text) === 0 };
 }

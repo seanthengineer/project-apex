@@ -317,6 +317,33 @@ describe("valueAt", () => {
     expect(valueAt(b, 250, "gear", "discrete")).toBe(3);
   });
 
+  it("does not hold a discrete sample across a break_before for that key", () => {
+    const b: LapSeries = {
+      lap_id: "A",
+      coverage: { gear: [[0, 1000]], brake: [[0, 1000]] },
+      points: [
+        pt(0, 0, { gear: 3, brake: true }),
+        pt(500, 40, { gear: 4, brake: false }, ["gear"]),
+        pt(1000, 80, { gear: 4, brake: false }),
+      ],
+    };
+    expect(valueAt(b, 250, "gear", "discrete")).toBeNull();
+    expect(valueAt(b, 0, "gear", "discrete")).toBe(3);
+    expect(valueAt(b, 500, "gear", "discrete")).toBe(4);
+    expect(valueAt(b, 750, "gear", "discrete")).toBe(4);
+    // brake has no break: it is held as before
+    expect(valueAt(b, 250, "brake", "discrete")).toBe(true);
+  });
+
+  it("treats a series with a non-numeric first elapsed value as a distance series", () => {
+    const d: LapSeries = {
+      lap_id: "A",
+      coverage: { speed_kmh: [[0, 100]] },
+      points: [pt(null, 0, { speed_kmh: 100 }), pt(null, 100, { speed_kmh: 200 })],
+    };
+    expect(valueAt(d, 50, "speed_kmh", "continuous")).toBeCloseTo(150);
+  });
+
   it("does not bridge samples more than 600 ms apart on the elapsed axis", () => {
     const far: LapSeries = {
       lap_id: "A",
