@@ -5,7 +5,7 @@ import { Fragment, useCallback, useEffect, useId, useMemo, useRef, useState } fr
 import type { ClockSnapshot } from "@/lib/trackside/clock";
 import type { ChannelKey, LapSeries, Role, Series, Zone } from "@/lib/trackside/contract";
 import { UNAVAILABLE, lapTime } from "@/lib/trackside/format";
-import { roleStationAt } from "@/lib/trackside/geometry";
+import { lapFinished, roleStationAt } from "@/lib/trackside/geometry";
 import type { RoleStyle } from "@/lib/trackside/identity/resolve";
 import { useTrackside } from "@/lib/trackside/store";
 import {
@@ -44,6 +44,7 @@ type Live = {
   tops: number[];
   heights: number[];
   elapsed: Record<Role, LapSeries | null>;
+  finishMs: Record<Role, number | null>;
 };
 
 /** An elapsed time for the cursor: `12.400 s` under a minute, `1:11.525` above. */
@@ -127,20 +128,21 @@ function summarise(chart: ECharts, axis: Axis): ChartSummary {
 type Reading = { kind: "station" | "elapsed"; at: number };
 
 type BodyProps = {
-  distance: Series;
+  source: Series;
+  distance: Series | null;
   elapsed: Series | null;
-  axis: Axis;
   onAxis: (axis: Axis) => void;
   chosen: ReadonlySet<ChannelKey>;
   onToggle: (key: ChannelKey) => void;
 };
 
-function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: BodyProps) {
+function TelemetryBody({ source, distance, elapsed, onAxis, chosen, onToggle }: BodyProps) {
   const store = useTracksideStore();
   const clock = useClock();
   const pair = usePair(store);
   const zoneId = useTrackside(store, (s) => s.zoneId);
   const reference = useTrackside(store, (s) => s.reference.data);
+  const duration = useTrackside(store, (s) => s.comparison.data?.elapsed_end_ms ?? null);
   const tableId = useId();
 
   const styleA = pair.A?.style ?? null;
@@ -150,10 +152,12 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
   const codes = useMemo<Record<Role, string>>(() => ({ A: codeA, B: codeB }), [codeA, codeB]);
   const styleOf = useMemo<Record<Role, RoleStyle | null>>(() => ({ A: styleA, B: styleB }), [styleA, styleB]);
 
-  const effectiveAxis: Axis = axis === "elapsed" && elapsed ? "elapsed" : "distance";
-  const source = effectiveAxis === "elapsed" && elapsed ? elapsed : distance;
-  const lengthM = reference?.length_m ?? maxStation(distance);
-  const xMax = effectiveAxis === "distance" ? lengthM : maxElapsed(elapsed ?? distance);
+  const effectiveAxis = source.axis;
+  const lengthM = reference?.length_m ?? maxStation(distance ?? source);
+  const xMax = effectiveAxis === "distance" ? lengthM : (duration ?? maxElapsed(source));
+  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
+  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
+  const finishMs = useMemo(() => ({ A: finishA, B: finishB }), [finishA, finishB]);
   const elapsedRoles = useMemo<Record<Role, LapSeries | null>>(
     () => ({ A: elapsed?.roles.A ?? null, B: elapsed?.roles.B ?? null }),
     [elapsed],
@@ -216,7 +220,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
   const hasChart = chartHeight > 0 && hasData;
 
   useEffect(() => {
-    liveRef.current = { axis: effectiveAxis, xMax, lengthM, tops: layout.tops, heights: layout.heights, elapsed: elapsedRoles };
+    liveRef.current = { axis: effectiveAxis, xMax, lengthM, tops: layout.tops, heights: layout.heights, elapsed: elapsedRoles, finishMs };
   });
 
   useEffect(() => {
@@ -254,7 +258,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
         if (!live) return null;
         for (const role of ROLES) {
           const s = live.elapsed[role];
-          const at = s ? roleStationAt(s, timeMs, live.lengthM).stationM : null;
+          const at = roleStationAt(s, timeMs, live.lengthM, live.finishMs[role]).stationM;
           if (at !== null) return at;
         }
         return null;
@@ -401,9 +405,8 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
         const readAxis: Axis = reading.kind === "station" ? "distance" : "elapsed";
         for (const cell of root.querySelectorAll<HTMLElement>("[data-cell]")) {
           const [key, role] = (cell.dataset.cell ?? "").split(":") as [ChannelKey, Role];
-          const series = reading.kind === "station" ? distance.roles[role] : (elapsed?.roles[role] ?? null);
-          // A lap that has ended (at or after its last sample) is Finished, not a gap in its data.
-          const finished = reading.kind === "elapsed" && series !== null && roleStationAt(series, reading.at, lengthM).finished;
+          const series = reading.kind === "station" ? distance?.roles[role] : elapsed?.roles[role];
+          const finished = reading.kind === "elapsed" && lapFinished(reading.at, finishMs[role]);
           const text = finished ? "Finished" : series ? readingAt(series, reading.at, key, readAxis) : UNAVAILABLE;
           if (cell.textContent !== text) cell.textContent = text;
         }
@@ -420,7 +423,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
             if (station === null) {
               for (const role of ROLES) {
                 const s = elapsedRoles[role];
-                const at = s ? roleStationAt(s, snap.elapsedMs, lengthM).stationM : null;
+                const at = roleStationAt(s, snap.elapsedMs, lengthM, finishMs[role]).stationM;
                 if (at !== null) {
                   station = at;
                   break;
@@ -463,6 +466,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
         stationM: snap.stationM,
         lengthM,
         elapsed: elapsedRoles,
+        finishMs,
         styles: styleOf,
       });
       const bands = effectiveAxis === "distance" ? zoneBands(zone, lengthM) : [];
@@ -478,7 +482,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
       for (let i = 0; i < gridCount; i++) series.push(cursorSeries(i, lines, [], bands, zone?.label ?? null));
       chart.setOption({ series });
     },
-    [chart, gridCount, effectiveAxis, distance, elapsed, elapsedRoles, lengthM, styleOf, zone],
+    [chart, gridCount, effectiveAxis, distance, elapsed, elapsedRoles, lengthM, finishMs, styleOf, zone],
   );
 
   useEffect(() => {
@@ -540,8 +544,11 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
               type="button"
               className={styles.button}
               aria-pressed={effectiveAxis === "distance"}
+              aria-disabled={distance ? undefined : true}
               data-testid="telemetry-axis-distance"
-              onClick={() => onAxis("distance")}
+              onClick={() => {
+                if (distance) onAxis("distance");
+              }}
             >
               Distance
             </button>
@@ -617,7 +624,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
             type="range"
             min={0}
             max={Math.max(1, Math.round(xMax))}
-            step={effectiveAxis === "distance" ? 1 : 10}
+            step={1}
             defaultValue={0}
             disabled={!hasChart}
             data-testid="telemetry-inspect"
@@ -698,7 +705,7 @@ function TelemetryBody({ distance, elapsed, axis, onAxis, chosen, onToggle }: Bo
 export function Telemetry() {
   const store = useTracksideStore();
   const distance = useTrackside(store, (s) => s.distance);
-  const elapsed = useTrackside(store, (s) => s.elapsed.data);
+  const elapsed = useTrackside(store, (s) => s.elapsed);
   const [axis, setAxis] = useState<Axis>("distance");
   const [chosen, setChosen] = useState<ReadonlySet<ChannelKey>>(
     () => new Set(CHANNELS.filter((c) => c.defaultOn).map((c) => c.key)),
@@ -718,26 +725,32 @@ export function Telemetry() {
     });
   }, []);
 
-  return (
+  const distanceData = distance.data;
+  const elapsedData = elapsed.data && (!distanceData || elapsed.data.comparison_id === distanceData.comparison_id)
+    ? elapsed.data : null;
+  const source = (axis === "elapsed" ? elapsedData ?? distanceData : distanceData ?? elapsedData);
+  const fallbackAxis = distance.status === "unavailable" && elapsed.status !== "unavailable" ? "elapsed" : "distance";
+
+  if (!source) return (
     <PaneState
-      pane={distance}
+      pane={fallbackAxis === "elapsed" ? elapsed : distance}
       title="Telemetry"
       idleText="Speed, throttle, brake status and gear appear when a battle or two laps are chosen."
       readyText="The telemetry traces are loaded."
       variant="well"
-      onRetry={() => void store.retry("distance")}
-    >
-      {distance.data && (
-        <TelemetryBody
-          key={distance.data.comparison_id}
-          distance={distance.data}
-          elapsed={elapsed && elapsed.comparison_id === distance.data.comparison_id ? elapsed : null}
-          axis={axis}
-          onAxis={setAxis}
-          chosen={chosen}
-          onToggle={onToggle}
-        />
-      )}
-    </PaneState>
+      onRetry={() => void store.retry(fallbackAxis)}
+    />
+  );
+
+  return (
+    <TelemetryBody
+      key={source.comparison_id}
+      source={source}
+      distance={distanceData}
+      elapsed={elapsedData}
+      onAxis={setAxis}
+      chosen={chosen}
+      onToggle={onToggle}
+    />
   );
 }

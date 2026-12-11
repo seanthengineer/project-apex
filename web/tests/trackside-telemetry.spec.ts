@@ -191,11 +191,11 @@ test.describe("trackside telemetry", () => {
     await expect(drs).toBeDisabled();
     await expect(drs).toHaveAttribute("aria-disabled", "true");
     await expect(drs).toHaveAttribute("aria-pressed", "false");
-    // The reason is visible text, and the toggle is described by it.
+    // The compact control keeps the backend reason in its accessible description and tooltip.
     const describedBy = await drs.getAttribute("aria-describedby");
     expect(describedBy).toBeTruthy();
     await expect(page.locator(`[id="${describedBy}"]`)).toContainText("no data for this channel");
-    await expect(page.locator(`[id="${describedBy}"]`)).toBeVisible();
+    await expect(drs).toHaveAccessibleDescription(/no data for this channel/);
     // Clicking it changes nothing.
     await drs.click({ force: true });
     expect((await inspect(page)).grids).toBe(4);
@@ -300,14 +300,17 @@ test.describe("trackside telemetry", () => {
     expect((await inspect(page)).cursorX[0]).toBeCloseTo(104.2, 0);
   });
 
-  test("readout says Finished, not Unavailable, from a lap's last sample onwards", async ({ page }) => {
+  test("readout distinguishes the recorded finish from missing telemetry near the line", async ({ page }) => {
     await open(page);
-    // Lap A ends at 9600 ms and lap B at 10000 ms. At exactly 9600 A is finished and has no cursor.
+    // A finishes at a supported line at 9600 ms. B's samples end before its 11200 ms finish.
     await page.getByTestId("replay-slider").fill("9600");
     await expect(page.getByTestId("readout-speed_kmh-A")).toHaveText("Finished");
     await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText(/^\d+ km\/h$/);
-    await expect.poll(async () => (await inspect(page)).cursorX.length).toBe(1);
+    await expect.poll(async () => (await inspect(page)).cursorX.length).toBe(2);
     await page.getByTestId("replay-slider").fill("10100");
+    await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText("Unavailable");
+    await expect(page.getByTestId("replay-status-B")).toContainText(/No position data/i);
+    await page.getByTestId("replay-slider").fill("11200");
     await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText("Finished");
     await page.getByTestId("replay-slider").fill("5000");
     await expect(page.getByTestId("readout-speed_kmh-A")).toHaveText(/^\d+ km\/h$/);
@@ -377,8 +380,15 @@ test.describe("trackside telemetry", () => {
     expect(text).toMatch(/not pressure/);
   });
 
-  test("an unavailable series shows its message, not an empty chart", async ({ page }) => {
+  test("available elapsed telemetry remains usable when distance fails", async ({ page }) => {
     await mockTrackside(page, { fail: ({ path }) => path.includes("series?axis=distance") });
+    await page.goto("/trackside");
+    await expect(chart(page)).toHaveAttribute("data-axis", "elapsed");
+    await expect(page.getByTestId("telemetry-axis-distance")).toBeDisabled();
+  });
+
+  test("unavailable series show an error instead of an empty chart", async ({ page }) => {
+    await mockTrackside(page, { fail: ({ path }) => path.includes("series?axis=") });
     await page.goto("/trackside");
     await expect(page.locator('[data-slot="telemetry"]')).toContainText("Could not load");
     await expect(chart(page)).toHaveCount(0);

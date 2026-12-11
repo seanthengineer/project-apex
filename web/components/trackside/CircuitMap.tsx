@@ -15,6 +15,7 @@ import { INSTRUMENT_WELL } from "@/lib/trackside/identity/resolve";
 import type { RoleStyle } from "@/lib/trackside/identity/resolve";
 import { VIEW, buildMapGeometry, frameAt, nearestStation, outwardNormal, zoneAt, zoneMid, zonePath } from "@/lib/trackside/mapgeom";
 import type { MapGeometry } from "@/lib/trackside/mapgeom";
+import { placeCircuitLabels } from "@/lib/trackside/mapLabels";
 import { roleReplay } from "@/lib/trackside/replay";
 import { useTrackside } from "@/lib/trackside/store";
 
@@ -110,7 +111,13 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
   const elapsed = useTrackside(store, (s) => s.elapsed.data);
   const distance = useTrackside(store, (s) => s.distance.data);
 
-  const geometry = useMemo<MapGeometry | null>(() => buildMapGeometry(reference), [reference]);
+  const [size, setSize] = useState({ width: VIEW.w as number, height: VIEW.h as number });
+  const scale = size.width / VIEW.w;
+  const viewHeight = Math.round(size.height / scale);
+  const geometry = useMemo<MapGeometry | null>(
+    () => buildMapGeometry(reference, { w: VIEW.w, h: viewHeight, pad: Math.min(viewHeight * 0.22, Math.max(50, 33 / scale)) }),
+    [reference, viewHeight, scale],
+  );
   const maskId = useId();
   const descId = useId();
   const copyId = useId();
@@ -169,11 +176,25 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
     });
   }, [geometry, reference]);
 
+  const labelPositions = useMemo(() => placeCircuitLabels([
+    ...markers.map(({ marker, x, y, ox, oy }) => ({
+      x, y, dx: ox, dy: oy, width: Math.max(22, marker.label.length * 7 + 6), height: 22, offset: 18,
+    })),
+    ...timing.map(({ line, f, ox, oy }) => ({
+      x: f.x, y: f.y, dx: ox, dy: oy, width: line.label.length * 6 + 7, height: 14, offset: 17 + line.label.length * 2,
+    })),
+    ...zones.map(({ zone, labelX, labelY, inX, inY }) => ({
+      x: labelX, y: labelY, dx: inX, dy: inY, width: zone.label.length * 8 + 8, height: 17, offset: 25,
+    })),
+  ], scale, size.width, size.height), [markers, timing, zones, scale, size]);
+
   // ---------------------------------------------------------------- per-frame drawing
 
   const roleStyles: Record<Role, RoleStyle | null> = { A: pair.A?.style ?? null, B: pair.B?.style ?? null };
   const styleA = roleStyles.A;
   const styleB = roleStyles.B;
+  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
+  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
 
   const draw = useCallback(
     (snap: ClockSnapshot) => {
@@ -205,7 +226,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
       for (const role of ROLES) {
         const g = markerRefs.current[role];
         if (!g) continue;
-        const state = roleReplay(elapsed?.roles[role] ?? null, distance?.roles[role] ?? null, snap, L);
+        const state = roleReplay(elapsed?.roles[role] ?? null, distance?.roles[role] ?? null, snap, L, role === "A" ? finishA : finishB);
         const style = styleOf[role];
         const f = state.stationM !== null && style ? frameAt(geometry, reference, state.stationM) : null;
         g.dataset.state = state.status;
@@ -232,7 +253,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
         }
       }
     },
-    [geometry, reference, elapsed, distance, styleA, styleB],
+    [geometry, reference, elapsed, distance, styleA, styleB, finishA, finishB],
   );
   useClockSubscription(draw);
 
@@ -282,8 +303,9 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
       }
       // Screen pixels per map unit (the viewBox fit): overlays divide it out to keep their pixel size.
       const measure = () => {
-        const s = node.getScreenCTM()?.a;
-        if (s && Number.isFinite(s) && s > 0) node.style.setProperty("--s", s.toFixed(4));
+        const { clientWidth: width, clientHeight: height } = node;
+        if (width && height) setSize((old) => old.width === width && old.height === height ? old : { width, height });
+        controller.current?.zoom.translateExtent([[0, 0], [VIEW.w, node.viewBox.baseVal.height]]);
       };
       measure();
       if (typeof ResizeObserver !== "undefined") {
@@ -293,13 +315,10 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
       const sel = select<SVGSVGElement, unknown>(node);
       const behaviour = d3zoom<SVGSVGElement, unknown>()
         .scaleExtent([MIN_ZOOM, MAX_ZOOM])
-        .extent([
-          [0, 0],
-          [VIEW.w, VIEW.h],
-        ])
+        .extent(() => [[0, 0], [VIEW.w, node.viewBox.baseVal.height]])
         .translateExtent([
           [0, 0],
-          [VIEW.w, VIEW.h],
+          [VIEW.w, node.viewBox.baseVal.height],
         ])
         .filter((event: Event) => {
           if (event.type === "wheel") {
@@ -387,7 +406,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
     if (!f) return;
     const [sx, sy] = t.apply([f.x, f.y]);
     const margin = 48;
-    if (sx >= margin && sx <= VIEW.w - margin && sy >= margin && sy <= VIEW.h - margin) return;
+    if (sx >= margin && sx <= VIEW.w - margin && sy >= margin && sy <= viewHeight - margin) return;
     c.sel.call(c.zoom.translateTo, f.x, f.y);
   };
 
@@ -496,7 +515,8 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
         <svg
           ref={setSvg}
           className={styles.svg}
-          viewBox={`0 0 ${VIEW.w} ${VIEW.h}`}
+          viewBox={`0 0 ${VIEW.w} ${viewHeight}`}
+          style={{ "--s": scale } as React.CSSProperties}
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={summary}
@@ -506,7 +526,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
           onPointerLeave={() => clock.hover(null)}
         >
           <defs>
-            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW.w} height={VIEW.h}>
+            <mask id={maskId} maskUnits="userSpaceOnUse" x="0" y="0" width={VIEW.w} height={viewHeight}>
               <path
                 ref={maskPathRef}
                 d={geometry.d}
@@ -551,7 +571,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
                   >
                     <path className={styles.casingOuter} d={z.d} />
                     <path className={styles.casingInner} d={z.d} />
-                    <path className={styles.seg} d={z.d} />
+                    <path className={styles.seg} d={z.d} data-trackside-zone-path={selected ? "selected" : undefined} />
                     <path className={styles.hit} d={z.d} />
                   </g>
                 );
@@ -559,29 +579,28 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
             </g>
 
             <g ref={labelsRef} className={styles.labels} aria-hidden="true">
-              {timing.map(({ line, f, ox, oy }) => {
-                const b = beside(ox, oy, 17);
+              {timing.map(({ line, f }, i) => {
+                const b = labelPositions[markers.length + i];
                 return (
                   <g key={line.label} className={styles.timing} style={{ transform: place(f.x, f.y) }} data-testid="circuit-timing-line">
                     <line x1={-f.nx * 10} y1={-f.ny * 10} x2={f.nx * 10} y2={f.ny * 10} />
-                    <text x={b.x} y={b.y} textAnchor={b.anchor} dominantBaseline="central">
+                    <text x={b.x} y={b.y} textAnchor="middle" dominantBaseline="central">
                       {line.label}
                     </text>
                   </g>
                 );
               })}
-              {markers.map(({ marker, x, y, ox, oy }) => (
+              {markers.map(({ marker, x, y }, i) => (
                 <g key={`${marker.label}-${marker.station_m}`} className={styles.marker} style={{ transform: place(x, y) }} data-testid="circuit-marker">
-                  <line x1={0} y1={0} x2={ox * 10} y2={oy * 10} />
-                  <circle cx={ox * 18} cy={oy * 18} r={8.5} />
-                  <text x={ox * 18} y={oy * 18} textAnchor="middle" dominantBaseline="central">
+                  <line x1={0} y1={0} x2={labelPositions[i].x} y2={labelPositions[i].y} />
+                  <circle cx={labelPositions[i].x} cy={labelPositions[i].y} r={Math.max(8.5, marker.label.length * 2.7)} />
+                  <text x={labelPositions[i].x} y={labelPositions[i].y} textAnchor="middle" dominantBaseline="central">
                     {marker.label}
                   </text>
                 </g>
               ))}
-              {zones.map((z) => {
-                const b = beside(z.inX, z.inY, 22);
-                const corners = z.zone.corner_labels.join(" ");
+              {zones.map((z, i) => {
+                const b = labelPositions[markers.length + timing.length + i];
                 return (
                   <g
                     key={z.zone.zone_id}
@@ -590,14 +609,9 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
                     data-selected={zoneId === z.zone.zone_id ? "true" : undefined}
                     data-testid="circuit-zone-label"
                   >
-                    <text x={b.x} y={b.y} textAnchor={b.anchor} dominantBaseline="central">
+                    <text x={b.x} y={b.y} textAnchor="middle" dominantBaseline="central">
                       {z.zone.label}
                     </text>
-                    {corners && (
-                      <text className={styles.corners} x={b.x} y={b.y + 13} textAnchor={b.anchor} dominantBaseline="central">
-                        {corners}
-                      </text>
-                    )}
                   </g>
                 );
               })}

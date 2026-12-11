@@ -167,19 +167,19 @@ describe("channelState", () => {
 });
 
 describe("yScale", () => {
-  it("gives brake an On and Off pair and throttle a 0 to 100 range with room for the line", () => {
+  it("gives brake an On and Off pair and throttle a fixed 0 to 100 range", () => {
     expect(yScale("brake", [0, 1]).ticks).toEqual([0, 1]);
     const t = yScale("throttle_pct", [20, 80]);
     expect(t.ticks).toEqual([0, 50, 100]);
-    expect(t.min).toBeLessThan(0);
-    expect(t.max).toBeGreaterThan(100);
+    expect(t.min).toBe(0);
+    expect(t.max).toBe(100);
   });
 
-  it("starts speed at zero and rounds the top up", () => {
-    const s = yScale("speed_kmh", [92, 331]);
-    expect(s.min).toBe(0);
-    expect(s.max).toBe(400);
-    expect(s.ticks).toEqual([0, 100, 200, 300, 400]);
+  it("scales speed to a readable range around the data", () => {
+    const s = yScale("speed_kmh", [198, 263]);
+    expect(s.min).toBe(180);
+    expect(s.max).toBe(280);
+    expect(s.ticks).toEqual([180, 200, 220, 240, 260, 280]);
   });
 
   it("puts gear ticks on whole gears", () => {

@@ -1,0 +1,240 @@
+.inspector {
+  display: flex;
+  flex-direction: column;
+  gap: var(--sp-2);
+  height: 100%;
+  min-height: 0;
+}
+
+.zoneControls {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--sp-1);
+  align-items: center;
+}
+
+.zoneControls button,
+.zoneControls select,
+.action {
+  min-height: 2rem;
+  padding: 0 var(--sp-2);
+  color: var(--text);
+  background: var(--burgundy);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  font-family: var(--font-din);
+  font-size: 0.8125rem;
+}
+
+.zoneControls button,
+.action {
+  cursor: pointer;
+}
+
+.zoneControls button {
+  min-width: 2rem;
+  font-size: 1.2rem;
+  line-height: 1;
+}
+
+.zoneControls :is(button, select):hover,
+.action:hover {
+  border-color: var(--text);
+}
+
+.observationScroll {
+  min-height: 0;
+  overflow: auto;
+  padding: 3px;
+  margin: -3px;
+}
+
+.table {
+  width: 100%;
+  border-collapse: collapse;
+  font-family: var(--font-din);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  line-height: 1.3;
+}
+
+.table th,
+.table td {
+  padding: 0.34rem 0.24rem;
+  border-bottom: 1px solid var(--line);
+  text-align: right;
+  vertical-align: top;
+  overflow-wrap: anywhere;
+}
+
+.table th:first-child {
+  text-align: left;
+}
+
+.table th {
+  font-weight: 500;
+}
+
+.table thead,
+.rowHeading {
+  color: var(--text-2);
+}
+
+.table small {
+  display: block;
+  max-width: 19ch;
+  color: var(--text-3);
+  font-size: 0.6875rem;
+}
+
+.table td[data-reading="unavailable"] {
+  color: var(--text-3);
+}
+
+.evidence {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3em;
+  color: var(--text-2);
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  font-weight: 500;
+}
+
+.table .evidence {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.evidence::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border: 1px solid var(--evidence-colour);
+  border-radius: 50%;
+}
+
+.evidence[data-level="measured"] { --evidence-colour: var(--ev-measured); }
+.evidence[data-level="supported"] { --evidence-colour: var(--ev-supported); }
+.evidence[data-level="exploratory"] { --evidence-colour: var(--ev-exploratory); }
+.evidence[data-level="unavailable"] { --evidence-colour: var(--ev-unavailable); }
+.evidence:is([data-level="measured"], [data-level="supported"])::before { background: var(--evidence-colour); }
+.evidence[data-level="unavailable"]::before { border-style: dashed; }
+
+.takeaway,
+.detail section {
+  display: grid;
+  align-content: start;
+  gap: var(--sp-2);
+}
+
+.takeaway p,
+.detail p,
+.detail li {
+  color: var(--text-2);
+  font-size: 0.875rem;
+  line-height: 1.5;
+}
+
+.takeaway .headline {
+  color: var(--text);
+  font-size: clamp(1rem, 0.9rem + 0.35vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1.25;
+  text-wrap: balance;
+}
+
+.action {
+  display: inline-flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--sp-3);
+  width: fit-content;
+  padding-inline: var(--sp-3);
+}
+
+.detail {
+  display: grid;
+  gap: var(--sp-5);
+  padding-top: var(--sp-3);
+  min-width: 0;
+}
+
+.detailHeader {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--sp-2) var(--sp-4);
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.detail h2 {
+  font-size: clamp(1.25rem, 1rem + 1vw, 1.875rem);
+  scroll-margin-top: var(--sp-4);
+}
+
+.detail h3 {
+  color: var(--text);
+  font-size: 1rem;
+}
+
+.detailGrid,
+.recordGrid {
+  display: grid;
+  gap: var(--sp-5);
+}
+
+.detailGrid > section,
+.record {
+  min-width: 0;
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-2);
+}
+
+.disclosure summary { cursor: pointer; }
+.disclosure { border-top: 1px solid var(--line); padding: var(--sp-2) 0; }
+.detail ul { margin: 0; padding-left: 1.2em; }
+.recordGrid { margin-top: var(--sp-2); }
+.record dl { margin-block: var(--sp-1); }
+
+.metadata {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
+  gap: 0.25rem var(--sp-2);
+  font-size: 0.8125rem;
+}
+
+.metadata > div { display: contents; }
+.metadata dt { color: var(--text-2); }
+.metadata dd { margin: 0; overflow-wrap: anywhere; }
+
+.sectionPlot,
+.downstreamPlot {
+  width: 100%;
+  min-width: 0;
+  background: #1a0509;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.plotAxis line { stroke: var(--line-strong); }
+.plotAxis text,
+.plotLabel {
+  fill: var(--porcelain);
+  font: 11px var(--font-din);
+}
+
+@media (min-width: 48rem) {
+  .detailGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .recordGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .zoneControls button,
+  .zoneControls select,
+  .action { min-height: 2.75rem; }
+  .zoneControls button { min-width: 2.75rem; }
+}

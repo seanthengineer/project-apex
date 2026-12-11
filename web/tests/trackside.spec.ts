@@ -201,8 +201,10 @@ test.describe("trackside workstation", () => {
     await expect(table.locator("[data-source]")).toHaveCount(0);
     await expect(table.locator('[data-provenance="provider_reported"]')).toHaveCount(providerValues);
     await expect(lap.getByRole("cell").nth(0)).toContainText("Provider reported, not FIA verified");
-    // The limited reason sits inline in the footnote.
-    await expect(page.getByText(officialA.reasons[0].message).first()).toBeVisible();
+    // The short disclosure retains the precise backend limitation.
+    const notes = page.getByText("Timing and coverage notes", { exact: true });
+    await notes.click();
+    await expect(notes.locator("..").getByText(officialA.reasons[0].message)).toBeVisible();
 
     // The browser asked only for relative API paths.
     expect(mock.calls.every((c) => !c.includes("http"))).toBe(true);

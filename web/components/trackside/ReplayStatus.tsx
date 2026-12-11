@@ -23,6 +23,8 @@ export function ReplayStatus({ lengthM }: { lengthM: number }) {
   const pair = usePair(store);
   const elapsed = useTrackside(store, (s) => s.elapsed.data);
   const distance = useTrackside(store, (s) => s.distance.data);
+  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
+  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
 
   const wordRefs = useRef<Record<Role, HTMLSpanElement | null>>({ A: null, B: null });
   const itemRefs = useRef<Record<Role, HTMLLIElement | null>>({ A: null, B: null });
@@ -30,7 +32,7 @@ export function ReplayStatus({ lengthM }: { lengthM: number }) {
   const draw = useCallback(
     (snap: ClockSnapshot) => {
       for (const role of ROLES) {
-        const state = roleReplay(elapsed?.roles[role] ?? null, distance?.roles[role] ?? null, snap, lengthM);
+        const state = roleReplay(elapsed?.roles[role] ?? null, distance?.roles[role] ?? null, snap, lengthM, role === "A" ? finishA : finishB);
         const word = wordRefs.current[role];
         const text = statusText(state, snap);
         if (word && word.textContent !== text) word.textContent = text;
@@ -38,7 +40,7 @@ export function ReplayStatus({ lengthM }: { lengthM: number }) {
         if (item && item.dataset.status !== state.status) item.dataset.status = state.status;
       }
     },
-    [elapsed, distance, lengthM],
+    [elapsed, distance, lengthM, finishA, finishB],
   );
   useClockSubscription(draw);
 

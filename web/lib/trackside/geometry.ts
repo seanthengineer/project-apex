@@ -188,26 +188,23 @@ function lastAtOrBefore(points: SeriesPoint[], axis: Axis, at: number): number {
  * coverage interval that also holds both bracketing samples, both have a station, the later
  * sample does not break `position`, the two are at most 600 ms apart and the station does not
  * decrease by more than half a lap between them (a start/finish wrap: never interpolated).
- * `finished` becomes true at or after the last position coverage and at or after the last
- * sample. The boundary is inclusive so a driver reads Finished from its own last sample
- * onwards, including when the elapsed time equals that sample exactly (boundary consistency:
- * a role is never both at its last sample and still running).
+ * The clock reaches the finish at the lap's recorded duration. Keep a marker at the line
+ * only if the position at that instant is supported by the registered series.
  */
 export function roleStationAt(
-  s: LapSeries,
+  s: LapSeries | null,
   elapsedMs: number,
   lengthM?: number,
+  finishMs: number | null = null,
 ): { stationM: number | null; finished: boolean } {
-  const points = s.points;
   const nothing = { stationM: null, finished: false };
+  if (lapFinished(elapsedMs, finishMs) && finishMs !== null) {
+    const atFinish = roleStationAt(s, finishMs, lengthM).stationM;
+    return { stationM: atFinish === 0 || atFinish === lengthM ? atFinish : null, finished: true };
+  }
+  if (!s) return nothing;
+  const points = s.points;
   if (points.length === 0 || !Number.isFinite(elapsedMs)) return nothing;
-
-  const lastPoint = points[points.length - 1];
-  const lastElapsed = lastPoint.elapsed_ms;
-  let coverageEnd = -Infinity;
-  for (const iv of s.coverage.position ?? []) if (iv[1] > coverageEnd) coverageEnd = iv[1];
-  const finished = lastElapsed !== null && elapsedMs >= coverageEnd && elapsedMs >= lastElapsed;
-  if (finished) return { stationM: null, finished: true };
 
   const iv = intervalAt(s, "position", elapsedMs);
   if (!iv) return nothing;
@@ -232,6 +229,10 @@ export function roleStationAt(
 
   const f = (elapsedMs - prev.elapsed_ms) / (next.elapsed_ms - prev.elapsed_ms);
   return { stationM: prev.station_m + f * (next.station_m - prev.station_m), finished: false };
+}
+
+export function lapFinished(elapsedMs: number, finishMs: number | null): boolean {
+  return finishMs !== null && Number.isFinite(finishMs) && finishMs > 0 && Number.isFinite(elapsedMs) && elapsedMs >= finishMs;
 }
 
 // ------------------------------------------------------------------ channel reads

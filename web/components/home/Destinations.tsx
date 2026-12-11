@@ -59,9 +59,20 @@ export function Destinations() {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return; // the link navigates now
     e.preventDefault();
     if (going) return;
+    const circuit = d === "trackside" ? e.currentTarget.querySelector("svg") : null;
     setGoing(d);
     timer.current = window.setTimeout(() => {
       timer.current = null;
+      if (circuit?.isConnected) {
+        const { x, y, width, height } = circuit.getBoundingClientRect();
+        if (width && height) {
+          try {
+            window.sessionStorage.setItem("apex:trackside-entrance", JSON.stringify({ t: Date.now(), rect: { x, y, width, height } }));
+          } catch {
+            // The destination still opens when the browser has disabled session storage.
+          }
+        }
+      }
       router.push(HREF[d]);
     }, GO_MS);
   };

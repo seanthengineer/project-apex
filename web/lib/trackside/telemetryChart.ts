@@ -52,6 +52,8 @@ export type PlotInput = {
   styles: Record<Role, RoleStyle | null>;
   /** The right end of the x axis: lap length in metres, or the longest lap in milliseconds. */
   xMax: number;
+  xMin?: number;
+  zoomable?: boolean;
   fontFamily: string;
 };
 
@@ -129,7 +131,7 @@ export function cursorSeries(
 }
 
 export function buildOption(input: PlotInput): EChartsCoreOption {
-  const { axis, channels, styles, xMax, fontFamily } = input;
+  const { axis, channels, styles, xMin = 0, xMax, fontFamily, zoomable = true } = input;
   const layout = plotLayout(channels.map((c) => c.weight));
   const last = channels.length - 1;
   const all = channels.map((_, i) => i);
@@ -144,7 +146,7 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
   const xAxes = channels.map((_, i) => ({
     type: "value" as const,
     gridIndex: i,
-    min: 0,
+    min: xMin,
     max: xMax,
     axisLine: { show: true, lineStyle: { color: LINE_STRONG } },
     axisTick: { show: i === last, lineStyle: { color: LINE_STRONG } },
@@ -256,7 +258,7 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
     xAxis: xAxes,
     yAxis: yAxes,
     axisPointer: { link: [{ xAxisIndex: "all" }], snap: false },
-    dataZoom: [
+    dataZoom: zoomable ? [
       {
         type: "inside",
         xAxisIndex: all,
@@ -287,7 +289,7 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
         moveHandleStyle: { color: "rgba(245, 241, 235, 0.5)" },
         minValueSpan: axis === "distance" ? 20 : 400,
       },
-    ],
+    ] : [],
     series,
   };
 }

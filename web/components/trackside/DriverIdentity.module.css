@@ -35,16 +35,18 @@
   display: inline-flex;
   flex: none;
   align-items: center;
-  padding: 4px;
+  justify-content: center;
+  width: 4.5rem;
+  height: 1.75rem;
+  padding: 3px 5px;
   background: var(--porcelain);
   border-radius: var(--radius-1);
 }
 
 .logo {
   display: block;
-  width: auto;
-  height: 24px;
-  max-width: 5.5rem;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
 }
 
@@ -165,9 +167,9 @@
     gap: var(--sp-1);
   }
 
-  .logo {
-    height: 20px;
-    max-width: 4rem;
+  .plate {
+    width: 3.6rem;
+    height: 1.5rem;
   }
 
   .team {

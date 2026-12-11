@@ -45,7 +45,7 @@
 /* Column heads: key, code, rank. B mirrors A. */
 .table .colHead,
 .table .deltaHead {
-  padding-bottom: var(--sp-2);
+  padding-bottom: var(--sp-1);
   border-bottom: 1px solid var(--line-strong);
 }
 
@@ -247,14 +247,7 @@
 
 .limited {
   color: var(--text-2);
-}
-
-.limitedWord {
-  margin-right: var(--sp-1);
-  font-family: var(--font-din);
-  font-weight: 600;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
+  cursor: pointer;
 }
 
 /* A battle that cannot be compared: the reasons stand where the times would. */
