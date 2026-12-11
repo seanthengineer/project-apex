@@ -264,7 +264,7 @@
     grid-template-columns: 22fr 53fr 25fr;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
-    height: clamp(23.5rem, 42vh, 33rem);
+    height: clamp(24.5rem, 44vh, 34rem);
   }
 
   .circuit,
@@ -281,5 +281,19 @@
 
   .lower {
     grid-template-columns: 77fr 23fr;
+  }
+}
+
+@media (min-width: 80rem) and (pointer: fine) {
+  .telemetry .slot:has([data-testid="telemetry"]) {
+    position: relative;
+    display: block;
+  }
+
+  .telemetry .slot:has([data-testid="telemetry"]) .slotTitle {
+    position: absolute;
+    inset: 0.55rem auto auto 0;
+    border: 0;
+    pointer-events: none;
   }
 }

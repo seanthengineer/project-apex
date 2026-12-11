@@ -228,3 +228,4 @@ From the landing hand-over's end pose (face on, expanded), a fixed overlay draws
 | Date | Checkpoint | Commit |
 | --- | --- | --- |
 | 2026-12-10 | Branch `feat/trackside-frontend` created from `f187dda`; old contract draft moved to `outputs/tmp/trackside-contract-review-draft-2026-12-10.md`; plan written. | (pending) |
+| 2026-12-11 | Recovered the frontend Task 7 checkpoint, completed Tasks 7–9, and validated authentic Canada comparisons and the production review build. The handover records the local owner-review checkpoint and outstanding independent review. | [Frontend handover](trackside-frontend.md) |

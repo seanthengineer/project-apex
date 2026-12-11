@@ -276,6 +276,11 @@
 
 @media (min-width: 80rem) and (pointer: fine) {
   .root { gap: var(--sp-2); }
+  .controls {
+    padding-inline-start: 6.1rem;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: var(--sp-2);
+  }
   .well { grid-row: 2; }
   .readoutRow {
     grid-row: 3;

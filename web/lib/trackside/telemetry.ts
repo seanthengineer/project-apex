@@ -166,7 +166,11 @@ function measuredScale(lo: number, hi: number, minimumSpan: number): YScale {
   const span = Math.max(hi - lo, minimumSpan);
   const target = span / 4;
   const magnitude = 10 ** Math.floor(Math.log10(target));
-  const step = ([1, 2, 2.5, 5, 10].find((n) => n * magnitude >= target) ?? 10) * magnitude;
+  const steps = [1, 2, 2.5, 5, 10];
+  const scaledTarget = target / magnitude;
+  const step = steps.reduce((best, next) =>
+    Math.abs(next - scaledTarget) < Math.abs(best - scaledTarget) ? next : best,
+  ) * magnitude;
   const padding = (span - (hi - lo)) / 2 + span * 0.06;
   const min = Math.max(0, Math.floor((lo - padding) / step) * step);
   const max = Math.max(min + step, Math.ceil((hi + padding) / step) * step);

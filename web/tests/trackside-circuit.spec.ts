@@ -405,7 +405,7 @@ test.describe("trackside circuit", () => {
       const m = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(t)!;
       return [Number(m[1]), Number(m[2])];
     };
-    const [x0, y0] = await translate();
+    const [x0] = await translate();
     await page.keyboard.press("Shift+ArrowRight");
     await expect.poll(async () => (await translate())[0]).toBeLessThan(x0);
     await expect(z1).toBeFocused();
@@ -413,8 +413,14 @@ test.describe("trackside circuit", () => {
     await page.keyboard.press("Shift+ArrowLeft");
     await expect.poll(async () => (await translate())[0]).toBeGreaterThan(x1);
     await page.keyboard.press("Shift+ArrowDown");
-    await expect.poll(async () => (await translate())[1]).not.toBe(y1);
-    expect(y0).not.toBeNaN();
+    const [, y2] = await translate();
+    if (y2 === y1) {
+      // Focusing the zone can put the drawing against the bottom pan limit.
+      await page.keyboard.press("Shift+ArrowUp");
+      await expect.poll(async () => (await translate())[1]).toBeGreaterThan(y1);
+    } else {
+      expect(y2).toBeLessThan(y1);
+    }
     await expect(svg(page)).toHaveAttribute("data-zoom", zoom!);
     await page.keyboard.press("ArrowRight");
     await expect(zoneButton(page, /^Zone 2/)).toBeFocused();

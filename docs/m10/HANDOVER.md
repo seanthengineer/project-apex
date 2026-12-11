@@ -2,7 +2,13 @@
 
 Written 9 December 2026. Facts below were read from Git and the repository on that date; nothing was run. Update this file at the end of each M10 session.
 
-## Current checkpoint: visual refinement (10 December 2026)
+## Trackside · local owner review
+
+The Trackside comparison workstation and landing transition are implemented on `feat/trackside-frontend`, continuing `9088b19`. The dedicated backend worktree continues `f187dda` and owns the loopback-origin and Windows input-fingerprint fixes incorporated into the frontend branch. Start from the current local frontend tip. The handover includes startup, test evidence, screenshot locations and pending review. [Trackside frontend handover](trackside-frontend.md)
+
+Trackside provider data remains limited to the private loopback integration. Public release still requires the A1 redistribution decision and owner authorisation. [Release blockers](release-blockers.md)
+
+## Visual refinement checkpoint (10 December 2026)
 
 **Read this first.** It supersedes the position below, which is kept as the 9 December record.
 

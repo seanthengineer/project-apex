@@ -6,7 +6,7 @@ import { zoom as d3zoom, zoomIdentity, zoomTransform } from "d3-zoom";
 import type { D3ZoomEvent, ZoomBehavior } from "d3-zoom";
 import { select } from "d3-selection";
 import type { Selection } from "d3-selection";
-import { useCallback, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useId, useImperativeHandle, useMemo, useRef, useState } from "react";
 import type { KeyboardEvent as ReactKeyboardEvent, PointerEvent as ReactPointerEvent, Ref, RefObject } from "react";
 
 import type { ClockSnapshot } from "@/lib/trackside/clock";
@@ -57,12 +57,6 @@ const CAVEAT = "Positions are registered to one common reference line; lateral r
 /** Position a group at a map point while keeping its contents at a constant screen size. */
 const place = (x: number, y: number) =>
   `translate(${x.toFixed(1)}px, ${y.toFixed(1)}px) scale(calc(1 / (var(--k, 1) * var(--s, 1))))`;
-
-/** Text placement beside a point, along a direction: anchor and offsets in screen pixels. */
-function beside(dx: number, dy: number, distance: number) {
-  const anchor = dx > 0.45 ? "start" : dx < -0.45 ? "end" : "middle";
-  return { x: dx * distance, y: dy * distance, anchor } as const;
-}
 
 function reducedMotion() {
   return typeof window !== "undefined" && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -115,7 +109,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
   const scale = size.width / VIEW.w;
   const viewHeight = Math.round(size.height / scale);
   const geometry = useMemo<MapGeometry | null>(
-    () => buildMapGeometry(reference, { w: VIEW.w, h: viewHeight, pad: Math.min(viewHeight * 0.22, Math.max(50, 33 / scale)) }),
+    () => buildMapGeometry(reference, { w: VIEW.w, h: viewHeight, pad: Math.min(viewHeight * 0.19, Math.max(38, 23 / scale)) }),
     [reference, viewHeight, scale],
   );
   const maskId = useId();
@@ -242,15 +236,6 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
         g.style.transform = `${place(f.x, f.y)} translate(${ox.toFixed(1)}px, ${oy.toFixed(1)}px)`;
         g.style.visibility = "visible";
         g.dataset.station = state.stationM.toFixed(1);
-        const label = g.querySelector("text");
-        if (label) {
-          // Apart in elapsed mode so two close markers do not overprint their codes.
-          const dir = side === 0 ? (role === "A" ? { dx: 0.7, dy: -0.7 } : { dx: -0.7, dy: 0.7 }) : { dx: f.nx * side, dy: f.ny * side };
-          const b = beside(dir.dx, dir.dy, 12);
-          label.setAttribute("x", b.x.toFixed(1));
-          label.setAttribute("y", b.y.toFixed(1));
-          label.setAttribute("text-anchor", b.anchor);
-        }
       }
     },
     [geometry, reference, elapsed, distance, styleA, styleB, finishA, finishB],
@@ -305,7 +290,6 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
       const measure = () => {
         const { clientWidth: width, clientHeight: height } = node;
         if (width && height) setSize((old) => old.width === width && old.height === height ? old : { width, height });
-        controller.current?.zoom.translateExtent([[0, 0], [VIEW.w, node.viewBox.baseVal.height]]);
       };
       measure();
       if (typeof ResizeObserver !== "undefined") {
@@ -349,6 +333,14 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
     },
     [applyZoom, viewRef, referenceId],
   );
+
+  useEffect(() => {
+    const current = controller.current;
+    if (!current) return;
+    current.zoom.translateExtent([[0, 0], [VIEW.w, viewHeight]]);
+    const node = svgRef.current;
+    if (node && zoomTransform(node).k > MIN_ZOOM) current.sel.call(current.zoom.translateBy, 0, 0);
+  }, [viewHeight]);
 
   const zoomBy = useCallback((factor: number) => {
     const c = controller.current;
@@ -623,7 +615,6 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
 
             {ROLES.map((role) => {
               const style = roleStyles[role];
-              const code = pair[role]?.driver.code ?? role;
               if (!style) return null;
               const body =
                 style.marker === "circle" ? (
@@ -650,7 +641,6 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
                   data-testid={`circuit-driver-${role}`}
                 >
                   {body}
-                  <text dominantBaseline="central">{code}</text>
                 </g>
               );
             })}

@@ -27,16 +27,24 @@ function readHandoff(): Handoff["rect"] | null {
 
 export function Entrance() {
   const overlay = useRef<HTMLDivElement>(null);
-  const handoff = useRef<Handoff["rect"] | null | undefined>(undefined);
+  const handoff = useRef<Handoff["rect"] | null>(null);
 
   useGSAP(() => {
     const stage = overlay.current;
     const regions = stage?.parentElement?.querySelectorAll("[data-trackside-enter]");
-    if (handoff.current === undefined) handoff.current = readHandoff();
-    if (!stage || !regions || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const incoming = readHandoff();
+    if (incoming) handoff.current = incoming;
+    if (!stage || !regions) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      handoff.current = null;
+      return;
+    }
 
     const rect = handoff.current;
-    const timeline = gsap.timeline({ defaults: { ease: "power2.out" } });
+    const timeline = gsap.timeline({
+      defaults: { ease: "power2.out" },
+      onStart: () => { handoff.current = null; },
+    });
     if (rect) {
       const width = Math.min(rect.width, window.innerWidth * 1.5);
       const height = Math.min(rect.height, window.innerHeight * 1.5);

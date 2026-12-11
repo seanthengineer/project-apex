@@ -10,7 +10,7 @@ const table = (page: Page) => page.getByTestId("corner-observations");
 
 async function chooseCorner(page: Page) {
   await page.goto("/trackside");
-  await page.getByLabel("Analysis zone").selectOption("1");
+  await page.getByLabel("Analysis zone", { exact: true }).selectOption("1");
   await expect(table(page)).toBeVisible();
 }
 
