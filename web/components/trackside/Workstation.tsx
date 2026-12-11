@@ -22,6 +22,8 @@ import { PaneState } from "./PaneState";
 import { Selectors } from "./Selectors";
 import { SyntheticLabel } from "./SyntheticLabel";
 import { TimingBoard } from "./TimingBoard";
+import { CircuitPane } from "./CircuitPane";
+import { TracksideProvider, useClockLifecycle } from "./TracksideContext";
 import styles from "./Workstation.module.css";
 
 /**
@@ -178,6 +180,7 @@ function PaneSlot({
 
 export function Workstation() {
   const store = useTracksideStore();
+  const clock = useClockLifecycle(store);
   const pair = usePair(store);
 
   const comparison = useTrackside(store, (s) => s.comparison);
@@ -206,6 +209,7 @@ export function Workstation() {
         : "No laps chosen.";
 
   return (
+    <TracksideProvider store={store} clock={clock}>
     <div className={styles.workstation}>
       <Announcer store={store} />
 
@@ -238,16 +242,9 @@ export function Workstation() {
           </Slot>
         </div>
         <div className={styles.circuit}>
-          <PaneSlot
-            store={store}
-            slot="circuit"
-            title="Circuit"
-            pane={reference}
-            retry="reference"
-            variant="well"
-            idleText="The circuit appears when a battle or two laps are chosen."
-            readyText="The circuit reference is loaded."
-          />
+          <Slot slot="circuit" title="Circuit">
+            <CircuitPane />
+          </Slot>
         </div>
         <div className={styles.inspector}>
           <PaneSlot
@@ -300,5 +297,6 @@ export function Workstation() {
         />
       </div>
     </div>
+    </TracksideProvider>
   );
 }

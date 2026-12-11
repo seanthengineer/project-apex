@@ -227,9 +227,29 @@
     align-items: stretch;
   }
 
+  /*
+   * The central row has a fixed, bounded height so the telemetry below stays near the first
+   * screen. The map fills it (its SVG scales to fit); the overview and inspector bodies scroll
+   * inside their own slots when their content is taller.
+   */
   .central {
     grid-template-columns: 22fr 53fr 25fr;
+    grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
+    height: 20rem;
+  }
+
+  .circuit,
+  .overview,
+  .inspector {
+    min-height: 0;
+  }
+
+  .overview .slotBody,
+  .inspector .slotBody {
+    overflow-y: auto;
+    padding: 3px;
+    margin: -3px;
   }
 
   .lower {
