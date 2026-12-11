@@ -16,6 +16,8 @@ import {
   splitName,
   stageMessage,
   timingProvenance,
+  trackStatusLabel,
+  verificationText,
 } from "./workstation";
 import type { StageInput } from "./workstation";
 
@@ -114,14 +116,19 @@ describe("laps", () => {
 });
 
 describe("highest sampled speed", () => {
-  it("needs coverage over the whole reference length", () => {
+  it("needs one uninterrupted interval within 25 m of both ends", () => {
     expect(coversWholeLap([[0, 400]], 400)).toBe(true);
-    expect(coversWholeLap([[0, 200], [200, 400]], 400)).toBe(true);
-    expect(coversWholeLap([[0, 150], [160, 400]], 400)).toBe(false);
-    expect(coversWholeLap([[5, 400]], 400)).toBe(false);
-    expect(coversWholeLap([[0, 390]], 400)).toBe(false);
+    expect(coversWholeLap([[0, 200], [200, 400]], 400)).toBe(true); // touching: one interval
+    expect(coversWholeLap([[0, 150], [160, 400]], 400)).toBe(false); // a gap inside
+    expect(coversWholeLap([[0, 150], [150.5, 400]], 400)).toBe(false);
+    expect(coversWholeLap([[25, 400]], 400)).toBe(true); // start at exactly 25 m
+    expect(coversWholeLap([[25.1, 400]], 400)).toBe(false);
+    expect(coversWholeLap([[0, 375]], 400)).toBe(true); // end at exactly length - 25 m
+    expect(coversWholeLap([[0, 374.9]], 400)).toBe(false);
+    expect(coversWholeLap([[5, 390]], 400)).toBe(true);
     expect(coversWholeLap([], 400)).toBe(false);
     expect(coversWholeLap(undefined, 400)).toBe(false);
+    expect(coversWholeLap([[0, 400]], 0)).toBe(false);
   });
   it("is the maximum sampled speed of a fully covered lap", () => {
     const max = Math.max(...distance.roles.A!.points.map((p) => p.values.speed_kmh as number));
@@ -150,8 +157,33 @@ describe("timingProvenance", () => {
     expect(timingProvenance(v("fia_verified", 1))?.mark).toBe("FIA");
     expect(timingProvenance(v("provider_reported", 1))?.mark).toBe("Provider");
     expect(timingProvenance(v("provider_reported", 1))?.description).toMatch(/not FIA verified/);
+    expect(timingProvenance(v("provider_reported", 1))?.caption).toBe("Provider timing");
+    expect(timingProvenance(v("fia_verified", 1))?.caption).toBe("FIA verified");
     expect(timingProvenance(v("unavailable", null))).toBeNull();
     expect(timingProvenance(v("fia_verified", null))).toBeNull();
+  });
+});
+
+describe("track status and verification wording", () => {
+  it("names the known provider codes and keeps the code", () => {
+    expect(trackStatusLabel("1")).toBe("1 · Track clear");
+    expect(trackStatusLabel("2")).toBe("2 · Yellow flag");
+    expect(trackStatusLabel("4")).toBe("4 · Safety car");
+    expect(trackStatusLabel("5")).toBe("5 · Red flag");
+    expect(trackStatusLabel("6")).toBe("6 · VSC deployed");
+    expect(trackStatusLabel("7")).toBe("7 · VSC ending");
+  });
+  it("reads unknown codes as Code N and a missing one as Unavailable", () => {
+    expect(trackStatusLabel("3")).toBe("Code 3");
+    expect(trackStatusLabel("12")).toBe("Code 12");
+    expect(trackStatusLabel(null)).toBe("Unavailable");
+    expect(trackStatusLabel(" ")).toBe("Unavailable");
+  });
+  it("words the classification verification", () => {
+    expect(verificationText("fia_verified")).toBe("FIA verified");
+    expect(verificationText("provider_reported")).toBe("Provider reported, not FIA verified");
+    expect(verificationText("unavailable")).toBe("Unavailable");
+    expect(verificationText(undefined)).toBe("Unavailable");
   });
 });
 

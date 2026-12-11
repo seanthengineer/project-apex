@@ -6,7 +6,7 @@
 
 .board {
   min-width: 0;
-  min-height: 10rem;
+  min-height: 9.5rem;
 }
 
 .fade {
@@ -71,6 +71,24 @@
   color: var(--text);
 }
 
+/* One quiet caption per column says where its values come from. */
+.caption {
+  display: block;
+  margin-top: 2px;
+  font-size: 0.6875rem;
+  font-weight: 400;
+  letter-spacing: 0.06em;
+  color: var(--text-3);
+}
+
+.colHead[data-role="A"] .caption {
+  text-align: right;
+}
+
+.colHead[data-role="B"] .caption {
+  text-align: left;
+}
+
 .rank {
   font-size: 0.75rem;
   font-weight: 500;
@@ -101,13 +119,15 @@
 }
 
 .table .lapRow > * {
-  padding-block: var(--sp-2);
+  padding-block: 0.25rem;
+  line-height: 1.1;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
 
 .table .sectorRow > * {
-  padding-block: 0.3rem;
+  padding-block: 0.15rem;
+  line-height: 1.2;
   border-bottom: 1px solid var(--line);
   vertical-align: middle;
 }
@@ -117,8 +137,9 @@
 }
 
 /* Time cells: A sits against the difference on its right, B against it on its left. */
+/* Row-reverse puts the start edge on the right, against the difference column. */
 .timeCell[data-role="A"] .timeInner {
-  justify-content: flex-end;
+  justify-content: flex-start;
   flex-direction: row-reverse;
 }
 
@@ -210,7 +231,7 @@
 }
 
 .note {
-  margin-top: var(--sp-2);
+  margin-top: var(--sp-1);
   font-size: 0.6875rem;
   line-height: 1.5;
   color: var(--text-3);
@@ -225,9 +246,6 @@
 }
 
 .limited {
-  margin-top: var(--sp-1);
-  font-size: 0.75rem;
-  line-height: 1.5;
   color: var(--text-2);
 }
 

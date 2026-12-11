@@ -80,19 +80,25 @@ export function quickestSelectable(laps: Lap[]): Lap | null {
   return best ?? laps.find((l) => l.selectable) ?? null;
 }
 
-const COVERAGE_EPSILON_M = 1e-6;
+/** Intervals that touch (within float noise) count as one uninterrupted interval. */
+const JOIN_EPSILON_M = 1e-6;
+/** How far a lap's coverage may stop short of the reference start and end. */
+export const COVERAGE_END_TOLERANCE_M = 25;
 
-/** True when the intervals, merged, cover the whole of [0, lengthM] without a gap. */
+/**
+ * True when the speed coverage is one uninterrupted interval (touching intervals merged) that
+ * starts within 25 m of the reference start and ends within 25 m of its length. Any gap inside,
+ * or a larger shortfall at either end, is not whole-lap coverage.
+ */
 export function coversWholeLap(coverage: [number, number][] | undefined, lengthM: number): boolean {
   if (!coverage || coverage.length === 0 || !(lengthM > 0)) return false;
   const sorted = [...coverage].sort((a, b) => a[0] - b[0]);
-  if (sorted[0][0] > COVERAGE_EPSILON_M) return false;
   let reach = sorted[0][1];
   for (const [start, end] of sorted.slice(1)) {
-    if (start > reach + COVERAGE_EPSILON_M) return false;
+    if (start > reach + JOIN_EPSILON_M) return false;
     reach = Math.max(reach, end);
   }
-  return reach >= lengthM - COVERAGE_EPSILON_M;
+  return sorted[0][0] <= COVERAGE_END_TOLERANCE_M && reach >= lengthM - COVERAGE_END_TOLERANCE_M;
 }
 
 /**
@@ -118,20 +124,56 @@ export function speedText(v: number | null): string {
   return `${Number.isInteger(v) ? v : Number(v.toFixed(1))} km/h`;
 }
 
-export type Provenance = { mark: "FIA" | "Provider"; description: string; legend: string };
+export type Provenance = {
+  source: "fia_verified" | "provider_reported";
+  /** The small mark on a value that differs from its column. */
+  mark: "FIA" | "Provider";
+  /** Full text for the accessible description. */
+  description: string;
+  /** The quiet caption for a column whose values share this source. */
+  caption: string;
+};
 
-/** The small mark and the full text for a timing value, or null when there is no value. */
+/** The mark, caption and full text for a timing value, or null when there is no value. */
 export function timingProvenance(value: TimingValue): Provenance | null {
   if (value.value_ms === null) return null;
-  if (value.source === "fia_verified") return { mark: "FIA", description: "FIA verified", legend: "FIA verified" };
+  if (value.source === "fia_verified") {
+    return { source: "fia_verified", mark: "FIA", description: "FIA verified", caption: "FIA verified" };
+  }
   if (value.source === "provider_reported") {
     return {
+      source: "provider_reported",
       mark: "Provider",
       description: "Provider reported, not FIA verified",
-      legend: "provider reported, not FIA verified",
+      caption: "Provider timing",
     };
   }
   return null;
+}
+
+/** Fixed names for the provider's track status codes. Anything else reads "Code N". */
+const TRACK_STATUS: Record<string, string> = {
+  "1": "Track clear",
+  "2": "Yellow flag",
+  "4": "Safety car",
+  "5": "Red flag",
+  "6": "VSC deployed",
+  "7": "VSC ending",
+};
+
+/** "1 · Track clear" for a known code, "Code 9" for an unknown one, Unavailable for none. */
+export function trackStatusLabel(code: string | null): string {
+  if (code === null || code.trim() === "") return UNAVAILABLE;
+  const c = code.trim();
+  const name = TRACK_STATUS[c];
+  return name ? `${c} · ${name}` : `Code ${c}`;
+}
+
+/** What a classification's verification means, in words. */
+export function verificationText(v: "fia_verified" | "provider_reported" | "unavailable" | undefined): string {
+  if (v === "fia_verified") return "FIA verified";
+  if (v === "provider_reported") return "Provider reported, not FIA verified";
+  return UNAVAILABLE;
 }
 
 export type StageInput = {

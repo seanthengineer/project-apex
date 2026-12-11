@@ -212,6 +212,10 @@
 }
 
 @media (min-width: 80rem) {
+  .workstation {
+    gap: var(--sp-4);
+  }
+
   .bar {
     grid-template-columns: auto minmax(0, 1fr);
     gap: var(--sp-7);
