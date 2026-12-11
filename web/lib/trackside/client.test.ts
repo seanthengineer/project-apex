@@ -360,9 +360,16 @@ describe("fixtureTransport", () => {
     const unknown = await transport({
       method: "POST",
       path: `sessions/${SESSION}/comparison`,
-      body: { mode: "official", battle: "C" },
+      body: { mode: "free", lap_a: "no-such-lap", lap_b: LAP_B },
     });
     expect(unknown.status).toBe(404);
+    // Battle C is a provider-classification battle in the fixture and is served like any other.
+    const fallback = await transport({
+      method: "POST",
+      path: `sessions/${SESSION}/comparison`,
+      body: { mode: "official", battle: "C" },
+    });
+    expect(fallback.status).toBe(200);
   });
 
   it("asJobs advances availability on each poll until succeeded with a result_url", async () => {

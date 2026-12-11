@@ -4,6 +4,8 @@ Written 9 December 2026. Facts below were read from Git and the repository on th
 
 ## Trackside · local owner review
 
+The 11 December architectural correction is tracked separately. Start with its restriction audit and active checkpoint for exploratory access, spatial fallbacks and private validation. The earlier visual and delivery record below remains relevant to the workstation composition. [Exploratory correction handover](trackside-exploratory-correction.md)
+
 The Trackside comparison workstation and landing transition are implemented on `feat/trackside-frontend`, continuing `9088b19`. The dedicated backend worktree continues `f187dda` and owns the loopback-origin and Windows input-fingerprint fixes incorporated into the frontend branch. Start from the current local frontend tip. The handover includes startup, test evidence, screenshot locations and pending review. [Trackside frontend handover](trackside-frontend.md)
 
 Trackside provider data remains limited to the private loopback integration. Public release still requires the A1 redistribution decision and owner authorisation. [Release blockers](release-blockers.md)

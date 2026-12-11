@@ -2,6 +2,7 @@
 
 import type { Comparison, Lap, Role, SessionDetails } from "@/lib/trackside/contract";
 import { UNAVAILABLE } from "@/lib/trackside/format";
+import { derivationLabel } from "@/lib/trackside/status";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
 import {
@@ -47,10 +48,20 @@ function rank(data: Comparison, role: Role): string {
   return n === null ? UNAVAILABLE : `P${n}`;
 }
 
+function battleOf(data: Comparison, details: SessionDetails | null) {
+  return data.mode === "free" ? undefined : details?.battles.find((b) => b.battle_id === data.battle_id);
+}
+
 function battleText(data: Comparison, details: SessionDetails | null): string {
   if (data.mode === "free") return "Free comparison";
-  const battle = details?.battles.find((b) => b.battle_id === data.battle_id);
+  const battle = battleOf(data, details);
   return battle ? battleLabel(battle) : UNAVAILABLE;
+}
+
+/** The one short caption under the battle: how it was derived, else how its classification was verified. */
+function battleCaption(data: Comparison, details: SessionDetails | null): string {
+  const battle = battleOf(data, details);
+  return (battle && derivationLabel(battle)) ?? `Classification: ${verificationText(data.classification?.verification)}`;
 }
 
 /**
@@ -77,7 +88,7 @@ export function LapOverview({
   if ((pane.status !== "ready" && pane.status !== "limited") || !data || !A || !B) {
     return (
       <PaneState
-        pane={pane.status === "rejected" ? { ...pane, message: "No laps to show for this battle." } : pane}
+        pane={pane}
         title="Lap overview"
         idleText="Battle, tyres and conditions appear when a battle or two laps are chosen."
         onRetry={() => void store.retry("comparison")}
@@ -121,7 +132,7 @@ export function LapOverview({
           <Shared
             label="Battle"
             value={battleText(data, details)}
-            caption={`Classification: ${verificationText(data.classification?.verification)}`}
+            caption={battleCaption(data, details)}
           />
           <Fact label="Classified" a={rank(data, "A")} b={rank(data, "B")} />
           <Fact

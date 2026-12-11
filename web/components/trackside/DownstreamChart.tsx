@@ -1,5 +1,7 @@
 import type { Role, ZoneObservations } from "@/lib/trackside/contract";
-import { reading } from "./EvidenceMark";
+import { UNAVAILABLE } from "@/lib/trackside/format";
+import { isApproximate, pairReading } from "@/lib/trackside/observations";
+import { ValueMark, reading } from "./EvidenceMark";
 import { downstreamAtOffsets } from "./CornerInspector";
 import type { PairView } from "./pair";
 import styles from "./Observations.module.css";
@@ -12,11 +14,11 @@ export function DownstreamChart({ data, pair }: { data: ZoneObservations; pair: 
   const points = rows.flatMap((row, index) => ROLES.flatMap((role) => {
     const m = row[role];
     if (!m || m.unit !== "km/h" || m.evidence_level === "unavailable") return [];
-    const value = m.evidence_level === "exploratory" ? null : m.value;
+    const value = m.value;
     const low = m.range_low;
     const high = m.range_high;
     if (value === null && (low === null || high === null)) return [];
-    return [{ index, role, value, low, high }];
+    return [{ index, role, value, low, high, approx: m.evidence_level === "exploratory" }];
   }));
   const values = points.flatMap(({ value, low, high }) => [value, low, high].filter((v): v is number => v !== null));
   const lo = Math.max(0, Math.floor(Math.min(...values) / 20) * 20);
@@ -35,11 +37,11 @@ export function DownstreamChart({ data, pair }: { data: ZoneObservations; pair: 
               <text x="36" y={y(n)} textAnchor="end" dominantBaseline="central">{n}</text>
             </g>
           ))}
-          {points.map(({ index, role, value, low, high }) => {
+          {points.map(({ index, role, value, low, high, approx }) => {
             const cx = x(index) + (role === "A" ? -6 : 6);
             const colour = pair[role]?.style?.colour ?? "var(--porcelain)";
             return (
-              <g key={`${index}:${role}`} fill={colour} stroke={colour}>
+              <g key={`${index}:${role}`} fill={approx ? "none" : colour} stroke={colour}>
                 {low !== null && high !== null && (
                   <path d={`M${cx - 4} ${y(low)}h8 M${cx} ${y(low)}V${y(high)} M${cx - 4} ${y(high)}h8`} fill="none" />
                 )}
@@ -59,7 +61,7 @@ export function DownstreamChart({ data, pair }: { data: ZoneObservations; pair: 
         <thead><tr><th scope="col">From exit</th><th scope="col">{code("A")}</th><th scope="col">{code("B")}</th><th scope="col">A − B</th></tr></thead>
         <tbody>
           {rows.map(({ offsetM, A, B, pair }) => (
-            <tr key={offsetM}><th scope="row">+{offsetM} m</th><td>{reading(A)}</td><td>{reading(B)}</td><td>{reading(pair, true)}</td></tr>
+            <tr key={offsetM}><th scope="row">+{offsetM} m</th><td>{reading(A)}{isApproximate(A) && reading(A) !== UNAVAILABLE && <ValueMark level="exploratory" />}</td><td>{reading(B)}{isApproximate(B) && reading(B) !== UNAVAILABLE && <ValueMark level="exploratory" />}</td><td>{pairReading(pair).text}{pairReading(pair).kind === "exploratory" && <ValueMark level="exploratory" />}</td></tr>
           ))}
         </tbody>
       </table>

@@ -1,21 +1,12 @@
 import type { ReactNode } from "react";
 
-import type { Pane, PaneStatus } from "@/lib/trackside/store";
+import { paneWord } from "@/lib/trackside/status";
+import type { Pane } from "@/lib/trackside/store";
 
 import styles from "./PaneState.module.css";
 
-const STAGE_WORD: Record<PaneStatus, string> = {
-  idle: "Waiting",
-  loading: "Loading",
-  ready: "Ready",
-  limited: "Limited",
-  unavailable: "Unavailable",
-  rejected: "Not comparable",
-  error: "Could not load",
-};
-
 type Props = {
-  /** The pane this frame reflects: its status, stage message and error. */
+  /** The pane this frame reflects: its status, stage label and error. */
   pane: Pick<Pane<unknown>, "status" | "message" | "error">;
   /** Plain name of what the pane will show, used in default messages. */
   title: string;
@@ -31,35 +22,42 @@ type Props = {
 };
 
 /**
- * One pane's loading, error, unavailable or unconnected state: a hairline frame with a stage
- * message. Static (no spinner or shimmer), and always the same size as the instrument that
- * replaces it, so nothing jumps when data arrives.
+ * One pane's loading, error, unavailable or unconnected state: a hairline frame with its own
+ * short state word. Static (no spinner or shimmer), and always the same size as the instrument
+ * that replaces it, so nothing jumps when data arrives.
+ *
+ * A failure or unavailability sentence is never repeated here: the workstation status area says it
+ * once, and this frame shows only the state word ("Unavailable", "Temporarily unavailable").
  */
 export function PaneState({ pane, title, idleText, readyText, variant = "plain", onRetry, children }: Props) {
   const { status } = pane;
   if ((status === "ready" || status === "limited") && children) return <>{children}</>;
 
-  let message: string;
+  const retryable = pane.error?.retryable !== false;
+  const word = paneWord(status, retryable);
+
+  let message: string | null;
   switch (status) {
     case "idle":
       message = idleText;
       break;
     case "loading":
-      message = pane.message ?? `Loading ${title.toLowerCase()}.`;
+      // The running job's label ("Downloading telemetry"), unless it only repeats the state word.
+      message = pane.message && pane.message !== word ? pane.message : null;
       break;
     case "ready":
     case "limited":
-      message = (status === "limited" && pane.message) || readyText || `${title} is ready.`;
+      message = readyText || `${title} is ready.`;
       break;
     default:
-      message = pane.message ?? pane.error?.message ?? "Unavailable.";
+      message = null;
   }
   const canRetry = status === "error" && pane.error?.retryable === true && onRetry;
 
   return (
     <div className={styles.frame} data-variant={variant} data-status={status}>
-      <p className={styles.stage}>{STAGE_WORD[status]}</p>
-      <p className={styles.message}>{message}</p>
+      <p className={styles.stage}>{word}</p>
+      {message && <p className={styles.message}>{message}</p>}
       {canRetry && (
         <button type="button" className={styles.retry} onClick={onRetry}>
           Retry

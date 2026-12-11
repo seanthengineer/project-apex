@@ -372,12 +372,72 @@ test.describe("trackside telemetry", () => {
     await expect(page.getByTestId("telemetry-inspect")).toBeFocused();
   });
 
-  test("copy has no em dash and names no missing value as zero", async ({ page }) => {
+  test("copy has no em dash, no long caveat, and names no missing value as zero", async ({ page }) => {
     await open(page);
     const text = (await page.locator('[data-slot="telemetry"]').innerText()) + (await chart(page).getAttribute("aria-label"));
     expect(text).not.toContain("—");
-    expect(text).toMatch(/not torque/);
-    expect(text).toMatch(/not pressure/);
+    expect(text).not.toMatch(/not torque|not pressure|Lines break where/);
+    // One short axis note, and nothing about alignment for a research-aligned pair.
+    await expect(page.getByTestId("telemetry-note")).toHaveText("Distance in reference metres.");
+  });
+
+  test("elapsed telemetry still draws when distance alignment is unavailable, with a short note", async ({ page }) => {
+    await mockTrackside(page, {
+      transform: (fixture) => {
+        for (const [key, value] of Object.entries(fixture.responses)) {
+          if (!key.includes("/comparison?")) continue;
+          const data = (value as { data: { availability: Record<string, string>; alignment: Record<string, string> } }).data;
+          data.availability.distance = "unavailable";
+          data.alignment = { A: "unavailable", B: "unavailable" };
+        }
+        return fixture;
+      },
+    });
+    await page.goto("/trackside");
+    await expect(chart(page)).toHaveAttribute("data-axis", "elapsed");
+    await expect(page.getByTestId("telemetry-axis-distance")).toBeDisabled();
+    await expect(page.getByTestId("telemetry-note")).toHaveText("Elapsed time from the start of each lap. Distance alignment unavailable.");
+    // The one status line says which part is missing; the telemetry pane is not a failure frame.
+    await expect(page.getByTestId("status-area")).toContainText("Partially available");
+    await expect(page.getByTestId("status-area")).toContainText("distance alignment");
+    await expect(page.locator('[data-slot="telemetry"] [data-status]')).toHaveCount(0);
+  });
+
+  test("elapsed replay controls work without a circuit reference", async ({ page }) => {
+    await open(page, {
+      transform: (fixture) => {
+        for (const [key, value] of Object.entries(fixture.responses)) {
+          if (!key.includes("/comparison?")) continue;
+          const data = (value as { data: { availability: Record<string, string>; alignment: Record<string, string>; reference_id: string | null } }).data;
+          data.reference_id = null;
+          data.availability.reference = "unavailable";
+          data.availability.distance = "unavailable";
+          data.alignment = { A: "unavailable", B: "unavailable" };
+        }
+        return fixture;
+      },
+    });
+    await expect(chart(page)).toHaveAttribute("data-axis", "elapsed");
+    await expect(page.getByTestId("circuit-svg")).toHaveCount(0);
+    const replay = page.getByRole("group", { name: "Lap replay" });
+    const position = replay.getByRole("slider", { name: "Replay position" });
+    await expect(replay.getByRole("button", { name: "Play" })).toBeEnabled();
+    await expect(replay.getByRole("button", { name: "Next zone" })).toBeDisabled();
+    await position.focus();
+    await position.press("Home");
+    await position.press("ArrowRight");
+    await expect(position).toHaveValue("100");
+    await expect.poll(async () => (await inspect(page)).cursorX).toContain(100);
+    await replay.getByRole("button", { name: "Play" }).click();
+    await expect(replay.getByRole("button", { name: "Pause" })).toBeVisible();
+    await expect.poll(async () => Number(await position.inputValue())).toBeGreaterThan(100);
+    await replay.getByRole("button", { name: "Pause" }).click();
+  });
+
+  test("an approximately aligned role adds one short note to the axis note", async ({ page }) => {
+    await open(page);
+    await page.getByLabel("Battle", { exact: true }).selectOption("C");
+    await expect(page.getByTestId("telemetry-note")).toHaveText("Distance in reference metres. Approximate alignment, role B.");
   });
 
   test("available elapsed telemetry remains usable when distance fails", async ({ page }) => {
@@ -390,7 +450,7 @@ test.describe("trackside telemetry", () => {
   test("unavailable series show an error instead of an empty chart", async ({ page }) => {
     await mockTrackside(page, { fail: ({ path }) => path.includes("series?axis=") });
     await page.goto("/trackside");
-    await expect(page.locator('[data-slot="telemetry"]')).toContainText("Could not load");
+    await expect(page.locator('[data-slot="telemetry"]')).toContainText("Temporarily unavailable");
     await expect(chart(page)).toHaveCount(0);
   });
 });

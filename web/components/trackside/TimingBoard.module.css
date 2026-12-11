@@ -209,6 +209,11 @@
   color: var(--text);
 }
 
+.deltaBig[data-unavailable="true"] {
+  font-size: var(--step--1);
+  color: var(--text-3);
+}
+
 .deltaUnit {
   margin-left: 0.25em;
   font-size: 0.8125rem;
@@ -310,4 +315,20 @@
     justify-content: center;
     gap: var(--sp-1) var(--sp-2);
   }
+}
+
+/* A lap with no official time shows the span its telemetry covers, named as such, under the dash. */
+.timeInner:has(.span) {
+  flex-wrap: wrap;
+}
+
+.span {
+  flex: 0 0 100%;
+  font-size: 0.6875rem;
+  letter-spacing: 0.06em;
+  color: var(--text-2);
+}
+
+.timeCell[data-role="A"] .span {
+  text-align: right;
 }

@@ -82,6 +82,11 @@ export interface ComparisonEnvelope {
   data: Comparison;
 }
 /**
+ * alignment says how each role's distance axis was obtained, independently per role:
+ * research (the research alignment, checked), approximate (position-projected, accepted when
+ * its stations increase over the lap), speed_scaled (speed-integrated distance scaled to the
+ * reference length), or unavailable (elapsed time only).
+ *
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
  * via the `definition` "Comparison".
  */
@@ -100,6 +105,14 @@ export interface Comparison {
   timing_delta: TimingDelta | null;
   classification: Classification | null;
   channels: ChannelInfo[];
+  durations: {
+    A: Duration | null;
+    B: Duration | null;
+  };
+  alignment: {
+    A: "research" | "approximate" | "speed_scaled" | "unavailable";
+    B: "research" | "approximate" | "speed_scaled" | "unavailable";
+  };
   elapsed_end_ms: number | null;
   availability: {
     timing?: "pending" | "ready" | "unavailable";
@@ -111,6 +124,14 @@ export interface Comparison {
   provenance: Provenance;
 }
 /**
+ * One provider lap. `reasons` are short notes for the user; none of them gates selection.
+ *
+ * kind: timed (a recorded lap time, not an out or in lap), out_lap, in_lap or no_time.
+ * validity: deleted (race control or provider), unverified (validity could not be
+ * checked, or a deletion may refer to the lap) or valid. `selectable` is true when the
+ * lap has a lap time or car samples inside its time bounds. `analysis_eligibility` is
+ * informational: candidate where the research rules would accept the lap.
+ *
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
  * via the `definition` "Lap".
  */
@@ -119,6 +140,8 @@ export interface Lap {
   driver_id: string;
   lap_number: number;
   segment: ("Q1" | "Q2" | "Q3") | null;
+  kind: "timed" | "out_lap" | "in_lap" | "no_time";
+  validity: "valid" | "deleted" | "unverified";
   selectable: boolean;
   telemetry: "available" | "partial" | "unavailable" | "unknown";
   analysis_eligibility: "candidate" | "restricted" | "unknown";
@@ -198,6 +221,16 @@ export interface ChannelInfo {
     B: "available" | "partial" | "unavailable";
   };
   reasons: Reason[];
+}
+/**
+ * Length of a lap's replay: the provider lap time, or the span its car samples cover.
+ *
+ * This interface was referenced by `TracksideContractV1`'s JSON-Schema
+ * via the `definition` "Duration".
+ */
+export interface Duration {
+  value_ms: number;
+  basis: "lap_time" | "telemetry_coverage";
 }
 /**
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
@@ -327,6 +360,10 @@ export interface ReferenceEnvelope {
   data: Reference;
 }
 /**
+ * The circuit reference. `tier` records how it was built: research (laps of other teams,
+ * with the research calibration), relaxed (laps of all teams) or relaxed_any (any lap with
+ * position data). Every tier is checked against the laps' own path length.
+ *
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
  * via the `definition` "Reference".
  */
@@ -341,6 +378,7 @@ export interface Reference {
   markers: Marker[];
   zones: Zone[];
   provenance: Provenance;
+  tier: "research" | "relaxed" | "relaxed_any";
 }
 /**
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
@@ -480,6 +518,11 @@ export interface Driver {
   team: string | null;
 }
 /**
+ * status "rejected" means a deciding lap could not be identified (see `reasons`).
+ *
+ * derivation: discovery (research battle discovery) or provider_fallback (built directly
+ * from the provider classification when discovery could not run).
+ *
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema
  * via the `definition` "Battle".
  */
@@ -488,6 +531,7 @@ export interface Battle {
   code: "A" | "B" | "C";
   title: string;
   segment: "Q1" | "Q2" | "Q3";
+  derivation: "discovery" | "provider_fallback";
   status: "complete" | "limited" | "rejected";
   lap_ids: {
     A: string | null;

@@ -17,11 +17,15 @@ async function chooseCorner(page: Page) {
 test("inspector uses the zone response and preserves withheld observations", async ({ page }) => {
   const data = (loadFixture().responses[ZONE] as { data: ZoneObservations }).data;
   const speed = data.observations.find((m) => m.quantity === "min_speed_kmh" && m.scope === "A")!;
-  await mockTrackside(page);
+  await mockTrackside(page, { transform: (fixture) => {
+    const { data } = fixture.responses[ZONE] as { data: ZoneObservations };
+    data.observations = data.observations.filter((item) => item.quantity !== "corner_time");
+    return fixture;
+  } });
   await chooseCorner(page);
   await expect(table(page).getByRole("row", { name: /^Sampled minimum speed/ }).getByRole("cell").first())
     .toHaveText(measurement(speed.value, speed.unit, speed.resolution));
-  for (const label of ["Brake onset", "Corner-time allocation", "+800 m"]) {
+  for (const label of ["Brake onset", "Zone time", "+800 m"]) {
     await expect(table(page).getByRole("row", { name: new RegExp(label.replace("+", "\\+")) }).getByRole("cell").last())
       .toHaveText("Unavailable");
   }
@@ -35,8 +39,10 @@ test("inspector uses the zone response and preserves withheld observations", asy
 test("a pair within resolution carries no direction", async ({ page }) => {
   await mockTrackside(page, { transform: (fixture) => {
     const { data } = fixture.responses[ZONE] as { data: ZoneObservations };
-    const speed = data.observations.find((item) => item.quantity === "min_speed_kmh")!;
-    data.observations.push({ ...speed, scope: "pair", value: null, limitations: ["No resolved difference."] });
+    data.observations = data.observations.map((item) =>
+      item.quantity === "min_speed_kmh" && item.scope === "pair"
+        ? { ...item, value: null, limitations: ["No resolved difference."] } : item,
+    );
     return fixture;
   } });
   await chooseCorner(page);
@@ -60,4 +66,43 @@ test("Find Out More and Return to Circuit preserve the selected zone and replay"
   await expect(zone).toBeFocused();
   await expect(zone).toHaveAttribute("aria-pressed", "true");
   await expect(page.getByTestId("replay-readout")).toHaveText(replay);
+});
+
+test("exploratory measurements show their values with a quiet Approx. mark and the backend label", async ({ page }) => {
+  await mockTrackside(page, { transform: (fixture) => {
+    const { data } = fixture.responses[ZONE] as { data: ZoneObservations };
+    const base = data.observations.find((item) => item.quantity === "min_speed_kmh" && item.scope === "A")!;
+    const zoneTime = (scope: "A" | "B" | "pair", value: number) => ({
+      ...base,
+      quantity: "corner_time",
+      label: "Zone time (approximate)",
+      phase: "corner",
+      unit: "ms",
+      scope,
+      value,
+      range_low: null,
+      range_high: null,
+      resolution: 1,
+      evidence_level: "exploratory" as const,
+      limitations: [],
+      missing: [],
+    });
+    data.observations = [
+      ...data.observations.filter((item) => item.quantity !== "corner_time"),
+      zoneTime("A", 4210), zoneTime("B", 4290), zoneTime("pair", -80),
+    ];
+    return fixture;
+  } });
+  await chooseCorner(page);
+  // The row is named exactly as the backend names it, and shows A, B and the difference.
+  const row = table(page).getByRole("row", { name: /^Zone time \(approximate\)/ });
+  await expect(row.getByRole("cell").nth(0)).toContainText("4210 ms");
+  await expect(row.getByRole("cell").nth(1)).toContainText("4290 ms");
+  await expect(row.getByRole("cell").nth(2)).toContainText("−80 ms");
+  // Every approximate value carries the quiet mark; measured values in the same table carry none.
+  await expect(row.getByText("Approx.")).toHaveCount(3);
+  await expect(table(page).getByRole("row", { name: /^Sampled minimum speed/ })
+    .getByRole("cell").first().getByText("Approx.")).toHaveCount(0);
+  // It is a mark, not a warning block: no alert role anywhere in the inspector.
+  await expect(page.locator('[data-slot="inspector"] [role="alert"]')).toHaveCount(0);
 });

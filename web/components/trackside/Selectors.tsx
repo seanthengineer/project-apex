@@ -6,7 +6,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import type { SessionDetails } from "@/lib/trackside/contract";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { battleLabel, groupLapsBySegment, lapOptionLabel, quickestSelectable } from "@/lib/trackside/workstation";
+import { battleOptionLabel, groupLapsBySegment, lapOptionLabel, quickestSelectable } from "@/lib/trackside/workstation";
 
 import styles from "./Selectors.module.css";
 
@@ -15,12 +15,11 @@ type Draft = { driverA: string; lapA: string; driverB: string; lapB: string };
 
 const EMPTY_DRAFT: Draft = { driverA: "", lapA: "", driverB: "", lapB: "" };
 
+/** Plain words for a session's availability in the Grand Prix list. Unknown values add no note. */
 const AVAILABILITY_NOTE: Record<string, string> = {
-  limited: "limited",
-  discoverable: "not yet prepared",
-  temporarily_inaccessible: "temporarily inaccessible",
-  restricted: "restricted",
-  unavailable: "unavailable",
+  limited: "partially available",
+  temporarily_inaccessible: "temporarily unavailable",
+  unavailable: "source data unavailable",
 };
 
 /** The two laps a free selection asked for, with their drivers once the session is loaded. */
@@ -68,6 +67,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
   const details = useTrackside(store, (s) => s.session.data);
   const selection = useTrackside(store, (s) => s.selection);
   const roles = useTrackside(store, (s) => s.comparison.data?.roles);
+  const preferFree = useTrackside(store, (s) => s.preferFree);
 
   const connected = connection === "connected" && catalogue !== null;
   const [picked, setPicked] = useState<Mode | null>(null);
@@ -84,6 +84,12 @@ export function Selectors({ store }: { store: TracksideStore }) {
   if (seenKey !== selectionKey) {
     setSeenKey(selectionKey);
     setEdits({});
+  }
+  // The status area's "Open Free Comparison" overrides an earlier mode pick, once, when it is pressed.
+  const [seenPrefer, setSeenPrefer] = useState(preferFree);
+  if (seenPrefer !== preferFree) {
+    setSeenPrefer(preferFree);
+    if (preferFree) setPicked(null);
   }
   const draft: Draft = { ...draftFrom(freeSelection, details), ...edits };
 
@@ -112,7 +118,8 @@ export function Selectors({ store }: { store: TracksideStore }) {
   const season = current?.season ?? null;
   const seasons = [...catalogue.seasons].sort((a, b) => b - a);
   const events = sessions.filter((s) => s.season === season);
-  const mode: Mode = picked ?? selection?.mode ?? "official";
+  // Free Comparison is also chosen from the status area when a battle cannot be identified.
+  const mode: Mode = picked ?? (preferFree ? "free" : null) ?? selection?.mode ?? "official";
   const sessionReady = details !== null && details.session.session_id === sessionId;
 
   const pickSession = (id: string) => {
@@ -219,7 +226,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
                 {sessionReady &&
                   details.battles.map((b) => (
                     <option key={b.code} value={b.code}>
-                      {b.status === "rejected" ? `${battleLabel(b)} · not comparable` : battleLabel(b)}
+                      {battleOptionLabel(b)}
                     </option>
                   ))}
               </select>

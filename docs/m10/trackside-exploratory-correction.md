@@ -83,11 +83,50 @@ Note: the 2025 Monza, Hungaroring and Spa qualifying sessions are the M06 valida
 ## Status
 
 - [x] Audit and inventory (11 December 2026)
-- [ ] B1 backend access, inventory, battles, comparison, series, versioning
-- [ ] B2 backend spatial tiers, observations, zone time
-- [ ] F1 frontend selection, status language, messages, disclaimer
-- [ ] Integration on real backend, validation, reviews, report
+- [x] B1 backend access, inventory, battles, comparison, series, versioning (backend `ef706f9`, cherry-picked to frontend as `60e30a7`). Tier-2 battles B and C use the slowest advancing segment time against the fastest eliminated segment time, built from the provider classification, never final positions. Trackside 117 tests pass; full pytest 1203 passed, plus the 3 environmental Baku errors already present at baseline.
+  - Accepted limitations: when the race-control audit cannot run, unflagged laps are `unverified`; OpenF1 historical sessions have no tier-2 battles.
+- [x] Offline catalogue audit on B1 code (11 December 2026, no acquisition during the audit).
+  - All 196 catalogue entries (2018 to 2026) are `discoverable`; none are restricted.
+  - All 43 locally cached sessions prepare without error, and every lap is selectable (14,298 laps: 13,929 valid, 369 deleted).
+  - Research discovery fails on 4 sessions, which become `limited` with provider-built battles:
+    - 2019 Mexico: clock anchors disagree by 8.1 s.
+    - 2022 Emilia Romagna.
+    - 2023 British: duplicate P15.
+    - 2024 Monaco: duplicates at P14 and P15.
+  - Battle C is rejected with one sentence in 2023 British and 2024 Monaco.
+  - Tier-1 rejection in 2023 Canada, Battle A: VER laps 24 and 25 carry identical provider lap times and timestamp spans (1:25.858). This is a source ambiguity: no official lap identity is invented, and both laps stay in Free Comparison.
+  - Battle totals across the cached sessions: 59 complete and 57 limited from discovery; 10 limited from the provider fallback; 3 rejected.
+- [x] Previously restricted circuits acquired for validation, using non-2025 seasons (the 2025 validation and sealed sessions are left unopened): 2024 Monaco, 2023 Italian, 2022 Belgian, 2024 Hungarian, 2019 Brazilian. Each downloaded in 16 to 24 s.
+- [x] B2 backend spatial tiers, observations and zone time (backend `c0a9d69`, integrated as `91c13eb`). Published role readings use that role's registration. Qualified research values retain their evidence level. Approximate role alignments retain method sensitivity without displaying a point delta on different operands. Missing position can fall back to speed-scaled alignment on genuine car samples and known start/end anchors. The research adapters retain their strict defaults. Comparison cache policy `spatial-1` invalidates B1 results while reusing compatible session records, references and lap tracks.
+- [x] Synchronized v1 synthetic fixture (backend `b9c4bc2`, integrated as `493aca2`). Swapped roles reverse signed observations. Relaxed-zone responses carry the correct reference ID. Elapsed-only position gaps remain explicit. The committed fixture and the browser copy have identical SHA-256 hashes.
+- [x] F1 frontend selection, progressive display, status and disclaimer. Retain independently usable telemetry and offer actionable retries. The local frontend correction commit includes the generated client artifacts and delivery handover.
+- [x] Integration and local verification. Cold and warm provider evidence, catalogue audit, historical comparisons, desktop and mobile captures, and regression results are recorded below. Owner review and independent provider review are recorded in the continuation checkpoint.
 
 ## Continuation
 
-Resume from the first unchecked status item. Each stage records its commits here.
+The recovered B2 and F1 work is in the existing worktrees. Review reproduced a missing replay control in elapsed-only mode, suppressed recovery actions for limited sessions, stale registered replay data, and late previews overriding a final result. The frontend retains elapsed data through a failed enrichment request. Part retry reprocesses the comparison if its cached package is incomplete. Backend review also verified cache versioning, publication failure isolation and the strict defaults of shared inputs.
+
+## Private integration evidence
+
+The production browser opened Monza 2024 qualifying from a cold provider cache. Preparation returned HTTP 202 and progressed through acquisition, timing, registration and observations. The completed comparison appeared about 107 seconds after navigation. A repeat POST returned HTTP 200 for the same comparison in 25 ms. The corrected backend subsequently prepared a replacement derived package from the cached source in 15.1 s, with a 10 ms repeat POST.
+
+Silverstone 2023 displayed a reason for ambiguous Battle C and opened Free Comparison without losing the session. A deleted Verstappen lap and a Norris out lap completed in 17.7 s after session preparation. The UI labelled the out lap's duration as a telemetry span. The selected zone showed 27 approximate readings and 10 downstream readings. A reference-only 503 was injected over the authentic comparison. Elapsed replay continued, and retry restored the circuit. The warm comparison POST took 28 ms.
+
+Monaco 2024 Official Battle A completed from its cached provider session in about 156 s while other validation ran. Its warm POST took 18 ms. The inspected zone showed 32 available readings, including nine approximate values, and 14 downstream readings. The authenticated stack rejected direct FastAPI requests without the local access key. The logs retain the exact stages, status codes and timing.
+
+The ignored `outputs/tmp/trackside-exploratory-validation/` directory holds provider telemetry validation, browser captures and logs. The private cache is shared between feature worktrees. The cold run used the configured provider and the subsequent checks ran with acquisition disabled.
+
+## Regression and historical evidence
+
+- A cached sweep delivered 24 comparisons across 12 sessions, with one Official Battle and one Free Comparison per session. It covered Silverstone 2023, Monaco 2024, Monza 2023, Spa 2022, Hungaroring 2024, Interlagos 2019, Canada 2025, Suzuka 2025, Bahrain 2025, Baku 2026, Austin 2018 and Mugello 2020. The original diagnostic contains the first 11 cases in `tiers.log`. The single unfinished case was resumed separately in `tuscan.log`. The catalogue audit verifies eligibility across its whole inventory. These comparisons verify availability only for the sessions exercised.
+- All three registration outcomes were observed with authentic telemetry. Monaco and Monza had research registration. The Silverstone deleted lap used position projection and the out lap used speed-scaled alignment. Austin used a relaxed circuit reference. Observations with missing input, inadequate bracketing, competing directions or unresolved pair operands remain explicit.
+- The production recapture used already-prepared packages after a fresh service start. The browser replayed the Silverstone, Monaco and Monza comparisons. Warm repeat POSTs measured 38–160 ms while other checks ran. The updated Silverstone inspector kept research diagnostics in Find Out More and displayed readable measurement labels at 1440 px and 390 px. The mobile document stayed within its viewport. See `review/report.json` and the private desktop and mobile captures alongside it.
+- The backend worktree passed 216 Trackside tests, followed by five contract tests after the synthetic fixture follow-up. The focused shared adapter and Research Lab regression set passed 43 tests. Ruff passed. The recovered full Python run recorded 1,291 passed, 13 skipped and 3 expected failures, with three existing M09 Baku tests blocked at FastF1 schedule lookup. A shared-cache retry reproduced those setup errors. The authentic Baku Trackside cases completed using cached observations.
+- Frontend verification includes lint over tracked code and new Trackside source, TypeScript, a production build and 315 Vitest tests. The general lint entry point also sees the pre-existing local `zz-raf.spec.ts` scratch file, which has five lint errors. The scratch file remains outside the deliverable.
+- The production Playwright run had 130 passes, 3 project-specific skips and 7 failures. Six inspector failures used stale fixture assumptions after the generated contract supplied real synthetic zone estimates and matching comparison rows. One attempted to observe a short entrance after it settled. The corrected tests assert the same product behavior and detect the entrance at its onset. All 26 focused desktop and mobile reruns passed, including the seven cases and the earlier circuit and battle setup failures. See `release-playwright.json` and `focused-playwright.json`.
+- Automated axe checks found zero violations in the authentic Silverstone workstation or technical detail at 1440 px and 390 px. See `accessibility/report.json`.
+- Local code, Python, React, TypeScript and validation reviewers checked the recovered implementation. Their findings are covered by regression tests and the private browser checks. The project records independent provider review separately.
+
+M10 A1 still blocks public redistribution. Provider timing, channels and circuit references remain subject to actual source availability. Trackside's approximate alignment and zone times carry their limitations into the inspector and are not scientific conclusions.
+
+For local review, use the existing `feat/trackside-frontend` and `feat/trackside-backend` tips. The frontend already contains the backend correction and fixture commits. Use the shared private acquisition cache and the startup settings in the handover. [Local startup](trackside-frontend.md#local-startup) · [API contract](trackside-contract.md)

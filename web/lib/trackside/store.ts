@@ -26,6 +26,7 @@ import type {
   SessionSummary,
   ZoneObservations,
 } from "./contract";
+import { jobLabel } from "./status";
 
 export type PaneStatus =
   | "idle"
@@ -57,6 +58,8 @@ export type TracksideState = {
   zoneId: number | null;
   zone: Pane<ZoneObservations>;
   inspection: [number, number] | null;
+  /** True after the user chose Free Comparison from a battle that could not be identified. */
+  preferFree: boolean;
   /** True when any loaded payload carries provenance.data_kind === "synthetic". */
   synthetic: boolean;
   /** Revision of the most specific loaded record: comparison, else session, else catalogue. */
@@ -89,6 +92,8 @@ export interface TracksideStore {
   selectSeason(season: number): Promise<void>;
   selectSession(sessionId: string): Promise<void>;
   selectOfficial(code: "A" | "B" | "C"): Promise<void>;
+  /** Leave the current battle and show Free Comparison for the open session, with no laps chosen. */
+  showFree(): void;
   selectFree(lapA: string, lapB: string): Promise<void>;
   /** Request the current pair with its two laps in the opposite roles (a free comparison). */
   swapRoles(): Promise<void>;
@@ -164,8 +169,12 @@ function ready<T>(data: T, status: PaneStatus = "ready", message: string | null 
 function unavailable<T>(message: string | null): Pane<T> {
   return { status: "unavailable", data: null, error: null, message };
 }
-function failed<T>(error: TracksideError, status: PaneStatus = "error"): Pane<T> {
-  return { status, data: null, error, message: error.message };
+/**
+ * A failed pane. A pane that is a part of a comparison (reference, distance, elapsed, zone) keeps
+ * the error for its retry but carries no copy of the sentence: the status area says it once.
+ */
+function failed<T>(error: TracksideError, status: PaneStatus = "error", copyMessage = true): Pane<T> {
+  return { status, data: null, error, message: copyMessage ? error.message : null };
 }
 
 function samePane(a: Pane<unknown>, b: Pane<unknown>): boolean {
@@ -199,6 +208,7 @@ function initialState(): TracksideState {
     zoneId: null,
     zone: idle(),
     inspection: null,
+    preferFree: false,
     synthetic: false,
     revision: null,
   };
@@ -313,14 +323,24 @@ async function pollResilient(
 // ---------------------------------------------------------------------------------------------
 // Session choice
 
-const AVAILABILITY_RANK: Record<SessionSummary["availability"], number> = {
+/**
+ * Lower is better. `restricted` is no longer emitted by the backend; an old record that still
+ * carries it opens like a discoverable session. Any value not listed ranks after the known ones
+ * and is still opened.
+ */
+const AVAILABILITY_RANK: Record<string, number> = {
   ready: 0,
   limited: 1,
   discoverable: 2,
+  restricted: 2,
   temporarily_inaccessible: 3,
-  restricted: 4,
   unavailable: 5,
 };
+const UNKNOWN_RANK = 4;
+
+function rankOf(s: SessionSummary): number {
+  return AVAILABILITY_RANK[s.availability] ?? UNKNOWN_RANK;
+}
 
 /** Best openable session: ready first, then newest season, then catalogue order. */
 function bestSession(sessions: SessionSummary[]): SessionSummary | null {
@@ -328,9 +348,8 @@ function bestSession(sessions: SessionSummary[]): SessionSummary | null {
   for (const s of sessions) {
     if (
       !best ||
-      AVAILABILITY_RANK[s.availability] < AVAILABILITY_RANK[best.availability] ||
-      (AVAILABILITY_RANK[s.availability] === AVAILABILITY_RANK[best.availability] &&
-        s.season > best.season)
+      rankOf(s) < rankOf(best) ||
+      (rankOf(s) === rankOf(best) && s.season > best.season)
     ) {
       best = s;
     }
@@ -338,9 +357,12 @@ function bestSession(sessions: SessionSummary[]): SessionSummary | null {
   return best;
 }
 
-/** The backend refuses comparisons for these, so the store never asks. */
+/**
+ * Only a session with genuinely no source data is never requested. A session an older backend
+ * marked restricted, or one with a value this frontend does not know, is opened like any other.
+ */
 function blocked(s: SessionSummary): boolean {
-  return s.availability === "restricted" || s.availability === "unavailable";
+  return s.availability === "unavailable";
 }
 
 function sameSelection(a: Selection | null, b: Selection): boolean {
@@ -445,6 +467,7 @@ export function createTracksideStore(
       zoneId: null,
       zone: idle(),
       inspection: null,
+      preferFree: false,
     });
   }
 
@@ -505,10 +528,10 @@ export function createTracksideStore(
     // A client that ignores abort may resolve after the selection changed.
     if (!live(token)) throw abortError(token.signal);
     if (outcome.kind === "ready") return outcome.envelope;
-    set({ job: outcome.job, session: loading(outcome.job.message) });
+    set({ job: outcome.job, session: loading(jobLabel(outcome.job)) });
     const final = await pollResilient(client, outcome.job, token.signal, (j) => {
       if (!live(token) || j.job_id !== outcome.job.job_id) return;
-      set({ job: j, session: loading(j.message) });
+      set({ job: j, session: loading(jobLabel(j)) });
     });
     if (final.state !== "succeeded") throw jobError(final);
     return client.session(sessionId, token.signal);
@@ -524,9 +547,7 @@ export function createTracksideStore(
     resetComparison();
     if (blocked(summary)) {
       set({
-        session: unavailable(
-          summary.reasons[0]?.message ?? "This session is not available in Trackside.",
-        ),
+        session: unavailable(summary.reasons[0]?.message ?? null),
       });
       return;
     }
@@ -598,7 +619,8 @@ export function createTracksideStore(
       case "distance":
         return ref ? `${base}|${ref}` : null;
       case "elapsed":
-        return `${base}|${ref ?? "-"}`;
+        // The reference can arrive before the elapsed stream is republished with stations.
+        return `${base}|${currentAvailability(run).distance === "pending" ? "-" : ref ?? "-"}`;
       case "zone":
         return ref && state.zoneId !== null ? `${base}|${ref}|${state.zoneId}` : null;
     }
@@ -676,12 +698,9 @@ export function createTracksideStore(
     run.inflight.set(key, promise);
   }
 
+  /** The status label of the running job, never the backend sentence. */
   function pendingMessage(run: Run): string | null {
-    return run.job?.message ?? null;
-  }
-
-  function reasonMessage(run: Run): string | null {
-    return run.summary?.data.reasons[0]?.message ?? null;
+    return jobLabel(run.job);
   }
 
   /** Bring not-yet-loaded part panes in line with the authoritative availability. */
@@ -700,7 +719,7 @@ export function createTracksideStore(
       if (pane.status === "ready" || pane.status === "error") continue;
       const value = avail[flag];
       if (value === "unavailable") {
-        setPart(part, unavailable(reasonMessage(run)));
+        setPart(part, unavailable(null));
       } else if (value === "ready") {
         if (pane.status !== "loading") setPart(part, loading());
       } else {
@@ -742,13 +761,13 @@ export function createTracksideStore(
     }
 
     if (d.status === "rejected") {
-      const why = d.reasons[0]?.message ?? null;
+      // The reason lives on the comparison pane; the parts only say they are unavailable.
       set({
-        reference: unavailable(why),
-        distance: unavailable(why),
-        elapsed: unavailable(why),
+        reference: unavailable(null),
+        distance: unavailable(null),
+        elapsed: unavailable(null),
         zoneId: null,
-        zone: unavailable(why),
+        zone: unavailable(null),
       });
       return;
     }
@@ -792,10 +811,7 @@ export function createTracksideStore(
       if (part === "zone" && state.zoneId === null) continue;
       const pane = state[part] as Pane<unknown>;
       if (pane.status === "ready") continue;
-      setPart(
-        part,
-        (dependent === "error" ? failed(err) : unavailable(err.message)),
-      );
+      setPart(part, dependent === "error" ? failed(err, "error", false) : unavailable(null));
     }
   }
 
@@ -861,9 +877,9 @@ export function createTracksideStore(
       track(run, "preview-summary", async () => {
         try {
           const env = await client.comparison(run.sessionId, run.selection, run.signal);
-          applySummary(run, env);
+          if (run.jobActive) applySummary(run, env);
         } catch (error) {
-          if (isAbortError(error) || !live(run)) return;
+          if (isAbortError(error) || !live(run) || !run.jobActive) return;
           const err = asTracksideError(error);
           // 409 comparison_pending is expected while the summary is not written yet; other
           // failures are transient here. Either way the next progress tick tries again.
@@ -921,6 +937,8 @@ export function createTracksideStore(
           "This view changed while it was loading. Retry to load it again.",
           true,
         ),
+        "error",
+        false,
       ),
     );
   }
@@ -930,9 +948,16 @@ export function createTracksideStore(
     const err = asTracksideError(error);
     noteDisabled(err);
     run.failedKeys.add(`${part}|${key}`);
+    // A transport failure during the registered refresh does not invalidate elapsed samples
+    // already accepted for this comparison. A new selection or revision clears that pane.
+    const retainedElapsed = part === "elapsed" && err.retryable && (err.status === 0 || err.status >= 500)
+      ? state.elapsed.data : null;
     setPart(
       part,
-      failed(err, err.status === 403 || err.status === 404 ? "unavailable" : "error"),
+      {
+        ...failed(err, err.status === 403 || err.status === 404 ? "unavailable" : "error", false),
+        data: retainedElapsed,
+      },
     );
   }
 
@@ -980,7 +1005,7 @@ export function createTracksideStore(
     const d = env.data;
     // Elapsed may be ready before the reference association: a series without a reference, one
     // naming the summary's reference, or any reference while the summary has none yet is fine
-    // (elapsed reloads once the summary gains its reference_id). Distance must name the reference.
+    // (elapsed reloads after registration finishes). Distance must name the reference.
     const referenceOk =
       axis === "elapsed"
         ? d.reference_id === null || ref === null || d.reference_id === ref
@@ -1070,7 +1095,18 @@ export function createTracksideStore(
       await openSession(token, summary, null);
     },
 
-    selectOfficial: (code) => userSelection({ mode: "official", battle: code }),
+    selectOfficial: (code) => {
+      set({ preferFree: false });
+      return userSelection({ mode: "official", battle: code });
+    },
+
+    showFree() {
+      if (disposed || !state.sessionId || !state.session.data) return;
+      // Stop whatever the battle was doing and start from an empty pair in the same session.
+      begin();
+      resetComparison();
+      set({ preferFree: true });
+    },
 
     selectFree: (lapA, lapB) => userSelection({ mode: "free", lap_a: lapA, lap_b: lapB }),
 
@@ -1096,7 +1132,7 @@ export function createTracksideStore(
         return;
       }
       if (run.summary.data.status === "rejected") {
-        set({ zoneId: null, zone: unavailable(reasonMessage(run)) });
+        set({ zoneId: null, zone: unavailable(null) });
         return;
       }
       if (zoneId === state.zoneId && state.zone.status === "ready") return;
@@ -1133,12 +1169,16 @@ export function createTracksideStore(
         return;
       }
       const run = active;
-      if (run && run.summary && !run.failed && pane !== "comparison") {
+      if (run && run.summary && !run.failed && pane !== "comparison" &&
+          state[pane].error?.code !== "package_incomplete") {
         // Only the failed part: drop its record and ask for it again.
         if (pane === "zone" && state.zoneId === null) return;
         delete run.loaded[pane];
         clearFailed(run, pane);
-        setPart(pane, loading(pendingMessage(run)));
+        setPart(pane, {
+          ...loading(pendingMessage(run)),
+          data: pane === "elapsed" ? state.elapsed.data : null,
+        });
         ensureParts(run);
         await settle(run);
         return;

@@ -16,6 +16,7 @@ import {
   useTrackside,
   writeUrlSelection,
 } from "./store";
+import { statusReport } from "./status";
 import type { TracksideState } from "./store";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -161,7 +162,7 @@ describe("store: initial load", () => {
     expect(listener.mock.calls.length).toBe(calls);
   });
 
-  it("prefers the newest season's first ready session and skips restricted sessions", async () => {
+  it("prefers the newest season's first ready session over a restricted-marked one", async () => {
     const catalogue = catalogueWith([
       { session_id: "2025_Old_Grand_Prix", season: 2025, availability: "ready" },
       { session_id: "2026_Restricted_Grand_Prix", season: 2026, availability: "restricted" },
@@ -176,13 +177,14 @@ describe("store: initial load", () => {
     expect(store.getState().sessionId).toBe(SESSION);
     expect(paths()).toContain(`GET sessions/${SESSION}`);
     expect(paths().some((p) => p.includes("2025_Old"))).toBe(false);
+    expect(paths().some((p) => p.includes("2026_Restricted"))).toBe(false);
   });
 
-  it("restricted sessions are selectable but never requested", async () => {
+  it("a previously restricted session is requested and opens like any other", async () => {
     const catalogue = catalogueWith([
-      { session_id: SESSION, season: 2026, availability: "ready" },
+      { session_id: "2025_Other_Grand_Prix", season: 2025, availability: "ready" },
       {
-        session_id: "2024_Restricted_Grand_Prix",
+        session_id: SESSION,
         season: 2024,
         availability: "restricted",
         reasons: [{ code: "firewall", message: "This session is not available in Trackside." }],
@@ -193,15 +195,70 @@ describe("store: initial load", () => {
     );
     const store = storeFor(transport);
     await store.init();
-    const before = paths().length;
-    await store.selectSession("2024_Restricted_Grand_Prix");
+    await store.selectSession(SESSION);
     const s = store.getState();
-    expect(s.sessionId).toBe("2024_Restricted_Grand_Prix");
+    expect(s.sessionId).toBe(SESSION);
+    expect(paths()).toContain(`GET sessions/${SESSION}`);
+    expect(s.session.status).toBe("ready");
+    expect(s.comparison.data?.comparison_id).toBe("synthetic-comparison-v1");
+    // The old reason is not shown: the session is not unavailable.
+    expect(statusReport(s)).toBeNull();
+  });
+
+  it("a restricted-only catalogue still opens its session on init", async () => {
+    const catalogue = catalogueWith([{ session_id: SESSION, season: 2026, availability: "restricted" }]);
+    const { transport, paths } = spy(fixtureTransport(fixture), (req) =>
+      req.path === "catalog" ? Promise.resolve({ status: 200, body: catalogue }) : undefined,
+    );
+    const store = storeFor(transport);
+    await store.init();
+    expect(paths()).toContain(`GET sessions/${SESSION}`);
+    expect(store.getState().session.status).toBe("ready");
+  });
+
+  it("an availability value this frontend does not know is opened, not blocked and not a crash", async () => {
+    const catalogue = catalogueWith([
+      { session_id: SESSION, season: 2026, availability: "something_new" as SessionSummary["availability"] },
+    ]);
+    const { transport, paths } = spy(fixtureTransport(fixture), (req) =>
+      req.path === "catalog" ? Promise.resolve({ status: 200, body: catalogue }) : undefined,
+    );
+    const store = storeFor(transport);
+    await store.init();
+    expect(paths()).toContain(`GET sessions/${SESSION}`);
+    expect(store.getState().session.status).toBe("ready");
+  });
+
+  it("only a session with genuinely no source data is never requested", async () => {
+    const catalogue = catalogueWith([
+      { session_id: SESSION, season: 2026, availability: "ready" },
+      {
+        session_id: "2024_NoData_Grand_Prix",
+        season: 2024,
+        availability: "unavailable",
+        reasons: [{ code: "no_laps", message: "No laps could be read." }],
+      },
+    ]);
+    const { transport, paths } = spy(fixtureTransport(fixture), (req) =>
+      req.path === "catalog" ? Promise.resolve({ status: 200, body: catalogue }) : undefined,
+    );
+    const store = storeFor(transport);
+    await store.init();
+    const before = paths().length;
+    await store.selectSession("2024_NoData_Grand_Prix");
+    const s = store.getState();
+    expect(s.sessionId).toBe("2024_NoData_Grand_Prix");
     expect(s.session.status).toBe("unavailable");
-    expect(s.session.message).toBe("This session is not available in Trackside.");
     expect(s.selection).toBeNull();
     expect(s.comparison.status).toBe("idle");
     expect(paths().length).toBe(before);
+    // The status area says "Source data unavailable" with the one reason; nothing else repeats it.
+    expect(statusReport(s)).toEqual({
+      label: "Source data unavailable",
+      tone: "notice",
+      message: "No laps could be read.",
+      action: null,
+    });
   });
 
   it("selectSeason opens the first openable session of that season", async () => {
@@ -274,7 +331,10 @@ describe("store: connection and failures", () => {
     for (const pane of [s.reference, s.distance, s.elapsed]) {
       expect(pane.status).toBe("unavailable");
       expect(pane.data).toBeNull();
+      // Only the comparison pane carries the sentence; the others say "Unavailable" and nothing more.
+      expect(pane.message).toBeNull();
     }
+    expect(statusReport(s)?.message).toBe("Lap 9 was deleted and cannot be compared.");
   });
 
   it("retryable failure then retry resubmits the original request", async () => {
@@ -384,7 +444,8 @@ describe("store: connection and failures", () => {
     await vi.advanceTimersByTimeAsync(0);
     expect(store.getState().session.status).toBe("loading");
     await vi.advanceTimersByTimeAsync(600);
-    expect(store.getState().session.message).toBe("Loading the session timing records.");
+    // The status label, never the backend sentence.
+    expect(store.getState().session.message).toBe("Loading");
     expect(store.getState().job?.job_id).toBe("session-job");
     await vi.advanceTimersByTimeAsync(5000);
     await done;
@@ -412,6 +473,7 @@ describe("store: panes", () => {
     for (const pane of [s.reference, s.distance, s.elapsed, s.zone]) {
       expect(pane.status).toBe("unavailable");
       expect(pane.data).toBeNull();
+      expect(pane.message).toBeNull();
     }
     expect(s.zoneId).toBeNull();
     expect(s.revision).toBe("synthetic-v1");
@@ -484,7 +546,7 @@ describe("store: progressive loading and jobs", () => {
     expect(s.comparison.status).toBe("limited");
     expect(s.comparison.data?.timing_delta).not.toBeNull();
     expect(s.reference.status).toBe("loading");
-    expect(s.reference.message).toBe("Preparing the circuit reference.");
+    expect(s.reference.message).toBe("Processing comparison");
     expect(s.reference.data).toBeNull();
     expect(s.distance.status).toBe("loading");
     expect(s.elapsed.status).toBe("loading");
@@ -495,7 +557,7 @@ describe("store: progressive loading and jobs", () => {
     expect(s.reference.status).toBe("ready");
     expect(s.reference.data).not.toBeNull();
     expect(s.distance.status).toBe("loading");
-    expect(s.distance.message).toBe("Registering both laps on the reference.");
+    expect(s.distance.message).toBe("Processing comparison");
 
     await vi.advanceTimersByTimeAsync(10_000);
     await done;
@@ -651,7 +713,16 @@ describe("store: progressive loading and jobs", () => {
     expect(s.distance.error?.code).toBe("processing_failed");
     expect(s.distance.error?.retryable).toBe(true);
     expect(s.elapsed.status).toBe("error");
-    expect(s.distance.message).toBe("Registration failed.");
+    // The sentence is written once, by the status area; the pane keeps the error for its retry.
+    expect(s.distance.message).toBeNull();
+    expect(s.distance.error?.message).toBe("Registration failed.");
+    expect(statusReport(s)).toMatchObject({
+      label: "Temporarily unavailable",
+      message: "Registration failed.",
+      // One message and one Retry for the whole failure: the first part that failed carries it.
+      action: { kind: "retry", pane: "reference" },
+    });
+    for (const pane of [s.reference, s.distance, s.elapsed]) expect(pane.message).toBeNull();
 
     const retry = store.retry("distance");
     await vi.advanceTimersByTimeAsync(10_000);
@@ -992,6 +1063,131 @@ describe("store: review fixes", () => {
     await store.init();
     expect(store.getState().elapsed.status).toBe("ready");
     expect(store.getState().elapsed.data?.reference_id).toBeNull();
+  });
+
+  function progressiveElapsedTransport(onRegisteredElapsed?: () => ReturnType<Transport> | undefined): Transport {
+    let polls = 0;
+    const inner = fixtureTransport(fixture, { asJobs: true });
+    return async (req) => {
+      const response = await inner(req);
+      const body = response.body as { data: Record<string, unknown> };
+      if (req.method === "GET" && req.path.startsWith("jobs/") && ++polls <= 2) {
+        return {
+          ...response,
+          body: { ...body, data: {
+            ...body.data,
+            stage: polls === 1 ? "calibrating" : "registering",
+            availability: { elapsed: "ready", reference: polls === 1 ? "pending" : "ready", distance: "pending" },
+          } },
+        };
+      }
+      if ((req.path === SUMMARY_PATH && polls < 2) || (req.path.includes("axis=elapsed") && polls < 3)) {
+        return { ...response, body: { ...body, data: { ...body.data, reference_id: null } } };
+      }
+      if (req.path.includes("axis=elapsed")) return onRegisteredElapsed?.() ?? response;
+      return response;
+    };
+  }
+
+  it("replaces progressive elapsed telemetry after the registration is published", async () => {
+    const store = storeFor(progressiveElapsedTransport());
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(1600);
+    expect(store.getState().reference.status).toBe("ready");
+    expect(store.getState().elapsed.data?.reference_id).toBeNull();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(store.getState().elapsed.data?.reference_id).toBe("synthetic-reference-v1");
+  });
+
+  it("ignores an older preview that arrives after the final summary", async () => {
+    const inner = fixtureTransport(fixture, { asJobs: true });
+    let resolvePreview: () => void = () => {};
+    const held = new Promise<void>((resolve) => { resolvePreview = resolve; });
+    let heldPreview = false;
+    const transport: Transport = async (req) => {
+      const reply = await inner(req);
+      if (req.path !== SUMMARY_PATH || heldPreview) return reply;
+      heldPreview = true;
+      const body = reply.body as { data: Record<string, unknown> };
+      await held;
+      return { ...reply, body: { ...body, data: {
+        ...body.data, reference_id: null,
+        availability: { timing: "ready", elapsed: "ready", reference: "pending" },
+      } } };
+    };
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    expect(heldPreview).toBe(true);
+    expect(store.getState().comparison.data?.reference_id).toBe("synthetic-reference-v1");
+    resolvePreview();
+    await done;
+    expect(store.getState().comparison.data?.reference_id).toBe("synthetic-reference-v1");
+  });
+
+  it("resubmits the comparison when a failed part needs its package rebuilt", async () => {
+    const inner = fixtureTransport(fixture);
+    let needsRepair = true;
+    let posts = 0;
+    const transport: Transport = async (req) => {
+      if (req.method === "POST" && req.path.endsWith("/comparison")) {
+        posts += 1;
+        if (posts > 1) needsRepair = false;
+      }
+      if (needsRepair && req.path.includes("/zones/1")) {
+        return failure(503, "package_incomplete", "This comparison part needs to be processed again.", true);
+      }
+      return inner(req);
+    };
+    const store = storeFor(transport);
+    await store.init();
+    await store.selectZone(1);
+    expect(store.getState().zone.error?.code).toBe("package_incomplete");
+    await store.retry("zone");
+    expect(posts).toBe(2);
+    expect(store.getState().zoneId).toBe(1);
+    expect(store.getState().zone.status).toBe("ready");
+  });
+
+  it("keeps progressive elapsed telemetry readable through an enrichment failure and retry", async () => {
+    let enrichmentRequests = 0;
+    const { transport, paths } = spy(progressiveElapsedTransport(() => {
+      enrichmentRequests += 1;
+      if (enrichmentRequests === 1) {
+        return Promise.resolve(failure(503, "processing_failed", "Registered replay could not be loaded.", true));
+      }
+      return undefined;
+    }));
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(1600);
+    const baseElapsed = store.getState().elapsed.data;
+    expect(baseElapsed?.reference_id).toBeNull();
+
+    const seenElapsed = [baseElapsed];
+    const unsubscribe = store.subscribe(() => seenElapsed.push(store.getState().elapsed.data));
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(enrichmentRequests).toBe(1);
+    expect(store.getState().elapsed).toMatchObject({
+      status: "error",
+      error: { code: "processing_failed", retryable: true },
+      message: null,
+    });
+    expect(store.getState().elapsed.data).toBe(baseElapsed);
+
+    const before = paths().length;
+    await store.retry("elapsed");
+    unsubscribe();
+    expect(enrichmentRequests).toBe(2);
+    expect(paths().slice(before)).toEqual(["GET comparisons/synthetic-comparison-v1/series?axis=elapsed"]);
+    expect(seenElapsed).not.toContain(null);
+    expect(store.getState().elapsed).toMatchObject({
+      status: "ready",
+      data: { reference_id: "synthetic-reference-v1" },
+      error: null,
+    });
   });
 
   it("M7: a different non-null reference is still a mismatch once the summary names one", async () => {

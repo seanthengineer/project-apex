@@ -15,6 +15,7 @@ import { takeaway } from "./takeaway";
 
 const MINUS = "−";
 const EM_DASH = String.fromCharCode(0x2014);
+// The retired research caveat: it must not come back.
 const CORNER_CAVEAT =
   "Corner-time allocation is unavailable: these observations do not show where lap time was gained.";
 const CAUSAL = /\b(because|caused?|due to|thanks to|led to|resulted? in|gained time in)\b/i;
@@ -47,6 +48,8 @@ function comparison(over: Partial<Comparison> = {}): Comparison {
     timing_delta: { lap_ms: -160, sector_ms: [0, 0, -160] },
     classification: null,
     channels: [],
+    durations: { A: null, B: null },
+    alignment: { A: "research", B: "research" },
     elapsed_end_ms: null,
     availability: {},
     provenance: PROV,
@@ -194,6 +197,13 @@ describe("takeaway body", () => {
     );
   });
 
+  it("does not put an approximate (exploratory) pair in a sentence, even with a value", () => {
+    const z = zone([
+      m({ quantity: "min_speed_kmh", label: "minimum sampled speed", scope: "pair", evidence_level: "exploratory", value: 3.4 }),
+    ]);
+    expect(takeaway(comparison(), NAMES, z, "Zone 1").body).toEqual([]);
+  });
+
   it("does not use A or B scope records or the corner_time row", () => {
     const z = zone([
       m({ quantity: "min_speed_kmh", label: "minimum sampled speed", scope: "A", value: 130 }),
@@ -246,9 +256,10 @@ describe("takeaway with one driver on both sides", () => {
 });
 
 describe("takeaway caveats", () => {
-  it("always states that corner-time allocation is unavailable", () => {
-    expect(takeaway(comparison(), NAMES, null, null).caveats).toContain(CORNER_CAVEAT);
-    expect(takeaway(comparison({ status: "limited" }), NAMES, null, null).caveats).toContain(CORNER_CAVEAT);
+  it("carries no research caveat: the single site disclaimer covers approximation", () => {
+    expect(takeaway(comparison(), NAMES, null, null).caveats).toEqual([]);
+    expect(takeaway(comparison({ status: "limited" }), NAMES, null, null).caveats).toEqual([]);
+    expect(takeaway(comparison(), NAMES, null, null).caveats.join(" ")).not.toMatch(/allocation/i);
   });
 
   it("labels synthetic data and omits the label for provider data", () => {
@@ -290,8 +301,9 @@ describe("takeaway rejected comparison", () => {
       null,
     );
     expect(t.headline).toBe("This battle cannot be compared");
-    expect(t.body).toEqual(["No telemetry is available for lap A.", "Both laps belong to one driver."]);
-    expect(t.caveats).toContain(CORNER_CAVEAT);
+    // The reason is written once, in the status area, not repeated in the takeaway.
+    expect(t.body).toEqual([]);
+    expect(allText(t)).not.toContain("No telemetry is available for lap A.");
   });
 
   it("does not state a lap-time winner for a rejected comparison even if a delta is present", () => {
@@ -343,7 +355,7 @@ describe("takeaway wording", () => {
       const t = takeaway(c, NAMES, z, "Zone 1");
       const text = allText(t);
       expect(text).not.toMatch(CAUSAL);
-      expect(t.caveats).toContain(CORNER_CAVEAT);
+      expect(t.caveats).not.toContain(CORNER_CAVEAT);
       if (c.provenance.data_kind === "synthetic") expect(t.caveats).toContain("Synthetic development data.");
     }
   });

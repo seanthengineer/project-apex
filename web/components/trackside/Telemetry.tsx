@@ -7,6 +7,7 @@ import type { ChannelKey, LapSeries, Role, Series, Zone } from "@/lib/trackside/
 import { UNAVAILABLE, lapTime } from "@/lib/trackside/format";
 import { lapFinished, roleStationAt } from "@/lib/trackside/geometry";
 import type { RoleStyle } from "@/lib/trackside/identity/resolve";
+import { alignmentNote } from "@/lib/trackside/status";
 import { useTrackside } from "@/lib/trackside/store";
 import {
   CHANNELS,
@@ -143,6 +144,9 @@ function TelemetryBody({ source, distance, elapsed, onAxis, chosen, onToggle }: 
   const zoneId = useTrackside(store, (s) => s.zoneId);
   const reference = useTrackside(store, (s) => s.reference.data);
   const duration = useTrackside(store, (s) => s.comparison.data?.elapsed_end_ms ?? null);
+  const distanceStatus = useTrackside(store, (s) => s.distance.status);
+  const alignmentSource = useTrackside(store, (s) => s.comparison.data?.alignment);
+  const alignment = useMemo(() => alignmentNote(alignmentSource), [alignmentSource]);
   const tableId = useId();
 
   const styleA = pair.A?.style ?? null;
@@ -155,8 +159,8 @@ function TelemetryBody({ source, distance, elapsed, onAxis, chosen, onToggle }: 
   const effectiveAxis = source.axis;
   const lengthM = reference?.length_m ?? maxStation(distance ?? source);
   const xMax = effectiveAxis === "distance" ? lengthM : (duration ?? maxElapsed(source));
-  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
-  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
+  const finishA = pair.A?.duration?.value_ms ?? null;
+  const finishB = pair.B?.duration?.value_ms ?? null;
   const finishMs = useMemo(() => ({ A: finishA, B: finishB }), [finishA, finishB]);
   const elapsedRoles = useMemo<Record<Role, LapSeries | null>>(
     () => ({ A: elapsed?.roles.A ?? null, B: elapsed?.roles.B ?? null }),
@@ -662,11 +666,17 @@ function TelemetryBody({ source, distance, elapsed, onAxis, chosen, onToggle }: 
         </div>
       )}
 
-      <p className={styles.note}>
-        {effectiveAxis === "distance"
-          ? "Distance is registered reference metres. "
-          : "Time is elapsed time from the start of each lap. "}
-        Lines break where the provider has no supported samples. Throttle is the reported percentage, not torque. Brake is an on/off status, not pressure.
+      <p className={styles.note} data-testid="telemetry-note">
+        {[
+          effectiveAxis === "distance" ? "Distance in reference metres." : "Elapsed time from the start of each lap.",
+          // Elapsed telemetry still draws when no distance axis could be built for this pair.
+          effectiveAxis === "elapsed" && distance === null && distanceStatus === "unavailable"
+            ? "Distance alignment unavailable."
+            : null,
+          alignment ? `${alignment}.` : null,
+        ]
+          .filter(Boolean)
+          .join(" ")}
       </p>
 
       <table className="visually-hidden" aria-labelledby={tableId} data-testid="telemetry-table">

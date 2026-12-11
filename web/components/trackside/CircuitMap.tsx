@@ -17,6 +17,7 @@ import { VIEW, buildMapGeometry, frameAt, nearestStation, outwardNormal, zoneAt,
 import type { MapGeometry } from "@/lib/trackside/mapgeom";
 import { placeCircuitLabels } from "@/lib/trackside/mapLabels";
 import { roleReplay } from "@/lib/trackside/replay";
+import { alignmentNote } from "@/lib/trackside/status";
 import { useTrackside } from "@/lib/trackside/store";
 
 import styles from "./CircuitMap.module.css";
@@ -52,7 +53,6 @@ const MAX_ZOOM = 8;
 const ZOOM_STEP = 1.6;
 const HOVER_RADIUS_PX = 22;
 const HALO = "rgb(245 241 235 / 0.85)";
-const CAVEAT = "Positions are registered to one common reference line; lateral racing lines are not measured.";
 
 /** Position a group at a map point while keeping its contents at a constant screen size. */
 const place = (x: number, y: number) =>
@@ -104,6 +104,9 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
   const zoneId = useTrackside(store, (s) => s.zoneId);
   const elapsed = useTrackside(store, (s) => s.elapsed.data);
   const distance = useTrackside(store, (s) => s.distance.data);
+  // Only where a role's alignment is approximate or speed-scaled: one short note, no warning block.
+  const alignmentSource = useTrackside(store, (s) => s.comparison.data?.alignment);
+  const alignment = useMemo(() => alignmentNote(alignmentSource), [alignmentSource]);
 
   const [size, setSize] = useState({ width: VIEW.w as number, height: VIEW.h as number });
   const scale = size.width / VIEW.w;
@@ -187,8 +190,8 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
   const roleStyles: Record<Role, RoleStyle | null> = { A: pair.A?.style ?? null, B: pair.B?.style ?? null };
   const styleA = roleStyles.A;
   const styleB = roleStyles.B;
-  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
-  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
+  const finishA = pair.A?.duration?.value_ms ?? null;
+  const finishB = pair.B?.duration?.value_ms ?? null;
 
   const draw = useCallback(
     (snap: ClockSnapshot) => {
@@ -512,7 +515,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={summary}
-          aria-describedby={`${descId} ${copyId}`}
+          aria-describedby={alignment ? `${descId} ${copyId}` : descId}
           data-testid="circuit-svg"
           onPointerMove={onPointerMove}
           onPointerLeave={() => clock.hover(null)}
@@ -700,11 +703,13 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
           <ReplayStatus lengthM={geometry.lengthM} />
           {noMarkers && <p className={styles.note}>Corner numbers unavailable for this session</p>}
         </div>
-        <p id={copyId} className={styles.copy}>
-          {CAVEAT}
-        </p>
+        {alignment && (
+          <p id={copyId} className={styles.copy} data-testid="alignment-note">
+            {alignment}
+          </p>
+        )}
         <div id={descId} className="visually-hidden">
-          <p>
+          <p>Markers sit on one registered reference line.
             Plus and minus zoom the map and zero resets the view. Shift with the arrow keys pans it. Zones are buttons: the arrow
             keys move between them and Enter selects one.
           </p>

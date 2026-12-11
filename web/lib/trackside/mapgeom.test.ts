@@ -7,6 +7,7 @@ const SQUARE: Reference = {
   reference_id: "sq",
   session_id: "s",
   circuit_id: null,
+  tier: "research",
   length_m: 400,
   rotation_deg: 0,
   line: [

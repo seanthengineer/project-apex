@@ -1,8 +1,16 @@
 import type { Measurement, ZoneObservations } from "@/lib/trackside/contract";
-import { CORNER_TIME, downstreamRows, inspectorRows, pairReading } from "@/lib/trackside/observations";
+import { UNAVAILABLE } from "@/lib/trackside/format";
+import {
+  CORNER_TIME,
+  ZONE_TIME_FALLBACK_LABEL,
+  downstreamRows,
+  inspectorRows,
+  isApproximate,
+  pairReading,
+} from "@/lib/trackside/observations";
 import { useTrackside } from "@/lib/trackside/store";
 
-import { EvidenceMark, reading } from "./EvidenceMark";
+import { ValueMark, reading } from "./EvidenceMark";
 import { PaneState } from "./PaneState";
 import type { PairView } from "./pair";
 import { ScrollBody } from "./ScrollBody";
@@ -36,17 +44,23 @@ function ComparisonRow({ label, quantity, A, B, pair }: {
   label: string; quantity: string; A: Measurement | null; B: Measurement | null; pair: Measurement | null;
 }) {
   const result = pairReading(pair);
+  const cell = (record: Measurement | null) => (
+    <>
+      <span>{reading(record)}</span>
+      {record && record.evidence_level !== "unavailable" && reading(record) !== UNAVAILABLE && <ValueMark level={record.evidence_level} />}
+    </>
+  );
   return (
     <tr data-quantity={quantity}>
       <th scope="row">
         {label}
         {quantity === "min_speed" && <small>Sampled minimum, not a geometric apex</small>}
       </th>
-      <td>{reading(A)}</td>
-      <td>{reading(B)}</td>
+      <td data-approx={isApproximate(A) ? "true" : undefined}>{cell(A)}</td>
+      <td data-approx={isApproximate(B) ? "true" : undefined}>{cell(B)}</td>
       <td data-reading={result.kind}>
         <span>{result.text}</span>
-        {pair && result.kind !== "unavailable" && <EvidenceMark level={pair.evidence_level} />}
+        {pair && result.kind !== "unavailable" && result.kind !== "within" && <ValueMark level={pair.evidence_level} />}
       </td>
     </tr>
   );
@@ -101,7 +115,13 @@ export function CornerInspector({ pair }: { pair: PairView }) {
                 {downstreamAtOffsets(data).map(({ offsetM, A, B, pair }) => (
                   <ComparisonRow key={offsetM} quantity={`downstream-${offsetM}`} label={`+${offsetM} m`} A={A} B={B} pair={pair} />
                 ))}
-                <ComparisonRow quantity={CORNER_TIME} label="Corner-time allocation" A={null} B={null} pair={null} />
+                <ComparisonRow
+                  quantity={CORNER_TIME}
+                  label={rows.get(CORNER_TIME)?.label ?? ZONE_TIME_FALLBACK_LABEL}
+                  A={rows.get(CORNER_TIME)?.A ?? null}
+                  B={rows.get(CORNER_TIME)?.B ?? null}
+                  pair={rows.get(CORNER_TIME)?.pair ?? null}
+                />
               </tbody>
             </table>
           </ScrollBody>
