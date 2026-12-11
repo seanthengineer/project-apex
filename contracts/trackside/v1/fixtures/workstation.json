@@ -80,6 +80,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:91",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -121,6 +123,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:92",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -156,6 +160,202 @@
               "tyre_life_laps": null,
               "condition_notes": []
             }
+          },
+          {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:6",
+            "driver_id": "2026_Synthetic_Grand_Prix:91",
+            "lap_number": 6,
+            "segment": "Q3",
+            "kind": "timed",
+            "validity": "deleted",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "restricted",
+            "reasons": [
+              {
+                "code": "lap_deleted",
+                "message": "Deleted lap"
+              }
+            ],
+            "timing": {
+              "lap": {
+                "value_ms": 9900,
+                "source": "provider_reported",
+                "source_ref": "synthetic-v1"
+              },
+              "sectors": [
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          },
+          {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:7",
+            "driver_id": "2026_Synthetic_Grand_Prix:91",
+            "lap_number": 7,
+            "segment": "Q3",
+            "kind": "out_lap",
+            "validity": "valid",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "restricted",
+            "reasons": [
+              {
+                "code": "out_lap",
+                "message": "Out lap"
+              }
+            ],
+            "timing": {
+              "lap": {
+                "value_ms": null,
+                "source": "unavailable",
+                "source_ref": null
+              },
+              "sectors": [
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          },
+          {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:6",
+            "driver_id": "2026_Synthetic_Grand_Prix:92",
+            "lap_number": 6,
+            "segment": "Q3",
+            "kind": "timed",
+            "validity": "unverified",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "restricted",
+            "reasons": [
+              {
+                "code": "lap_validity_unverified",
+                "message": "Lap validity unverified"
+              }
+            ],
+            "timing": {
+              "lap": {
+                "value_ms": 11500,
+                "source": "provider_reported",
+                "source_ref": "synthetic-v1"
+              },
+              "sectors": [
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          },
+          {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:1",
+            "driver_id": "2026_Synthetic_Grand_Prix:92",
+            "lap_number": 1,
+            "segment": "Q1",
+            "kind": "no_time",
+            "validity": "valid",
+            "selectable": false,
+            "telemetry": "unavailable",
+            "analysis_eligibility": "restricted",
+            "reasons": [
+              {
+                "code": "no_lap_time",
+                "message": "No recorded lap time"
+              },
+              {
+                "code": "no_lap_data",
+                "message": "No lap time or car samples recorded"
+              }
+            ],
+            "timing": {
+              "lap": {
+                "value_ms": null,
+                "source": "unavailable",
+                "source_ref": null
+              },
+              "sectors": [
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
           }
         ],
         "battles": [
@@ -164,6 +364,7 @@
             "code": "A",
             "title": "Pole",
             "segment": "Q3",
+            "derivation": "discovery",
             "status": "complete",
             "lap_ids": {
               "A": "2026_Synthetic_Grand_Prix:91:8",
@@ -185,24 +386,52 @@
             "code": "B",
             "title": "Q3 advancement",
             "segment": "Q2",
+            "derivation": "discovery",
             "status": "rejected",
             "lap_ids": {
-              "A": null,
+              "A": "2026_Synthetic_Grand_Prix:91:8",
               "B": null
             },
             "classification": {
               "source_ref": null,
-              "verification": "unavailable",
+              "verification": "provider_reported",
               "ranks": {
-                "A": null,
-                "B": null
+                "A": 10,
+                "B": 11
               },
               "tie_break": null
             },
             "reasons": [
               {
-                "code": "battle_not_comparable",
-                "message": "Synthetic unusable qualifying battle."
+                "code": "lap_not_identified",
+                "message": "Several provider laps match TSB's official Q2 time."
+              }
+            ]
+          },
+          {
+            "battle_id": "2026_Synthetic_Grand_Prix:C",
+            "code": "C",
+            "title": "Q2 advancement",
+            "segment": "Q1",
+            "derivation": "provider_fallback",
+            "status": "limited",
+            "lap_ids": {
+              "A": "2026_Synthetic_Grand_Prix:91:8",
+              "B": "2026_Synthetic_Grand_Prix:92:8"
+            },
+            "classification": {
+              "source_ref": "synthetic-v1",
+              "verification": "provider_reported",
+              "ranks": {
+                "A": 15,
+                "B": 16
+              },
+              "tie_break": null
+            },
+            "reasons": [
+              {
+                "code": "provider_classification",
+                "message": "Built from provider classification and segment times."
               }
             ]
           }
@@ -240,6 +469,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:91",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -281,6 +512,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:92",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -409,6 +642,20 @@
             "reasons": []
           }
         ],
+        "durations": {
+          "A": {
+            "value_ms": 9600,
+            "basis": "lap_time"
+          },
+          "B": {
+            "value_ms": 11200,
+            "basis": "lap_time"
+          }
+        },
+        "alignment": {
+          "A": "research",
+          "B": "research"
+        },
         "elapsed_end_ms": 11200,
         "availability": {
           "timing": "ready",
@@ -439,8 +686,8 @@
         "status": "rejected",
         "reasons": [
           {
-            "code": "battle_not_comparable",
-            "message": "Synthetic unusable qualifying battle."
+            "code": "lap_not_identified",
+            "message": "Several provider laps match TSB's official Q2 time."
           }
         ],
         "reference_id": null,
@@ -451,14 +698,22 @@
         "timing_delta": null,
         "classification": {
           "source_ref": null,
-          "verification": "unavailable",
+          "verification": "provider_reported",
           "ranks": {
-            "A": null,
-            "B": null
+            "A": 10,
+            "B": 11
           },
           "tie_break": null
         },
         "channels": [],
+        "durations": {
+          "A": null,
+          "B": null
+        },
+        "alignment": {
+          "A": "unavailable",
+          "B": "unavailable"
+        },
         "elapsed_end_ms": null,
         "availability": {
           "timing": "unavailable",
@@ -478,19 +733,23 @@
         }
       }
     },
-    "/sessions/2026_Synthetic_Grand_Prix/comparison?mode=free&lap_a=2026_Synthetic_Grand_Prix:91:8&lap_b=2026_Synthetic_Grand_Prix:92:8": {
+    "/sessions/2026_Synthetic_Grand_Prix/comparison?mode=official&battle=C": {
       "schema_version": 1,
       "revision": "synthetic-v1",
       "data": {
-        "comparison_id": "synthetic-free-v1",
+        "comparison_id": "synthetic-fallback-v1",
         "session_id": "2026_Synthetic_Grand_Prix",
-        "mode": "free",
-        "battle_id": null,
+        "mode": "official",
+        "battle_id": "2026_Synthetic_Grand_Prix:C",
         "status": "limited",
         "reasons": [
           {
             "code": "telemetry_gaps",
             "message": "Synthetic sample gap."
+          },
+          {
+            "code": "provider_classification",
+            "message": "Built from provider classification and segment times."
           }
         ],
         "reference_id": "synthetic-reference-v1",
@@ -500,6 +759,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:91",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -541,6 +802,388 @@
             "driver_id": "2026_Synthetic_Grand_Prix:92",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "candidate",
+            "reasons": [],
+            "timing": {
+              "lap": {
+                "value_ms": 11200,
+                "source": "provider_reported",
+                "source_ref": "synthetic-v1"
+              },
+              "sectors": [
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 5200,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          }
+        },
+        "timing_delta": {
+          "lap_ms": -1600,
+          "sector_ms": [
+            0,
+            0,
+            -1600
+          ]
+        },
+        "classification": {
+          "source_ref": "synthetic-v1",
+          "verification": "provider_reported",
+          "ranks": {
+            "A": 15,
+            "B": 16
+          },
+          "tie_break": null
+        },
+        "channels": [
+          {
+            "key": "speed_kmh",
+            "label": "Speed",
+            "unit": "km/h",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "throttle_pct",
+            "label": "Throttle",
+            "unit": "%",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "brake",
+            "label": "Brake",
+            "unit": "boolean",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "gear",
+            "label": "Gear",
+            "unit": "integer",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "rpm",
+            "label": "RPM",
+            "unit": "rpm",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "drs_code",
+            "label": "DRS",
+            "unit": "code",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "unavailable",
+              "B": "unavailable"
+            },
+            "reasons": []
+          }
+        ],
+        "durations": {
+          "A": {
+            "value_ms": 9600,
+            "basis": "lap_time"
+          },
+          "B": {
+            "value_ms": 11200,
+            "basis": "lap_time"
+          }
+        },
+        "alignment": {
+          "A": "research",
+          "B": "approximate"
+        },
+        "elapsed_end_ms": 11200,
+        "availability": {
+          "timing": "ready",
+          "reference": "ready",
+          "distance": "ready",
+          "elapsed": "ready",
+          "observations": "ready"
+        },
+        "provenance": {
+          "data_kind": "synthetic",
+          "source": "Synthetic development data",
+          "source_version": null,
+          "method_version": "fixture-v1",
+          "input_fingerprint": "synthetic-v1",
+          "source_refs": [],
+          "evidence_scope": "synthetic"
+        }
+      }
+    },
+    "/sessions/2026_Synthetic_Grand_Prix/comparison?mode=free&lap_a=2026_Synthetic_Grand_Prix:91:7&lap_b=2026_Synthetic_Grand_Prix:92:8": {
+      "schema_version": 1,
+      "revision": "synthetic-v1",
+      "data": {
+        "comparison_id": "synthetic-coverage-v1",
+        "session_id": "2026_Synthetic_Grand_Prix",
+        "mode": "free",
+        "battle_id": null,
+        "status": "limited",
+        "reasons": [
+          {
+            "code": "out_lap",
+            "message": "Role A: Out lap"
+          }
+        ],
+        "reference_id": null,
+        "roles": {
+          "A": {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:7",
+            "driver_id": "2026_Synthetic_Grand_Prix:91",
+            "lap_number": 7,
+            "segment": "Q3",
+            "kind": "out_lap",
+            "validity": "valid",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "restricted",
+            "reasons": [
+              {
+                "code": "out_lap",
+                "message": "Out lap"
+              }
+            ],
+            "timing": {
+              "lap": {
+                "value_ms": null,
+                "source": "unavailable",
+                "source_ref": null
+              },
+              "sectors": [
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                },
+                {
+                  "value_ms": null,
+                  "source": "unavailable",
+                  "source_ref": null
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          },
+          "B": {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:8",
+            "driver_id": "2026_Synthetic_Grand_Prix:92",
+            "lap_number": 8,
+            "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "candidate",
+            "reasons": [],
+            "timing": {
+              "lap": {
+                "value_ms": 11200,
+                "source": "provider_reported",
+                "source_ref": "synthetic-v1"
+              },
+              "sectors": [
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 5200,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          }
+        },
+        "timing_delta": {
+          "lap_ms": null,
+          "sector_ms": [
+            null,
+            null,
+            null
+          ]
+        },
+        "classification": null,
+        "channels": [],
+        "durations": {
+          "A": {
+            "value_ms": 9000,
+            "basis": "telemetry_coverage"
+          },
+          "B": {
+            "value_ms": 11200,
+            "basis": "lap_time"
+          }
+        },
+        "alignment": {
+          "A": "unavailable",
+          "B": "unavailable"
+        },
+        "elapsed_end_ms": 11200,
+        "availability": {
+          "timing": "ready",
+          "reference": "unavailable",
+          "distance": "unavailable",
+          "elapsed": "unavailable",
+          "observations": "unavailable"
+        },
+        "provenance": {
+          "data_kind": "synthetic",
+          "source": "Synthetic development data",
+          "source_version": null,
+          "method_version": "fixture-v1",
+          "input_fingerprint": "synthetic-v1",
+          "source_refs": [],
+          "evidence_scope": "synthetic"
+        }
+      }
+    },
+    "/sessions/2026_Synthetic_Grand_Prix/comparison?mode=free&lap_a=2026_Synthetic_Grand_Prix:91:8&lap_b=2026_Synthetic_Grand_Prix:92:8": {
+      "schema_version": 1,
+      "revision": "synthetic-v1",
+      "data": {
+        "comparison_id": "synthetic-free-v1",
+        "session_id": "2026_Synthetic_Grand_Prix",
+        "mode": "free",
+        "battle_id": null,
+        "status": "limited",
+        "reasons": [
+          {
+            "code": "telemetry_gaps",
+            "message": "Synthetic sample gap."
+          }
+        ],
+        "reference_id": "synthetic-reference-v1",
+        "roles": {
+          "A": {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:8",
+            "driver_id": "2026_Synthetic_Grand_Prix:91",
+            "lap_number": 8,
+            "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
+            "selectable": true,
+            "telemetry": "available",
+            "analysis_eligibility": "candidate",
+            "reasons": [],
+            "timing": {
+              "lap": {
+                "value_ms": 9600,
+                "source": "provider_reported",
+                "source_ref": "synthetic-v1"
+              },
+              "sectors": [
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 3000,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                },
+                {
+                  "value_ms": 3600,
+                  "source": "provider_reported",
+                  "source_ref": "synthetic-v1"
+                }
+              ]
+            },
+            "context": {
+              "track_status": null,
+              "flag_notes": [],
+              "tyre_compound": null,
+              "tyre_life_laps": null,
+              "condition_notes": []
+            }
+          },
+          "B": {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:8",
+            "driver_id": "2026_Synthetic_Grand_Prix:92",
+            "lap_number": 8,
+            "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -661,6 +1304,20 @@
             "reasons": []
           }
         ],
+        "durations": {
+          "A": {
+            "value_ms": 9600,
+            "basis": "lap_time"
+          },
+          "B": {
+            "value_ms": 11200,
+            "basis": "lap_time"
+          }
+        },
+        "alignment": {
+          "A": "research",
+          "B": "research"
+        },
         "elapsed_end_ms": 11200,
         "availability": {
           "timing": "ready",
@@ -702,6 +1359,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:92",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -743,6 +1402,8 @@
             "driver_id": "2026_Synthetic_Grand_Prix:91",
             "lap_number": 8,
             "segment": "Q3",
+            "kind": "timed",
+            "validity": "valid",
             "selectable": true,
             "telemetry": "available",
             "analysis_eligibility": "candidate",
@@ -863,6 +1524,20 @@
             "reasons": []
           }
         ],
+        "durations": {
+          "A": {
+            "value_ms": 11200,
+            "basis": "lap_time"
+          },
+          "B": {
+            "value_ms": 9600,
+            "basis": "lap_time"
+          }
+        },
+        "alignment": {
+          "A": "research",
+          "B": "research"
+        },
         "elapsed_end_ms": 11200,
         "availability": {
           "timing": "ready",
@@ -6136,6 +6811,1735 @@
                   "speed_kmh": 200,
                   "throttle_pct": 65,
                   "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              }
+            ]
+          }
+        },
+        "provenance": {
+          "data_kind": "synthetic",
+          "source": "Synthetic development data",
+          "source_version": null,
+          "method_version": "fixture-v1",
+          "input_fingerprint": "synthetic-v1",
+          "source_refs": [],
+          "evidence_scope": "synthetic"
+        }
+      }
+    },
+    "/comparisons/synthetic-fallback-v1/zones/1": {
+      "schema_version": 1,
+      "revision": "synthetic-v1",
+      "data": {
+        "comparison_id": "synthetic-fallback-v1",
+        "reference_id": "synthetic-reference-v1",
+        "zone_id": 1,
+        "observations": [
+          {
+            "quantity": "min_speed_kmh",
+            "label": "Minimum sampled speed",
+            "phase": "minimum",
+            "scope": "A",
+            "unit": "km/h",
+            "value": 130.0,
+            "range_low": null,
+            "range_high": null,
+            "range_kind": null,
+            "per_method": {},
+            "resolution": null,
+            "samples": {
+              "n_a": null,
+              "n_b": null,
+              "spatial_step_m": null
+            },
+            "missing": [],
+            "evidence_level": "measured",
+            "limitations": [],
+            "provenance": {
+              "data_kind": "synthetic",
+              "source": "Synthetic development data",
+              "source_version": null,
+              "method_version": "fixture-v1",
+              "input_fingerprint": "synthetic-v1",
+              "source_refs": [],
+              "evidence_scope": "synthetic"
+            },
+            "claim_id": null,
+            "offset_m": null,
+            "station_m": null
+          },
+          {
+            "quantity": "brake_on",
+            "label": "Braking onset",
+            "phase": "braking",
+            "scope": "pair",
+            "unit": "m",
+            "value": null,
+            "range_low": null,
+            "range_high": null,
+            "range_kind": null,
+            "per_method": {},
+            "resolution": null,
+            "samples": {
+              "n_a": null,
+              "n_b": null,
+              "spatial_step_m": null
+            },
+            "missing": [
+              "telemetry_gaps"
+            ],
+            "evidence_level": "unavailable",
+            "limitations": [],
+            "provenance": {
+              "data_kind": "synthetic",
+              "source": "Synthetic development data",
+              "source_version": null,
+              "method_version": "fixture-v1",
+              "input_fingerprint": "synthetic-v1",
+              "source_refs": [],
+              "evidence_scope": "synthetic"
+            },
+            "claim_id": null,
+            "offset_m": null,
+            "station_m": null
+          }
+        ],
+        "downstream": [],
+        "reasons": []
+      }
+    },
+    "/comparisons/synthetic-fallback-v1/series?axis=elapsed": {
+      "schema_version": 1,
+      "revision": "synthetic-v1",
+      "data": {
+        "comparison_id": "synthetic-fallback-v1",
+        "reference_id": "synthetic-reference-v1",
+        "axis": "elapsed",
+        "channels": [
+          {
+            "key": "speed_kmh",
+            "label": "Speed",
+            "unit": "km/h",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "throttle_pct",
+            "label": "Throttle",
+            "unit": "%",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "brake",
+            "label": "Brake",
+            "unit": "boolean",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "gear",
+            "label": "Gear",
+            "unit": "integer",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "rpm",
+            "label": "RPM",
+            "unit": "rpm",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "drs_code",
+            "label": "DRS",
+            "unit": "code",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "unavailable",
+              "B": "unavailable"
+            },
+            "reasons": []
+          }
+        ],
+        "roles": {
+          "A": {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:8",
+            "coverage": {
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "speed_kmh": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "throttle_pct": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "brake": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "gear": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "rpm": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ],
+              "drs_code": []
+            },
+            "points": [
+              {
+                "station_m": 0.0,
+                "elapsed_ms": 0.0,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 16.666666666666668,
+                "elapsed_ms": 400.0,
+                "values": {
+                  "speed_kmh": 206,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 33.333333333333336,
+                "elapsed_ms": 800.0,
+                "values": {
+                  "speed_kmh": 212,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 50.0,
+                "elapsed_ms": 1200.0,
+                "values": {
+                  "speed_kmh": 218,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 66.66666666666667,
+                "elapsed_ms": 1600.0,
+                "values": {
+                  "speed_kmh": 223,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 83.33333333333333,
+                "elapsed_ms": 2000.0,
+                "values": {
+                  "speed_kmh": 229,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 100.0,
+                "elapsed_ms": 2400.0,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 116.66666666666667,
+                "elapsed_ms": 2800.0,
+                "values": {
+                  "speed_kmh": 241,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 133.33333333333334,
+                "elapsed_ms": 3200.0,
+                "values": {
+                  "speed_kmh": 247,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 150.0,
+                "elapsed_ms": 3600.0,
+                "values": {
+                  "speed_kmh": 252,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 166.66666666666666,
+                "elapsed_ms": 4000.0,
+                "values": {
+                  "speed_kmh": 258,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 183.33333333333334,
+                "elapsed_ms": 4400.0,
+                "values": {
+                  "speed_kmh": 264,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 200.0,
+                "elapsed_ms": 4800.0,
+                "values": {
+                  "speed_kmh": 270,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 216.66666666666666,
+                "elapsed_ms": 5200.0,
+                "values": {
+                  "speed_kmh": 264,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 233.33333333333334,
+                "elapsed_ms": 5600.0,
+                "values": {
+                  "speed_kmh": 258,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 250.0,
+                "elapsed_ms": 6000.0,
+                "values": {
+                  "speed_kmh": 252,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 266.6666666666667,
+                "elapsed_ms": 6400.0,
+                "values": {
+                  "speed_kmh": 247,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 283.3333333333333,
+                "elapsed_ms": 6800.0,
+                "values": {
+                  "speed_kmh": 241,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 300.0,
+                "elapsed_ms": 7200.0,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 316.6666666666667,
+                "elapsed_ms": 7600.0,
+                "values": {
+                  "speed_kmh": 229,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 333.3333333333333,
+                "elapsed_ms": 8000.0,
+                "values": {
+                  "speed_kmh": 223,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 350.0,
+                "elapsed_ms": 8400.0,
+                "values": {
+                  "speed_kmh": 218,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 366.6666666666667,
+                "elapsed_ms": 8800.0,
+                "values": {
+                  "speed_kmh": 212,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 383.3333333333333,
+                "elapsed_ms": 9200.0,
+                "values": {
+                  "speed_kmh": 206,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 400.0,
+                "elapsed_ms": 9600.0,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              }
+            ]
+          },
+          "B": {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:8",
+            "coverage": {
+              "position": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "speed_kmh": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "throttle_pct": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "brake": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "gear": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "rpm": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ],
+              "drs_code": []
+            },
+            "points": [
+              {
+                "station_m": 0.0,
+                "elapsed_ms": 0.0,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 14.285714285714286,
+                "elapsed_ms": 400.0,
+                "values": {
+                  "speed_kmh": 205,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 28.571428571428573,
+                "elapsed_ms": 800.0,
+                "values": {
+                  "speed_kmh": 210,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 42.857142857142854,
+                "elapsed_ms": 1200.0,
+                "values": {
+                  "speed_kmh": 215,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 57.142857142857146,
+                "elapsed_ms": 1600.0,
+                "values": {
+                  "speed_kmh": 220,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 71.42857142857143,
+                "elapsed_ms": 2000.0,
+                "values": {
+                  "speed_kmh": 225,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 142.85714285714286,
+                "elapsed_ms": 4000.0,
+                "values": {
+                  "speed_kmh": 250,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": [
+                  "position",
+                  "speed_kmh",
+                  "throttle_pct",
+                  "brake",
+                  "gear",
+                  "rpm"
+                ]
+              },
+              {
+                "station_m": 157.14285714285714,
+                "elapsed_ms": 4400.0,
+                "values": {
+                  "speed_kmh": 255,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 171.42857142857142,
+                "elapsed_ms": 4800.0,
+                "values": {
+                  "speed_kmh": 260,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 185.71428571428572,
+                "elapsed_ms": 5200.0,
+                "values": {
+                  "speed_kmh": 265,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 200.0,
+                "elapsed_ms": 5600.0,
+                "values": {
+                  "speed_kmh": 270,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 214.28571428571428,
+                "elapsed_ms": 6000.0,
+                "values": {
+                  "speed_kmh": 265,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 228.57142857142858,
+                "elapsed_ms": 6400.0,
+                "values": {
+                  "speed_kmh": 260,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 242.85714285714286,
+                "elapsed_ms": 6800.0,
+                "values": {
+                  "speed_kmh": 255,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 257.14285714285717,
+                "elapsed_ms": 7200.0,
+                "values": {
+                  "speed_kmh": 250,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 271.42857142857144,
+                "elapsed_ms": 7600.0,
+                "values": {
+                  "speed_kmh": 245,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 285.7142857142857,
+                "elapsed_ms": 8000.0,
+                "values": {
+                  "speed_kmh": 240,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 300.0,
+                "elapsed_ms": 8400.0,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 314.2857142857143,
+                "elapsed_ms": 8800.0,
+                "values": {
+                  "speed_kmh": 230,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 328.57142857142856,
+                "elapsed_ms": 9200.0,
+                "values": {
+                  "speed_kmh": 225,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 342.85714285714283,
+                "elapsed_ms": 9600.0,
+                "values": {
+                  "speed_kmh": 220,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 357.14285714285717,
+                "elapsed_ms": 10000.0,
+                "values": {
+                  "speed_kmh": 215,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              }
+            ]
+          }
+        },
+        "provenance": {
+          "data_kind": "synthetic",
+          "source": "Synthetic development data",
+          "source_version": null,
+          "method_version": "fixture-v1",
+          "input_fingerprint": "synthetic-v1",
+          "source_refs": [],
+          "evidence_scope": "synthetic"
+        }
+      }
+    },
+    "/comparisons/synthetic-fallback-v1/series?axis=distance": {
+      "schema_version": 1,
+      "revision": "synthetic-v1",
+      "data": {
+        "comparison_id": "synthetic-fallback-v1",
+        "reference_id": "synthetic-reference-v1",
+        "axis": "distance",
+        "channels": [
+          {
+            "key": "speed_kmh",
+            "label": "Speed",
+            "unit": "km/h",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "throttle_pct",
+            "label": "Throttle",
+            "unit": "%",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "brake",
+            "label": "Brake",
+            "unit": "boolean",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "gear",
+            "label": "Gear",
+            "unit": "integer",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "rpm",
+            "label": "RPM",
+            "unit": "rpm",
+            "kind": "continuous",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "available",
+              "B": "partial"
+            },
+            "reasons": []
+          },
+          {
+            "key": "drs_code",
+            "label": "DRS",
+            "unit": "code",
+            "kind": "discrete",
+            "source_ref": "synthetic-v1",
+            "availability_by_role": {
+              "A": "unavailable",
+              "B": "unavailable"
+            },
+            "reasons": []
+          }
+        ],
+        "roles": {
+          "A": {
+            "lap_id": "2026_Synthetic_Grand_Prix:91:8",
+            "coverage": {
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "speed_kmh": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "throttle_pct": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "brake": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "gear": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "rpm": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ],
+              "drs_code": []
+            },
+            "points": [
+              {
+                "station_m": 0.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 16.666666666666668,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 206,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 33.333333333333336,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 212,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 50.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 218,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 66.66666666666667,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 223,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 83.33333333333333,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 229,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 100.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 116.66666666666667,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 241,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 133.33333333333334,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 247,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 150.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 252,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 166.66666666666666,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 258,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 183.33333333333334,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 264,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 200.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 270,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 216.66666666666666,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 264,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 233.33333333333334,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 258,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 250.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 252,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 266.6666666666667,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 247,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 283.3333333333333,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 241,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 300.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 316.6666666666667,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 229,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 333.3333333333333,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 223,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 350.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 218,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 366.6666666666667,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 212,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 383.3333333333333,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 206,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 400.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              }
+            ]
+          },
+          "B": {
+            "lap_id": "2026_Synthetic_Grand_Prix:92:8",
+            "coverage": {
+              "position": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "speed_kmh": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "throttle_pct": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "brake": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "gear": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "rpm": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ],
+              "drs_code": []
+            },
+            "points": [
+              {
+                "station_m": 0.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 200,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 14.285714285714286,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 205,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 28.571428571428573,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 210,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 42.857142857142854,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 215,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 57.142857142857146,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 220,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 71.42857142857143,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 225,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 142.85714285714286,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 250,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": [
+                  "position",
+                  "speed_kmh",
+                  "throttle_pct",
+                  "brake",
+                  "gear",
+                  "rpm"
+                ]
+              },
+              {
+                "station_m": 157.14285714285714,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 255,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 171.42857142857142,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 260,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 185.71428571428572,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 265,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 200.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 270,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 214.28571428571428,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 265,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 228.57142857142858,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 260,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 242.85714285714286,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 255,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 257.14285714285717,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 250,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 271.42857142857144,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 245,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 285.7142857142857,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 240,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 300.0,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 235,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 314.2857142857143,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 230,
+                  "throttle_pct": 65,
+                  "brake": false,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 328.57142857142856,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 225,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 342.85714285714283,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 220,
+                  "throttle_pct": 65,
+                  "brake": true,
+                  "gear": 5,
+                  "rpm": 11200,
+                  "drs_code": null
+                },
+                "break_before": []
+              },
+              {
+                "station_m": 357.14285714285717,
+                "elapsed_ms": null,
+                "values": {
+                  "speed_kmh": 215,
+                  "throttle_pct": 65,
+                  "brake": false,
                   "gear": 5,
                   "rpm": 11200,
                   "drs_code": null

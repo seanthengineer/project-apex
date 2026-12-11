@@ -10,6 +10,12 @@ from time import time_ns
 from pydantic import ValidationError
 
 METHOD = "trackside-v1-m07-m09.1"
+# Access and presentation policy. It is part of every key that holds a decision (session
+# details, the current session summary, comparison ids), so records written under an earlier
+# policy, such as a rejected or restricted session, are never reused. It is deliberately NOT
+# part of METHOD: the session fingerprint, reference-inputs and lap-tracks keys derive from
+# METHOD and the input files, so the expensive registration intermediates stay valid.
+POLICY = "exploratory-1"
 # Recent same-size writes can share a filesystem timestamp, particularly on Windows.
 _FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000
 
@@ -25,6 +31,16 @@ def digest(value) -> str:
 
 def stable_id(prefix, value) -> str:
     return f"{prefix}-{digest(value)[:32]}"
+
+
+def policy_key(key: str) -> str:
+    """Key for a record that stores a decision made under the current access policy."""
+    return f"{POLICY}:{key}"
+
+
+def comparison_id(revision, session_id, selection) -> str:
+    """Comparison identity: input revision, session, selection and the access policy."""
+    return stable_id("cmp", [POLICY, revision, session_id, selection.model_dump(mode="json")])
 
 
 class Store:

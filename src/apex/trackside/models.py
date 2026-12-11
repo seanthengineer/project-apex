@@ -14,6 +14,7 @@ Stage = Literal["queued", "acquiring", "loading", "selecting", "calibrating",
                 "registering", "qualifying", "publishing", "complete"]
 Component = Literal["timing", "reference", "distance", "elapsed", "observations"]
 PartStatus = Literal["pending", "ready", "unavailable"]
+Alignment = Literal["research", "approximate", "speed_scaled", "unavailable"]
 
 
 class Model(BaseModel):
@@ -104,10 +105,20 @@ class LapContext(Model):
 
 
 class Lap(Model):
+    """One provider lap. `reasons` are short notes for the user; none of them gates selection.
+
+    kind: timed (a recorded lap time, not an out or in lap), out_lap, in_lap or no_time.
+    validity: deleted (race control or provider), unverified (validity could not be
+    checked, or a deletion may refer to the lap) or valid. `selectable` is true when the
+    lap has a lap time or car samples inside its time bounds. `analysis_eligibility` is
+    informational: candidate where the research rules would accept the lap.
+    """
     lap_id: str
     driver_id: str
     lap_number: int
     segment: Segment | None = None
+    kind: Literal["timed", "out_lap", "in_lap", "no_time"] = "timed"
+    validity: Literal["valid", "deleted", "unverified"] = "valid"
     selectable: bool
     telemetry: Literal["available", "partial", "unavailable", "unknown"]
     analysis_eligibility: Literal["candidate", "restricted", "unknown"]
@@ -124,10 +135,16 @@ class Classification(Model):
 
 
 class Battle(Model):
+    """status "rejected" means a deciding lap could not be identified (see `reasons`).
+
+    derivation: discovery (research battle discovery) or provider_fallback (built directly
+    from the provider classification when discovery could not run).
+    """
     battle_id: str
     code: BattleCode
     title: str
     segment: Segment
+    derivation: Literal["discovery", "provider_fallback"] = "discovery"
     status: Status
     lap_ids: dict[Role, str | None]
     classification: Classification
@@ -173,7 +190,25 @@ class ChannelInfo(Model):
     reasons: list[Reason] = Field(default_factory=list)
 
 
+class Duration(Model):
+    """Length of a lap's replay: the provider lap time, or the span its car samples cover."""
+    value_ms: int
+    basis: Literal["lap_time", "telemetry_coverage"]
+
+
+def _no_durations() -> "dict[Role, Duration | None]":
+    durations: dict[Role, Duration | None] = {"A": None, "B": None}
+    return durations
+
+
+def _unavailable_roles() -> dict[Role, Alignment]:
+    alignment: dict[Role, Alignment] = {"A": "unavailable", "B": "unavailable"}
+    return alignment
+
+
 class Comparison(Model):
+    """alignment says how each role's distance axis was obtained: research (the registered
+    research path), approximate, speed_scaled, or unavailable (elapsed time only)."""
     comparison_id: str
     session_id: str
     mode: Literal["official", "free"]
@@ -185,6 +220,8 @@ class Comparison(Model):
     timing_delta: TimingDelta | None = None
     classification: Classification | None = None
     channels: list[ChannelInfo] = Field(default_factory=list)
+    durations: dict[Role, Duration | None] = Field(default_factory=_no_durations)
+    alignment: dict[Role, Alignment] = Field(default_factory=_unavailable_roles)
     elapsed_end_ms: int | None = None
     availability: dict[Component, PartStatus]
     provenance: Provenance

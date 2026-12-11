@@ -37,19 +37,52 @@ def fixture():
             sectors=tuple(m.TimingValue(value_ms=s, source="provider_reported", source_ref=REVISION)
                           for s in (3_000, 3_000, lap - 6_000))))
         for driver, lap in zip(drivers, [9_600, 11_200], strict=True)]
+    def extra(driver, number, *, kind="timed", validity="valid", selectable=True,
+              telemetry="available", notes=(), time=None, segment="Q3"):
+        value = m.TimingValue(value_ms=time, source="provider_reported",
+                              source_ref=REVISION) if time else m.TimingValue()
+        return m.Lap(
+            lap_id=f"{driver.driver_id}:{number}", driver_id=driver.driver_id,
+            lap_number=number, segment=segment, kind=kind, validity=validity,
+            selectable=selectable, telemetry=telemetry,
+            analysis_eligibility="candidate" if kind == "timed" and validity == "valid"
+            else "restricted", reasons=[m.Reason(code=code, message=text) for code, text in notes],
+            timing=m.Timing(lap=value, sectors=(m.TimingValue(),) * 3))
+
+    # A deleted lap, an out lap, an unverified lap and a lap with neither time nor samples.
+    deleted = extra(drivers[0], 6, validity="deleted", time=9_900,
+                    notes=[("lap_deleted", "Deleted lap")])
+    out_lap = extra(drivers[0], 7, kind="out_lap", notes=[("out_lap", "Out lap")])
+    unverified = extra(drivers[1], 6, validity="unverified", time=11_500,
+                       notes=[("lap_validity_unverified", "Lap validity unverified")])
+    no_time = extra(drivers[1], 1, kind="no_time", selectable=False, telemetry="unavailable",
+                    segment="Q1", notes=[("no_lap_time", "No recorded lap time"),
+                                         ("no_lap_data", "No lap time or car samples recorded")])
+    more = [deleted, out_lap, unverified, no_time]
     classification = m.Classification(verification="provider_reported", ranks={"A": 1, "B": 2},
                                       source_ref=REVISION)
     battle = m.Battle(battle_id=f"{SESSION}:A", code="A", title="Pole", segment="Q3",
                       status="complete", lap_ids={"A": laps[0].lap_id, "B": laps[1].lap_id},
                       classification=classification)
-    rejected = m.Battle(battle_id=f"{SESSION}:B", code="B", title="Q3 advancement", segment="Q2",
-                        status="rejected", lap_ids={"A": None, "B": None},
-                        classification=m.Classification(verification="unavailable",
-                                                        ranks={"A": None, "B": None}),
-                        reasons=[m.Reason(code="battle_not_comparable",
-                                          message="Synthetic unusable qualifying battle.")])
-    details = m.SessionDetails(session=summary, drivers=drivers, laps=laps,
-                               battles=[battle, rejected], provenance=PROVENANCE)
+    # An ambiguous battle: one deciding lap cannot be told apart from another.
+    rejected = m.Battle(
+        battle_id=f"{SESSION}:B", code="B", title="Q3 advancement", segment="Q2",
+        status="rejected", lap_ids={"A": laps[0].lap_id, "B": None},
+        classification=m.Classification(verification="provider_reported",
+                                        ranks={"A": 10, "B": 11}),
+        reasons=[m.Reason(code="lap_not_identified",
+                          message="Several provider laps match TSB's official Q2 time.")])
+    # A battle built from the provider classification when research discovery could not run.
+    fallback = m.Battle(
+        battle_id=f"{SESSION}:C", code="C", title="Q2 advancement", segment="Q1",
+        derivation="provider_fallback", status="limited",
+        lap_ids={"A": laps[0].lap_id, "B": laps[1].lap_id},
+        classification=m.Classification(verification="provider_reported",
+                                        ranks={"A": 15, "B": 16}, source_ref=REVISION),
+        reasons=[m.Reason(code="provider_classification",
+                          message="Built from provider classification and segment times.")])
+    details = m.SessionDetails(session=summary, drivers=drivers, laps=laps + more,
+                               battles=[battle, rejected, fallback], provenance=PROVENANCE)
     channels = [m.ChannelInfo(key=key, label=label, unit=unit, kind=kind, source_ref=REVISION,
                               availability_by_role={"A": a, "B": b})
                 for key, label, unit, kind, a, b in [
@@ -67,11 +100,31 @@ def fixture():
                         reference_id=REFERENCE, roles=dict(zip(("A", "B"), laps, strict=True)),
                         timing_delta=m.TimingDelta(lap_ms=-1600, sector_ms=(0, 0, -1600)),
                         classification=classification, channels=channels, elapsed_end_ms=11_200,
+                        durations={"A": m.Duration(value_ms=9_600, basis="lap_time"),
+                                   "B": m.Duration(value_ms=11_200, basis="lap_time")},
+                        alignment={"A": "research", "B": "research"},
                         availability=all_ready, provenance=PROVENANCE)
     free = comp.model_copy(update={"mode": "free", "battle_id": None, "classification": None,
                                   "comparison_id": "synthetic-free-v1"})
+    # The provider-fallback battle, one role aligned by the research path and one approximately.
+    fallback_comp = comp.model_copy(update={
+        "comparison_id": "synthetic-fallback-v1", "battle_id": fallback.battle_id,
+        "classification": fallback.classification,
+        "reasons": [GAP, *fallback.reasons], "alignment": {"A": "research", "B": "approximate"}})
+    # An out lap replays for the span its car samples cover instead of a lap time.
+    coverage = m.Comparison(
+        comparison_id="synthetic-coverage-v1", session_id=SESSION, mode="free", status="limited",
+        reasons=[m.Reason(code="out_lap", message="Role A: Out lap")],
+        roles={"A": out_lap, "B": laps[1]},
+        timing_delta=m.TimingDelta(lap_ms=None, sector_ms=(None, None, None)),
+        durations={"A": m.Duration(value_ms=9_000, basis="telemetry_coverage"),
+                   "B": m.Duration(value_ms=11_200, basis="lap_time")},
+        elapsed_end_ms=11_200, provenance=PROVENANCE,
+        availability={**{key: "unavailable" for key in all_ready}, "timing": "ready"})
     swapped = free.model_copy(update={"comparison_id": "synthetic-swapped-v1",
                                      "roles": {"A": laps[1], "B": laps[0]},
+                                     "durations": {"A": comp.durations["B"],
+                                                   "B": comp.durations["A"]},
                                      "timing_delta": m.TimingDelta(lap_ms=1600,
                                                                   sector_ms=(0, 0, 1600))})
     reference = m.Reference(
@@ -133,8 +186,13 @@ def fixture():
                     "reasons": rejected.reasons, "battle_id": rejected.battle_id,
                     "reference_id": None, "roles": {"A": None, "B": None},
                     "timing_delta": None, "channels": [], "elapsed_end_ms": None,
+                    "durations": {"A": None, "B": None},
+                    "alignment": {"A": "unavailable", "B": "unavailable"},
                     "classification": rejected.classification,
                     "availability": {key: "unavailable" for key in all_ready}}),
+        f"/sessions/{SESSION}/comparison?mode=official&battle=C": fallback_comp,
+        f"/sessions/{SESSION}/comparison?mode=free&lap_a={out_lap.lap_id}&lap_b={laps[1].lap_id}":
+            coverage,
         f"/sessions/{SESSION}/comparison?mode=free&lap_a={laps[0].lap_id}&lap_b={laps[1].lap_id}": free,
         f"/sessions/{SESSION}/comparison?mode=free&lap_a={laps[1].lap_id}&lap_b={laps[0].lap_id}": swapped,
         f"/references/{REFERENCE}": reference,
@@ -144,7 +202,8 @@ def fixture():
                                availability={"timing": "ready", "reference": "pending"},
                                retry_after_ms=750),
     }
-    for candidate, order in [(comp, (0, 1)), (free, (0, 1)), (swapped, (1, 0))]:
+    for candidate, order in [(comp, (0, 1)), (free, (0, 1)), (swapped, (1, 0)),
+                             (fallback_comp, (0, 1))]:
         path = f"/comparisons/{candidate.comparison_id}"
         if order == (1, 0):
             candidate.channels = [c.model_copy(update={"availability_by_role": {

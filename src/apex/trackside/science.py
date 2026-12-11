@@ -3,15 +3,12 @@ import logging
 from dataclasses import dataclass
 from time import perf_counter
 
-import pandas as pd
 
 from apex.comparison.analysis import (GAPS, coverage_table, flag_exposure, mark_unevaluable,
                                       monotone_within_lap, split_consistency)
 from apex.comparison.calibration import (CalibrationError, ReferenceDivergenceError,
                                          build_battle_circuit, calibration_for)
 from apex.comparison.discovery import discover
-from apex.comparison.engine import fia_reasons, lap_evidence_reasons
-from apex.comparison.fastf1_adapter import official_classification
 from apex.comparison.laps import prepare_laps
 from apex.corner_analysis.evidence_gate import target_check
 from apex.corners import fastf1_adapter as corners
@@ -19,30 +16,17 @@ from apex.corners.atlas import analyse_pair, consistency_report
 from apex.corners.registration import (DEFAULT_CONFIG, METHODS, PRIMARY_METHOD, car_stations,
                                        register_all)
 from apex.integrity.target import target_lap_integrity
-from apex.qualifying import fastf1_adapter as qualifying
-from apex.qualifying.numbers import car_number
 
 from . import models as m
-from . import intermediates, observations, series
-from .jobs import ServiceError
+from . import battles, intermediates, inventory, observations, series
+from .inventory import as_int, timing_value
+from .jobs import ServiceError, is_control
 from .openf1 import Historical, VERSION
-from .storage import METHOD, stable_id
+from .storage import METHOD, comparison_id, stable_id
 
 LOG = logging.getLogger(__name__)
-
-
-def present(value):
-    return None if value is None or pd.isna(value) or str(value) in ("", "nan", "<NA>") else value
-
-
-def as_int(value):
-    return int(value) if present(value) is not None else None
-
-
-def timing_value(value, ref, *, verified=False):
-    return m.TimingValue(value_ms=value, source_ref=ref,
-                         source="fia_verified" if verified else "provider_reported"
-                         ) if value is not None else m.TimingValue()
+LAP_NOTE_CODES = {"lap_deleted", "lap_validity_unverified", "unresolved_deletion", "out_lap",
+                  "in_lap", "no_lap_time"}
 
 
 def timing_delta(roles):
@@ -58,16 +42,9 @@ def timing_delta(roles):
                                          zip(a.timing.sectors, b.timing.sectors, strict=True)))
 
 
-def segment(value):
-    return value if isinstance(value, str) and value in ("Q1", "Q2", "Q3") else None
-
-
-def cross_suspension(row, window):
-    for start, resume in zip(window.get("suspended_utc", ()), window.get("resumed_utc", ())):
-        if pd.notna(row.start_utc) and pd.notna(row.end_utc) and row.end_utc > start:
-            if resume is None or pd.isna(resume) or row.start_utc < resume:
-                return True
-    return False
+def has_timing(roles) -> bool:
+    return any(value.value_ms is not None for lap in roles.values() if lap is not None
+               for value in (lap.timing.lap, *lap.timing.sectors))
 
 
 @dataclass
@@ -94,6 +71,7 @@ class Prepared:
         self._raw_rows = {}
         self._feed = intermediates.Recent(32)
         self._laps = None
+        self._clock = None
         self._references = intermediates.Recent(8)
         self._tracks = intermediates.Recent(24)
         self._target = None
@@ -104,7 +82,7 @@ class Prepared:
             data_kind="provider", source=loaded.source,
             source_version=VERSION if self.historical else self._fastf1_version(),
             method_version=METHOD, input_fingerprint=self.revision, source_refs=[self.source_ref])
-        report("selecting", "Checking driver identities, timing and lap validity.")
+        report("selecting", "Preparing laps.")
         self.details = self._details()
 
     @staticmethod
@@ -113,145 +91,63 @@ class Prepared:
         return fastf1.__version__
 
     def _details(self):
-        reason = None
         if self.historical:
-            drivers = [
-                m.Driver(driver_id=f"{self.sid}:{d['driver_number']}",
-                         car_number=str(d["driver_number"]), code=d["name_acronym"],
-                         name=d.get("full_name"), team=d.get("team_name"))
-                for d in self.session.drivers]
-            audit = self.session.audit
-            analysis = self.session.analysis
-            reasons = self.session.reasons
+            inv = inventory.historical(self.session, self.sid)
+            discovery = None
         else:
-            drivers = [
-                m.Driver(driver_id=f"{self.sid}:{car_number(d.DriverNumber)}",
-                         car_number=car_number(d.DriverNumber), code=str(d.Abbreviation),
-                         name=present(d.FullName), team=present(d.TeamName))
-                for d in self.session.results.itertuples()
-                if car_number(d.DriverNumber) is not None]
-            try:
-                self.discovery = discover(self.session, year=self.season,
-                                          fia_dir=self.config.fia_dir)
-            except (ValueError, KeyError, AttributeError):
-                LOG.warning("Qualifying evidence unavailable: %s", self.sid, exc_info=True)
-                reason = m.Reason(code="discovery_error",
-                                  message="Session timing or lap validity could not be verified.")
-            audit = self.discovery.audit if self.discovery else qualifying.laps_from_session(
-                self.session).assign(valid=False, segment=None)
-            analysis = self.discovery.analysis if self.discovery else None
-            reasons = [] if reason is None else [reason]
-            for _, row in self.session.laps.iterrows():
-                if pd.notna(row["LapNumber"]):
-                    key = (car_number(row["DriverNumber"]), int(row["LapNumber"]))
-                    self._raw_rows[key] = row
-        d_by_car = {d.car_number: d for d in drivers}
-        rows = audit[audit.lap_number.notna() & audit.driver_number.isin(d_by_car)]
-        unique = rows[~rows.duplicated(["driver_number", "lap_number"], keep=False)]
-        laps = [self._lap(row, d_by_car[row.driver_number]) for row in unique.itertuples()]
+            inv = inventory.build(self.session, self.sid)
+            discovery = self._discover()
+            self._raw_rows = inv.raw_rows
+        self.discovery = discovery
+        notes = list(inv.notes)
+        if self.historical:
+            notes += list(self.session.reasons)
+        pairs = inventory.lap_models(inv, sid=self.sid, source_ref=self.source_ref,
+                                     research_available=discovery is not None, notes=notes)
+        laps = [lap for lap, _ in pairs]
+        self.choices = {lap.lap_id: row for lap, row in pairs}
         by_id = {lap.lap_id: lap for lap in laps}
-        battles = [self._battle(b, by_id) for b in analysis.battles
-                   if b.category in ("A", "B", "C")] if analysis else []
+        season = self.season
+        round_number = self.loaded.summary.round
+        official, extra = battles.build(
+            self.sid, self.session, by_id, discovery, self.source_ref, season=season,
+            round_number=round_number,
+            historical=(self.session.analysis, self.session.reasons) if self.historical else None)
+        notes += extra
+        if any(b.derivation == "provider_fallback" for b in official):
+            notes.append(m.Reason(code="battles_from_provider",
+                                  message="Battles were built from the provider classification."))
         modes = []
-        if any(b.status != "rejected" for b in battles):
+        if any(b.status != "rejected" for b in official):
             modes.append("official")
         if len({lap.driver_id for lap in laps if lap.selectable}) >= 2:
             modes.append("free")
+        if not any(lap.selectable for lap in laps):
+            availability = "unavailable"
+            notes.append(m.Reason(code="no_usable_laps",
+                                  message="This session has no laps with a time or car samples."))
+        else:
+            availability = "limited" if notes or not modes else "ready"
         summary = self.loaded.summary.model_copy(update={
-            "modes": modes, "availability": "limited" if reasons or not modes else "ready",
-            "reasons": reasons})
-        return m.SessionDetails(session=summary, drivers=drivers, laps=laps,
-                                battles=battles, provenance=self.provenance)
+            "modes": modes, "availability": availability, "reasons": notes})
+        return m.SessionDetails(session=summary, drivers=inv.drivers, laps=laps,
+                                battles=official, provenance=self.provenance)
 
-    def _lap(self, row, driver):
-        lap_id = f"{driver.driver_id}:{int(row.lap_number)}"
-        lap_ms = as_int(row.lap_time_ms)
-        secs = tuple(as_int(getattr(row, f"sector{i}_ms")) for i in (1, 2, 3))
-        reasons = []
-        seg = segment(row.segment)
-        known = pd.notna(row.start_utc) and pd.notna(row.end_utc) and row.start_utc < row.end_utc
-        if lap_ms is None or lap_ms <= 0 or row.pit_in or row.pit_out:
-            reasons.append(m.Reason(code="not_timed_flying_lap", message="No timed flying lap."))
-        if not bool(row.valid):
-            reasons.append(m.Reason(code="lap_validity_unresolved",
-                                    message="Lap was removed or its validity is unresolved."))
-        if not known or seg is None:
-            reasons.append(m.Reason(code="lap_anchor_missing",
-                                    message="Lap or qualifying segment clock is unavailable."))
-        if self.discovery is not None:
-            window = self.discovery.windows.get(seg, {})
-            if cross_suspension(row, window) or (present(row.provider_segment) is not None
-                                                and row.provider_segment != seg):
-                reasons.append(m.Reason(code="lap_segment_conflict",
-                                        message="Lap conflicts with the qualifying session timeline."))
-            for d in self.discovery.deletions.itertuples():
-                if (car_number(d.driver_number) != driver.car_number or d.action != "deleted"
-                        or (pd.notna(row.start_utc) and d.message_utc < row.start_utc)):
-                    continue
-                if (d.match_method in ("ambiguous", "unmatched")
-                        and (as_int(d.stated_time_ms) == lap_ms or as_int(d.rc_lap) == row.lap_number)
-                        and lap_ms is not None):
-                    reasons.append(m.Reason(code="lap_validity_unresolved",
-                                            message="An unresolved deletion may refer to this lap."))
-                    break
-        availability = "unknown" if self.historical else (
-            "available" if driver.car_number in self.session.car_data else "unavailable")
-        self.choices[lap_id] = row
-        return m.Lap(
-            lap_id=lap_id, driver_id=driver.driver_id, lap_number=int(row.lap_number),
-            segment=seg, selectable=not reasons, telemetry=availability,
-            analysis_eligibility="restricted" if reasons or self.historical else "candidate",
-            reasons=reasons,
-            timing=m.Timing(lap=timing_value(lap_ms, self.source_ref),
-                            sectors=tuple(timing_value(s, self.source_ref) for s in secs)),
-            context=m.LapContext(track_status=present(row.track_status),
-                                 tyre_compound=present(row.compound),
-                                 tyre_life_laps=series.num(row.tyre_life)))
+    def _discover(self):
+        """Strict research discovery. Its failure only removes its own outputs."""
+        try:
+            return discover(self.session, year=self.season, fia_dir=self.config.fia_dir)
+        except Exception:  # noqa: BLE001 - e.g. duplicate official positions
+            LOG.warning("Research discovery unavailable: %s", self.sid, exc_info=True)
+            return None
 
-    def _battle(self, battle, by_id):
-        reasons = []
-        lap_ids = {}
-        for role, selected in (("A", battle.lap_a), ("B", battle.lap_b)):
-            lap_id = (f"{self.sid}:{selected.driver_number}:{selected.lap_number}"
-                      if selected and selected.lap_number is not None else None)
-            selected_lap = by_id.get(lap_id)
-            lap_ids[role] = lap_id if selected_lap and selected_lap.selectable else None
-        rejected = battle.status == "not_comparable" or not all(lap_ids.values())
-        if rejected:
-            reasons.append(m.Reason(code="lap_not_identified",
-                                    message="Both counted qualifying laps could not be verified."))
-        verified = False
-        origin = "provider_reported"
-        ref = self.source_ref
-        if self.discovery is not None:
-            fver = self.discovery.fia
-            verified = fver is not None and fver.source is not None and fver.status == "agree"
-            if verified:
-                origin, ref = "fia_verified", fver.source.url
-            provider_origin = official_classification(self.session)
-            if provider_origin is not True and not verified:
-                rejected = True
-                origin = "unavailable"
-                reasons.append(m.Reason(code="classification_unavailable",
-                                        message="The provider classification is unverified."))
-            reviewed = fia_reasons(fver) + lap_evidence_reasons(battle, self.discovery)
-            if any(r.severity == "rejected" for r in reviewed):
-                rejected = True
-            reasons += [m.Reason(code=r.code, message=r.message) for r in reviewed
-                        if r.severity in ("limited", "rejected")]
-        elif self.historical:
-            reasons += self.session.reasons
-            if any(lap is None or lap.status != "matched" for lap in
-                   (battle.lap_a, battle.lap_b)):
-                rejected = True
-        code = battle.category
-        return m.Battle(
-            battle_id=f"{self.sid}:{code}", code=code, title=battle.title, segment=battle.segment,
-            status="rejected" if rejected else "limited" if reasons else "complete",
-            lap_ids=lap_ids, reasons=reasons,
-            classification=m.Classification(
-                source_ref=ref, verification=origin, ranks={"A": battle.rank_a, "B": battle.rank_b},
-                tie_break=battle.tie_resolution if battle.tie else None))
+    def _duration(self, lap):
+        value = lap.timing.lap.value_ms
+        if value:
+            return m.Duration(value_ms=value, basis="lap_time")
+        row = self.choices.get(lap.lap_id)
+        covered = as_int(getattr(row, "coverage_ms", None))
+        return m.Duration(value_ms=covered, basis="telemetry_coverage") if covered else None
 
     def comparison(self, selection: m.Selection):
         by_id = {lap.lap_id: lap for lap in self.details.laps}
@@ -259,7 +155,7 @@ class Prepared:
         if selection.mode == "official":
             battle = next((b for b in self.details.battles if b.code == selection.battle), None)
             if battle is None:
-                raise ServiceError(422, "battle_unavailable", "Official Battle evidence is unavailable.")
+                raise ServiceError(422, "battle_unavailable", "This battle is unavailable.")
             roles = {role: by_id.get(lap_id) for role, lap_id in battle.lap_ids.items()}
             if battle.status == "rejected":
                 roles = {"A": None, "B": None}
@@ -270,24 +166,29 @@ class Prepared:
         else:
             roles = {"A": by_id.get(selection.lap_a), "B": by_id.get(selection.lap_b)}
             if any(lap is None or not lap.selectable for lap in roles.values()):
-                raise ServiceError(422, "lap_ineligible", "Choose two eligible laps from this session.")
+                raise ServiceError(422, "lap_ineligible", "Choose two laps from this session.")
             if roles["A"].driver_id == roles["B"].driver_id:
                 raise ServiceError(422, "drivers_not_distinct", "Choose two different drivers.")
         accepted = all(roles.values())
         reasons = list(battle.reasons if battle else [])
-        if not battle and self.historical:
-            reasons += self.session.reasons
-        ident = stable_id("cmp", [self.revision, self.sid, selection.model_dump(mode="json")])
-        times = [lap.timing.lap.value_ms for lap in roles.values()
-                 if lap and lap.timing.lap.value_ms]
+        if not battle:
+            for role, lap in roles.items():
+                reasons += [m.Reason(code=n.code, message=f"Role {role}: {n.message}")
+                            for n in lap.reasons if n.code in LAP_NOTE_CODES]
+            if self.historical:
+                reasons += self.session.reasons
+        durations = {role: self._duration(lap) if lap else None for role, lap in roles.items()}
+        ready = {"timing": "ready" if has_timing(roles) else "unavailable"}
+        availability = {key: ready.get(key, "pending") if accepted else "unavailable"
+                        for key in ("timing", "elapsed", "distance", "reference", "observations")}
         return m.Comparison(
-            comparison_id=ident, session_id=self.sid, mode=selection.mode, roles=roles,
-            battle_id=battle.battle_id if battle else None, reasons=reasons,
-            status="limited" if accepted else "rejected", timing_delta=timing_delta(roles),
-            classification=battle.classification if battle else None,
-            elapsed_end_ms=max(times, default=None), provenance=self.provenance,
-            availability={k: ("ready" if k == "timing" else "pending") if accepted else "unavailable"
-                          for k in ("timing", "elapsed", "distance", "reference", "observations")})
+            comparison_id=comparison_id(self.revision, self.sid, selection), session_id=self.sid,
+            mode=selection.mode, roles=roles, battle_id=battle.battle_id if battle else None,
+            reasons=reasons, status="limited" if accepted else "rejected",
+            timing_delta=timing_delta(roles),
+            classification=battle.classification if battle else None, durations=durations,
+            elapsed_end_ms=max((d.value_ms for d in durations.values() if d), default=None),
+            provenance=self.provenance, availability=availability)
 
     def _basic(self, lap, report):
         if lap.lap_id in self._feed:
@@ -297,9 +198,11 @@ class Prepared:
             samples = self.session.car(row.driver_number, report)
             result = series.from_historical(samples, row, self.season)
         else:
+            if self._clock is None:
+                self._clock = series.LapClock(self.session)
             result = series.from_fastf1(self.session,
-                                        self._raw_rows[(row.driver_number, row.lap_number)],
-                                        self.season)
+                                        self._raw_rows[(row.driver_number, int(row.lap_number))],
+                                        self.season, self._clock)
         self._feed[lap.lap_id] = result
         return result
 
@@ -309,10 +212,12 @@ class Prepared:
             if lap is not None:
                 try:
                     frames[role] = self._basic(lap, report)
-                except (ServiceError, KeyError, ValueError, AttributeError):
+                except Exception as error:  # noqa: BLE001 - one role never removes the other
+                    if is_control(error):
+                        raise
                     LOG.warning("Car samples unavailable for %s", lap.lap_id, exc_info=True)
                     reasons.append(m.Reason(code="car_samples_unavailable",
-                                            message=f"Car samples unavailable for role {role}."))
+                                            message=f"Car samples are unavailable for role {role}."))
         return frames, reasons
 
     def _geometry(self, teams):
@@ -365,7 +270,7 @@ class Prepared:
         if self.historical:
             return None, None, [m.Reason(code="historical_registration_unverified",
                                         message=self.loaded.marker_note)]
-        report("calibrating", "Checking independent calibration laps and the circuit layout.")
+        report("calibrating", "Building circuit reference.")
         if self._laps is None:
             started = perf_counter()
             _, raw = corners.all_lap_telemetry(self.session)
@@ -375,7 +280,7 @@ class Prepared:
         keys = {role: (row.driver, row.lap_number) for role, row in choices.items()}
         if any(key not in self._laps.laps for key in keys.values()):
             return None, None, [m.Reason(code="position_or_anchor_unavailable",
-                                        message="Reliable position or lap anchors are unavailable.")]
+                                        message="Lap position data is unavailable.")]
         for key in keys.values():
             raw = self._laps.raw[key]
             meta, a = raw.meta, raw.raw.anchors
@@ -383,13 +288,13 @@ class Prepared:
             if (any(x is None for x in secs) or sum(secs) != meta.get("lap_time_ms")
                     or not a.t_start < a.t_s1 < a.t_s2 < a.t_end):
                 return None, None, [m.Reason(code="lap_anchor_missing",
-                                             message="Sector timing could not verify registration.")]
+                                             message="Sector timing is missing for distance alignment.")]
         try:
             bundle = self._geometry({self._laps.team_of(key) for key in keys.values()})
         except (CalibrationError, ReferenceDivergenceError, ValueError):
             LOG.warning("Trackside reference unavailable for %s", self.sid, exc_info=True)
             return None, None, [m.Reason(code="reference_unavailable",
-                                        message="The circuit reference did not pass calibration checks.")]
+                                        message="The circuit reference is unavailable.")]
         if self.loaded.marker_note:
             reasons = [m.Reason(code="markers_unavailable",
                                 message="Corner or marshal markers are unavailable.")]
@@ -398,7 +303,7 @@ class Prepared:
         return bundle, keys, reasons
 
     def register_pair(self, bundle, keys, frames, report):
-        report("registering", "Registering both laps and checking reliable spatial coverage.")
+        report("registering", "Aligning laps.")
         tel = {role: self._laps.laps[key] for role, key in keys.items()}
         tracks = {}
         for role, key in keys.items():
@@ -431,7 +336,7 @@ class Prepared:
         block, local = split_consistency(cons)
         if len(block):
             return None, frames, [m.Reason(code="internal_inconsistency",
-                                            message="The registered pair failed consistency checks.")]
+                                            message="The aligned laps failed consistency checks.")]
         if self._target is None:
             started = perf_counter()
             el = self._laps.eligibility
@@ -443,13 +348,13 @@ class Prepared:
         reasons = []
         if len(local) or (cov.missing_start_m > 0).any() or (cov.missing_end_m > 0).any():
             reasons.append(m.Reason(code="partial_coverage",
-                                    message="Some registered coverage or descriptors are unavailable."))
+                                    message="Some corner coverage is unavailable."))
         result = frames.copy()
         for role, key in keys.items():
             target = self.target(key)
             if target_check(target).outcome == "fail":
                 reasons.append(m.Reason(code="target_position_integrity",
-                                        message=f"Spatial coverage for role {role} failed integrity checks."))
+                                        message=f"Position data for role {role} failed its checks."))
                 continue
             if role in result:
                 result[role] = series.with_stations(
@@ -467,7 +372,7 @@ class Prepared:
 
     def observations(self, comp, bundle, pair, keys, report):
         started = perf_counter()
-        report("qualifying", "Applying the M09 measurement and comparison evidence gates.")
+        report("qualifying", "Calculating corner measurements.")
         target = {role: self.target(key) for role, key in keys.items()}
         records = {}
         for role, key in keys.items():
@@ -482,6 +387,6 @@ class Prepared:
         notes = {}
         if "zone_id" in flagged:
             for row in flagged.itertuples():
-                notes.setdefault(int(row.zone_id), []).append("Local race-control flag exposure.")
+                notes.setdefault(int(row.zone_id), []).append("Flag shown nearby.")
         yield from observations.build(comp, bundle, records, target, notes)
         LOG.info("measurement evidence %s %.3fs", self.sid, perf_counter() - started)

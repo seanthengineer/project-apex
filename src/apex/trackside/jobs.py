@@ -23,6 +23,13 @@ class Cancelled(Exception):
     pass
 
 
+def is_control(error: BaseException) -> bool:
+    """A cancellation or time-limit signal raised through `report()`. Isolation guards that
+    catch broad exceptions around optional work must let these through."""
+    return isinstance(error, Cancelled) or (
+        isinstance(error, ServiceError) and error.detail.code == "processing_timeout")
+
+
 @dataclass
 class Entry:
     view: Job

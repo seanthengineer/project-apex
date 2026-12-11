@@ -145,6 +145,7 @@
     },
     "Comparison": {
       "additionalProperties": false,
+      "description": "alignment says how each role's distance axis was obtained: research (the registered\nresearch path), approximate, speed_scaled, or unavailable (elapsed time only).",
       "properties": {
         "comparison_id": {
           "title": "Comparison Id",
@@ -251,6 +252,45 @@
           "title": "Channels",
           "type": "array"
         },
+        "durations": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/Duration"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Durations",
+          "type": "object"
+        },
+        "alignment": {
+          "additionalProperties": {
+            "enum": [
+              "research",
+              "approximate",
+              "speed_scaled",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Alignment",
+          "type": "object"
+        },
         "elapsed_end_ms": {
           "anyOf": [
             {
@@ -300,8 +340,33 @@
       "title": "Comparison",
       "type": "object"
     },
+    "Duration": {
+      "additionalProperties": false,
+      "description": "Length of a lap's replay: the provider lap time, or the span its car samples cover.",
+      "properties": {
+        "value_ms": {
+          "title": "Value Ms",
+          "type": "integer"
+        },
+        "basis": {
+          "enum": [
+            "lap_time",
+            "telemetry_coverage"
+          ],
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "value_ms",
+        "basis"
+      ],
+      "title": "Duration",
+      "type": "object"
+    },
     "Lap": {
       "additionalProperties": false,
+      "description": "One provider lap. `reasons` are short notes for the user; none of them gates selection.\n\nkind: timed (a recorded lap time, not an out or in lap), out_lap, in_lap or no_time.\nvalidity: deleted (race control or provider), unverified (validity could not be\nchecked, or a deletion may refer to the lap) or valid. `selectable` is true when the\nlap has a lap time or car samples inside its time bounds. `analysis_eligibility` is\ninformational: candidate where the research rules would accept the lap.",
       "properties": {
         "lap_id": {
           "title": "Lap Id",
@@ -331,6 +396,27 @@
           ],
           "default": null,
           "title": "Segment"
+        },
+        "kind": {
+          "default": "timed",
+          "enum": [
+            "timed",
+            "out_lap",
+            "in_lap",
+            "no_time"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "validity": {
+          "default": "valid",
+          "enum": [
+            "valid",
+            "deleted",
+            "unverified"
+          ],
+          "title": "Validity",
+          "type": "string"
         },
         "selectable": {
           "title": "Selectable",

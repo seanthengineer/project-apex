@@ -1,12 +1,18 @@
 """Gap-preserving channel payloads for distance inspection and elapsed replay."""
+import logging
+from dataclasses import dataclass
 from types import SimpleNamespace
+from typing import Literal
 
 import numpy as np
 import pandas as pd
 
 from apex.corners.telemetry import suspect_samples, unreliable_samples
+from apex.qualifying.numbers import car_number
 
 from .models import ChannelInfo, LapSeries, Point, Reason
+
+LOG = logging.getLogger(__name__)
 
 CHANNELS = (
     ("speed_kmh", "Speed", "km/h", "continuous"),
@@ -46,14 +52,107 @@ def _clean(frame):
     return frame
 
 
-def from_fastf1(session, lap, season):
+LAP_CAP_S = 300.0
+
+
+def empty_frame():
+    return pd.DataFrame(columns=["elapsed_ms", "station_m", "removed", *COLUMNS])
+
+
+@dataclass(frozen=True)
+class Window:
+    """A lap's span on the session clock. `basis` says where its end came from."""
+    start: pd.Timedelta
+    end: pd.Timedelta
+    basis: Literal["lap_time", "next_lap_start", "last_sample"]
+
+
+def _seconds(values) -> np.ndarray:
+    stamps = pd.to_timedelta(pd.Series(values)).dt.total_seconds().to_numpy(dtype=float)
+    return np.sort(stamps[np.isfinite(stamps)])
+
+
+class LapClock:
+    """Where each lap sits on the car-feed clock, for laps with or without a recorded end.
+
+    A lap with a `Time` ends there. Otherwise it ends at the same driver's next
+    `LapStartTime`, or at the last car sample, never more than LAP_CAP_S after its start.
+    Nothing is interpolated: the window only selects the car samples that exist.
+    """
+
+    def __init__(self, session):
+        self.samples, self.starts = {}, {}
+        for key, frame in dict(getattr(session, "car_data", None) or {}).items():
+            try:
+                self.samples[car_number(key)] = _seconds(frame["SessionTime"])
+            except (KeyError, TypeError, ValueError, AttributeError):
+                LOG.warning("Car clock unavailable for driver %s", key, exc_info=True)
+        try:
+            laps = session.laps
+            for key, group in laps.groupby(laps["DriverNumber"].map(car_number)):
+                self.starts[key] = _seconds(group["LapStartTime"])
+        except (KeyError, TypeError, ValueError, AttributeError):
+            LOG.warning("Lap start clock unavailable", exc_info=True)
+
+    def window(self, lap) -> Window | None:
+        start = lap["LapStartTime"]
+        if pd.isna(start):
+            return None
+        end = lap["Time"]
+        if pd.notna(end):
+            return Window(start, end, "lap_time") if end > start else None
+        car, begin = car_number(lap["DriverNumber"]), start.total_seconds()
+        stops = self.starts.get(car, np.empty(0))
+        later = stops[np.searchsorted(stops, begin, side="right"):]
+        basis, stop = "next_lap_start", None
+        if len(later):
+            stop = later[0]
+        else:
+            seen = self.samples.get(car, np.empty(0))
+            if len(seen) and seen[-1] > begin:
+                basis, stop = "last_sample", seen[-1]
+        if stop is None:
+            return None
+        return Window(start, start + pd.Timedelta(min(stop, begin + LAP_CAP_S) - begin,
+                                                  unit="s"), basis)
+
+    def count(self, car, window: Window | None) -> int:
+        if window is None:
+            return 0
+        seen = self.samples.get(car_number(car), np.empty(0))
+        low, high = window.start.total_seconds(), window.end.total_seconds()
+        return int(np.searchsorted(seen, high, side="right")
+                   - np.searchsorted(seen, low, side="left"))
+
+    def coverage_ms(self, car, window: Window | None) -> int | None:
+        """Span from the lap start to its last car sample inside the window."""
+        if not self.count(car, window):
+            return None
+        seen = self.samples[car_number(car)]
+        last = seen[np.searchsorted(seen, window.end.total_seconds(), side="right") - 1]
+        return int(round((last - window.start.total_seconds()) * 1000))
+
+
+def from_fastf1(session, lap, season, clock: LapClock | None = None):
     source = session.car_data.get(str(lap["DriverNumber"]))
     if source is None:
-        return pd.DataFrame(columns=["elapsed_ms", "station_m", "removed", *COLUMNS])
-    start, finish = lap["LapStartTime"], lap["Time"]
-    if pd.isna(start) or pd.isna(finish):
-        return pd.DataFrame(columns=["elapsed_ms", "station_m", "removed", *COLUMNS])
-    use = lap.get_car_data(pad=4, pad_side="both")
+        return empty_frame()
+    window = (clock or LapClock(session)).window(lap)
+    if window is None:
+        return empty_frame()
+    start, finish = window.start, window.end
+    use = None
+    if pd.notna(lap["Time"]):
+        try:
+            use = lap.get_car_data(pad=4, pad_side="both")
+        except Exception:  # noqa: BLE001 - slice the feed by session time instead
+            LOG.info("Lap.get_car_data unavailable; slicing car data by session time",
+                     exc_info=True)
+    if use is None:
+        stamps = pd.to_timedelta(source["SessionTime"])
+        use = source[(stamps >= start) & (stamps <= finish)]
+    if not len(use):
+        return empty_frame()
     elapsed = (pd.to_timedelta(use.SessionTime) - start).dt.total_seconds() * 1000
     df = pd.DataFrame({
         "elapsed_ms": elapsed, "station_m": np.nan,
@@ -163,7 +262,7 @@ def channel_info(roles, provenance, *, season):
         reasons = []
         if key == "drs_code" and season >= 2026:
             reasons.append(Reason(code="aero_unavailable",
-                                  message="No verified active-aero channel is available."))
+                                  message="Active aero data is unavailable."))
         result.append(ChannelInfo(key=key, label=label, unit=unit, kind=kind,
                                   source_ref=provenance.source, availability_by_role=role_coverage,
                                   reasons=reasons))
