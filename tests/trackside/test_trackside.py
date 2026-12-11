@@ -1,6 +1,7 @@
 """Trackside wire, queue, cache, eligibility and serving regressions."""
 # ruff: noqa: E402
 import json
+import os
 from pathlib import Path
 from threading import Event
 from time import monotonic, sleep
@@ -12,7 +13,7 @@ pytest.importorskip("fastapi")
 from fastapi.testclient import TestClient
 from pydantic import ValidationError
 
-from apex.trackside import models as m, observations, series
+from apex.trackside import models as m, observations, series, storage
 from apex.trackside.api import create_app
 from apex.trackside.config import Config
 from apex.trackside.jobs import Jobs, ServiceError
@@ -74,13 +75,18 @@ def test_policy_mapping(row, expected, fixture):
             m.Measurement.model_validate(record.model_dump() | {"value": 1})
 
 
-def test_store_integrity_and_invalidation(tmp_path):
+def test_store_integrity_and_invalidation(tmp_path, monkeypatch):
     store = Store(tmp_path)
     source = tmp_path / "source"
     source.write_bytes(b"one")
+    stamp = source.stat()
+    monkeypatch.setattr(storage, "time_ns", lambda: stamp.st_mtime_ns)
     key = store.fingerprint([source], "test")
     assert key == store.fingerprint([source], "test")
     source.write_bytes(b"two")
+    # Windows may retain the same timestamp on a fast, same-length rewrite.
+    os.utime(source, ns=(stamp.st_atime_ns, stamp.st_mtime_ns))
+    monkeypatch.setattr(storage, "time_ns", lambda: stamp.st_mtime_ns + 2_000_000_000)
     assert key != store.fingerprint([source], "test")
     store.write("test", "key", {"value": 1})
     assert store.read("test", "key") == {"value": 1}
