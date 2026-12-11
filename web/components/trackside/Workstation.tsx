@@ -21,6 +21,7 @@ import { usePair } from "./pair";
 import { PaneState } from "./PaneState";
 import { Selectors } from "./Selectors";
 import { SyntheticLabel } from "./SyntheticLabel";
+import { Telemetry } from "./Telemetry";
 import { TimingBoard } from "./TimingBoard";
 import { CircuitPane } from "./CircuitPane";
 import { ScrollBody } from "./ScrollBody";
@@ -268,16 +269,9 @@ export function Workstation() {
 
       <div className={styles.lower}>
         <div className={styles.telemetry}>
-          <PaneSlot
-            store={store}
-            slot="telemetry"
-            title="Telemetry"
-            pane={distance}
-            retry="distance"
-            variant="well"
-            idleText="Speed, throttle, brake status and gear appear when a battle or two laps are chosen."
-            readyText="The telemetry traces are loaded."
-          />
+          <Slot slot="telemetry" title="Telemetry">
+            <Telemetry />
+          </Slot>
         </div>
         <div className={styles.takeaway}>
           <PaneSlot
