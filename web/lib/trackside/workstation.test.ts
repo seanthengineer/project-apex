@@ -157,7 +157,7 @@ describe("timingProvenance", () => {
     expect(timingProvenance(v("fia_verified", 1))?.mark).toBe("FIA");
     expect(timingProvenance(v("provider_reported", 1))?.mark).toBe("Provider");
     expect(timingProvenance(v("provider_reported", 1))?.description).toMatch(/not FIA verified/);
-    expect(timingProvenance(v("provider_reported", 1))?.caption).toBe("Provider timing");
+    expect(timingProvenance(v("provider_reported", 1))?.caption).toBe("Provider timing, not FIA verified");
     expect(timingProvenance(v("fia_verified", 1))?.caption).toBe("FIA verified");
     expect(timingProvenance(v("unavailable", null))).toBeNull();
     expect(timingProvenance(v("fia_verified", null))).toBeNull();
@@ -175,9 +175,16 @@ describe("track status and verification wording", () => {
   });
   it("reads unknown codes as Code N and a missing one as Unavailable", () => {
     expect(trackStatusLabel("3")).toBe("Code 3");
-    expect(trackStatusLabel("12")).toBe("Code 12");
+    expect(trackStatusLabel("13")).toBe("1 · Track clear, Code 3");
+    expect(trackStatusLabel("9")).toBe("Code 9");
     expect(trackStatusLabel(null)).toBe("Unavailable");
+    expect(trackStatusLabel("")).toBe("Unavailable");
     expect(trackStatusLabel(" ")).toBe("Unavailable");
+  });
+  it("lists every code of a concatenated lap status once, in order of first appearance", () => {
+    expect(trackStatusLabel("12")).toBe("1 · Track clear, 2 · Yellow flag");
+    expect(trackStatusLabel("4671")).toBe("4 · Safety car, 6 · VSC deployed, 7 · VSC ending, 1 · Track clear");
+    expect(trackStatusLabel("1121")).toBe("1 · Track clear, 2 · Yellow flag");
   });
   it("words the classification verification", () => {
     expect(verificationText("fia_verified")).toBe("FIA verified");

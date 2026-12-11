@@ -84,6 +84,21 @@
   padding-left: var(--sp-2);
 }
 
+/* A plain-words rule for the row above it, full width, without its own rule line. */
+.facts tbody tr[data-note="true"] > td {
+  border-top: 0;
+  padding: 0 0 0.25rem;
+  font-family: var(--font-text);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  text-align: left;
+  color: var(--text-3);
+}
+
+.facts tbody tr[data-has-note="true"] > * {
+  padding-bottom: 0.05rem;
+}
+
 .caption {
   display: block;
   font-family: var(--font-text);

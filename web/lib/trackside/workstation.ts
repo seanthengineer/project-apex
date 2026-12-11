@@ -103,8 +103,10 @@ export function coversWholeLap(coverage: [number, number][] | undefined, lengthM
 
 /**
  * The highest speed among the sampled points of one lap in the distance series, in km/h, and only
- * when that lap's speed coverage spans the whole reference length. A partly covered lap could
- * have its true peak in the gap, so it is Unavailable (null), never a lower bound.
+ * when that lap's speed coverage is one uninterrupted interval that starts within 25 m of the
+ * reference start and ends within 25 m of its length (COVERAGE_END_TOLERANCE_M). A lap with a
+ * gap, or one that stops short of either end by more, could have its true peak outside the
+ * coverage, so it is Unavailable (null), never a lower bound.
  */
 export function highestSampledSpeed(series: Series | null, role: Role, lengthM: number | null): number | null {
   if (!series || series.axis !== "distance" || lengthM === null) return null;
@@ -145,7 +147,7 @@ export function timingProvenance(value: TimingValue): Provenance | null {
       source: "provider_reported",
       mark: "Provider",
       description: "Provider reported, not FIA verified",
-      caption: "Provider timing",
+      caption: "Provider timing, not FIA verified",
     };
   }
   return null;
@@ -161,12 +163,17 @@ const TRACK_STATUS: Record<string, string> = {
   "7": "VSC ending",
 };
 
-/** "1 · Track clear" for a known code, "Code 9" for an unknown one, Unavailable for none. */
+/**
+ * The labels for a lap's track status. A lap's TrackStatus concatenates every status seen during
+ * the lap and each code is a single digit, so "12" is two codes. Each digit is named once, in
+ * order of first appearance: "1 · Track clear, 2 · Yellow flag". An unknown digit reads
+ * "Code N". No code at all is Unavailable.
+ */
 export function trackStatusLabel(code: string | null): string {
-  if (code === null || code.trim() === "") return UNAVAILABLE;
-  const c = code.trim();
-  const name = TRACK_STATUS[c];
-  return name ? `${c} · ${name}` : `Code ${c}`;
+  if (code === null) return UNAVAILABLE;
+  const symbols = [...new Set([...code].filter((ch) => !/[\s,;]/.test(ch)))];
+  if (symbols.length === 0) return UNAVAILABLE;
+  return symbols.map((d) => (TRACK_STATUS[d] ? `${d} · ${TRACK_STATUS[d]}` : `Code ${d}`)).join(", ");
 }
 
 /** What a classification's verification means, in words. */
