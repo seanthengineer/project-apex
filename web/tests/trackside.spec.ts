@@ -447,7 +447,9 @@ test.describe("trackside workstation", () => {
     // Then each pane settles as its part becomes ready.
     await expect(circuit).toHaveCount(0, { timeout: 15_000 });
     await expect(page.locator('[data-slot="circuit"] svg').first()).toBeVisible();
-    await expect(page.locator('[data-slot="telemetry"] [data-status]')).toHaveAttribute("data-status", "ready", { timeout: 15_000 });
+    // Ready means the loading frame is gone and the graphs have replaced it.
+    await expect(page.locator('[data-slot="telemetry"] [data-status]')).toHaveCount(0, { timeout: 15_000 });
+    await expect(page.getByTestId("telemetry-chart")).toBeVisible();
     await expect(announcer).toHaveText("Comparison ready.", { timeout: 15_000 });
     // The inspector waits for a corner to be chosen.
     await expect(page.locator('[data-slot="inspector"] [data-status="idle"]')).toContainText("Select a corner");
