@@ -618,9 +618,12 @@ export function createTracksideStore(
       case "reference":
       case "distance":
         return ref ? `${base}|${ref}` : null;
-      case "elapsed":
-        // The reference can arrive before the elapsed stream is republished with stations.
-        return `${base}|${currentAvailability(run).distance === "pending" ? "-" : ref ?? "-"}`;
+      case "elapsed": {
+        // Wait for both publication and its alignment metadata before refreshing replay positions.
+        const registering =
+          currentAvailability(run).distance === "pending" || sum.data.availability.distance === "pending";
+        return `${base}|${registering ? "-" : ref ?? "-"}`;
+      }
       case "zone":
         return ref && state.zoneId !== null ? `${base}|${ref}|${state.zoneId}` : null;
     }
@@ -869,11 +872,14 @@ export function createTracksideStore(
     syncPanes(run);
     const avail = j.availability;
     const anyReady = Object.values(avail).includes("ready");
+    const summary = run.summary?.data;
     const needsReference =
       (avail.reference === "ready" || avail.distance === "ready") &&
-      run.summary !== null &&
-      !run.summary.data.reference_id;
-    if (anyReady && (!run.summary || needsReference)) {
+      !summary?.reference_id;
+    const needsAlignment =
+      (avail.distance === "ready" || avail.distance === "unavailable") &&
+      summary?.availability.distance !== avail.distance;
+    if (anyReady && (!summary || needsReference || needsAlignment)) {
       track(run, "preview-summary", async () => {
         try {
           const env = await client.comparison(run.sessionId, run.selection, run.signal);
@@ -900,7 +906,9 @@ export function createTracksideStore(
     const ref = sum.reference_id;
 
     if (ref && avail.reference === "ready") launch(run, "reference", () => loadReference(run, ref));
-    if (ref && avail.distance === "ready") launch(run, "distance", () => loadSeries(run, "distance"));
+    if (ref && avail.distance === "ready" && sum.availability.distance === "ready") {
+      launch(run, "distance", () => loadSeries(run, "distance"));
+    }
     if (avail.elapsed === "ready") launch(run, "elapsed", () => loadSeries(run, "elapsed"));
     if (ref && state.zoneId !== null && avail.observations === "ready") {
       launch(run, "zone", () => loadZone(run, ref, state.zoneId as number));

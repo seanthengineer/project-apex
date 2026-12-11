@@ -7880,7 +7880,7 @@
             "phase": "corner",
             "scope": "pair",
             "unit": "ms",
-            "value": -600.0,
+            "value": null,
             "range_low": null,
             "range_high": null,
             "range_kind": null,
@@ -7891,10 +7891,12 @@
               "n_b": null,
               "spatial_step_m": null
             },
-            "missing": [],
-            "evidence_level": "exploratory",
+            "missing": [
+              "mixed_alignment"
+            ],
+            "evidence_level": "unavailable",
             "limitations": [
-              "Estimated from aligned positions at the zone boundaries; not an official timing split."
+              "Zone times use different alignment methods."
             ],
             "provenance": {
               "data_kind": "synthetic",

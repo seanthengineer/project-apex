@@ -218,7 +218,7 @@ export function alignmentNote(alignment: Comparison["alignment"] | null | undefi
   return `Approximate alignment, role ${roles[0]}`;
 }
 
-/** True when the comparison has no distance axis for a role (elapsed time only). */
+/** True when neither role has a distance axis. */
 export function distanceUnavailable(alignment: Comparison["alignment"] | null | undefined): boolean {
   if (!alignment) return false;
   return alignment.A === "unavailable" && alignment.B === "unavailable";

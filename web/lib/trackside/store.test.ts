@@ -16,7 +16,7 @@ import {
   useTrackside,
   writeUrlSelection,
 } from "./store";
-import { statusReport } from "./status";
+import { alignmentNote, statusReport } from "./status";
 import type { TracksideState } from "./store";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -1098,6 +1098,69 @@ describe("store: review fixes", () => {
     await vi.advanceTimersByTimeAsync(30_000);
     await done;
     expect(store.getState().elapsed.data?.reference_id).toBe("synthetic-reference-v1");
+  });
+
+  it("waits for alignment metadata before exposing progressive distance telemetry", async () => {
+    const inner = fixtureTransport(fixture, { asJobs: true });
+    let polls = 0;
+    let releaseAlignment: () => void = () => {};
+    const held = new Promise<void>((resolve) => { releaseAlignment = resolve; });
+    const { transport, paths } = spy(async (req) => {
+      const response = await inner(req);
+      const body = response.body as { data: Record<string, unknown> };
+      if (req.method === "GET" && req.path.startsWith("jobs/") && ++polls <= 2) {
+        return { ...response, body: { ...body, data: {
+          ...body.data,
+          availability: {
+            timing: "ready", reference: "ready", elapsed: "ready",
+            distance: polls === 1 ? "pending" : "ready", observations: "pending",
+          },
+        } } };
+      }
+      if (req.path === SUMMARY_PATH) {
+        if (polls < 2) {
+          return { ...response, body: { ...body, data: {
+            ...body.data,
+            reference_id: polls ? body.data.reference_id : null,
+            alignment: { A: "unavailable", B: "unavailable" },
+            availability: {
+              timing: "ready", reference: polls ? "ready" : "pending",
+              elapsed: polls ? "ready" : "pending", distance: "pending", observations: "pending",
+            },
+          } } };
+        }
+        await held;
+        return { ...response, body: { ...body, data: {
+          ...body.data, alignment: { A: "approximate", B: "speed_scaled" },
+        } } };
+      }
+      if (req.path.includes("axis=elapsed") && polls < 2) {
+        return { ...response, body: { ...body, data: { ...body.data, reference_id: null } } };
+      }
+      return response;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(1600);
+    const beforeAlignment = store.getState();
+    const distanceRequestsBeforeAlignment = paths().filter((p) => p.includes("axis=distance")).length;
+    releaseAlignment();
+    await flush();
+    const afterAlignment = store.getState();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+
+    expect(beforeAlignment.job?.availability.distance).toBe("ready");
+    expect(beforeAlignment.reference.status).toBe("ready");
+    expect(beforeAlignment.distance.data).toBeNull();
+    expect(distanceRequestsBeforeAlignment).toBe(0);
+    expect(beforeAlignment.elapsed.status).toBe("ready");
+    expect(beforeAlignment.elapsed.data?.reference_id).toBeNull();
+    expect(afterAlignment.job?.state).toBe("running");
+    expect(afterAlignment.distance.status).toBe("ready");
+    expect(alignmentNote(afterAlignment.comparison.data?.alignment)).toBe("Approximate alignment");
+    expect(afterAlignment.elapsed.data?.reference_id).toBe("synthetic-reference-v1");
+    expect(paths().filter((p) => p.includes("axis=distance"))).toHaveLength(1);
   });
 
   it("ignores an older preview that arrives after the final summary", async () => {

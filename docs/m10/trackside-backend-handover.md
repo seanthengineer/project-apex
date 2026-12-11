@@ -20,7 +20,7 @@ Set the following in the shell running the API. Use the original absolute teleme
 | `TRACKSIDE_WORKERS`, `TRACKSIDE_MAX_PENDING`, `TRACKSIDE_JOB_TIMEOUT` | Default to two workers, sixteen active/queued jobs and 600 seconds after a job starts. Stages check cancellation and deadlines cooperatively. |
 | `OPENBLAS_NUM_THREADS` | Set before Python startup. Use one BLAS thread per job as the initial local setting. |
 
-Start FastAPI with `python -m uvicorn apex.trackside.api:create_app --factory --host 127.0.0.1 --port 8765`. Use one API process per storage directory. FastF1 uses its normal configured F1 account for uncached sessions. Keep authentication outside Git. The optional OpenF1 historical fallback has separate provenance and withholds advanced registration where the required sector clocks are unavailable.
+Start FastAPI with `python -m uvicorn apex.trackside.api:create_app --factory --host 127.0.0.1 --port 8765`. Use one API process per storage directory. FastF1 uses its normal configured F1 account for uncached sessions. Keep authentication outside Git. The optional OpenF1 historical fallback has separate provenance and supplies timing and elapsed channels where available. Its current registration path cannot establish comparable sector clocks, so circuit and distance views are unavailable.
 
 For the local site, set `TRACKSIDE_BACKEND_URL=http://127.0.0.1:8765`, `TRACKSIDE_LOCAL_REAL_DATA=1` and the same access key. Start with `npm.cmd run dev -- --hostname 127.0.0.1` from `web/`. Keep both services bound to loopback. The FastAPI real-data switch and the Next.js proxy switch are disabled by default. M10 A1 governs any redistribution.
 

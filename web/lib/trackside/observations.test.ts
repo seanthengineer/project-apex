@@ -405,10 +405,11 @@ describe("workstation fixture", () => {
       const env = fixture.responses[k] as { data: ZoneObservations };
       const rows = inspectorRows(env.data);
       const corner = rows.find((r) => r.quantity === "corner_time")!;
-      const expected = k.includes("synthetic-elapsed") ? "Unavailable"
+      const expected = k.includes("synthetic-elapsed") || k.includes("synthetic-fallback") ? "Unavailable"
         : k.includes("synthetic-swapped") ? "+600 ms" : `${MINUS}600 ms`;
       expect(pairReading(corner.pair).text).toBe(expected);
-      if (corner.pair) expect(corner.pair.evidence_level).toBe("exploratory");
+      if (corner.pair) expect(corner.pair.evidence_level)
+        .toBe(expected === "Unavailable" ? "unavailable" : "exploratory");
       for (const r of rows) {
         const reading = pairReading(r.pair);
         if (!r.pair || r.pair.value === null) expect(reading.kind).not.toBe("directional");
