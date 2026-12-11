@@ -11,6 +11,7 @@ import {
   writeUrlSelection,
 } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
+import { DISCLAIMER, statusReport } from "@/lib/trackside/status";
 import { highestSampledSpeed } from "@/lib/trackside/workstation";
 
 import { Announcer } from "./Announcer";
@@ -89,11 +90,16 @@ function useTracksideStore(): TracksideStore {
 const PRIVATE_SERVICE_TEXT =
   "Trackside reads qualifying data from a private service that runs on the project owner's own computer. It is not connected here, so no session, lap or telemetry value is shown.";
 
-/** What is wrong with the catalogue or the session, in plain words, with a retry where one helps. */
+/**
+ * The workstation status area: one state word from the status vocabulary, the one sentence that
+ * explains it (written nowhere else), and the action that helps: Retry, or Free Comparison for a
+ * battle that could not be identified.
+ */
 function StatusLine({ store }: { store: TracksideStore }) {
   const connection = useTrackside(store, (s) => s.connection);
-  const catalogue = useTrackside(store, (s) => s.catalogue);
-  const session = useTrackside(store, (s) => s.session);
+  // The state object is replaced on every change, so it is a stable input for the derived report.
+  const state = useTrackside(store, (s) => s);
+  const report = useMemo(() => statusReport(state), [state]);
 
   if (connection === "disabled") {
     return (
@@ -102,34 +108,24 @@ function StatusLine({ store }: { store: TracksideStore }) {
       </p>
     );
   }
-  if (connection === "error") {
-    return (
-      <p className={styles.status} data-kind="problem">
-        <span>{catalogue.message ?? "Trackside could not load its list of sessions."}</span>
-        {catalogue.error?.retryable && (
-          <button type="button" className={styles.retry} onClick={() => void store.retry("catalogue")}>
-            Retry
-          </button>
-        )}
-      </p>
-    );
-  }
-  if (connection !== "connected") return null;
-  if (session.status === "loading" || session.status === "unavailable" || session.status === "error" || session.status === "limited") {
-    const word = { loading: "Loading", unavailable: "Unavailable", error: "Could not load", limited: "Limited" }[session.status];
-    return (
-      <p className={styles.status} data-kind={session.status === "error" ? "problem" : "notice"}>
-        <span className={styles.statusWord}>{word}</span>
-        <span>{session.message ?? session.error?.message ?? "This session is not ready."}</span>
-        {session.status === "error" && session.error?.retryable && (
-          <button type="button" className={styles.retry} onClick={() => void store.retry("session")}>
-            Retry
-          </button>
-        )}
-      </p>
-    );
-  }
-  return null;
+  if (!report) return null;
+  const { action } = report;
+  return (
+    <p className={styles.status} data-kind={report.tone} data-testid="status-area">
+      <span className={styles.statusWord}>{report.label}</span>
+      {report.message && <span>{report.message}</span>}
+      {action?.kind === "retry" && (
+        <button type="button" className={styles.retry} onClick={() => void store.retry(action.pane)}>
+          Retry
+        </button>
+      )}
+      {action?.kind === "free" && (
+        <button type="button" className={styles.retry} onClick={() => store.showFree()}>
+          Open Free Comparison
+        </button>
+      )}
+    </p>
+  );
 }
 
 type SlotProps = {
@@ -185,11 +181,12 @@ export function Workstation() {
     };
   }, [reference, distance]);
 
+  // Each pane says only its own short state; the reason is written once in the status area.
   const emptyText =
-    comparison.status === "rejected"
-      ? "No lap pair for this battle."
+    comparison.status === "rejected" || comparison.status === "unavailable" || comparison.status === "error"
+      ? "Unavailable"
       : comparison.status === "loading"
-        ? "Loading the lap pair."
+        ? "Loading"
         : "No laps chosen.";
 
   return (
@@ -257,6 +254,9 @@ export function Workstation() {
           <p className={styles.detailWaiting}>Choose a comparison to inspect its methods and data sources.</p>
         </Slot>
       )}
+      <p className={styles.disclaimer} data-testid="trackside-disclaimer">
+        {DISCLAIMER}
+      </p>
       <svg className={styles.detailTransition} ref={detailOverlay} aria-hidden="true" focusable="false">
         <path ref={detailPath} />
       </svg>

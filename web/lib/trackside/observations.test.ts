@@ -4,7 +4,7 @@ import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
 import type { FixtureFile, Measurement, Provenance, ZoneObservations } from "./contract";
-import { downstreamRows, inspectorRows, pairReading } from "./observations";
+import { downstreamRows, inspectorRows, isApproximate, pairReading, recordReading } from "./observations";
 
 const MINUS = "−";
 
@@ -80,24 +80,99 @@ describe("pairReading", () => {
     expect(noRange.text).toBe("Within resolution");
   });
 
-  it("exploratory shows range only", () => {
+  it("exploratory shows its value as given (the Approx. mark is added by the table)", () => {
     const r = pairReading(
       m({
         quantity: "min_speed_kmh",
         scope: "pair",
         evidence_level: "exploratory",
-        value: 7.7, // a value must never be shown for an exploratory pair
+        value: -3.4,
+        range_low: -4,
+        range_high: 1,
+        resolution: 0.1,
+      }),
+    );
+    expect(r.kind).toBe("exploratory");
+    expect(r.text).toBe(`${MINUS}3.4 km/h`);
+    expect(r.text).not.toMatch(/exploratory/i);
+  });
+
+  it("exploratory without a single value falls back to its range, with no direction word", () => {
+    const r = pairReading(
+      m({
+        quantity: "min_speed_kmh",
+        scope: "pair",
+        evidence_level: "exploratory",
         range_low: -4,
         range_high: 1,
         resolution: 2,
       }),
     );
     expect(r.kind).toBe("exploratory");
-    expect(r.text).toBe(`Exploratory, ${MINUS}4 to +1 km/h`);
-    expect(r.text).not.toContain("7.7");
+    expect(r.text).toBe(`${MINUS}4 to +1 km/h`);
   });
 
-  it("exploratory without a range is Unavailable", () => {
+  it("keeps a reversed range with a short direction note and leaves diagnostics to technical detail", () => {
+    const r = pairReading(
+      m({
+        quantity: "min_speed_kmh",
+        scope: "pair",
+        evidence_level: "exploratory",
+        value: null,
+        range_low: -4,
+        range_high: 1,
+        resolution: 2,
+        limitations: ["Direction differs between alignment methods.",
+          "Range compares matching alignment methods.", "car_feed_continuity=pass; G2 alignment:reversed"],
+      }),
+    );
+    expect(r.kind).toBe("exploratory");
+    expect(r.text).toBe(`${MINUS}4 to +1 km/h. Direction differs between alignment methods.`);
+    const other = pairReading(
+      m({
+        quantity: "min_speed_kmh",
+        scope: "pair",
+        evidence_level: "exploratory",
+        range_low: -4,
+        range_high: 1,
+        resolution: 2,
+        limitations: ["Some other reason."],
+      }),
+    );
+    expect(other.text).toBe(`${MINUS}4 to +1 km/h`);
+    expect(r.text).not.toContain("No resolved difference");
+    expect(r.text).not.toContain("Within resolution");
+  });
+
+  it("within resolution (value null, 'No resolved difference.') keeps no direction and no range text", () => {
+    const r = pairReading(
+      m({
+        quantity: "min_speed_kmh",
+        scope: "pair",
+        evidence_level: "exploratory",
+        value: null,
+        range_low: -1,
+        range_high: 1,
+        limitations: ["No resolved difference."],
+      }),
+    );
+    expect(r).toEqual({ kind: "within", text: "Within resolution" });
+  });
+
+  it("an exploratory pair that is within resolution keeps no direction", () => {
+    const r = pairReading(
+      m({
+        quantity: "min_speed_kmh",
+        scope: "pair",
+        evidence_level: "exploratory",
+        value: 0.2,
+        limitations: ["No resolved difference."],
+      }),
+    );
+    expect(r).toEqual({ kind: "within", text: "Within resolution" });
+  });
+
+  it("exploratory without a value or a range is Unavailable", () => {
     const r = pairReading(
       m({ quantity: "min_speed_kmh", scope: "pair", evidence_level: "exploratory" }),
     );
@@ -214,20 +289,23 @@ describe("inspectorRows", () => {
     expect(rows.map((r) => r.quantity)).toEqual(["min_speed_kmh", "corner_time", "new_metric"]);
   });
 
-  it("corner_time row always Unavailable", () => {
-    // not supplied by the backend: a row is still present and reads Unavailable
+  it("corner_time without a backend record is an Unavailable row named Zone time", () => {
     const absent = inspectorRows(zone([])).find((r) => r.quantity === "corner_time")!;
+    expect(absent.label).toBe("Zone time");
     expect(absent.phase).toBe("corner");
     expect(absent.unit).toBe("ms");
     expect(pairReading(absent.pair).text).toBe("Unavailable");
-    expect(absent.A).toBeNull();
-    expect(absent.B).toBeNull();
-    // supplied unavailable: the reason code is kept
+    expect(recordReading(absent.A)).toBe("Unavailable");
+    expect(recordReading(absent.B)).toBe("Unavailable");
+    expect(inspectorRows(zone([])).filter((r) => r.quantity === "corner_time")).toHaveLength(1);
+  });
+
+  it("corner_time supplied unavailable keeps its reason and its backend label", () => {
     const given = inspectorRows(
       zone([
         m({
           quantity: "corner_time",
-          label: "Corner-time allocation",
+          label: "Zone time (approximate)",
           phase: "corner",
           unit: "ms",
           scope: "pair",
@@ -236,18 +314,25 @@ describe("inspectorRows", () => {
         }),
       ]),
     ).find((r) => r.quantity === "corner_time")!;
+    expect(given.label).toBe("Zone time (approximate)");
     expect(given.pair?.missing).toEqual(["corner_time_unresolved"]);
     expect(pairReading(given.pair).text).toBe("Unavailable");
-    // even a record that wrongly carries a value is not shown
-    const wrong = inspectorRows(
+  });
+
+  it("corner_time with an exploratory estimate shows its values under the backend label", () => {
+    const row = inspectorRows(
       zone([
-        m({ quantity: "corner_time", phase: "corner", unit: "ms", scope: "pair", value: -80 }),
-        m({ quantity: "corner_time", phase: "corner", unit: "ms", scope: "A", value: 100 }),
+        m({ quantity: "corner_time", label: "Zone time (approximate)", phase: "corner", unit: "ms", scope: "A", value: 4210, resolution: 1, evidence_level: "exploratory" }),
+        m({ quantity: "corner_time", label: "Zone time (approximate)", phase: "corner", unit: "ms", scope: "B", value: 4290, resolution: 1, evidence_level: "exploratory" }),
+        m({ quantity: "corner_time", label: "Zone time (approximate)", phase: "corner", unit: "ms", scope: "pair", value: -80, resolution: 1, evidence_level: "exploratory" }),
       ]),
     ).find((r) => r.quantity === "corner_time")!;
-    expect(pairReading(wrong.pair).text).toBe("Unavailable");
-    expect(wrong.A).toBeNull();
-    expect(inspectorRows(zone([])).filter((r) => r.quantity === "corner_time")).toHaveLength(1);
+    expect(row.label).toBe("Zone time (approximate)");
+    expect(recordReading(row.A)).toBe("4210 ms");
+    expect(recordReading(row.B)).toBe("4290 ms");
+    expect(pairReading(row.pair)).toEqual({ kind: "exploratory", text: `${MINUS}80 ms` });
+    expect(isApproximate(row.A)).toBe(true);
+    expect(isApproximate(row.pair)).toBe(true);
   });
 
   it("ignores cohort records", () => {
@@ -320,7 +405,10 @@ describe("workstation fixture", () => {
       const env = fixture.responses[k] as { data: ZoneObservations };
       const rows = inspectorRows(env.data);
       const corner = rows.find((r) => r.quantity === "corner_time")!;
-      expect(pairReading(corner.pair).text).toBe("Unavailable");
+      const expected = k.includes("synthetic-elapsed") ? "Unavailable"
+        : k.includes("synthetic-swapped") ? "+600 ms" : `${MINUS}600 ms`;
+      expect(pairReading(corner.pair).text).toBe(expected);
+      if (corner.pair) expect(corner.pair.evidence_level).toBe("exploratory");
       for (const r of rows) {
         const reading = pairReading(r.pair);
         if (!r.pair || r.pair.value === null) expect(reading.kind).not.toBe("directional");

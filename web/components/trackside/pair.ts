@@ -2,17 +2,20 @@
 
 import { useMemo } from "react";
 
-import type { Driver, Lap, Role } from "@/lib/trackside/contract";
+import type { Driver, Duration, Lap, Role } from "@/lib/trackside/contract";
 import { pairStyles, resolveIdentity } from "@/lib/trackside/identity/resolve";
 import type { DriverIdentity, RoleStyle } from "@/lib/trackside/identity/resolve";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
+import { roleDuration } from "@/lib/trackside/workstation";
 
 export type RoleView = {
   role: Role;
   lap: Lap;
   driver: Driver;
   identity: DriverIdentity;
+  /** Replay length of this lap: its lap time, or the span its telemetry covers. Null when unknown. */
+  duration: Duration | null;
   /** Null when the other role is missing, so the pair cannot be styled. */
   style: RoleStyle | null;
 };
@@ -38,7 +41,7 @@ export function usePair(store: TracksideStore): PairView {
         { ...driver, name: driver.name ?? driver.code, team: driver.team ?? "" },
         { sessionId: session.session.session_id },
       );
-      return { lap, driver, identity };
+      return { lap, driver, identity, duration: roleDuration(comparison, role) };
     };
     const a = build("A");
     const b = build("B");

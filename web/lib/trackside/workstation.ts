@@ -3,7 +3,7 @@
 //
 // Nothing here computes a difference between laps. Differences come from the backend only.
 
-import type { Battle, Lap, Role, Series, TimingValue } from "./contract";
+import type { Battle, Comparison, Duration, Lap, Role, Series, TimingValue } from "./contract";
 import { UNAVAILABLE, lapTime } from "./format";
 
 /** Surname particles that stay with the surname ("de Vries", "van der Garde"). */
@@ -25,6 +25,14 @@ export function battleLabel(b: Battle): string {
   return `${b.code} · ${b.title}${ranks} (${b.segment})`;
 }
 
+/**
+ * A battle as the Battle selector lists it. A battle that could not be identified says so. The
+ * one short label "Provider classification" is not repeated here: the lap overview carries it.
+ */
+export function battleOptionLabel(b: Battle): string {
+  return b.status === "rejected" ? `${battleLabel(b)} · Not identified` : battleLabel(b);
+}
+
 function capitalise(text: string): string {
   const t = text.trim().toLowerCase();
   return t ? t[0].toUpperCase() + t.slice(1) : t;
@@ -40,17 +48,60 @@ export function lapsText(n: number): string {
   return `${n} ${n === 1 ? "lap" : "laps"}`;
 }
 
-/** "Lap 14 · 1:26.995 · Soft, 3 laps", plus the reason when the lap cannot be chosen. */
+export const LAP_TIME = "Lap time";
+export const TELEMETRY_SPAN = "Telemetry span";
+
+/**
+ * The name of a replay length. A provider lap time is "Lap time". The span the car samples cover
+ * is "Telemetry span": it is never called a lap time.
+ */
+export function durationLabel(basis: Duration["basis"]): string {
+  return basis === "telemetry_coverage" ? TELEMETRY_SPAN : LAP_TIME;
+}
+
+/**
+ * One role's replay length: the backend's `durations` entry, else the provider lap time when the
+ * backend sent none (an older payload). Null when neither exists.
+ */
+export function roleDuration(c: Pick<Comparison, "durations" | "roles"> | null | undefined, role: Role): Duration | null {
+  const given = c?.durations?.[role] ?? null;
+  if (given && Number.isFinite(given.value_ms) && given.value_ms > 0) return given;
+  const ms = c?.roles?.[role]?.timing.lap.value_ms ?? null;
+  return ms !== null && Number.isFinite(ms) && ms > 0 ? { value_ms: ms, basis: "lap_time" } : null;
+}
+
+export const NO_TIME = "No time";
+
+function hasTime(lap: Lap): boolean {
+  const ms = lap.timing.lap.value_ms;
+  return ms !== null && Number.isFinite(ms) && ms > 0;
+}
+
+/**
+ * The short tags a lap carries in the selector: its kind ("Out lap", "In lap") and its validity
+ * ("Deleted", "Unverified"). A valid timed lap carries none. A lap with no time says "No time"
+ * in place of its time, so that is not repeated as a tag. Unverified is never worded as invalid,
+ * and deleted is never worded as valid. A value this frontend does not know adds no tag.
+ */
+export function lapTags(lap: Lap): string[] {
+  const tags: string[] = [];
+  if (lap.kind === "out_lap") tags.push("Out lap");
+  else if (lap.kind === "in_lap") tags.push("In lap");
+  if (lap.validity === "deleted") tags.push("Deleted");
+  else if (lap.validity === "unverified") tags.push("Unverified");
+  return tags;
+}
+
+/** "Lap 14 · 1:26.995 · Soft, 3 laps", then the lap's tags ("Out lap", "Deleted") when it has any. */
 export function lapOptionLabel(lap: Lap): string {
-  const parts = [`Lap ${lap.lap_number}`, lapTime(lap.timing.lap.value_ms)];
+  const parts = [`Lap ${lap.lap_number}`, hasTime(lap) ? lapTime(lap.timing.lap.value_ms) : NO_TIME];
   const compound = compoundName(lap.context.tyre_compound);
   const age = lap.context.tyre_life_laps;
   if (compound && age !== null) parts.push(`${compound}, ${lapsText(age)}`);
   else if (compound) parts.push(compound);
   else if (age !== null) parts.push(lapsText(age));
-  if (!lap.selectable) {
-    parts.push(`not selectable: ${lap.reasons[0]?.message ?? "no reason recorded"}`);
-  }
+  parts.push(...lapTags(lap));
+  if (!lap.selectable) parts.push("Source data unavailable");
   return parts.join(" · ");
 }
 
@@ -69,15 +120,28 @@ export function groupLapsBySegment(laps: Lap[]): LapGroup[] {
   return groups;
 }
 
-/** The quickest selectable lap, to prefill the lap select when a driver is chosen. */
-export function quickestSelectable(laps: Lap[]): Lap | null {
+/** The quickest lap in a list. Only laps with a time are compared. */
+function quickest(laps: Lap[]): Lap | null {
   let best: Lap | null = null;
   for (const lap of laps) {
-    const ms = lap.timing.lap.value_ms;
-    if (!lap.selectable || ms === null) continue;
-    if (best === null || ms < (best.timing.lap.value_ms ?? Infinity)) best = lap;
+    if (!hasTime(lap)) continue;
+    if (best === null || (lap.timing.lap.value_ms as number) < (best.timing.lap.value_ms as number)) best = lap;
   }
-  return best ?? laps.find((l) => l.selectable) ?? null;
+  return best;
+}
+
+/**
+ * The lap to prefill when a driver is chosen: the quickest valid timed lap, else the quickest
+ * unverified timed lap, else the quickest lap with any time (a deleted, out or in lap). Null when
+ * the driver has no timed lap; the user can pick any lap with usable telemetry.
+ */
+export function quickestSelectable(laps: Lap[]): Lap | null {
+  const usable = laps.filter((lap) => lap.selectable);
+  return (
+    quickest(usable.filter((l) => l.kind === "timed" && l.validity === "valid")) ??
+    quickest(usable.filter((l) => l.kind === "timed" && l.validity === "unverified")) ??
+    quickest(usable)
+  );
 }
 
 /** Intervals that touch (within float noise) count as one uninterrupted interval. */

@@ -83,20 +83,17 @@ test.describe("trackside circuit", () => {
     await expect(zoneButton(page, /^Zone 1/)).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByTestId("circuit-zone-label")).toContainText("Zone 1");
     await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
-    // The caveat sits inside the well, along its bottom edge, in the brief's wording.
-    const caveat = page.getByText("Positions are registered to one common reference line; lateral racing lines are not measured.");
-    await expect(caveat).toBeVisible();
-    const wellBox = (await page.getByTestId("circuit-well").boundingBox())!;
-    const caveatBox = (await caveat.boundingBox())!;
-    expect(caveatBox.y).toBeGreaterThanOrEqual(wellBox.y);
-    expect(caveatBox.y + caveatBox.height).toBeLessThanOrEqual(wellBox.y + wellBox.height + 1);
-    // The map is named briefly; the usage hint, caveat and timing lines are its description.
+    // The long research caveat is gone; research-grade alignment needs no note on the map.
+    await expect(page.getByText(/lateral racing lines/)).toHaveCount(0);
+    await expect(page.getByTestId("alignment-note")).toHaveCount(0);
+    // The map is named briefly; the usage hint and timing lines are its description.
     await expect(svg(page)).toHaveAccessibleName("Circuit map, 1 zone");
     const description = await svg(page).evaluate((el) =>
       (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" "),
     );
     expect(description).toContain("Start/finish, 0 m along the reference line");
-    expect(description).toContain("lateral racing lines are not measured");
+    expect(description).toContain("Markers sit on one registered reference line");
+    expect(description).not.toContain("lateral racing lines");
     await expect(page.getByRole("group", { name: "Map view controls" })).toBeVisible();
     await expect(page.getByTestId("synthetic-label")).toHaveCount(1);
     // Role markers are named by driver code and style: circle for A, square for B.
@@ -104,6 +101,20 @@ test.describe("trackside circuit", () => {
     await expect(marker(page, "B").locator("rect").last()).toHaveCount(1);
   });
 
+  test("an approximately aligned role gets one short note inside the well", async ({ page }) => {
+    await open(page);
+    // Battle C in the fixture: role A research, role B approximate.
+    await page.getByLabel("Battle", { exact: true }).selectOption("C");
+    const note = page.getByTestId("alignment-note");
+    await expect(note).toHaveText("Approximate alignment, role B");
+    const wellBox = (await page.getByTestId("circuit-well").boundingBox())!;
+    const noteBox = (await note.boundingBox())!;
+    expect(noteBox.y).toBeGreaterThanOrEqual(wellBox.y);
+    expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(wellBox.y + wellBox.height + 1);
+    // Back to a research-aligned pair: the note goes.
+    await page.getByLabel("Battle", { exact: true }).selectOption("A");
+    await expect(note).toHaveCount(0);
+  });
   test("missing markers shows zone labels only", async ({ page }) => {
     await open(page);
     await expect(page.getByTestId("circuit-marker")).toHaveCount(0);

@@ -19,6 +19,8 @@ const FIXTURE_PATH = path.join(__dirname, "..", "..", "contracts", "trackside", 
 export const SESSION = "2026_Synthetic_Grand_Prix";
 export const LAP_A = `${SESSION}:91:8`;
 export const LAP_B = `${SESSION}:92:8`;
+export const LAP_DELETED = `${SESSION}:91:6`;
+export const LAP_OUT = `${SESSION}:91:7`;
 
 export function loadFixture(): FixtureFile {
   return JSON.parse(readFileSync(FIXTURE_PATH, "utf8")) as FixtureFile;
@@ -162,6 +164,8 @@ export function withLapContext(fixture: FixtureFile): FixtureFile {
   const contexts: Record<string, Json> = {
     [LAP_A]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: ["Track temperature 31 C"] },
     [LAP_B]: { track_status: "412", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
+    // The fixture's deleted lap of driver A (kind timed, validity deleted).
+    [LAP_DELETED]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: [] },
   };
   const patched = rewrite(fixture as unknown as Json, (_key, v) => {
     if (v && typeof v === "object" && !Array.isArray(v) && "lap_id" in v && "context" in v) {
@@ -174,13 +178,17 @@ export function withLapContext(fixture: FixtureFile): FixtureFile {
   const key = `/sessions/${SESSION}`;
   const details = patched.responses[key] as { data: { laps: Array<Record<string, unknown>> } };
   const template = details.data.laps[0];
-  const extra = (n: number, segment: string, ms: number, selectable: boolean) => ({
+  // Two more valid timed laps of driver A, so the lap list spans Q1, Q2 and Q3. The fixture
+  // already carries a deleted lap (6), an out lap (7) and a lap of driver B with unverified validity.
+  const extra = (n: number, segment: string, ms: number) => ({
     ...template,
     lap_id: `${SESSION}:91:${n}`,
     lap_number: n,
     segment,
-    selectable,
-    reasons: selectable ? [] : [{ code: "lap_deleted", message: "Lap time deleted for track limits" }],
+    selectable: true,
+    kind: "timed",
+    validity: "valid",
+    reasons: [],
     timing: {
       lap: { value_ms: ms, source: "fia_verified", source_ref: "synthetic-v1" },
       sectors: [
@@ -190,6 +198,6 @@ export function withLapContext(fixture: FixtureFile): FixtureFile {
       ],
     },
   });
-  details.data.laps.push(extra(5, "Q2", 9900, true), extra(6, "Q1", 10100, false));
+  details.data.laps.push(extra(5, "Q2", 9900), extra(4, "Q1", 10100));
   return patched;
 }

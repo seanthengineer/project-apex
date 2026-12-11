@@ -9,6 +9,7 @@ import type {
   Classification as GenClassification,
   Comparison as GenComparison,
   Driver as GenDriver,
+  Duration as GenDuration,
   ErrorDetail as GenErrorDetail,
   Job as GenJob,
   Lap as GenLap,
@@ -37,6 +38,7 @@ export type Catalogue = GenCatalogue;
 export type SessionSummary = GenSessionSummary;
 export type SessionDetails = GenSessionDetails;
 export type Driver = GenDriver;
+export type Duration = GenDuration;
 export type Lap = GenLap;
 export type LapContext = GenLapContext;
 export type Battle = GenBattle;

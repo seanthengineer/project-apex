@@ -23,6 +23,7 @@ import { useTracksideStore } from "./TracksideContext";
 export function CircuitPane() {
   const store = useTracksideStore();
   const reference = useTrackside(store, (s) => s.reference);
+  const hasElapsed = useTrackside(store, (s) => s.elapsed.data !== null);
   const zoneId = useTrackside(store, (s) => s.zoneId);
 
   const [expanded, setExpanded] = useState(false);
@@ -86,9 +87,16 @@ export function CircuitPane() {
 
   const drawIn = data !== null && drawnId !== data.reference_id;
 
-  const stage = data && (
-    <div className={styles.stack} data-expanded={expanded ? "true" : undefined}>
-      <CircuitMap
+  const circuit = (
+    <PaneState
+      pane={reference}
+      title="Circuit"
+      idleText="The circuit appears when a battle or two laps are chosen."
+      readyText="The circuit reference is loaded."
+      variant="well"
+      onRetry={() => void store.retry("reference")}
+    >
+      {data && <CircuitMap
         key={data.reference_id}
         reference={data}
         expanded={expanded}
@@ -98,23 +106,21 @@ export function CircuitPane() {
         drawIn={drawIn}
         onDrawn={() => setDrawnId(data.reference_id)}
         handleRef={mapRef}
-      />
+      />}
+    </PaneState>
+  );
+  const stage = (
+    <div className={styles.stack} data-expanded={expanded ? "true" : undefined}>
+      {circuit}
       <ReplayBar hasZones={zones.length > 0} onStepZone={stepZone} />
     </div>
   );
 
   return (
     <>
-      <PaneState
-        pane={reference}
-        title="Circuit"
-        idleText="The circuit appears when a battle or two laps are chosen."
-        readyText="The circuit reference is loaded."
-        variant="well"
-        onRetry={() => void store.retry("reference")}
-      >
-        {data && (expanded ? <p className={styles.placeholder}>The circuit is open in the expanded view.</p> : stage)}
-      </PaneState>
+      {expanded
+        ? <p className={styles.placeholder}>The circuit is open in the expanded view.</p>
+        : data || hasElapsed ? stage : circuit}
 
       <dialog
         ref={dialogRef}
@@ -131,7 +137,7 @@ export function CircuitPane() {
           {expanded && <SyntheticLabel store={store} />}
         </div>
         <div className={styles.dialogBody} ref={setBody}>
-          {expanded && body && stage ? createPortal(stage, body) : null}
+          {expanded && body ? createPortal(stage, body) : null}
         </div>
       </dialog>
     </>

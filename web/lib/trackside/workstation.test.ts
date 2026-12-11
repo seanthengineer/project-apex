@@ -3,15 +3,19 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import type { Battle, FixtureFile, Lap, Series, SessionDetails, TimingValue } from "./contract";
+import type { Battle, Comparison, Duration, FixtureFile, Lap, Series, SessionDetails, TimingValue } from "./contract";
 import {
   battleLabel,
+  battleOptionLabel,
   compoundName,
   coversWholeLap,
+  durationLabel,
   groupLapsBySegment,
   highestSampledSpeed,
   lapOptionLabel,
+  lapTags,
   quickestSelectable,
+  roleDuration,
   speedText,
   splitName,
   stageMessage,
@@ -70,7 +74,17 @@ describe("battleLabel", () => {
     expect(battleLabel(b)).toBe("B · Q3 cut, P10 vs P11 (Q2)");
   });
   it("omits ranks that are not both known", () => {
-    expect(battleLabel(session.battles[1])).toBe("B · Q3 advancement (Q2)");
+    const b: Battle = { ...session.battles[1], classification: { ...session.battles[1].classification, ranks: { A: null, B: null } } };
+    expect(battleLabel(b)).toBe("B · Q3 advancement (Q2)");
+  });
+  it("marks a battle that could not be identified, and no other", () => {
+    const rejected = session.battles.find((b) => b.status === "rejected")!;
+    expect(battleOptionLabel(rejected)).toBe(`${battleLabel(rejected)} · Not identified`);
+    const fallback = session.battles.find((b) => b.derivation === "provider_fallback")!;
+    expect(fallback.status).not.toBe("rejected");
+    // the one short label lives in the lap overview, not in the selector
+    expect(battleOptionLabel(fallback)).toBe(battleLabel(fallback));
+    expect(battleOptionLabel(session.battles[0])).toBe(battleLabel(session.battles[0]));
   });
 });
 
@@ -79,13 +93,39 @@ describe("laps", () => {
     const l = lap({ n: 14, ms: 86995, context: { track_status: null, flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: [] } });
     expect(lapOptionLabel(l)).toBe("Lap 14 · 1:26.995 · Soft, 3 laps");
   });
-  it("omits unknown tyre data and says Unavailable for a missing time", () => {
+  it("omits unknown tyre data and says No time for a missing time", () => {
     expect(lapOptionLabel(lap({ n: 5 }))).toBe("Lap 5 · 1:26.995");
-    expect(lapOptionLabel(lap({ n: 6, ms: null }))).toBe("Lap 6 · Unavailable");
+    expect(lapOptionLabel(lap({ n: 6, ms: null, kind: "no_time" }))).toBe("Lap 6 · No time");
   });
-  it("puts the reason in the label of an unselectable lap", () => {
-    const l = lap({ n: 7, selectable: false, reasons: [{ code: "deleted", message: "Lap time deleted" }] });
-    expect(lapOptionLabel(l)).toBe("Lap 7 · 1:26.995 · not selectable: Lap time deleted");
+  it("tags deleted, unverified, out and in laps with a short word and a valid timed lap with none", () => {
+    expect(lapOptionLabel(lap({ n: 1, kind: "timed", validity: "valid" }))).toBe("Lap 1 · 1:26.995");
+    expect(lapOptionLabel(lap({ n: 2, kind: "timed", validity: "deleted" }))).toBe("Lap 2 · 1:26.995 · Deleted");
+    expect(lapOptionLabel(lap({ n: 3, kind: "timed", validity: "unverified" }))).toBe("Lap 3 · 1:26.995 · Unverified");
+    expect(lapOptionLabel(lap({ n: 4, kind: "out_lap", validity: "valid" }))).toBe("Lap 4 · 1:26.995 · Out lap");
+    expect(lapOptionLabel(lap({ n: 5, kind: "in_lap", validity: "valid" }))).toBe("Lap 5 · 1:26.995 · In lap");
+    expect(lapOptionLabel(lap({ n: 6, kind: "out_lap", validity: "deleted" }))).toBe("Lap 6 · 1:26.995 · Out lap · Deleted");
+    expect(lapOptionLabel(lap({ n: 7, ms: null, kind: "out_lap", validity: "valid" }))).toBe("Lap 7 · No time · Out lap");
+  });
+  it("never words unverified as invalid or deleted as valid", () => {
+    const text = [
+      lapOptionLabel(lap({ n: 1, validity: "unverified" })),
+      lapOptionLabel(lap({ n: 2, validity: "deleted" })),
+    ].join(" ");
+    expect(text).not.toMatch(/invalid/i);
+    expect(lapTags(lap({ n: 2, validity: "deleted" }))).not.toContain("Valid");
+    expect(lapTags(lap({ n: 1, validity: "unverified" }))).toEqual(["Unverified"]);
+  });
+  it("adds no tag and no gate for a value this frontend does not know", () => {
+    const odd = lap({ n: 8, kind: "something_new" as Lap["kind"], validity: "later" as Lap["validity"] });
+    expect(lapTags(odd)).toEqual([]);
+    expect(lapOptionLabel(odd)).toBe("Lap 8 · 1:26.995");
+  });
+  it("lists every lap of the synthetic session, including the ones with no time", () => {
+    const labels = session.laps.map(lapOptionLabel);
+    expect(labels).toContain("Lap 6 · 9.900 · Deleted");
+    expect(labels.some((l) => l.endsWith("Out lap"))).toBe(true);
+    expect(labels.some((l) => l.endsWith("Unverified"))).toBe(true);
+    expect(labels.some((l) => l.includes("No time"))).toBe(true);
   });
   it("uses singular for one lap and names the compound", () => {
     expect(compoundName("MEDIUM")).toBe("Medium");
@@ -104,14 +144,62 @@ describe("laps", () => {
     expect(groups.map((g) => g.segment)).toEqual(["Q1", "Q3", "Other"]);
     expect(groups[0].laps.map((l) => l.lap_number)).toEqual([1, 2]);
   });
-  it("prefills the quickest selectable lap", () => {
+  it("prefills the quickest valid timed lap first", () => {
     const quick = quickestSelectable([
       lap({ n: 1, ms: 90000 }),
-      lap({ n: 2, ms: 85000, selectable: false }),
+      lap({ n: 2, ms: 85000, validity: "deleted" }),
       lap({ n: 3, ms: 87000 }),
+      lap({ n: 4, ms: 80000, validity: "unverified" }),
+      lap({ n: 5, ms: 70000, kind: "out_lap" }),
     ]);
     expect(quick?.lap_number).toBe(3);
-    expect(quickestSelectable([lap({ n: 1, selectable: false })])).toBeNull();
+  });
+  it("falls back to an unverified timed lap, then to any timed lap", () => {
+    expect(
+      quickestSelectable([
+        lap({ n: 1, ms: 85000, validity: "deleted" }),
+        lap({ n: 2, ms: 88000, validity: "unverified" }),
+        lap({ n: 3, ms: 86000, validity: "unverified" }),
+      ])?.lap_number,
+    ).toBe(3);
+    expect(
+      quickestSelectable([
+        lap({ n: 1, ms: 85000, validity: "deleted" }),
+        lap({ n: 2, ms: 99000, kind: "in_lap" }),
+        lap({ n: 3, ms: null, kind: "no_time" }),
+      ])?.lap_number,
+    ).toBe(1);
+  });
+  it("prefills nothing when the driver has no timed lap, and still lists every lap", () => {
+    expect(quickestSelectable([lap({ n: 1, ms: null, kind: "no_time" })])).toBeNull();
+    expect(quickestSelectable([])).toBeNull();
+    const missing = lap({ n: 1, selectable: false, ms: null, kind: "no_time" });
+    expect(quickestSelectable([missing])).toBeNull();
+    expect(lapOptionLabel(missing)).toBe("Lap 1 · No time · Source data unavailable");
+  });
+});
+
+describe("replay length", () => {
+  const withDurations = (durations: { A: Duration | null; B: Duration | null }, ms: number | null = 86995) =>
+    ({
+      durations,
+      roles: { A: lap({ n: 1, ms }), B: lap({ n: 2, ms }) },
+    }) as Pick<Comparison, "durations" | "roles">;
+
+  it("labels a telemetry span as a span and a provider time as a lap time", () => {
+    expect(durationLabel("telemetry_coverage")).toBe("Telemetry span");
+    expect(durationLabel("lap_time")).toBe("Lap time");
+    expect(durationLabel("telemetry_coverage")).not.toMatch(/lap time/i);
+  });
+  it("takes the backend duration, with its basis", () => {
+    const c = withDurations({ A: { value_ms: 83000, basis: "telemetry_coverage" }, B: null }, null);
+    expect(roleDuration(c, "A")).toEqual({ value_ms: 83000, basis: "telemetry_coverage" });
+    expect(roleDuration(c, "B")).toBeNull();
+  });
+  it("falls back to the provider lap time for an older payload with no durations", () => {
+    const c = { roles: { A: lap({ n: 1, ms: 86995 }), B: null } } as unknown as Pick<Comparison, "durations" | "roles">;
+    expect(roleDuration(c, "A")).toEqual({ value_ms: 86995, basis: "lap_time" });
+    expect(roleDuration(null, "A")).toBeNull();
   });
 });
 

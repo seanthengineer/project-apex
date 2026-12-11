@@ -1,10 +1,11 @@
 // Corner-inspector rows built from the backend's observation records.
 //
 // The browser never computes a difference: the pair column shows only the backend's `pair`
-// record. Corner-time allocation is always Unavailable.
+// record. A zone-time (`corner_time`) record is shown as the backend labels it; when the backend
+// sends none, its row reads Unavailable.
 
 import type { Measurement, ZoneObservations } from "./contract";
-import { UNAVAILABLE, signedMeasurement, signedNumber } from "./format";
+import { UNAVAILABLE, measurement, signedMeasurement, signedNumber } from "./format";
 
 export type InspectorRow = {
   quantity: string;
@@ -73,16 +74,23 @@ function emptyScoped(): Scoped {
   return { A: null, B: null, pair: null };
 }
 
-/** True for a record that carries a value or a range: a corner-time record must not. */
-function carriesNumbers(m: Measurement): boolean {
-  return m.value !== null || m.range_low !== null || m.range_high !== null;
+/** The row name when the backend sent no zone-time record at all. */
+export const ZONE_TIME_FALLBACK_LABEL = "Zone time";
+
+/** True for a record the backend marks as an approximation rather than a measurement. */
+export function isApproximate(m: Measurement | null): boolean {
+  return m !== null && m.evidence_level === "exploratory";
 }
+
+/** The quiet mark for an approximate value. */
+export const APPROXIMATE_MARK = "Approx.";
 
 /**
  * One row per quantity with its A, B and pair records, ordered by phase
  * (approach, braking, minimum, exit, recovery, straight, corner) and, inside a phase, by the
  * known quantity order. Quantities the frontend does not know are appended after the known
- * rows in phase order. A corner-time row is always present and always Unavailable.
+ * rows in phase order. A zone-time row is always present: with the backend's own label and values
+ * when it sent a record, otherwise Unavailable.
  */
 export function inspectorRows(z: ZoneObservations): InspectorRow[] {
   const byQuantity = new Map<string, InspectorRow>();
@@ -96,18 +104,15 @@ export function inspectorRows(z: ZoneObservations): InspectorRow[] {
     if (row[m.scope] === null) row[m.scope] = m;
   }
 
-  // Corner-time allocation stays Unavailable whatever the payload says.
-  const corner = byQuantity.get(CORNER_TIME) ?? {
-    quantity: CORNER_TIME,
-    label: "Corner-time allocation",
-    phase: "corner",
-    unit: "ms",
-    ...emptyScoped(),
-  };
-  corner.A = null;
-  corner.B = null;
-  if (corner.pair && carriesNumbers(corner.pair)) corner.pair = null;
-  byQuantity.set(CORNER_TIME, corner);
+  if (!byQuantity.has(CORNER_TIME)) {
+    byQuantity.set(CORNER_TIME, {
+      quantity: CORNER_TIME,
+      label: ZONE_TIME_FALLBACK_LABEL,
+      phase: "corner",
+      unit: "ms",
+      ...emptyScoped(),
+    });
+  }
 
   const input = [...byQuantity.values()];
   const index = new Map(input.map((r, i) => [r, i]));
@@ -143,26 +148,43 @@ export function downstreamRows(z: ZoneObservations): DownstreamRow[] {
 const UNAVAILABLE_READING: PairReading = { kind: "unavailable", text: UNAVAILABLE };
 
 /**
- * How to read a pair record. Directional only when the backend gives a value (A minus B) at a
- * measured or supported level. Within resolution carries no direction. Exploratory shows its
- * range and never a value. Anything else is Unavailable, never zero.
+ * The text for one role's record. An exploratory record shows its value, or its range when it
+ * has none; the caller adds the "Approx." mark. A missing or unavailable record reads Unavailable.
+ */
+export function recordReading(m: Measurement | null): string {
+  if (!m || m.evidence_level === "unavailable") return UNAVAILABLE;
+  if (m.value !== null) return measurement(m.value, m.unit, m.resolution);
+  if (m.evidence_level === "exploratory" && m.range_low !== null && m.range_high !== null) {
+    return `${measurement(m.range_low, m.unit, m.resolution)} to ${measurement(m.range_high, m.unit, m.resolution)}`;
+  }
+  return UNAVAILABLE;
+}
+
+/**
+ * How to read a pair record. A within-resolution statement wins over any value: no direction is
+ * ever shown for it. An exploratory pair shows its value (A minus B) as given, with the "Approx."
+ * mark added by the caller, or its range when the backend gives no single value. Otherwise a
+ * measured or supported value is directional. Anything else is Unavailable, never zero.
  */
 export function pairReading(p: Measurement | null): PairReading {
   if (!p || p.evidence_level === "unavailable") return UNAVAILABLE_READING;
 
+  if (p.limitations.includes(WITHIN_RESOLUTION_LIMITATION)) {
+    return { kind: "within", text: "Within resolution" };
+  }
+
   if (p.evidence_level === "exploratory") {
+    if (p.value !== null) return { kind: "exploratory", text: signedMeasurement(p.value, p.unit, p.resolution) };
     if (p.range_low === null || p.range_high === null) return UNAVAILABLE_READING;
     const lo = Math.min(p.range_low, p.range_high);
     const hi = Math.max(p.range_low, p.range_high);
     const from = signedNumber(lo, p.unit, p.resolution);
     const to = signedMeasurement(hi, p.unit, p.resolution);
-    return { kind: "exploratory", text: `Exploratory, ${from} to ${to}` };
+    const directionNote = "Direction differs between alignment methods.";
+    const range = `${from} to ${to}`;
+    return { kind: "exploratory", text: p.limitations.includes(directionNote) ? `${range}. ${directionNote}` : range };
   }
 
-  // A within-resolution statement wins over any value: no direction is ever shown for it.
-  if (p.limitations.includes(WITHIN_RESOLUTION_LIMITATION)) {
-    return { kind: "within", text: "Within resolution" };
-  }
   if (p.value !== null) {
     return { kind: "directional", text: signedMeasurement(p.value, p.unit, p.resolution) };
   }

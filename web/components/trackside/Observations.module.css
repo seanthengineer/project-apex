@@ -77,8 +77,19 @@
   text-align: left;
 }
 
+.observationScroll .table {
+  table-layout: fixed;
+}
+
+.observationScroll .table thead th:nth-child(1) { width: 35%; }
+.observationScroll .table thead th:is(:nth-child(2), :nth-child(3)) { width: 19%; }
+
 .table td:is(:nth-child(2), :nth-child(3)) {
   white-space: nowrap;
+}
+
+.observationScroll .table td:is(:nth-child(2), :nth-child(3)) {
+  white-space: normal;
 }
 
 .table th {

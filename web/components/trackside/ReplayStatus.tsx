@@ -23,8 +23,8 @@ export function ReplayStatus({ lengthM }: { lengthM: number }) {
   const pair = usePair(store);
   const elapsed = useTrackside(store, (s) => s.elapsed.data);
   const distance = useTrackside(store, (s) => s.distance.data);
-  const finishA = pair.A?.lap.timing.lap.value_ms ?? null;
-  const finishB = pair.B?.lap.timing.lap.value_ms ?? null;
+  const finishA = pair.A?.duration?.value_ms ?? null;
+  const finishB = pair.B?.duration?.value_ms ?? null;
 
   const wordRefs = useRef<Record<Role, HTMLSpanElement | null>>({ A: null, B: null });
   const itemRefs = useRef<Record<Role, HTMLLIElement | null>>({ A: null, B: null });

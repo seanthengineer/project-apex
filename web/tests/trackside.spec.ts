@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { lapTime, sectorTime, signedMs } from "../lib/trackside/format";
 import { resolveIdentity } from "../lib/trackside/identity/resolve";
-import { timingProvenance } from "../lib/trackside/workstation";
+import { battleLabel, timingProvenance } from "../lib/trackside/workstation";
 import {
   LAP_A,
   LAP_B,
@@ -299,22 +299,63 @@ test.describe("trackside workstation", () => {
 
     const battleB = session.battles[1];
     const battle = page.getByLabel("Battle", { exact: true });
-    await expect(battle.locator('option[value="B"]')).toHaveText(
-      `${battleB.code} · ${battleB.title} (${battleB.segment}) · not comparable`,
-    );
+    await expect(battle.locator('option[value="B"]')).toHaveText(`${battleLabel(battleB)} · Not identified`);
     await battle.selectOption("B");
 
+    // Every pane shows only its own short state. The one sentence is in the status area.
+    const reason = officialB.reasons[0].message;
     const board = page.locator('section[data-state="rejected"]');
     await expect(board).toBeVisible();
-    await expect(board).toContainText("Not comparable");
-    await expect(board).toContainText(officialB.reasons[0].message);
+    await expect(board).toContainText("Unavailable");
+    await expect(board).not.toContainText(reason);
     await expect(timingTable(page)).toHaveCount(0);
-    await expect(page.locator('section[data-role="A"]')).toContainText("No lap pair for this battle.");
+    await expect(page.locator('section[data-role="A"]')).toContainText("Unavailable");
+    await expect(page.locator('section[data-role="A"]')).not.toContainText(reason);
     await expect(page.locator('[data-slot="circuit"] [data-status="unavailable"]')).toBeVisible();
+    await expect(page.locator('[data-slot="circuit"] [data-status="unavailable"]')).not.toContainText(reason);
+    await expect(page.getByTestId("status-area")).toContainText(reason);
+    await expect(page.locator("main").getByText(reason, { exact: true })).toHaveCount(1);
     await expect(page.getByTestId("announcer")).toContainText("This battle cannot be compared.");
     // Rejected battles stay selectable; going back to A restores the comparison.
     await battle.selectOption("A");
     await loaded(page);
+    await expect(page.getByTestId("status-area")).toHaveCount(0);
+  });
+
+  test("a battle that cannot be identified offers Free Comparison with the session kept", async ({ page }) => {
+    await mockTrackside(page, { transform: withLapContext });
+    await page.goto("/trackside");
+    await loaded(page);
+    await page.getByLabel("Battle", { exact: true }).selectOption("B");
+    const status = page.getByTestId("status-area");
+    await expect(status).toContainText(officialB.reasons[0].message);
+    await status.getByRole("button", { name: "Open Free Comparison" }).click();
+
+    // Free Comparison is open for the same session, with the drivers to choose from.
+    await expect(page.getByRole("radio", { name: "Free comparison" })).toHaveAttribute("aria-checked", "true");
+    await expect(page.getByLabel("Season", { exact: true })).toHaveValue(String(session.session.season));
+    await expect(page.getByLabel("Driver A", { exact: true })).toBeEnabled();
+    await expect(page.getByLabel("Battle", { exact: true })).toHaveCount(0);
+    // The battle's sentence and its button are gone; nothing repeats it.
+    await expect(status).toHaveCount(0);
+    await expect(page.locator("main").getByText(officialB.reasons[0].message, { exact: true })).toHaveCount(0);
+
+    // A pair can be chosen with no regard to the battle.
+    await page.getByLabel("Driver A", { exact: true }).selectOption(driverA.driver_id);
+    await page.getByLabel("Driver B", { exact: true }).selectOption(driverB.driver_id);
+    await loaded(page);
+    await expect(page).toHaveURL(/mode=free/);
+  });
+
+  test("a provider-classification battle carries one short label and no warning", async ({ page }) => {
+    await mockTrackside(page);
+    await page.goto("/trackside");
+    await loaded(page);
+    await page.getByLabel("Battle", { exact: true }).selectOption("C");
+    await loaded(page);
+    await expect(page.getByTestId("status-area")).toHaveCount(0);
+    await expect(page.locator("main").getByText("Provider classification", { exact: true })).toHaveCount(1);
+    await expect(page.locator('[data-slot="overview"]')).toContainText("Provider classification");
   });
 
   test("free comparison and swap reverse signed deltas", async ({ page }) => {
@@ -339,12 +380,24 @@ test.describe("trackside workstation", () => {
     await expect(page).toHaveURL(/lapA=/);
     await expect(lap.getByRole("cell").nth(1)).toContainText(signedMs(free.timing_delta!.lap_ms));
 
-    // Laps are grouped by segment; an unselectable lap is disabled and says why.
+    // Laps are grouped by segment. Deleted and out laps with usable samples stay enabled.
     await expect(lapA.locator("optgroup")).toHaveCount(3);
     expect(await lapA.locator("optgroup").evaluateAll((els) => els.map((e) => e.getAttribute("label")))).toEqual(["Q1", "Q2", "Q3"]);
     const deleted = lapA.locator("option", { hasText: "Lap 6" });
-    await expect(deleted).toBeDisabled();
-    await expect(deleted).toHaveText("Lap 6 · 10.100 · Soft, 3 laps · not selectable: Lap time deleted for track limits");
+    await expect(deleted).toBeEnabled();
+    await expect(deleted).toHaveText("Lap 6 · 9.900 · Soft, 3 laps · Deleted");
+    const outLap = lapA.locator("option", { hasText: "Lap 7" });
+    await expect(outLap).toBeEnabled();
+    await expect(outLap).toHaveText("Lap 7 · No time · Out lap");
+    // A valid timed lap carries no tag.
+    await expect(lapA.locator("option", { hasText: "Lap 5" })).toHaveText("Lap 5 · 9.900 · Soft, 3 laps");
+    await expect(lapA.locator("option", { hasText: /not selectable/ })).toHaveCount(0);
+    await expect(lapA.locator("option:disabled")).toHaveCount(0);
+    const missingLap = lapB.locator("option", { hasText: "Lap 1 · No time · Source data unavailable" });
+    await expect(missingLap).toBeDisabled();
+    // Driver B's unverified lap is listed as unverified, never as invalid.
+    await expect(lapB.locator("option", { hasText: "Unverified" })).toHaveCount(1);
+    await expect(lapB.locator("option", { hasText: /invalid/i })).toHaveCount(0);
 
     // The two drivers must differ.
     await expect(driverBSelect.locator("option", { hasText: driverA.code })).toBeDisabled();
@@ -395,7 +448,12 @@ test.describe("trackside workstation", () => {
     // The request fails (retryable 503): the pair stays selected, with an error and a retry.
     const board = page.locator('section[data-state="error"]');
     await expect(board).toBeVisible();
-    await expect(board).toContainText("Synthetic temporary provider failure.");
+    // The pane says only its state; the failure sentence is in the status area, once.
+    await expect(board).toContainText("Temporarily unavailable");
+    await expect(board).not.toContainText("Synthetic temporary provider failure.");
+    await expect(page.getByTestId("status-area")).toContainText("Synthetic temporary provider failure.");
+    // Visible text only: the visually hidden live region is the screen-reader copy of the same status.
+    await expect(page.locator("main p").getByText("Synthetic temporary provider failure.", { exact: true })).toHaveCount(1);
     await expectKept();
     await expect(board.getByRole("button", { name: "Retry" })).toBeVisible();
     await expect(page).toHaveURL(/mode=free/);
@@ -440,11 +498,12 @@ test.describe("trackside workstation", () => {
     // The circuit slot shows a PaneState frame until the reference is ready, then the map replaces it.
     const circuit = page.locator('[data-slot="circuit"] [data-variant="well"]');
     const announcer = page.getByTestId("announcer");
-    // Timing arrives first; the circuit reference is still being prepared, with its stage message.
+    // Timing arrives first; the circuit reference is still being prepared, in the status vocabulary.
     await expect(timingTable(page)).toBeVisible();
     await expect(circuit).toHaveAttribute("data-status", "loading");
-    await expect(circuit).toContainText("Preparing the circuit reference.");
-    await expect(announcer).toHaveText("Preparing the circuit reference.");
+    await expect(circuit).toContainText("Processing comparison");
+    await expect(circuit).not.toContainText("Preparing the circuit reference.");
+    await expect(announcer).toHaveText("Processing comparison");
     await expect(page.locator('[data-slot="telemetry"] [data-status]')).toHaveAttribute("data-status", "loading");
     // Then each pane settles as its part becomes ready.
     await expect(circuit).toHaveCount(0, { timeout: 15_000 });
@@ -463,7 +522,7 @@ test.describe("trackside workstation", () => {
 
     const board = page.locator('section[data-state="error"]');
     await expect(board).toBeVisible();
-    await expect(board).toContainText("Synthetic temporary provider failure.");
+    await expect(page.getByTestId("status-area")).toContainText("Synthetic temporary provider failure.");
     await expect(page.getByTestId("announcer")).toContainText("Synthetic temporary provider failure.");
     await board.getByRole("button", { name: "Retry" }).click();
     await loaded(page);

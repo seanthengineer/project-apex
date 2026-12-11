@@ -10,8 +10,6 @@ import { CORNER_TIME, inspectorRows, pairReading } from "./observations";
 
 export type Takeaway = { headline: string; body: string[]; caveats: string[] };
 
-export const CORNER_TIME_CAVEAT =
-  "Corner-time allocation is unavailable: these observations do not show where lap time was gained.";
 export const SYNTHETIC_CAVEAT = "Synthetic development data.";
 
 const MAX_BODY_SENTENCES = 3;
@@ -94,15 +92,12 @@ export function takeaway(
   zoneLabel: string | null,
 ): Takeaway {
   const side = sideNames(names);
-  const caveats: string[] = [CORNER_TIME_CAVEAT];
+  const caveats: string[] = [];
   if (c.provenance.data_kind === "synthetic") caveats.push(SYNTHETIC_CAVEAT);
 
+  // The reason for a rejection is written once, in the status area, not repeated here.
   if (c.status === "rejected") {
-    return {
-      headline: "This battle cannot be compared",
-      body: c.reasons.map((r) => r.message),
-      caveats,
-    };
+    return { headline: "This battle cannot be compared", body: [], caveats };
   }
 
   const body = zone ? zoneBody(zone, zoneLabel, side) : [];

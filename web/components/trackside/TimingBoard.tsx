@@ -7,7 +7,7 @@ import { lapTime, sectorTime, signedMs } from "@/lib/trackside/format";
 import { BURGUNDY, PORCELAIN, contrast } from "@/lib/trackside/identity/resolve";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { timingProvenance } from "@/lib/trackside/workstation";
+import { durationLabel, timingProvenance } from "@/lib/trackside/workstation";
 import type { Provenance } from "@/lib/trackside/workstation";
 
 import type { PairView, RoleView } from "./pair";
@@ -26,27 +26,8 @@ export function TimingBoard({ store, pair }: { store: TracksideStore; pair: Pair
     return <Board data={data} pair={pair} />;
   }
 
-  if (pane.status === "rejected" && data) {
-    return (
-      <section className={styles.board} data-state="rejected">
-        <h2 className="visually-hidden">Official timing</h2>
-        <div className={styles.rejected}>
-          <p className={styles.rejectedHead}>Not comparable</p>
-          {data.reasons.length > 0 ? (
-            <ul className={styles.reasons}>
-              {data.reasons.map((r) => (
-                <li key={r.code}>{r.message}</li>
-              ))}
-            </ul>
-          ) : (
-            <p className={styles.reasonText}>No reason was recorded for this battle.</p>
-          )}
-          <p className={styles.note}>No lap times or differences are shown for a battle that cannot be compared.</p>
-        </div>
-      </section>
-    );
-  }
-
+  // A battle that cannot be compared shows only the pane's own state here; its reason is written
+  // once, in the workstation status area.
   return (
     <section className={styles.board} data-state={pane.status}>
       <h2 className="visually-hidden">Official timing</h2>
@@ -109,15 +90,15 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
               <th scope="row" className={styles.rowHead}>
                 Lap
               </th>
-              <TimeCell role="A" value={A.timing.lap} view={pair.A} column={sourceA} big />
+              <TimeCell role="A" value={A.timing.lap} view={pair.A} column={sourceA} big span={telemetrySpan(pair.A)} />
               <td className={styles.deltaCell}>
-                <span className={styles.deltaBig}>
+                <span className={styles.deltaBig} data-unavailable={lapDelta === null ? true : undefined}>
                   {signedMs(lapDelta)}
                   {lapDelta !== null && <span className={styles.deltaUnit}>s</span>}
                 </span>
                 {lapDelta !== null && <span className={styles.direction}>{direction}</span>}
               </td>
-              <TimeCell role="B" value={B.timing.lap} view={pair.B} column={sourceB} big />
+              <TimeCell role="B" value={B.timing.lap} view={pair.B} column={sourceB} big span={telemetrySpan(pair.B)} />
             </tr>
             {[0, 1, 2].map((i) => (
               <tr key={i} className={styles.sectorRow}>
@@ -195,6 +176,16 @@ function ColumnHead({
   );
 }
 
+/**
+ * The span the car samples cover, for a lap with no official lap time. It is never called a lap
+ * time. Null when the lap has a provider lap time or no duration is known.
+ */
+function telemetrySpan(view: RoleView | null): string | null {
+  const d = view?.duration;
+  if (!d || d.basis !== "telemetry_coverage" || view?.lap.timing.lap.value_ms != null) return null;
+  return `${durationLabel(d.basis)} ${lapTime(d.value_ms)}`;
+}
+
 function TimeCell({
   role,
   value,
@@ -202,6 +193,7 @@ function TimeCell({
   column,
   big = false,
   sector = false,
+  span = null,
 }: {
   role: Role;
   value: TimingValue;
@@ -210,6 +202,8 @@ function TimeCell({
   column: Provenance | null;
   big?: boolean;
   sector?: boolean;
+  /** "Telemetry span 1:23.456", shown under an unavailable lap time. */
+  span?: string | null;
 }) {
   const text = sector ? sectorTime(value.value_ms) : lapTime(value.value_ms);
   const unavailable = value.value_ms === null;
@@ -228,6 +222,11 @@ function TimeCell({
         {provenance && provenance.source !== column?.source && (
           <span className={styles.mark} data-source={value.source} aria-hidden="true" title={provenance.description}>
             {provenance.mark}
+          </span>
+        )}
+        {span && (
+          <span className={styles.span} data-testid={`telemetry-span-${role}`}>
+            {span}
           </span>
         )}
         {/* Every value keeps its full description for assistive technology. */}
