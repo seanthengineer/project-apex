@@ -49,6 +49,12 @@
   margin: -3px;
 }
 
+@media (max-width: 79.99rem) {
+  .observationScroll {
+    max-height: 27rem;
+  }
+}
+
 .table {
   width: 100%;
   border-collapse: collapse;
@@ -69,6 +75,10 @@
 
 .table th:first-child {
   text-align: left;
+}
+
+.table td:is(:nth-child(2), :nth-child(3)) {
+  white-space: nowrap;
 }
 
 .table th {

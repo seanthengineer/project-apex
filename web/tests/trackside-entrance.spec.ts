@@ -37,3 +37,18 @@ test("reduced motion consumes a fresh hand-off without showing the overlay", asy
   await expect(page.getByTestId("trackside-entrance")).toBeHidden();
   expect(await page.evaluate(() => sessionStorage.getItem("apex:trackside-entrance"))).toBeNull();
 });
+
+test("leaving a running entrance hides its overlay and clears motion", async ({ page }) => {
+  await mockTrackside(page);
+  await page.goto("/");
+  await page.getByRole("navigation", { name: "Destinations" }).getByRole("link", { name: "Trackside", exact: true }).click();
+  await expect(page.getByTestId("trackside-entrance")).toBeVisible();
+  await page.goBack();
+  await expect(page).toHaveURL(/\/$/);
+  const overlay = page.getByTestId("trackside-entrance");
+  await expect(overlay).toBeHidden();
+  // Next may keep the previous route mounted as a hidden Activity during Back.
+  await expect.poll(() => overlay.evaluateAll((elements) => elements.every((element) =>
+    (element as HTMLElement).style.transform === "",
+  ))).toBe(true);
+});

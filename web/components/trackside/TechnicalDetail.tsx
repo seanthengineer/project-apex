@@ -22,6 +22,12 @@ const PHASES = [
   { title: "Exit and downstream", phases: ["exit", "straight"] },
 ] as const;
 
+function detailPhase(row: InspectorRow): string {
+  if (row.quantity === "approach_ref_speed_kmh" || row.quantity === "approach_ref_gear") return "entry";
+  if (row.quantity === "exit_accel_ms2") return "recovery";
+  return row.phase;
+}
+
 function roleName(pair: PairView, role: Role) {
   return pair[role]?.identity.code ?? role;
 }
@@ -108,7 +114,7 @@ export function TechnicalDetail({ pair, onReturn }: { pair: PairView; onReturn: 
         {data && (
           <div className={styles.detailGrid}>
             {PHASES.map(({ title, phases }) => {
-              const matching = rows.filter((r) => (phases as readonly string[]).includes(r.phase));
+              const matching = rows.filter((r) => (phases as readonly string[]).includes(detailPhase(r)));
               const isExit = title === "Exit and downstream";
               return (
                 <section key={title}>
