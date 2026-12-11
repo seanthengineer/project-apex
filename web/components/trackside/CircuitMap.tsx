@@ -20,6 +20,7 @@ import { useTrackside } from "@/lib/trackside/store";
 
 import styles from "./CircuitMap.module.css";
 import { usePair } from "./pair";
+import { ReplayStatus } from "./ReplayStatus";
 import { useClock, useClockSubscription, useTracksideStore } from "./TracksideContext";
 
 gsap.registerPlugin(useGSAP);
@@ -29,11 +30,15 @@ export type MapHandle = {
   centreOnStation(stationM: number): void;
 };
 
+/** The zoom and pan of the map, kept by the pane so expanding and closing preserve the view. */
+export type ViewState = { referenceId: string; k: number; x: number; y: number } | null;
+
 type Props = {
   reference: Reference;
   expanded: boolean;
   onToggleExpand: () => void;
   expandRef: RefObject<HTMLButtonElement | null>;
+  viewRef: RefObject<ViewState>;
   /** Stroke-reveal the track once, now. Latched at mount. */
   drawIn: boolean;
   onDrawn: () => void;
@@ -46,6 +51,7 @@ const MAX_ZOOM = 8;
 const ZOOM_STEP = 1.6;
 const HOVER_RADIUS_PX = 22;
 const HALO = "rgb(245 241 235 / 0.85)";
+const CAVEAT = "Positions are registered to one common reference line; lateral racing lines are not measured.";
 
 /** Position a group at a map point while keeping its contents at a constant screen size. */
 const place = (x: number, y: number) =>
@@ -96,7 +102,7 @@ function IconExpand({ open }: { open: boolean }) {
 
 type ZoneView = { zone: Zone; d: string; labelX: number; labelY: number; inX: number; inY: number };
 
-export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, drawIn, onDrawn, handleRef }: Props) {
+export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, viewRef, drawIn, onDrawn, handleRef }: Props) {
   const store = useTracksideStore();
   const clock = useClock();
   const pair = usePair(store);
@@ -106,6 +112,9 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
 
   const geometry = useMemo<MapGeometry | null>(() => buildMapGeometry(reference), [reference]);
   const maskId = useId();
+  const descId = useId();
+  const copyId = useId();
+  const referenceId = reference.reference_id;
 
   const wellRef = useRef<HTMLDivElement>(null);
   const svgRef = useRef<SVGSVGElement>(null);
@@ -258,7 +267,8 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
     // Booleans only: a wheel gesture re-renders just when a limit is crossed.
     setZoomed(k > MIN_ZOOM + 1e-6);
     setMaxed(k >= MAX_ZOOM - 1e-6);
-  }, []);
+    viewRef.current = { referenceId, k, x, y };
+  }, [viewRef, referenceId]);
 
   const setSvg = useCallback(
     (node: SVGSVGElement | null) => {
@@ -294,9 +304,11 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
         .filter((event: Event) => {
           if (event.type === "wheel") {
             const e = event as WheelEvent;
-            // The page keeps its scroll unless the map is engaged (focus inside it) or a zoom
-            // gesture (ctrl, command, trackpad pinch) is made.
-            return e.ctrlKey || e.metaKey || (wellRef.current?.contains(document.activeElement) ?? false);
+            // Ctrl, command and trackpad pinch always zoom. A plain wheel zooms only with focus
+            // inside the map and the pointer over it; otherwise the page keeps its scroll.
+            if (e.ctrlKey || e.metaKey) return true;
+            const over = node.contains(e.target as Node);
+            return over && (wellRef.current?.contains(document.activeElement) ?? false);
           }
           if (event.type.startsWith("touch")) {
             const zoomed = zoomTransform(node).k > MIN_ZOOM + 1e-6;
@@ -308,10 +320,15 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
         .on("zoom", (event: D3ZoomEvent<SVGSVGElement, unknown>) => applyZoom(event.transform.k, event.transform.x, event.transform.y));
       sel.call(behaviour).on("dblclick.zoom", null);
       controller.current = { sel, zoom: behaviour };
+      // Expanding and closing keep the view: restore the last one for this reference.
+      const saved = viewRef.current;
+      if (saved && saved.referenceId === referenceId && saved.k > MIN_ZOOM + 1e-6) {
+        sel.call(behaviour.transform, zoomIdentity.translate(saved.x, saved.y).scale(saved.k));
+      }
       const t = zoomTransform(node);
       applyZoom(t.k, t.x, t.y);
     },
-    [applyZoom],
+    [applyZoom, viewRef, referenceId],
   );
 
   const zoomBy = useCallback((factor: number) => {
@@ -359,14 +376,40 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
     clock.hover(p && hit && hit.distance <= HOVER_RADIUS_PX * p.userPerPx ? hit.stationM : null);
   };
 
+  /** Keep a keyboard-focused zone on screen when zoomed in: pan it in, never change the zoom. */
+  const panIntoView = (zone: Zone) => {
+    const c = controller.current;
+    const svg = svgRef.current;
+    if (!c || !svg || !geometry) return;
+    const t = zoomTransform(svg);
+    if (t.k <= MIN_ZOOM + 1e-6) return;
+    const f = frameAt(geometry, reference, zoneMid(zone, geometry.lengthM));
+    if (!f) return;
+    const [sx, sy] = t.apply([f.x, f.y]);
+    const margin = 48;
+    if (sx >= margin && sx <= VIEW.w - margin && sy >= margin && sy <= VIEW.h - margin) return;
+    c.sel.call(c.zoom.translateTo, f.x, f.y);
+  };
+
+  const panBy = (dxPx: number, dyPx: number) => {
+    const c = controller.current;
+    const svg = svgRef.current;
+    if (!c || !svg) return;
+    const k = zoomTransform(svg).k;
+    // The view moves one way, so the drawing moves the other.
+    c.sel.call(c.zoom.translateBy, -dxPx / k, -dyPx / k);
+  };
+
   const focusZone = (id: number) => {
     setFocusedZone(id);
-    zoneRefs.current.get(id)?.focus();
+    zoneRefs.current.get(id)?.focus({ preventScroll: true });
   };
 
   const onZoneKey = (event: ReactKeyboardEvent<SVGGElement>, index: number) => {
     const n = zones.length;
     let next = -1;
+    // Shift with an arrow pans the map (handled by the map); plain arrows rove between zones.
+    if (event.shiftKey && event.key.startsWith("Arrow")) return;
     switch (event.key) {
       case "ArrowRight":
       case "ArrowDown":
@@ -397,7 +440,10 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
 
   const onMapKey = (event: ReactKeyboardEvent<HTMLDivElement>) => {
     if (event.altKey || event.ctrlKey || event.metaKey) return;
-    if (event.key === "+" || event.key === "=") zoomBy(ZOOM_STEP);
+    if (event.shiftKey && event.key.startsWith("Arrow")) {
+      const step = 80;
+      panBy(event.key === "ArrowRight" ? step : event.key === "ArrowLeft" ? -step : 0, event.key === "ArrowDown" ? step : event.key === "ArrowUp" ? -step : 0);
+    } else if (event.key === "+" || event.key === "=") zoomBy(ZOOM_STEP);
     else if (event.key === "-" || event.key === "_") zoomBy(1 / ZOOM_STEP);
     else if (event.key === "0") resetView();
     else return;
@@ -432,11 +478,21 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
   }
 
   const noMarkers = reference.markers.length === 0;
-  const summary = `Circuit map with ${zones.length} ${zones.length === 1 ? "zone" : "zones"}. Plus and minus zoom, zero resets the view.`;
+  const summary = `Circuit map, ${zones.length} ${zones.length === 1 ? "zone" : "zones"}`;
 
   return (
     <div className={styles.stage} data-variant={expanded ? "expanded" : "inline"}>
-      <div className={styles.well} ref={wellCallback} onKeyDown={onMapKey} data-testid="circuit-well">
+      <div
+        className={styles.well}
+        ref={wellCallback}
+        onKeyDown={onMapKey}
+        onScroll={(e) => {
+          // A focused element off screen must never scroll the well's clipped box.
+          e.currentTarget.scrollTop = 0;
+          e.currentTarget.scrollLeft = 0;
+        }}
+        data-testid="circuit-well"
+      >
         <svg
           ref={setSvg}
           className={styles.svg}
@@ -444,6 +500,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={summary}
+          aria-describedby={`${descId} ${copyId}`}
           data-testid="circuit-svg"
           onPointerMove={onPointerMove}
           onPointerLeave={() => clock.hover(null)}
@@ -486,7 +543,10 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
                       setFocusedZone(z.zone.zone_id);
                       void store.selectZone(z.zone.zone_id);
                     }}
-                    onFocus={() => setFocusedZone(z.zone.zone_id)}
+                    onFocus={(e) => {
+                      setFocusedZone(z.zone.zone_id);
+                      if (e.currentTarget.matches(":focus-visible")) panIntoView(z.zone);
+                    }}
                     onKeyDown={(e) => onZoneKey(e, i)}
                   >
                     <path className={styles.casingOuter} d={z.d} />
@@ -583,14 +643,42 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
           </g>
         </svg>
 
-        <div className={styles.toolbar} role="toolbar" aria-label="Map view" aria-orientation="vertical">
-          <button type="button" className={styles.tool} aria-label="Zoom in" title="Zoom in (+)" onClick={() => zoomBy(ZOOM_STEP)} disabled={maxed}>
+        <div className={styles.toolbar} role="group" aria-label="Map view controls">
+          {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the page. */}
+          <button
+            type="button"
+            className={styles.tool}
+            aria-label="Zoom in"
+            aria-disabled={maxed}
+            title="Zoom in (+)"
+            onClick={() => {
+              if (!maxed) zoomBy(ZOOM_STEP);
+            }}
+          >
             <IconPlus />
           </button>
-          <button type="button" className={styles.tool} aria-label="Zoom out" title="Zoom out (−)" onClick={() => zoomBy(1 / ZOOM_STEP)} disabled={!zoomed}>
+          <button
+            type="button"
+            className={styles.tool}
+            aria-label="Zoom out"
+            aria-disabled={!zoomed}
+            title="Zoom out (−)"
+            onClick={() => {
+              if (zoomed) zoomBy(1 / ZOOM_STEP);
+            }}
+          >
             <IconMinus />
           </button>
-          <button type="button" className={styles.tool} aria-label="Reset view" title="Reset view (0)" onClick={resetView} disabled={!zoomed}>
+          <button
+            type="button"
+            className={styles.tool}
+            aria-label="Reset view"
+            aria-disabled={!zoomed}
+            title="Reset view (0)"
+            onClick={() => {
+              if (zoomed) resetView();
+            }}
+          >
             <IconReset />
           </button>
           <button
@@ -604,11 +692,28 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, dra
             <IconExpand open={expanded} />
           </button>
         </div>
-        {noMarkers && <p className={`${styles.note}`}>Corner numbers unavailable for this session</p>}
-      </div>
-
-      <div className={styles.caption}>
-        <p className={styles.copy}>Positions follow one registered reference line. Lateral racing lines are not measured.</p>
+        <div className={styles.legend}>
+          <ReplayStatus lengthM={geometry.lengthM} />
+          {noMarkers && <p className={styles.note}>Corner numbers unavailable for this session</p>}
+        </div>
+        <p id={copyId} className={styles.copy}>
+          {CAVEAT}
+        </p>
+        <div id={descId} className="visually-hidden">
+          <p>
+            Plus and minus zoom the map and zero resets the view. Shift with the arrow keys pans it. Zones are buttons: the arrow
+            keys move between them and Enter selects one.
+          </p>
+          {timing.length > 0 && (
+            <ul>
+              {timing.map(({ line }) => (
+                <li key={line.label}>
+                  {line.label}, {Math.round(line.station_m ?? 0)} m along the reference line
+                </li>
+              ))}
+            </ul>
+          )}
+        </div>
       </div>
     </div>
   );

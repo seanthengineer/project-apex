@@ -8,7 +8,7 @@ import { useTrackside } from "@/lib/trackside/store";
 import { zoneMid } from "@/lib/trackside/mapgeom";
 
 import { CircuitMap } from "./CircuitMap";
-import type { MapHandle } from "./CircuitMap";
+import type { MapHandle, ViewState } from "./CircuitMap";
 import styles from "./CircuitPane.module.css";
 import { PaneState } from "./PaneState";
 import { ReplayBar } from "./ReplayBar";
@@ -31,6 +31,8 @@ export function CircuitPane() {
   const dialogRef = useRef<HTMLDialogElement>(null);
   const expandRef = useRef<HTMLButtonElement>(null);
   const mapRef = useRef<MapHandle>(null);
+  // The map's zoom and pan, kept here so expanding and closing do not lose the view.
+  const viewRef = useRef<ViewState>(null);
   const wasExpanded = useRef(false);
   const titleId = useId();
 
@@ -92,11 +94,12 @@ export function CircuitPane() {
         expanded={expanded}
         onToggleExpand={toggleExpand}
         expandRef={expandRef}
+        viewRef={viewRef}
         drawIn={drawIn}
         onDrawn={() => setDrawnId(data.reference_id)}
         handleRef={mapRef}
       />
-      <ReplayBar hasZones={zones.length > 0} lengthM={data.length_m} onStepZone={stepZone} />
+      <ReplayBar hasZones={zones.length > 0} onStepZone={stepZone} />
     </div>
   );
 

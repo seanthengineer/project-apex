@@ -188,7 +188,9 @@ function lastAtOrBefore(points: SeriesPoint[], axis: Axis, at: number): number {
  * coverage interval that also holds both bracketing samples, both have a station, the later
  * sample does not break `position`, the two are at most 600 ms apart and the station does not
  * decrease by more than half a lap between them (a start/finish wrap: never interpolated).
- * `finished` becomes true after the last position coverage and after the last sample.
+ * `finished` becomes true at or after the last position coverage and at or after the last
+ * sample. The backend defines `elapsed_end_ms` as the largest sample time, so the longer lap
+ * reaches exactly this instant when playback ends and must then read Finished, not Running.
  */
 export function roleStationAt(
   s: LapSeries,
@@ -203,7 +205,7 @@ export function roleStationAt(
   const lastElapsed = lastPoint.elapsed_ms;
   let coverageEnd = -Infinity;
   for (const iv of s.coverage.position ?? []) if (iv[1] > coverageEnd) coverageEnd = iv[1];
-  const finished = lastElapsed !== null && elapsedMs > coverageEnd && elapsedMs > lastElapsed;
+  const finished = lastElapsed !== null && elapsedMs >= coverageEnd && elapsedMs >= lastElapsed;
   if (finished) return { stationM: null, finished: true };
 
   const iv = intervalAt(s, "position", elapsedMs);

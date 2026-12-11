@@ -23,6 +23,7 @@ import { Selectors } from "./Selectors";
 import { SyntheticLabel } from "./SyntheticLabel";
 import { TimingBoard } from "./TimingBoard";
 import { CircuitPane } from "./CircuitPane";
+import { ScrollBody } from "./ScrollBody";
 import { TracksideProvider, useClockLifecycle } from "./TracksideContext";
 import styles from "./Workstation.module.css";
 
@@ -139,7 +140,13 @@ function Slot({ slot, title, children }: SlotProps) {
       <h2 id={headingId} className={styles.slotTitle}>
         {title}
       </h2>
-      <div className={styles.slotBody}>{children}</div>
+      {slot === "overview" || slot === "inspector" ? (
+        <ScrollBody className={styles.slotBody} label={`${title}, scrollable`}>
+          {children}
+        </ScrollBody>
+      ) : (
+        <div className={styles.slotBody}>{children}</div>
+      )}
     </section>
   );
 }
