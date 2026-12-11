@@ -145,7 +145,7 @@
     },
     "Comparison": {
       "additionalProperties": false,
-      "description": "alignment says how each role's distance axis was obtained: research (the registered\nresearch path), approximate, speed_scaled, or unavailable (elapsed time only).",
+      "description": "alignment says how each role's distance axis was obtained, independently per role:\nresearch (the research alignment, checked), approximate (position-projected, accepted when\nits stations increase over the lap), speed_scaled (speed-integrated distance scaled to the\nreference length), or unavailable (elapsed time only).",
       "properties": {
         "comparison_id": {
           "title": "Comparison Id",

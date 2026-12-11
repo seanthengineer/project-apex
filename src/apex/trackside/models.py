@@ -207,8 +207,10 @@ def _unavailable_roles() -> dict[Role, Alignment]:
 
 
 class Comparison(Model):
-    """alignment says how each role's distance axis was obtained: research (the registered
-    research path), approximate, speed_scaled, or unavailable (elapsed time only)."""
+    """alignment says how each role's distance axis was obtained, independently per role:
+    research (the research alignment, checked), approximate (position-projected, accepted when
+    its stations increase over the lap), speed_scaled (speed-integrated distance scaled to the
+    reference length), or unavailable (elapsed time only)."""
     comparison_id: str
     session_id: str
     mode: Literal["official", "free"]
@@ -257,6 +259,9 @@ class Zone(Model):
 
 
 class Reference(Model):
+    """The circuit reference. `tier` records how it was built: research (laps of other teams,
+    with the research calibration), relaxed (laps of all teams) or relaxed_any (any lap with
+    position data). Every tier is checked against the laps' own path length."""
     reference_id: str
     session_id: str
     circuit_id: str | None
@@ -267,6 +272,7 @@ class Reference(Model):
     markers: list[Marker]
     zones: list[Zone]
     provenance: Provenance
+    tier: Literal["research", "relaxed", "relaxed_any"] = "research"
 
 
 class Point(Model):

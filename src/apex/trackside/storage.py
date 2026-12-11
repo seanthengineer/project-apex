@@ -16,6 +16,7 @@ METHOD = "trackside-v1-m07-m09.1"
 # part of METHOD: the session fingerprint, reference-inputs and lap-tracks keys derive from
 # METHOD and the input files, so the expensive registration intermediates stay valid.
 POLICY = "exploratory-1"
+COMPARISON_POLICY = "spatial-1"
 # Recent same-size writes can share a filesystem timestamp, particularly on Windows.
 _FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000
 
@@ -40,7 +41,8 @@ def policy_key(key: str) -> str:
 
 def comparison_id(revision, session_id, selection) -> str:
     """Comparison identity: input revision, session, selection and the access policy."""
-    return stable_id("cmp", [POLICY, revision, session_id, selection.model_dump(mode="json")])
+    return stable_id("cmp", [POLICY, COMPARISON_POLICY, revision, session_id,
+                             selection.model_dump(mode="json")])
 
 
 class Store:

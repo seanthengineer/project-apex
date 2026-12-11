@@ -102,6 +102,7 @@
     },
     "Reference": {
       "additionalProperties": false,
+      "description": "The circuit reference. `tier` records how it was built: research (laps of other teams,\nwith the research calibration), relaxed (laps of all teams) or relaxed_any (any lap with\nposition data). Every tier is checked against the laps' own path length.",
       "properties": {
         "reference_id": {
           "title": "Reference Id",
@@ -160,6 +161,16 @@
         },
         "provenance": {
           "$ref": "#/$defs/Provenance"
+        },
+        "tier": {
+          "default": "research",
+          "enum": [
+            "research",
+            "relaxed",
+            "relaxed_any"
+          ],
+          "title": "Tier",
+          "type": "string"
         }
       },
       "required": [
