@@ -180,7 +180,7 @@ class Service:
         role_values = {}
         for role in ("A", "B"):
             role_values[role] = None
-            if role not in frames:
+            if role not in frames or (axis == "distance" and comp.alignment[role] == "unavailable"):
                 continue
             ok, value = self._attempt(
                 comp, f"{axis} series for role {role}",
@@ -225,7 +225,7 @@ class Service:
         self._publish(comp, "elapsed", frames, prepared.season)
         self._preview(comp, report, "calibrating", "Building circuit reference.", url)
 
-        bundle = keys = pair = None
+        bundle = keys = reg = None
         ok, spatial = self._attempt(
             comp, "circuit reference", lambda: prepared.prepare_spatial(comp, report),
             "reference_unavailable", "The circuit reference is unavailable.")
@@ -245,27 +245,26 @@ class Service:
                 lambda: prepared.register_pair(bundle, keys, frames, report),
                 "registration_incomplete", "Distance alignment is unavailable.")
             if ok:
-                pair, frames, reasons = registered
-                self._merge(comp, reasons)
+                reg = registered
+                frames = reg.frames
+                comp.alignment.update(reg.alignment)
+                self._merge(comp, reg.reasons)
         else:
             comp.availability["reference"] = "unavailable"
-        for role in ("A", "B"):
-            stations = frames.get(role)
-            comp.alignment[role] = ("research" if pair is not None and stations is not None
-                                    and stations["station_m"].notna().any() else "unavailable")
-        if pair is None:
-            comp.availability["distance"] = "unavailable"
-        else:
+        aligned = any(tier != "unavailable" for tier in comp.alignment.values())
+        if aligned:
             self._publish(comp, "distance", frames, prepared.season)
+        else:
+            comp.availability["distance"] = "unavailable"
         if comp.reference_id is not None:
             self._publish(comp, "elapsed", frames, prepared.season)
         self._preview(comp, report, "qualifying", "Calculating corner measurements.", url)
-        if pair is not None:
-            ok, _ = self._attempt(
+        if aligned and reg is not None:
+            ok, zones_written = self._attempt(
                 comp, "corner measurements",
-                lambda: self._store_observations(prepared, comp, bundle, pair, keys, report),
+                lambda: self._store_observations(prepared, comp, bundle, reg, report),
                 "observations_unavailable", "Corner measurements are unavailable.")
-            comp.availability["observations"] = "ready" if ok else "unavailable"
+            comp.availability["observations"] = "ready" if ok and zones_written else "unavailable"
         if comp.availability["observations"] == "pending":
             comp.availability["observations"] = "unavailable"
         if not comp.reasons and all(v == "ready" for v in comp.availability.values()):
@@ -278,14 +277,27 @@ class Service:
         self.store.write("damaged", comp.comparison_id, False)
 
     def _store_reference(self, comp, bundle):
+        self.store.write("reference", bundle.reference.reference_id, bundle.reference)
         comp.reference_id = bundle.reference.reference_id
-        self.store.write("reference", comp.reference_id, bundle.reference)
         comp.availability["reference"] = "ready"
 
-    def _store_observations(self, prepared, comp, bundle, pair, keys, report):
-        for item in prepared.observations(comp, bundle, pair, keys, report):
+    def _store_observations(self, prepared, comp, bundle, reg, report):
+        written, failed = 0, 0
+        for item in prepared.observations(comp, bundle, reg, report):
             report()
-            self.store.write("observations", f"{comp.comparison_id}:{item.zone_id}", item)
+            try:
+                self.store.write("observations", f"{comp.comparison_id}:{item.zone_id}", item)
+            except (OSError, ValueError):
+                LOG.warning("Zone %s could not be stored for %s", item.zone_id, comp.comparison_id,
+                            exc_info=True)
+                failed += 1
+            else:
+                written += 1
+        if failed:
+            self._merge(comp, [m.Reason(code="zone_publication_incomplete",
+                                         message="Some corner measurements could not be saved.")])
+        return written
+
     def _current(self, sid, prior):
         if self.provider.fingerprint(sid) != prior:
             raise ServiceError(409, "stale_revision", "Input data changed. Refresh the selection.",

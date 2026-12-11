@@ -8,6 +8,7 @@ ROOT = Path(__file__).resolve().parents[1] / "contracts" / "trackside" / "v1"
 REVISION = "synthetic-v1"
 SESSION = "2026_Synthetic_Grand_Prix"
 REFERENCE = "synthetic-reference-v1"
+RELAXED = "synthetic-reference-relaxed-v1"
 DRAFT = "synthetic-comparison-v1"
 PROVENANCE = m.Provenance(data_kind="synthetic", source="Synthetic development data",
                           method_version="fixture-v1", input_fingerprint=REVISION,
@@ -106,11 +107,24 @@ def fixture():
                         availability=all_ready, provenance=PROVENANCE)
     free = comp.model_copy(update={"mode": "free", "battle_id": None, "classification": None,
                                   "comparison_id": "synthetic-free-v1"})
-    # The provider-fallback battle, one role aligned by the research path and one approximately.
+    # The provider-fallback battle on a relaxed reference: one role aligned by the research
+    # path and one approximately.
     fallback_comp = comp.model_copy(update={
         "comparison_id": "synthetic-fallback-v1", "battle_id": fallback.battle_id,
-        "classification": fallback.classification,
-        "reasons": [GAP, *fallback.reasons], "alignment": {"A": "research", "B": "approximate"}})
+        "classification": fallback.classification, "reference_id": RELAXED,
+        "reasons": [GAP, *fallback.reasons,
+                    m.Reason(code="alignment_approximate_B",
+                             message="Distance for role B is approximate.")],
+        "alignment": {"A": "research", "B": "approximate"}})
+    # One lap has no distance axis at all, the other is scaled from speed.
+    elapsed_only = comp.model_copy(update={
+        "comparison_id": "synthetic-elapsed-v1", "mode": "free", "battle_id": None,
+        "classification": None, "roles": {"A": laps[0], "B": unverified},
+        "alignment": {"A": "speed_scaled", "B": "unavailable"},
+        "reasons": [m.Reason(code="alignment_speed_scaled_A",
+                             message="Distance for role A is estimated from speed only."),
+                    m.Reason(code="alignment_unavailable_B",
+                             message="Distance alignment is unavailable for role B.")]})
     # An out lap replays for the span its car samples cover instead of a lap time.
     coverage = m.Comparison(
         comparison_id="synthetic-coverage-v1", session_id=SESSION, mode="free", status="limited",
@@ -135,6 +149,7 @@ def fixture():
         timing_lines=[m.TimingLine(label="Start/finish", station_m=0, basis="reference_boundary")],
         zones=[m.Zone(zone_id=1, label="Zone 1", corner_labels=[], start_m=0, end_m=400,
                       entry_m=85, min_speed_ref_m=113, exit_m=140)])
+    relaxed = reference.model_copy(update={"reference_id": RELAXED, "tier": "relaxed"})
     obs = m.Observations(
         comparison_id=DRAFT, reference_id=REFERENCE, zone_id=1, downstream=[],
         observations=[
@@ -144,6 +159,24 @@ def fixture():
             m.Measurement(quantity="brake_on", label="Braking onset", phase="braking", scope="pair",
                           unit="m", evidence_level="unavailable", missing=[GAP.code],
                           provenance=PROVENANCE),
+            # An approximate value is shown with its level and a short note.
+            m.Measurement(quantity="min_speed_kmh", label="Minimum sampled speed", phase="minimum",
+                          scope="B", unit="km/h", value=126, resolution=2.0,
+                          evidence_level="exploratory", limitations=["Approximate."],
+                          provenance=PROVENANCE),
+            # A direction that differs between alignment methods keeps its range, not a value.
+            m.Measurement(quantity="min_speed_kmh", label="Minimum sampled speed", phase="minimum",
+                          scope="pair", unit="km/h", range_low=-2, range_high=8,
+                          range_kind="envelope", resolution=2.0, evidence_level="exploratory",
+                          limitations=["Direction differs between alignment methods."],
+                          provenance=PROVENANCE),
+            # Zone time is an estimate from aligned positions, never a measured split.
+            *[m.Measurement(quantity="corner_time", label="Zone time (approximate)",
+                            phase="corner", scope=scope, unit="ms", value=value, resolution=10.0,
+                            evidence_level="exploratory", provenance=PROVENANCE,
+                            limitations=["Estimated from aligned positions at the zone "
+                                         "boundaries; not an official timing split."])
+              for scope, value in (("A", 4_000), ("B", 4_600), ("pair", -600))],
         ])
 
     def traces(axis, ready_comparison, role_order):
@@ -167,10 +200,14 @@ def fixture():
                                           "position", *list(values)[:-1]] if broken else []))
                 coverage[-1].append(t if axis == "elapsed" else s)
             intervals = [(group[0], group[-1]) for group in coverage]
-            roles[role] = m.LapSeries(lap_id=laps[i].lap_id,
+            if axis == "distance" and ready_comparison.alignment[role] == "unavailable":
+                roles[role] = None
+                continue
+            roles[role] = m.LapSeries(lap_id=ready_comparison.roles[role].lap_id,
                                      coverage={key: [] if key == "drs_code" else intervals
                                                for key in ("position", *values)}, points=points)
-        return m.Series(comparison_id=ready_comparison.comparison_id, reference_id=REFERENCE,
+        return m.Series(comparison_id=ready_comparison.comparison_id,
+                        reference_id=ready_comparison.reference_id,
                         axis=axis, channels=ready_comparison.channels, roles=roles,
                         provenance=PROVENANCE)
 
@@ -195,7 +232,10 @@ def fixture():
             coverage,
         f"/sessions/{SESSION}/comparison?mode=free&lap_a={laps[0].lap_id}&lap_b={laps[1].lap_id}": free,
         f"/sessions/{SESSION}/comparison?mode=free&lap_a={laps[1].lap_id}&lap_b={laps[0].lap_id}": swapped,
+        f"/sessions/{SESSION}/comparison?mode=free&lap_a={laps[0].lap_id}&lap_b={unverified.lap_id}":
+            elapsed_only,
         f"/references/{REFERENCE}": reference,
+        f"/references/{RELAXED}": relaxed,
         f"/jobs/{DRAFT}": m.Job(job_id=DRAFT, kind="comparison", session_id=SESSION,
                                comparison_id=DRAFT, state="running", stage="calibrating",
                                message="Preparing the circuit reference.",
@@ -203,7 +243,7 @@ def fixture():
                                retry_after_ms=750),
     }
     for candidate, order in [(comp, (0, 1)), (free, (0, 1)), (swapped, (1, 0)),
-                             (fallback_comp, (0, 1))]:
+                             (fallback_comp, (0, 1)), (elapsed_only, (0, 1))]:
         path = f"/comparisons/{candidate.comparison_id}"
         if order == (1, 0):
             candidate.channels = [c.model_copy(update={"availability_by_role": {

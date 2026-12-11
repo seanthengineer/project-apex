@@ -10,13 +10,15 @@ from apex.alignment.method_e import LineStations, StationTrack
 from apex.corners.circuit import CircuitModel
 from apex.corners.regions import CornerZone
 
+from .models import Reason
+
 
 def arrays(frame: pd.DataFrame):
     split = frame.astype(object).where(pd.notna(frame), None).to_dict(orient="split")
     return {"columns": split["columns"], "data": split["data"]}
 
 
-def geometry_record(circuit, zones, calibration, check, reference):
+def geometry_record(circuit, zones, calibration, check, reference, notes=()):
     zone_rows = [
         {k: None if isinstance(v, float) and not np.isfinite(v) else v
          for k, v in asdict(zone).items()} for zone in zones
@@ -34,6 +36,7 @@ def geometry_record(circuit, zones, calibration, check, reference):
         "zones": zone_rows,
         "calibration": calibration,
         "check": check,
+        "notes": [note.model_dump(mode="json") for note in notes],
     }
     return result
 
@@ -53,10 +56,18 @@ def read_geometry(record):
         profile_n=np.asarray(record["profile_n"], dtype=int),
         rotation_deg=record["rotation_deg"])
     check = record["check"]
-    check["phase_support"] = {int(key): value for key, value in check["phase_support"].items()}
-    if not check["passed"] or not np.isclose(model.length, check["reference_length_m"], rtol=0):
+    if "phase_support" in check:
+        check["phase_support"] = {int(key): value for key, value in check["phase_support"].items()}
+    research = record["reference"].get("tier", "research") == "research"
+    if ((research and not check["passed"])
+            or not np.isclose(model.length, check["reference_length_m"], rtol=0)):
         raise ValueError("Stored geometry and its reference check disagree.")
     return model, zones, record["calibration"], check
+
+
+def read_notes(record):
+    """Notes recorded while the reference was built (records from earlier versions have none)."""
+    return [Reason.model_validate(note) for note in record.get("notes", [])]
 
 
 def track_records(tracks):

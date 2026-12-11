@@ -10,7 +10,7 @@ pytest.importorskip("fastapi")
 
 from conftest import build_session
 
-from apex.trackside import models as m, series, storage
+from apex.trackside import models as m, series, spatial, storage
 from apex.trackside.config import Config
 from apex.trackside.jobs import Cancelled, ServiceError
 from apex.trackside.provider import Loaded
@@ -71,6 +71,31 @@ def reference():
 
 def codes(comp):
     return [r.code for r in comp.reasons]
+
+
+def test_b1_final_comparison_key_is_invalidated_without_moving_session_records():
+    selection = free()
+    b1 = stable_id("cmp", [storage.POLICY, "rev-1", SID, selection.model_dump(mode="json")])
+    assert storage.comparison_id("rev-1", SID, selection) != b1
+    assert policy_key(SID) == "exploratory-1:" + SID
+
+
+def test_one_zone_write_failure_keeps_other_observations(service, monkeypatch):
+    comp = make_prepared(service).comparison(free())
+    observations = [m.Observations(comparison_id=comp.comparison_id, reference_id="ref",
+                                   zone_id=zone, observations=[], downstream=[]) for zone in (1, 2)]
+    prepared = SimpleNamespace(observations=lambda *_: iter(observations))
+    upsert = service.store.write
+
+    def write(namespace, key, item):
+        if namespace == "observations" and item.zone_id == 1:
+            raise OSError("test storage error")
+        upsert(namespace, key, item)
+
+    monkeypatch.setattr(service.store, "write", write)
+    assert service._store_observations(prepared, comp, None, None, Reports()) == 1
+    assert service.store.read("observations", f"{comp.comparison_id}:2", m.Observations)
+    assert "zone_publication_incomplete" in codes(comp)
 
 
 def test_a_reference_failure_leaves_elapsed_telemetry_available(service):
@@ -151,13 +176,18 @@ def test_a_registration_failure_keeps_the_reference(service, monkeypatch):
     assert service.store.read("reference", "synthetic-reference-v1", m.Reference).length_m == 400
 
 
+def registration(keys, frames, alignment, reasons=()):
+    placed = {role: frame.assign(station_m=frame.elapsed_ms / 100) if alignment[role] != "unavailable"
+              else frame for role, frame in frames.items()}
+    return spatial.Registration(alignment=alignment, frames=placed, reasons=list(reasons),
+                                keys=keys, tel={}, tracks={}, published={})
+
+
 def test_an_observations_failure_keeps_distance_and_alignment(service, monkeypatch):
     prepared = make_prepared(service)
 
     def register(bundle, keys, frames, report):
-        placed = {role: frame.assign(station_m=frame.elapsed_ms / 100) for role, frame in
-                  frames.items()}
-        return SimpleNamespace(), placed, []
+        return registration(keys, frames, {"A": "research", "B": "approximate"})
 
     def observe(*args):
         raise KeyError("synthetic failure")
@@ -168,8 +198,9 @@ def test_an_observations_failure_keeps_distance_and_alignment(service, monkeypat
     assert comp.availability == {"timing": "ready", "elapsed": "ready", "distance": "ready",
                                  "reference": "ready", "observations": "unavailable"}
     assert codes(comp) == ["observations_unavailable"]
-    assert comp.alignment == {"A": "research", "B": "research"}
-    assert service.series(comp.comparison_id, "distance").roles["A"].points
+    assert comp.alignment == {"A": "research", "B": "approximate"}
+    distance = service.series(comp.comparison_id, "distance")
+    assert distance.roles["A"].points and distance.roles["B"].points
 
 
 def test_cancellation_and_the_time_limit_are_not_swallowed(service, monkeypatch):
@@ -264,12 +295,15 @@ def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, 
 
     def keys():
         seen.clear()
-        with pytest.raises(AttributeError):          # no cleaned laps on the synthetic session
+        with pytest.raises(spatial.ReferenceUnavailable):   # no cleaned laps on this session
             prepared._geometry({"Team 1", "Team 2"})
         return [k for k in seen if k[0] == "reference-inputs"]
 
     before = keys()
-    assert before and before[0][1] == stable_id("geometry", ["rev-1", ("Team 1", "Team 2")])
+    assert [key for _, key in before] == [
+        stable_id("geometry", ["rev-1", ("Team 1", "Team 2")]),     # research: unchanged key
+        stable_id("geometry", ["rev-1", "relaxed"]),                # relaxed tiers add their tier
+        stable_id("geometry", ["rev-1", "relaxed_any"])]
     monkeypatch.setattr(storage, "POLICY", "exploratory-next")
     assert keys() == before
     source = tmp_path / "input"

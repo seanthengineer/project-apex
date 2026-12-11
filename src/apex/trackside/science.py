@@ -1,24 +1,18 @@
 """Prepare selections and orchestrate established APEX scientific checks."""
 import logging
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from time import perf_counter
+from types import SimpleNamespace
 
-
-from apex.comparison.analysis import (GAPS, coverage_table, flag_exposure, mark_unevaluable,
-                                      monotone_within_lap, split_consistency)
-from apex.comparison.calibration import (CalibrationError, ReferenceDivergenceError,
-                                         build_battle_circuit, calibration_for)
+from apex.comparison.analysis import flag_exposure
+from apex.comparison.context import flag_regions
 from apex.comparison.discovery import discover
-from apex.comparison.laps import prepare_laps
-from apex.corner_analysis.evidence_gate import target_check
 from apex.corners import fastf1_adapter as corners
-from apex.corners.atlas import analyse_pair, consistency_report
-from apex.corners.registration import (DEFAULT_CONFIG, METHODS, PRIMARY_METHOD, car_stations,
-                                       register_all)
+from apex.corners.registration import DEFAULT_CONFIG, METHODS, PRIMARY_METHOD, car_stations
 from apex.integrity.target import target_lap_integrity
 
 from . import models as m
-from . import battles, intermediates, inventory, observations, series
+from . import battles, intermediates, inventory, observations, series, spatial
 from .inventory import as_int, timing_value
 from .jobs import ServiceError, is_control
 from .openf1 import Historical, VERSION
@@ -49,11 +43,14 @@ def has_timing(roles) -> bool:
 
 @dataclass
 class Geometry:
+    """A circuit reference in use: the published reference plus the model behind it."""
     reference: m.Reference
     circuit: object
     zones: list
     calibration: dict
     check: dict
+    tier: str = "research"
+    notes: list = field(default_factory=list)
 
 
 class Prepared:
@@ -71,6 +68,7 @@ class Prepared:
         self._raw_rows = {}
         self._feed = intermediates.Recent(32)
         self._laps = None
+        self._research = set()
         self._clock = None
         self._references = intermediates.Recent(8)
         self._tracks = intermediates.Recent(24)
@@ -220,28 +218,70 @@ class Prepared:
                                             message=f"Car samples are unavailable for role {role}."))
         return frames, reasons
 
+    # ---------------------------------------------------------------- spatial tiers
+    def _load_laps(self):
+        """Clean every lap of the session once (frozen frames removed before registration)."""
+        if self._laps is None:
+            started = perf_counter()
+            self._laps = spatial.prepare_session_laps(self.session)
+            el = self._laps.eligibility
+            self._research = {(r.driver, int(r.lap_number)) for r in el.itertuples()
+                              if r.eligible}
+            LOG.info("cleaned session %s %.3fs", self.sid, perf_counter() - started)
+        return self._laps
+
+    def _reference_key(self, tier, frozen):
+        """Disk key of a stored reference. The research key is unchanged; relaxed references
+        add their tier. The access policy is never part of it."""
+        return stable_id("geometry", [self.revision, frozen if tier == "research" else tier])
+
+    def _remembered(self, tier, frozen):
+        memory = (tier, frozen) if tier == "research" else (tier,)
+        if memory in self._references:
+            return self._references[memory]
+        previous = self.store.read("reference-inputs", self._reference_key(tier, frozen))
+        if previous is None:
+            return None
+        try:
+            model, zones, calibration, check = intermediates.read_geometry(previous)
+            ref = m.Reference.model_validate(previous["reference"])
+            result = Geometry(ref, model, zones, calibration, check, ref.tier,
+                              intermediates.read_notes(previous))
+        except (KeyError, TypeError, ValueError):
+            LOG.warning("Cached circuit reference needs rebuilding: %s", self.sid)
+            return None
+        if result.tier != tier:
+            return None
+        self._references[memory] = result
+        return result
+
     def _geometry(self, teams):
+        """The circuit reference of the first tier that works (research, relaxed, relaxed_any),
+        cached per tier. Raises spatial.ReferenceUnavailable when none does."""
         frozen = tuple(sorted(teams))
-        if frozen in self._references:
-            return self._references[frozen]
-        cache_key = stable_id("geometry", [self.revision, frozen])
-        previous = self.store.read("reference-inputs", cache_key)
-        if previous is not None:
+
+        def keep(tier, built):
+            started = perf_counter()
+            result = Geometry(self._reference(built, frozen), built.circuit, built.zones,
+                              built.calibration, built.check, tier, built.notes)
             try:
-                model, zones, calibration, check = intermediates.read_geometry(previous)
-                ref = m.Reference.model_validate(previous["reference"])
-                result = Geometry(ref, model, zones, calibration, check)
-            except (KeyError, TypeError, ValueError):
-                LOG.warning("Cached circuit calibration needs rebuilding: %s", self.sid)
-            else:
-                self._references[frozen] = result
-                return result
-        started = perf_counter()
-        calibration = calibration_for(self._laps, teams)
-        model, zones, _, check = build_battle_circuit(self._laps, calibration,
-                                                      self.loaded.markers, gaps=GAPS)
-        ident = stable_id("ref", [self.revision, frozen, calibration["geometry"],
-                                  calibration["profile"], model.length])
+                self.store.write("reference-inputs", self._reference_key(tier, frozen),
+                                 intermediates.geometry_record(built.circuit, built.zones,
+                                                               built.calibration, built.check,
+                                                               result.reference, built.notes))
+            except (OSError, ValueError):
+                LOG.warning("Circuit reference could not be stored: %s", self.sid, exc_info=True)
+            self._references[(tier, frozen) if tier == "research" else (tier,)] = result
+            LOG.info("reference %s %s %.3fs", self.sid, tier, perf_counter() - started)
+            return result
+
+        return spatial.first_tier(self._load_laps(), set(teams), self.loaded.markers,
+                                  lookup=lambda tier: self._remembered(tier, frozen), keep=keep)
+
+    def _reference(self, built, frozen):
+        model, calibration = built.circuit, built.calibration
+        ident = stable_id("ref", [self.revision, frozen if built.tier == "research" else built.tier,
+                                  calibration["geometry"], calibration["profile"], model.length])
         points = [m.ReferencePoint(station_m=s, x_m=x, y_m=y) for s, (x, y) in
                   zip(model.ref.s, model.ref.xy, strict=True)]
         points.append(points[0].model_copy(update={"station_m": model.length}))
@@ -251,142 +291,205 @@ class Prepared:
         markers = [m.Marker(label=row.label, station_m=row.station_m, x_m=row.x_m, y_m=row.y_m,
                             offset_m=row.offset_m, source_ref="FastF1 CircuitInfo (MultiViewer)")
                    for row in model.corners.itertuples()]
-        ref = m.Reference(
+        return m.Reference(
             reference_id=ident, session_id=self.sid, circuit_id=self.details.session.circuit_id,
             length_m=model.length, rotation_deg=model.rotation_deg, line=points, timing_lines=timing,
-            markers=markers, provenance=self.provenance,
+            markers=markers, provenance=self.provenance, tier=built.tier,
             zones=[m.Zone(zone_id=z.zone_id, label=z.name or f"Zone {z.zone_id}",
                           corner_labels=list(z.corners), start_m=z.start_m, end_m=z.end_m,
                           entry_m=series.num(z.entry_ref_m), min_speed_ref_m=z.apex_ref_m,
-                          exit_m=series.num(z.exit_ref_m)) for z in zones])
-        result = Geometry(ref, model, zones, calibration, check)
-        self.store.write("reference-inputs", cache_key,
-                         intermediates.geometry_record(model, zones, calibration, check, ref))
-        LOG.info("reference %s %.3fs", self.sid, perf_counter() - started)
-        self._references[frozen] = result
-        return result
+                          exit_m=series.num(z.exit_ref_m)) for z in built.zones])
+
+    def _team(self, lap, key):
+        raw = self._laps.raw.get(key)
+        if raw is not None and raw.meta.get("team"):
+            return str(raw.meta["team"])
+        driver = next((d for d in self.details.drivers if d.driver_id == lap.driver_id), None)
+        return driver.team if driver is not None else None
 
     def prepare_spatial(self, comp, report):
+        """The circuit reference, and each role's lap key (None when the lap has no usable
+        telemetry). The reference does not depend on the selected laps registering."""
         if self.historical:
             return None, None, [m.Reason(code="historical_registration_unverified",
                                         message=self.loaded.marker_note)]
         report("calibrating", "Building circuit reference.")
-        if self._laps is None:
-            started = perf_counter()
-            _, raw = corners.all_lap_telemetry(self.session)
-            self._laps = prepare_laps(raw)
-            LOG.info("cleaned session %s %.3fs", self.sid, perf_counter() - started)
-        choices = {role: self.choices[lap.lap_id] for role, lap in comp.roles.items()}
-        keys = {role: (row.driver, row.lap_number) for role, row in choices.items()}
-        if any(key not in self._laps.laps for key in keys.values()):
-            return None, None, [m.Reason(code="position_or_anchor_unavailable",
-                                        message="Lap position data is unavailable.")]
-        for key in keys.values():
-            raw = self._laps.raw[key]
-            meta, a = raw.meta, raw.raw.anchors
-            secs = [meta.get(f"sector{i}_ms") for i in (1, 2, 3)]
-            if (any(x is None for x in secs) or sum(secs) != meta.get("lap_time_ms")
-                    or not a.t_start < a.t_s1 < a.t_s2 < a.t_end):
-                return None, None, [m.Reason(code="lap_anchor_missing",
-                                             message="Sector timing is missing for distance alignment.")]
+        laps = self._load_laps()
+        keys, teams = {}, set()
+        for role, lap in comp.roles.items():
+            row = self.choices[lap.lap_id]
+            key = (row.driver, int(row.lap_number))
+            keys[role] = key if key in laps.laps else None
+            teams.add(self._team(lap, key))
         try:
-            bundle = self._geometry({self._laps.team_of(key) for key in keys.values()})
-        except (CalibrationError, ReferenceDivergenceError, ValueError):
+            bundle = self._geometry(teams - {None})
+        except spatial.ReferenceUnavailable:
             LOG.warning("Trackside reference unavailable for %s", self.sid, exc_info=True)
-            return None, None, [m.Reason(code="reference_unavailable",
-                                        message="The circuit reference is unavailable.")]
+            return None, keys, [m.Reason(code="reference_unavailable",
+                                         message="The circuit reference is unavailable.")]
+        reasons = list(bundle.notes)
+        tier_note = spatial.tier_note(bundle.tier)
+        if tier_note is not None:
+            reasons.append(tier_note)
         if self.loaded.marker_note:
-            reasons = [m.Reason(code="markers_unavailable",
-                                message="Corner or marshal markers are unavailable.")]
-        else:
-            reasons = []
+            reasons.append(m.Reason(code="markers_unavailable",
+                                    message="Corner or marshal markers are unavailable."))
         return bundle, keys, reasons
 
-    def register_pair(self, bundle, keys, frames, report):
-        report("registering", "Aligning laps.")
-        tel = {role: self._laps.laps[key] for role, key in keys.items()}
-        tracks = {}
-        for role, key in keys.items():
-            cached = (bundle.reference.reference_id, key)
-            if cached not in self._tracks:
-                disk_key = stable_id("lap", cached)
-                previous = self.store.read("lap-tracks", disk_key)
-                restored = None
-                if previous is not None:
-                    try:
-                        restored = intermediates.read_tracks(previous, METHODS)
-                    except (KeyError, TypeError, ValueError):
-                        LOG.warning("Cached lap registration needs rebuilding: %s", self.sid)
-                if restored is None:
-                    started = perf_counter()
-                    restored = register_all(tel[role], bundle.circuit.ref, bundle.circuit.lines)
+    def _tracks_of(self, bundle, key, tel):
+        """Every registration of one lap on this reference, reused from memory or disk."""
+        cached = (bundle.reference.reference_id, key)
+        if cached not in self._tracks:
+            disk_key = stable_id("lap", cached)
+            previous = self.store.read("lap-tracks", disk_key)
+            restored = None
+            if previous is not None:
+                try:
+                    restored = intermediates.read_tracks(previous, METHODS)
+                except (KeyError, TypeError, ValueError):
+                    LOG.warning("Cached lap registration needs rebuilding: %s", self.sid)
+            if restored is None:
+                started = perf_counter()
+                restored = spatial.role_tracks(tel, bundle.circuit)
+                if set(restored) == set(METHODS):
                     try:
                         self.store.write("lap-tracks", disk_key,
                                          intermediates.track_records(restored))
                     except ValueError:
-                        LOG.warning("Partial registration is not reusable from disk: %s", self.sid)
-                    LOG.info("registered lap %s %.3fs", self.sid, perf_counter() - started)
-                self._tracks[cached] = restored
-            tracks[role] = self._tracks[cached]
-        registered = analyse_pair(tel["A"], tel["B"], bundle.circuit, bundle.zones,
-                                  gaps=GAPS, partial=True, registered_tracks=tracks)
-        cov = coverage_table(registered, bundle.circuit.length)
-        cons = consistency_report(registered, bundle.zones, bundle.circuit.length)
-        cons = monotone_within_lap(mark_unevaluable(cons, cov), registered)
-        block, local = split_consistency(cons)
-        if len(block):
-            return None, frames, [m.Reason(code="internal_inconsistency",
-                                            message="The aligned laps failed consistency checks.")]
+                        LOG.warning("Registration is not reusable from disk: %s", self.sid)
+                LOG.info("registered lap %s %.3fs", self.sid, perf_counter() - started)
+            self._tracks[cached] = restored
+        return self._tracks[cached]
+
+    def register_pair(self, bundle, keys, frames, report):
+        """Choose and apply each role's distance alignment (spatial.assign). A role that
+        cannot be aligned keeps its elapsed telemetry; the other role is unaffected."""
+        report("registering", "Aligning laps.")
+        inputs = {}
+        for role, key in keys.items():
+            tel = self._laps.laps.get(key) if key is not None else None
+            tracks = self._tracks_of(bundle, key, tel) if tel is not None else {}
+            inputs[role] = spatial.RoleInput(tel, tracks, key in self._research)
+        decided = spatial.assign(inputs, bundle, lambda role: self.target(keys[role]))
+        result = frames.copy()
+        tiers, published, reasons = {}, {}, list(decided.reasons)
+        for role, tier in decided.tiers.items():
+            track = decided.published[role]
+            tel = inputs[role].tel
+            if track is not None and role in result:
+                try:
+                    result[role] = series.with_stations(
+                        result[role], self._laps.raw[keys[role]], tel,
+                        car_stations(track, tel, DEFAULT_CONFIG.lag), bundle.circuit.length)
+                except Exception as error:  # noqa: BLE001 - this role keeps elapsed time only
+                    if is_control(error):
+                        raise
+                    LOG.warning("Stations could not be mapped for role %s", role, exc_info=True)
+                    tier, track = "unavailable", None
+                    reasons.append(m.Reason(code=f"alignment_unavailable_{role}", message=(
+                        f"Distance alignment is unavailable for role {role}.")))
+                else:
+                    if not result[role]["station_m"].notna().any():
+                        tier, track = "unavailable", None
+                        reasons.append(m.Reason(code=f"alignment_unavailable_{role}", message=(
+                            f"Distance alignment is unavailable for role {role}.")))
+            tiers[role], published[role] = tier, track
+        return spatial.Registration(
+            alignment=tiers, frames=result, reasons=reasons, keys=keys,
+            tel={role: x.tel for role, x in inputs.items()},
+            tracks={role: x.tracks for role, x in inputs.items()}, published=published)
+
+    def target(self, key):
+        """Position-integrity record of one lap against the research panel, or None."""
         if self._target is None:
-            started = perf_counter()
             el = self._laps.eligibility
             panel = [(r.driver, int(r.lap_number)) for r in el[el.eligible].itertuples()
                      if (r.driver, int(r.lap_number)) in self._laps.laps]
-            records = target_lap_integrity([self._laps.laps[k].raw for k in panel]) if panel else []
+            try:
+                records = (target_lap_integrity([self._laps.laps[k].raw for k in panel])
+                           if panel else [])
+            except Exception as error:  # noqa: BLE001 - integrity is then not assessed
+                if is_control(error):
+                    raise
+                LOG.warning("Position integrity unavailable for %s", self.sid, exc_info=True)
+                panel, records = [], []
             self._target = dict(zip(panel, records))
-            LOG.info("position integrity %s %.3fs", self.sid, perf_counter() - started)
-        reasons = []
-        if len(local) or (cov.missing_start_m > 0).any() or (cov.missing_end_m > 0).any():
-            reasons.append(m.Reason(code="partial_coverage",
-                                    message="Some corner coverage is unavailable."))
-        result = frames.copy()
-        for role, key in keys.items():
-            target = self.target(key)
-            if target_check(target).outcome == "fail":
-                reasons.append(m.Reason(code="target_position_integrity",
-                                        message=f"Position data for role {role} failed its checks."))
-                continue
-            if role in result:
-                result[role] = series.with_stations(
-                    result[role], self._laps.raw[key], tel[role],
-                    car_stations(tracks[role][PRIMARY_METHOD], tel[role], DEFAULT_CONFIG.lag),
-                    bundle.circuit.length)
-        return registered, result, reasons
-
-    def target(self, key):
         if key not in self._target:
             panel = [self._laps.laps[k].raw for k in self._target if k != key]
-            self._target[key] = (target_lap_integrity(panel + [self._laps.laps[key].raw])[-1]
-                                 if panel else None)
+            try:
+                self._target[key] = (target_lap_integrity(panel + [self._laps.laps[key].raw])[-1]
+                                     if panel else None)
+            except Exception as error:  # noqa: BLE001 - integrity is then not assessed
+                if is_control(error):
+                    raise
+                LOG.warning("Position integrity unavailable for lap %s", key, exc_info=True)
+                self._target[key] = None
         return self._target[key]
 
-    def observations(self, comp, bundle, pair, keys, report):
-        started = perf_counter()
-        report("qualifying", "Calculating corner measurements.")
-        target = {role: self.target(key) for role, key in keys.items()}
-        records = {}
-        for role, key in keys.items():
-            cache_key = (bundle.reference.reference_id, key)
-            if cache_key not in self._measurements:
-                self._measurements[cache_key] = observations.measurements(
-                    bundle, key, pair.tel[role], pair.stations[role], target[role], self.sid)
-            records[role] = self._measurements[cache_key]
-        exp, _ = flag_exposure(pair, bundle.circuit, corners.race_control_frame(self.session))
-        from apex.comparison.context import flag_regions
-        flagged = flag_regions(exp, bundle.zones, bundle.circuit.length)
+    # ---------------------------------------------------------------- observations
+    def _flag_context(self, bundle, reg):
+        """Zone notes for sector flags near either lap. Needs both laps; never fatal."""
+        roles = ("A", "B")
+        if any(reg.published.get(role) is None for role in roles):
+            return {}
+        try:
+            near = SimpleNamespace(
+                tel={role: reg.tel[role] for role in roles},
+                tracks={role: {PRIMARY_METHOD: reg.published[role]} for role in roles},
+                labels={role: reg.tel[role].label for role in roles})
+            exp, _ = flag_exposure(near, bundle.circuit, corners.race_control_frame(self.session))
+            flagged = flag_regions(exp, bundle.zones, bundle.circuit.length)
+        except Exception as error:  # noqa: BLE001 - flag context is optional
+            if is_control(error):
+                raise
+            LOG.warning("Flag context unavailable for %s", self.sid, exc_info=True)
+            return {}
         notes = {}
         if "zone_id" in flagged:
             for row in flagged.itertuples():
                 notes.setdefault(int(row.zone_id), []).append("Flag shown nearby.")
-        yield from observations.build(comp, bundle, records, target, notes)
+        return notes
+
+    def _measure(self, bundle, reg, role, research):
+        """Phase and downstream records of one role, reused across comparisons."""
+        key, tel = reg.keys[role], reg.tel[role]
+        cache_key = (bundle.reference.reference_id, key, research)
+        if cache_key not in self._measurements:
+            target = self.target(key) if research else None
+            self._measurements[cache_key] = observations.measurements(
+                bundle, key, tel, spatial.method_stations(tel, reg.tracks[role]), target,
+                self.sid, research=research)
+        return self._measurements[cache_key]
+
+    def observations(self, comp, bundle, reg, report):
+        started = perf_counter()
+        report("qualifying", "Calculating corner measurements.")
+        records, research, times, targets, notes = {}, {}, {}, {}, []
+        for role, tier in reg.alignment.items():
+            if tier == "unavailable":
+                notes.append(m.Reason(code=f"alignment_unavailable_{role}", message=(
+                    f"Distance alignment is unavailable for role {role}.")))
+                continue
+            research[role] = tier == "research"
+            try:
+                records[role] = self._measure(bundle, reg, role, research[role])
+                targets[role] = self.target(reg.keys[role]) if research[role] else None
+            except Exception as error:  # noqa: BLE001 - one role never removes the other
+                if is_control(error):
+                    raise
+                LOG.warning("Measurements unavailable for role %s of %s", role, comp.comparison_id,
+                            exc_info=True)
+                notes.append(m.Reason(code=f"measurements_unavailable_{role}", message=(
+                    f"Measurements for role {role} are unavailable.")))
+            try:
+                times[role] = observations.zone_times(
+                    reg.tel[role], car_stations(reg.published[role], reg.tel[role],
+                                                DEFAULT_CONFIG.lag), bundle.zones)
+            except Exception as error:  # noqa: BLE001 - zone time is optional
+                if is_control(error):
+                    raise
+                LOG.warning("Zone time unavailable for role %s of %s", role, comp.comparison_id,
+                            exc_info=True)
+        yield from observations.build(comp, bundle, records, targets, self._flag_context(bundle, reg),
+                                      zone_times=times, research=research, role_reasons=notes)
         LOG.info("measurement evidence %s %.3fs", self.sid, perf_counter() - started)

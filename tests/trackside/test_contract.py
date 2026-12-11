@@ -69,3 +69,36 @@ def test_fixture_exercises_the_exploratory_cases(responses):
     assert coverage.elapsed_end_ms == max(d.value_ms for d in coverage.durations.values())
     assert not {"restricted"} & {s.availability for s in m.Envelope[m.Catalogue].model_validate(
         responses["/catalog"]).data.sessions}
+
+
+def test_fixture_exercises_the_spatial_tiers_and_exploratory_observations(responses):
+    research = m.Envelope[m.Reference].model_validate(
+        responses["/references/synthetic-reference-v1"]).data
+    relaxed = m.Envelope[m.Reference].model_validate(
+        responses["/references/synthetic-reference-relaxed-v1"]).data
+    assert (research.tier, relaxed.tier) == ("research", "relaxed")
+    paths = {path: m.Envelope[m.Comparison].model_validate(wire).data
+             for path, wire in responses.items() if "/comparison?" in path}
+    fallback = next(c for c in paths.values() if c.comparison_id == "synthetic-fallback-v1")
+    assert fallback.reference_id == relaxed.reference_id
+    assert "alignment_approximate_B" in [r.code for r in fallback.reasons]
+    elapsed = next(c for c in paths.values() if c.comparison_id == "synthetic-elapsed-v1")
+    assert elapsed.alignment == {"A": "speed_scaled", "B": "unavailable"}
+    distance = m.Envelope[m.Series].model_validate(
+        responses[f"/comparisons/{elapsed.comparison_id}/series?axis=distance"]).data
+    assert distance.roles["A"].points and distance.roles["B"] is None
+    zone = m.Envelope[m.Observations].model_validate(
+        responses["/comparisons/synthetic-comparison-v1/zones/1"]).data
+    by = {(i.quantity, i.scope): i for i in zone.observations}
+    assert by["min_speed_kmh", "B"].evidence_level == "exploratory"
+    assert by["min_speed_kmh", "B"].limitations == ["Approximate."]
+    reversed_pair = by["min_speed_kmh", "pair"]
+    assert reversed_pair.value is None and reversed_pair.range_low is not None
+    for scope in ("A", "B", "pair"):
+        item = by["corner_time", scope]
+        assert item.evidence_level == "exploratory" and item.unit == "ms"
+        assert item.label == "Zone time (approximate)" and item.resolution == 10
+        assert item.limitations == ["Estimated from aligned positions at the zone boundaries; "
+                                    "not an official timing split."]
+    assert by["corner_time", "pair"].value == by["corner_time", "A"].value - by[
+        "corner_time", "B"].value

@@ -54,8 +54,8 @@ def test_fixture_envelopes_validate(fixture):
 
 
 @pytest.mark.parametrize("row,expected", [
-    (dict(eligibility="conditional", comparison="robust", delta=7, delta_D=7),
-     ("measured", 7, 7)),
+    (dict(eligibility="conditional", comparison="robust", delta=8, delta_D=8),
+     ("measured", 8, 8)),
     (dict(eligibility="exploratory", comparison="reversed", delta=7, delta_D=7,
           delta_low=-3, delta_high=8), ("exploratory", None, None)),
     (dict(eligibility="prohibited", comparison="within_resolution", delta=0.1,
@@ -241,7 +241,7 @@ def test_downstream_uid_scope(fixture, monkeypatch):
         fixture["/sessions/2026_Synthetic_Grand_Prix/comparison?mode=official&battle=A"]).data
     geometry = SimpleNamespace(zones=[SimpleNamespace(zone_id=1, exit_ref_m=140.0)])
     keys = (("TSA", 8), ("TSB", 8))
-    records = {role: (SimpleNamespace(records=pd.DataFrame(), key=key), pd.DataFrame(), {})
+    records = {role: (SimpleNamespace(records=pd.DataFrame(), key=key), pd.DataFrame(), {}, {})
                for role, key in zip(("A", "B"), keys)}
     monkeypatch.setattr(observations, "pair_comparisons", lambda *args, **kwargs: pd.DataFrame())
 
