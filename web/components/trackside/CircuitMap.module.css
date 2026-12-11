@@ -1,0 +1,341 @@
+/*
+ * The circuit instrument: the reference line as a porcelain drawing on a recessed well. Zones are
+ * segments of the same line (hover and selection thicken them); numbered corner markers, zone
+ * labels and timing ticks keep a constant screen size at every zoom. No glow, no shadow.
+ */
+
+.stage {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+  animation: settle 180ms var(--ease-out) both;
+}
+
+@keyframes settle {
+  from {
+    opacity: 0;
+  }
+
+  to {
+    opacity: 1;
+  }
+}
+
+.well {
+  position: relative;
+  aspect-ratio: 1000 / 720;
+  min-height: 15rem;
+  overflow: hidden;
+  background: #1a0509;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-1);
+}
+
+.svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  touch-action: pan-y;
+  user-select: none;
+  -webkit-user-select: none;
+  cursor: crosshair;
+}
+
+.world {
+  --k: 1;
+}
+
+.empty {
+  padding: var(--sp-4);
+  font-size: var(--step--1);
+  color: var(--text-2);
+}
+
+/* ------------------------------------------------------------------ the line */
+
+.track,
+.seg,
+.hit,
+.casingOuter,
+.casingInner {
+  fill: none;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  vector-effect: non-scaling-stroke;
+}
+
+.track {
+  stroke: rgb(245 241 235 / 0.42);
+  stroke-width: 2px;
+}
+
+.zone {
+  outline: none;
+  cursor: pointer;
+}
+
+.seg {
+  stroke: rgb(245 241 235 / 0.8);
+  stroke-width: 3px;
+  transition: stroke-width var(--dur-1) var(--ease-out);
+}
+
+.hit {
+  stroke: transparent;
+  stroke-width: 22px;
+  pointer-events: stroke;
+}
+
+/* A gate drawn around the segment: a porcelain edge either side of a well-coloured channel. */
+.casingOuter {
+  stroke: var(--porcelain);
+  stroke-width: 13px;
+  opacity: 0;
+}
+
+.casingInner {
+  stroke: #1a0509;
+  stroke-width: 9px;
+  opacity: 0;
+}
+
+.zone:hover .seg,
+.zone[data-hover="true"] .seg {
+  stroke: var(--porcelain);
+  stroke-width: 5px;
+}
+
+.zone[data-selected="true"] .seg {
+  stroke: var(--porcelain);
+  stroke-width: 6px;
+}
+
+.zone[data-selected="true"] .casingOuter {
+  opacity: 0.4;
+}
+
+.zone[data-selected="true"] .casingInner {
+  opacity: 1;
+}
+
+.zone:focus-visible .casingOuter {
+  opacity: 1;
+}
+
+.zone:focus-visible .casingInner {
+  opacity: 1;
+}
+
+/* ------------------------------------------------------------------ overlay labels */
+
+.labels {
+  pointer-events: none;
+}
+
+.labels text,
+.driver text {
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+  paint-order: stroke;
+  stroke: #1a0509;
+  stroke-width: 3px;
+  stroke-linejoin: round;
+}
+
+.zoneLabel text {
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  fill: rgb(245 241 235 / 0.84);
+}
+
+.zoneLabel[data-selected="true"] text {
+  fill: var(--porcelain);
+}
+
+.zoneLabel .corners {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  fill: rgb(245 241 235 / 0.62);
+}
+
+.marker line {
+  stroke: rgb(245 241 235 / 0.5);
+  stroke-width: 1px;
+}
+
+.marker circle {
+  fill: #1a0509;
+  stroke: rgb(245 241 235 / 0.7);
+  stroke-width: 1px;
+}
+
+.marker text {
+  font-size: 10.5px;
+  font-weight: 500;
+  fill: var(--porcelain);
+  stroke: none;
+}
+
+.timing line {
+  stroke: var(--porcelain);
+  stroke-width: 2px;
+  stroke-linecap: butt;
+}
+
+.timing text {
+  font-size: 10px;
+  font-weight: 500;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  fill: rgb(245 241 235 / 0.62);
+}
+
+.cursor {
+  pointer-events: none;
+}
+
+.cursor line {
+  stroke: var(--porcelain);
+  stroke-width: 1.5px;
+}
+
+.driver {
+  pointer-events: none;
+}
+
+.driver text {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  fill: var(--porcelain);
+}
+
+/* ------------------------------------------------------------------ controls */
+
+.toolbar {
+  position: absolute;
+  top: var(--sp-2);
+  right: var(--sp-2);
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.tool {
+  display: inline-grid;
+  place-items: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  padding: 0;
+  color: var(--text);
+  background: #1a0509;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.tool:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.tool:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+.tool:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.tool:focus-visible {
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .tool {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+}
+
+.caption {
+  display: grid;
+  gap: var(--sp-1);
+}
+
+.copy,
+.note {
+  font-size: 0.75rem;
+  line-height: 1.45;
+  color: var(--text-3);
+}
+
+/* A quiet note in the well's top-left corner, clear of the drawing: it costs no height. */
+.note {
+  position: absolute;
+  top: var(--sp-2);
+  left: var(--sp-2);
+  max-width: calc(100% - 11rem);
+  font-size: 0.6875rem;
+  color: var(--text-2);
+  pointer-events: none;
+}
+
+/* Expanded: the map fills the dialog. */
+.stage[data-variant="expanded"] {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
+
+.stage[data-variant="expanded"] .well {
+  aspect-ratio: auto;
+  min-height: 0;
+}
+
+/* Desktop: the central row is bounded, so the inline map fills the height it is given. */
+@media (min-width: 80rem) {
+  .stage[data-variant="inline"] {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+  }
+
+  .stage[data-variant="inline"] .well {
+    aspect-ratio: auto;
+    min-height: 0;
+  }
+}
+
+/* Mobile: the controls sit above the drawing instead of over it. */
+@media (max-width: 47.99rem) {
+  .stage[data-variant="inline"] .well {
+    display: flex;
+    flex-direction: column;
+    aspect-ratio: auto;
+  }
+
+  .stage[data-variant="inline"] .toolbar {
+    position: static;
+    order: -1;
+    justify-content: flex-end;
+    padding: var(--sp-2);
+  }
+
+  .stage[data-variant="inline"] .note {
+    position: static;
+    max-width: none;
+    padding: 0 var(--sp-2) var(--sp-2);
+  }
+
+  .stage[data-variant="inline"] .svg {
+    flex: none;
+    height: auto;
+    aspect-ratio: 1000 / 720;
+  }
+}
