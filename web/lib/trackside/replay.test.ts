@@ -51,8 +51,17 @@ describe("roleReplay (elapsed mode)", () => {
     expect(r).toEqual({ status: "no-position", stationM: null });
   });
 
-  it("is finished after the lap's last supported position", () => {
-    expect(roleReplay(withGap, null, at(3200), 400)).toEqual({ status: "finished", stationM: null });
+  it("keeps missing end-of-lap coverage distinct from the timed finish", () => {
+    expect(roleReplay(withGap, null, at(3200), 400, 3400)).toEqual({ status: "no-position", stationM: null });
+    expect(roleReplay(withGap, null, at(3400), 400, 3400)).toEqual({ status: "finished", stationM: null });
+    expect(roleReplay(withGap, null, at(3500), 400)).toEqual({ status: "no-position", stationM: null });
+    expect(roleReplay(null, null, at(3400), 400, 3400)).toEqual({ status: "finished", stationM: null });
+  });
+
+  it("keeps a finished marker only when the line is supported at the timed finish", () => {
+    const atLine = { ...withGap, points: [...withGap.points.slice(0, -1), point(3000, 400)] };
+    expect(roleReplay(atLine, null, at(3300), 400, 3000)).toEqual({ status: "finished", stationM: 400 });
+    expect(roleReplay(atLine, null, at(3300), 400, 3200)).toEqual({ status: "finished", stationM: null });
   });
 
   it("has no position without a series", () => {

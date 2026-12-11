@@ -2,7 +2,7 @@
 //
 // A role is "running" only where a registered position is supported (geometry.roleStationAt in
 // elapsed mode, coverage of the distance series in distance mode). Anywhere else it is
-// "finished" (after the lap's last supported position) or has no position data. Nothing is
+// "finished" (at the recorded duration) or has no position data. Nothing is
 // bridged across a gap and nothing is stretched to the other lap's duration.
 
 import type { ClockSnapshot } from "./clock";
@@ -44,6 +44,7 @@ export function roleReplay(
   distanceSeries: LapSeries | null,
   clock: Pick<ClockSnapshot, "mode" | "elapsedMs" | "stationM">,
   lengthM: number,
+  finishMs: number | null = null,
 ): RoleReplay {
   if (clock.mode === "distance") {
     const station = clock.stationM;
@@ -52,9 +53,8 @@ export function roleReplay(
     }
     return { status: "running", stationM: station };
   }
-  if (!elapsedSeries) return { status: "no-position", stationM: null };
-  const at = roleStationAt(elapsedSeries, clock.elapsedMs, lengthM);
-  if (at.finished) return { status: "finished", stationM: null };
+  const at = roleStationAt(elapsedSeries, clock.elapsedMs, lengthM, finishMs);
+  if (at.finished) return { status: "finished", stationM: at.stationM };
   if (at.stationM === null) return { status: "no-position", stationM: null };
   return { status: "running", stationM: at.stationM };
 }

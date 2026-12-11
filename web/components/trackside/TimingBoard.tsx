@@ -139,13 +139,15 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
               <b className={styles.legendMark}>{mark}</b> {description}.
             </span>
           ))}
-          {data.status === "limited" && data.reasons.length > 0 && (
-            <span className={styles.limited}>
-              {" "}
-              <b className={styles.limitedWord}>Limited</b> {data.reasons.map((r) => r.message).join(" ")}
-            </span>
-          )}
         </p>
+        {data.status === "limited" && data.reasons.length > 0 && (
+          <details className={styles.note}>
+            <summary className={styles.limited}>Timing and coverage notes</summary>
+            <ul className={styles.reasons}>
+              {data.reasons.map((r) => <li key={r.code}>{r.message}</li>)}
+            </ul>
+          </details>
+        )}
       </div>
     </section>
   );

@@ -142,11 +142,10 @@ export function yScale(key: ChannelKey, values: number[]): YScale {
   const hi = values.length ? Math.max(...values) : 1;
   switch (key) {
     case "speed_kmh": {
-      const top = Math.max(100, Math.ceil((hi * 1.04) / 100) * 100);
-      return { min: 0, max: top, ticks: range(0, top, top > 400 ? 200 : 100) };
+      return measuredScale(lo, hi, 20);
     }
     case "throttle_pct":
-      return { min: -6, max: 106, ticks: [0, 50, 100] };
+      return { min: 0, max: 100, ticks: [0, 50, 100] };
     case "brake":
       return { min: -0.3, max: 1.3, ticks: [0, 1] };
     case "gear":
@@ -157,12 +156,21 @@ export function yScale(key: ChannelKey, values: number[]): YScale {
       return { min: a - 0.7, max: b + 0.7, ticks: range(a, b, step) };
     }
     case "rpm": {
-      const a = Math.floor(lo / 2000) * 2000;
-      const b = Math.max(Math.ceil(hi / 2000) * 2000, a + 2000);
-      const pad = (b - a) * 0.06;
-      return { min: a - pad, max: b + pad, ticks: range(a, b, b - a > 8000 ? 4000 : 2000) };
+      return measuredScale(lo, hi, 500);
     }
   }
+}
+
+/** Rounded ticks across the measured span, with a useful minimum range for a nearly flat trace. */
+function measuredScale(lo: number, hi: number, minimumSpan: number): YScale {
+  const span = Math.max(hi - lo, minimumSpan);
+  const target = span / 4;
+  const magnitude = 10 ** Math.floor(Math.log10(target));
+  const step = ([1, 2, 2.5, 5, 10].find((n) => n * magnitude >= target) ?? 10) * magnitude;
+  const padding = (span - (hi - lo)) / 2 + span * 0.06;
+  const min = Math.max(0, Math.floor((lo - padding) / step) * step);
+  const max = Math.max(min + step, Math.ceil((hi + padding) / step) * step);
+  return { min, max, ticks: range(min, max, step) };
 }
 
 // ------------------------------------------------------------------ readings
@@ -249,6 +257,7 @@ export type CursorInput = {
   lengthM: number;
   /** The elapsed series of each role, for positions and times. Null until it has loaded. */
   elapsed: Record<Role, LapSeries | null>;
+  finishMs?: Record<Role, number | null>;
   styles: Record<Role, RoleStyle | null>;
 };
 
@@ -274,7 +283,7 @@ export function replayCursors(input: CursorInput): CursorLine[] {
     for (const role of ["A", "B"] as const) {
       const s = elapsed[role];
       if (!s) continue;
-      const at = roleStationAt(s, input.elapsedMs, input.lengthM);
+      const at = roleStationAt(s, input.elapsedMs, input.lengthM, input.finishMs?.[role]);
       if (at.stationM !== null) out.push(roleLine(role, at.stationM));
     }
     return out;

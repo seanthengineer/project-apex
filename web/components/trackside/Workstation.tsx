@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useId, useMemo, useState, useSyncExternalStore } from "react";
+import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import type { ReactNode } from "react";
 
 import { createClient, defaultTransport, httpTransport } from "@/lib/trackside/client";
@@ -10,22 +10,26 @@ import {
   useTrackside,
   writeUrlSelection,
 } from "@/lib/trackside/store";
-import type { Pane, PaneName, TracksideStore } from "@/lib/trackside/store";
+import type { TracksideStore } from "@/lib/trackside/store";
 import { highestSampledSpeed } from "@/lib/trackside/workstation";
 
 import { Announcer } from "./Announcer";
+import { CornerInspector } from "./CornerInspector";
 import { DriverIdentity } from "./DriverIdentity";
+import { Entrance } from "./Entrance";
+import { KeyTakeaway } from "./KeyTakeaway";
 import { LapOverview } from "./LapOverview";
 import type { SampledSpeeds } from "./LapOverview";
 import { usePair } from "./pair";
-import { PaneState } from "./PaneState";
 import { Selectors } from "./Selectors";
 import { SyntheticLabel } from "./SyntheticLabel";
 import { Telemetry } from "./Telemetry";
+import { TechnicalDetail } from "./TechnicalDetail";
 import { TimingBoard } from "./TimingBoard";
 import { CircuitPane } from "./CircuitPane";
 import { ScrollBody } from "./ScrollBody";
 import { TracksideProvider, useClockLifecycle } from "./TracksideContext";
+import { useDetailNavigation } from "./useDetailNavigation";
 import styles from "./Workstation.module.css";
 
 /**
@@ -131,17 +135,18 @@ function StatusLine({ store }: { store: TracksideStore }) {
 type SlotProps = {
   slot: "overview" | "circuit" | "inspector" | "telemetry" | "takeaway" | "detail";
   title: string;
+  context?: string;
   children: ReactNode;
 };
 
-function Slot({ slot, title, children }: SlotProps) {
+function Slot({ slot, title, context, children }: SlotProps) {
   const headingId = useId();
   return (
     <section className={styles.slot} data-slot={slot} aria-labelledby={headingId}>
       <h2 id={headingId} className={styles.slotTitle}>
-        {title}
+        {title}{context && <span className={styles.slotContext}>{context}</span>}
       </h2>
-      {slot === "overview" || slot === "inspector" ? (
+      {slot === "overview" ? (
         <ScrollBody className={styles.slotBody} label={`${title}, scrollable`}>
           {children}
         </ScrollBody>
@@ -152,49 +157,20 @@ function Slot({ slot, title, children }: SlotProps) {
   );
 }
 
-/** A named slot holding a PaneState that reflects its pane; later tasks replace the contents. */
-function PaneSlot({
-  store,
-  slot,
-  title,
-  pane,
-  retry,
-  idleText,
-  readyText,
-  variant = "plain",
-}: {
-  store: TracksideStore;
-  slot: SlotProps["slot"];
-  title: string;
-  pane: Pane<unknown>;
-  retry: PaneName;
-  idleText: string;
-  readyText: string;
-  variant?: "well" | "plain";
-}) {
-  return (
-    <Slot slot={slot} title={title}>
-      <PaneState
-        pane={pane}
-        title={title}
-        idleText={idleText}
-        readyText={readyText}
-        variant={variant}
-        onRetry={() => void store.retry(retry)}
-      />
-    </Slot>
-  );
-}
-
 export function Workstation() {
   const store = useTracksideStore();
   const clock = useClockLifecycle(store);
   const pair = usePair(store);
+  const scope = useRef<HTMLDivElement>(null);
+  const detailOverlay = useRef<SVGSVGElement>(null);
+  const detailPath = useRef<SVGPathElement>(null);
+  const detail = useDetailNavigation(scope, detailOverlay, detailPath);
 
   const comparison = useTrackside(store, (s) => s.comparison);
   const reference = useTrackside(store, (s) => s.reference);
   const distance = useTrackside(store, (s) => s.distance);
-  const zone = useTrackside(store, (s) => s.zone);
+  const circuit = useTrackside(store, (s) => s.session.data?.session.circuit_label);
+  const length = reference.data?.length_m;
 
   const speeds = useMemo<SampledSpeeds>(() => {
     const ref = reference.data;
@@ -218,10 +194,11 @@ export function Workstation() {
 
   return (
     <TracksideProvider store={store} clock={clock}>
-    <div className={styles.workstation}>
+    <div className={styles.workstation} ref={scope}>
       <Announcer store={store} />
 
-      <header className={styles.bar}>
+      <Entrance />
+      <header className={styles.bar} data-trackside-enter>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>Trackside</h1>
           <SyntheticLabel store={store} />
@@ -231,7 +208,7 @@ export function Workstation() {
 
       <StatusLine store={store} />
 
-      <div className={styles.band}>
+      <div className={styles.band} data-trackside-enter>
         <div className={styles.identityA}>
           <DriverIdentity role="A" view={pair.A} emptyText={emptyText} />
         </div>
@@ -243,60 +220,46 @@ export function Workstation() {
         </div>
       </div>
 
-      <div className={styles.central}>
+      <div className={styles.central} data-trackside-enter>
         <div className={styles.overview}>
           <Slot slot="overview" title="Lap overview">
             <LapOverview store={store} pair={pair} speeds={speeds} />
           </Slot>
         </div>
         <div className={styles.circuit}>
-          <Slot slot="circuit" title="Circuit">
+          <Slot slot="circuit" title="Circuit" context={circuit && length ? `${circuit} · ${(length / 1000).toFixed(2)} km registered` : undefined}>
             <CircuitPane />
           </Slot>
         </div>
         <div className={styles.inspector}>
-          <PaneSlot
-            store={store}
-            slot="inspector"
-            title="Corner inspector"
-            pane={zone}
-            retry="zone"
-            idleText="Select a corner on the circuit to inspect it."
-            readyText="Corner observations are loaded."
-          />
+          <Slot slot="inspector" title="Corner inspector">
+            <CornerInspector pair={pair} />
+          </Slot>
         </div>
       </div>
 
-      <div className={styles.lower}>
+      <div className={styles.lower} data-trackside-enter>
         <div className={styles.telemetry}>
           <Slot slot="telemetry" title="Telemetry">
             <Telemetry />
           </Slot>
         </div>
         <div className={styles.takeaway}>
-          <PaneSlot
-            store={store}
-            slot="takeaway"
-            title="Key takeaway"
-            pane={comparison}
-            retry="comparison"
-            idleText="A short, factual summary appears once a comparison is loaded."
-            readyText="The comparison is loaded."
-          />
+          <Slot slot="takeaway" title="Key takeaway">
+            <KeyTakeaway pair={pair} detailOpen={detail.open} onDetail={() => { clock.pause(); detail.show(); }} />
+          </Slot>
         </div>
       </div>
 
-      <div className={styles.detail}>
-        <PaneSlot
-          store={store}
-          slot="detail"
-          title="Technical detail"
-          pane={comparison}
-          retry="comparison"
-          idleText="Method, data sources and limitations appear once a comparison is loaded."
-          readyText="The comparison is loaded."
-        />
-      </div>
+      {detail.open && <TechnicalDetail pair={pair} onReturn={detail.returnToCircuit} />}
+      {!detail.open && !comparison.data && (
+        <Slot slot="detail" title="Technical detail">
+          <p className={styles.detailWaiting}>Choose a comparison to inspect its methods and data sources.</p>
+        </Slot>
+      )}
+      <svg className={styles.detailTransition} ref={detailOverlay} aria-hidden="true" focusable="false">
+        <path ref={detailPath} />
+      </svg>
     </div>
     </TracksideProvider>
   );

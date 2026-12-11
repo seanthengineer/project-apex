@@ -18,9 +18,7 @@ type Props = {
 };
 
 /**
- * Channel toggles. A channel the backend reports as unavailable for both laps is disabled and its
- * reason is printed beside the row, not hidden in a tooltip. The disabled toggle stays focusable
- * (aria-disabled) so a keyboard user reaches the reason through its description.
+ * Unavailable channels keep a focusable control and a description of the backend's reason.
  */
 export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
   const base = useId();
@@ -40,6 +38,7 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
               aria-pressed={on}
               aria-disabled={state.enabled ? undefined : true}
               aria-describedby={state.enabled ? undefined : reasonId}
+              title={state.enabled ? undefined : state.reason ?? undefined}
               data-channel={spec.key}
               data-state={state.enabled ? (on ? "on" : "off") : "unavailable"}
               onClick={() => {
@@ -47,7 +46,6 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
               }}
             >
               <span className={styles.label}>{spec.label}</span>
-              {!state.enabled && <span className={styles.tag}>Unavailable</span>}
               {state.enabled && state.missing.length > 0 && (
                 <span className={styles.tag}>{state.missing.map((r) => codes[r]).join(", ")} unavailable</span>
               )}
@@ -56,10 +54,10 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
         })}
       </div>
       {unavailable.length > 0 && (
-        <ul className={styles.reasons}>
+        <ul className="visually-hidden">
           {unavailable.map(({ spec, state }) => (
             <li key={spec.key} id={`${base}-${spec.key}`}>
-              <span className={styles.reasonName}>{spec.label}</span> {state.reason}
+              {spec.label} {state.reason}
             </li>
           ))}
         </ul>

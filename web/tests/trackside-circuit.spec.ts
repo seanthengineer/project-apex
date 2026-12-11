@@ -212,7 +212,8 @@ test.describe("trackside circuit", () => {
     await expect(chip(page, "A")).toHaveAttribute("data-status", "finished");
     // Paused by the seek, so the chip says Paused, never Running.
     await expect(chip(page, "B")).toContainText("Paused");
-    await expect(marker(page, "A")).toBeHidden();
+    await expect(marker(page, "A")).toBeVisible();
+    await expect(marker(page, "A")).toHaveAttribute("data-station", "400.0");
     await expect(marker(page, "B")).toBeVisible();
     await expect(slider(page)).toHaveAttribute("aria-valuetext", "9.8 s of 11.200");
     await expect(page.getByTestId("replay-readout")).toHaveText("9.800 / 11.200");

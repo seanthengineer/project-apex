@@ -224,40 +224,35 @@ describe("roleStationAt", () => {
     expect(roleStationAt(s, 50)).toEqual({ stationM: null, finished: false });
   });
 
-  it("finished after coverage end", () => {
+  it("does not treat the coverage end as a finish", () => {
     const short: LapSeries = {
       lap_id: "S",
       coverage: { position: [[0, 1000]] },
       points: [pt(0, 0), pt(500, 50), pt(1000, 100)],
     };
-    // Just before its own last sample it is still located; at the sample it reads Finished.
     expect(roleStationAt(short, 999)).toEqual({ stationM: expect.closeTo(99.9, 1), finished: false });
-    const after = roleStationAt(short, 1200);
-    expect(after.finished).toBe(true);
-    expect(after.stationM).toBeNull();
-    // beyond coverage but points continue: not finished until the points end too
+    expect(roleStationAt(short, 1000)).toEqual({ stationM: 100, finished: false });
+    expect(roleStationAt(short, 1200)).toEqual({ stationM: null, finished: false });
     const ragged: LapSeries = {
       lap_id: "S",
       coverage: { position: [[0, 500]] },
       points: [pt(0, 0), pt(500, 50), pt(900, 90)],
     };
     expect(roleStationAt(ragged, 700).finished).toBe(false);
-    expect(roleStationAt(ragged, 1000).finished).toBe(true);
+    expect(roleStationAt(ragged, 1000).finished).toBe(false);
   });
 
-  it("reads Finished from its own last sample onwards, including exact equality", () => {
-    // Boundary consistency: at the instant of its last sample a role is Finished, not Running.
+  it("reads Finished at the recorded lap duration, including exact equality", () => {
     const longer: LapSeries = {
       lap_id: "L",
       coverage: { position: [[0, 1200]] },
       points: [pt(0, 0), pt(600, 60), pt(1200, 120)],
     };
-    expect(roleStationAt(longer, 1200)).toEqual({ stationM: null, finished: true });
-    expect(roleStationAt(longer, 1199).finished).toBe(false);
-    // A series with no position coverage at all still finishes at its last sample.
+    expect(roleStationAt(longer, 1200, 150, 1250)).toEqual({ stationM: 120, finished: false });
+    expect(roleStationAt(longer, 1250, 150, 1250)).toEqual({ stationM: null, finished: true });
     const uncovered: LapSeries = { lap_id: "U", coverage: {}, points: [pt(0, 0), pt(500, 50)] };
-    expect(roleStationAt(uncovered, 500).finished).toBe(true);
-    expect(roleStationAt(uncovered, 499).finished).toBe(false);
+    expect(roleStationAt(uncovered, 500, 150, 550).finished).toBe(false);
+    expect(roleStationAt(uncovered, 550, 150, 550).finished).toBe(true);
   });
 
   it("is neither finished nor located for an empty series", () => {

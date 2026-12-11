@@ -38,10 +38,10 @@ function pathOf(points: ScreenPoint[]): string {
 }
 
 /** Null when the reference has no usable line. */
-export function buildMapGeometry(reference: Reference): MapGeometry | null {
+export function buildMapGeometry(reference: Reference, viewport: { w: number; h: number; pad: number } = VIEW): MapGeometry | null {
   const line: RefPoint[] = reference.line;
   if (line.length < 2 || !(reference.length_m > 0)) return null;
-  const projector = makeProjector(line, reference.rotation_deg, VIEW);
+  const projector = makeProjector(line, reference.rotation_deg, viewport);
   const points: ScreenPoint[] = line.map((p) => {
     const [x, y] = projector.toScreen(p.x_m, p.y_m);
     return { x, y, station: p.station_m };

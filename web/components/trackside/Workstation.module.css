@@ -161,8 +161,7 @@
 }
 
 .telemetry,
-.takeaway,
-.detail {
+.takeaway {
   min-width: 0;
 }
 
@@ -192,6 +191,35 @@
 .slotBody {
   min-width: 0;
   min-height: 0;
+}
+
+.slotContext {
+  margin-inline-start: var(--sp-2);
+  font-weight: 400;
+  letter-spacing: 0.05em;
+  text-transform: none;
+}
+
+.detailWaiting {
+  color: var(--text-2);
+  font-size: 0.875rem;
+}
+
+.detailTransition {
+  position: fixed;
+  z-index: 30;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  visibility: hidden;
+  pointer-events: none;
+}
+
+.detailTransition path {
+  fill: none;
+  stroke: var(--porcelain);
+  stroke-width: 2;
+  vector-effect: non-scaling-stroke;
 }
 
 @media (min-width: 48rem) {
@@ -236,8 +264,7 @@
     grid-template-columns: 22fr 53fr 25fr;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
-    /* About half the viewport: 459px at 900 high (telemetry edge on the first screen), larger on tall screens. */
-    height: clamp(26rem, 51vh, 40rem);
+    height: clamp(23.5rem, 42vh, 33rem);
   }
 
   .circuit,
@@ -246,8 +273,7 @@
     min-height: 0;
   }
 
-  .overview .slotBody,
-  .inspector .slotBody {
+  .overview .slotBody {
     overflow-y: auto;
     padding: 3px;
     margin: -3px;
