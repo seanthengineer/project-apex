@@ -1,7 +1,21 @@
 import { describe, expect, it } from "vitest";
 
 import type { LapSeries } from "./contract";
-import { roleReplay } from "./replay";
+import { roleReplay, statusText } from "./replay";
+
+describe("statusText", () => {
+  const running = { status: "running" as const, stationM: 10 };
+  it("says Running only while playing", () => {
+    expect(statusText(running, { mode: "elapsed", playing: true, elapsedMs: 500 })).toBe("Running");
+    expect(statusText(running, { mode: "elapsed", playing: false, elapsedMs: 500 })).toBe("Paused");
+    expect(statusText(running, { mode: "elapsed", playing: false, elapsedMs: 0 })).toBe("Not started");
+  });
+  it("says At station during a station inspection and keeps Finished and No position data", () => {
+    expect(statusText(running, { mode: "distance", playing: false, elapsedMs: 500 })).toBe("At station");
+    expect(statusText({ status: "finished", stationM: null }, { mode: "elapsed", playing: false, elapsedMs: 9000 })).toBe("Finished");
+    expect(statusText({ status: "no-position", stationM: null }, { mode: "elapsed", playing: true, elapsedMs: 3000 })).toBe("No position data");
+  });
+});
 
 const point = (elapsed_ms: number | null, station_m: number | null) => ({
   station_m,

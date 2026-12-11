@@ -239,15 +239,16 @@
     transform var(--dur-1) var(--ease-out);
 }
 
-.tool:hover:not(:disabled) {
+.tool:hover:not([aria-disabled="true"]) {
   border-color: var(--text);
 }
 
-.tool:active:not(:disabled) {
+.tool:active:not([aria-disabled="true"]) {
   transform: scale(0.96);
 }
 
-.tool:disabled {
+/* Unavailable at the zoom limits, yet still focusable so keyboard focus never drops. */
+.tool[aria-disabled="true"] {
   color: var(--text-3);
   border-color: var(--line);
   cursor: default;
@@ -264,33 +265,44 @@
   }
 }
 
-.caption {
-  display: grid;
-  gap: var(--sp-1);
-}
-
-.copy,
-.note {
-  font-size: 0.75rem;
-  line-height: 1.45;
-  color: var(--text-3);
-}
-
-/* A quiet note in the well's top-left corner, clear of the drawing: it costs no height. */
-.note {
+/*
+ * Overlays inside the well: the driver legend (and the corner-number note) top left, the
+ * registration caveat along the bottom edge. They cost no height and never take the pointer.
+ */
+.legend {
   position: absolute;
   top: var(--sp-2);
   left: var(--sp-2);
-  max-width: calc(100% - 11rem);
+  display: grid;
+  gap: var(--sp-1);
+  max-width: min(13rem, calc(100% - 11rem));
+  pointer-events: none;
+}
+
+/* A dark halo keeps overlay text legible where the drawing passes beneath it. */
+.note {
   font-size: 0.6875rem;
+  line-height: 1.4;
   color: var(--text-2);
+  text-shadow: 0 0 2px #1a0509, 0 0 2px #1a0509, 0 0 4px #1a0509;
+}
+
+.copy {
+  position: absolute;
+  left: var(--sp-2);
+  right: var(--sp-2);
+  bottom: var(--sp-1);
+  font-size: 0.6875rem;
+  line-height: 1.4;
+  color: var(--text-2);
+  text-shadow: 0 0 2px #1a0509, 0 0 2px #1a0509, 0 0 4px #1a0509;
   pointer-events: none;
 }
 
 /* Expanded: the map fills the dialog. */
 .stage[data-variant="expanded"] {
   height: 100%;
-  grid-template-rows: minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
 }
 
 .stage[data-variant="expanded"] .well {
@@ -302,8 +314,7 @@
 @media (min-width: 80rem) {
   .stage[data-variant="inline"] {
     height: 100%;
-    grid-template-rows: minmax(0, 1fr) auto;
-    gap: var(--sp-2);
+    grid-template-rows: minmax(0, 1fr);
   }
 
   .stage[data-variant="inline"] .well {
@@ -312,7 +323,7 @@
   }
 }
 
-/* Mobile: the controls sit above the drawing instead of over it. */
+/* Mobile: the controls, legend and caveat sit around the drawing instead of over it. */
 @media (max-width: 47.99rem) {
   .stage[data-variant="inline"] .well {
     display: flex;
@@ -327,7 +338,8 @@
     padding: var(--sp-2);
   }
 
-  .stage[data-variant="inline"] .note {
+  .stage[data-variant="inline"] .legend,
+  .stage[data-variant="inline"] .copy {
     position: static;
     max-width: none;
     padding: 0 var(--sp-2) var(--sp-2);

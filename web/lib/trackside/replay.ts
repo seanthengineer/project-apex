@@ -23,6 +23,22 @@ export const STATUS_TEXT: Record<RoleReplayStatus, string> = {
   "no-position": "No position data",
 };
 
+/**
+ * The words for a status chip. "Running" is said only while the replay is actually playing: a
+ * paused replay reads "Paused" (or "Not started" at zero), and a station inspection reads
+ * "At station", so no chip claims motion that is not happening.
+ */
+export function statusText(
+  state: RoleReplay,
+  clock: Pick<ClockSnapshot, "mode" | "playing" | "elapsedMs">,
+): string {
+  if (state.status === "finished") return STATUS_TEXT.finished;
+  if (state.status === "no-position") return STATUS_TEXT["no-position"];
+  if (clock.mode === "distance") return "At station";
+  if (clock.playing) return STATUS_TEXT.running;
+  return clock.elapsedMs <= 0 ? "Not started" : "Paused";
+}
+
 export function roleReplay(
   elapsedSeries: LapSeries | null,
   distanceSeries: LapSeries | null,

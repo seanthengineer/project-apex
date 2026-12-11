@@ -41,11 +41,12 @@ async function open(page: Page, options: Parameters<typeof mockTrackside>[1] = {
 }
 
 const svg = (page: Page) => page.getByTestId("circuit-svg");
+const tool = (page: Page, name: string) => page.getByTestId("circuit-well").getByRole("button", { name });
 const toggle = (page: Page) => page.getByTestId("replay-toggle");
 const slider = (page: Page) => page.getByTestId("replay-slider");
 const marker = (page: Page, role: "A" | "B") => page.getByTestId(`circuit-driver-${role}`);
 const chip = (page: Page, role: "A" | "B") => page.getByTestId(`replay-status-${role}`);
-const zoneButton = (page: Page, label: RegExp | string) => page.getByRole("button", { name: label });
+const zoneButton = (page: Page, label: RegExp | string) => svg(page).getByRole("button", { name: label });
 
 /** The client position of a point a fraction of the way along the drawn line. */
 async function trackPoint(page: Page, fraction: number) {
@@ -82,7 +83,21 @@ test.describe("trackside circuit", () => {
     await expect(zoneButton(page, /^Zone 1/)).toHaveAttribute("aria-pressed", "false");
     await expect(page.getByTestId("circuit-zone-label")).toContainText("Zone 1");
     await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
-    await expect(page.getByText("Positions follow one registered reference line. Lateral racing lines are not measured.")).toBeVisible();
+    // The caveat sits inside the well, along its bottom edge, in the brief's wording.
+    const caveat = page.getByText("Positions are registered to one common reference line; lateral racing lines are not measured.");
+    await expect(caveat).toBeVisible();
+    const wellBox = (await page.getByTestId("circuit-well").boundingBox())!;
+    const caveatBox = (await caveat.boundingBox())!;
+    expect(caveatBox.y).toBeGreaterThanOrEqual(wellBox.y);
+    expect(caveatBox.y + caveatBox.height).toBeLessThanOrEqual(wellBox.y + wellBox.height + 1);
+    // The map is named briefly; the usage hint, caveat and timing lines are its description.
+    await expect(svg(page)).toHaveAccessibleName("Circuit map, 1 zone");
+    const description = await svg(page).evaluate((el) =>
+      (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" "),
+    );
+    expect(description).toContain("Start/finish, 0 m along the reference line");
+    expect(description).toContain("lateral racing lines are not measured");
+    await expect(page.getByRole("group", { name: "Map view controls" })).toBeVisible();
     await expect(page.getByTestId("synthetic-label")).toHaveCount(1);
     // Role markers are named by driver code and style: circle for A, square for B.
     await expect(marker(page, "A").locator("circle").last()).toHaveCount(1);
@@ -195,7 +210,8 @@ test.describe("trackside circuit", () => {
     await slider(page).fill("9800");
     await expect(chip(page, "A")).toContainText("Finished");
     await expect(chip(page, "A")).toHaveAttribute("data-status", "finished");
-    await expect(chip(page, "B")).toContainText("Running");
+    // Paused by the seek, so the chip says Paused, never Running.
+    await expect(chip(page, "B")).toContainText("Paused");
     await expect(marker(page, "A")).toBeHidden();
     await expect(marker(page, "B")).toBeVisible();
     await expect(slider(page)).toHaveAttribute("aria-valuetext", "9.8 s of 11.200");
@@ -207,10 +223,10 @@ test.describe("trackside circuit", () => {
     await slider(page).fill("3000");
     await expect(chip(page, "B")).toContainText("No position data");
     await expect(marker(page, "B")).toBeHidden();
-    await expect(chip(page, "A")).toContainText("Running");
+    await expect(chip(page, "A")).toContainText("Paused");
     await expect(marker(page, "A")).toBeVisible();
     await slider(page).fill("5000");
-    await expect(chip(page, "B")).toContainText("Running");
+    await expect(chip(page, "B")).toContainText("Paused");
     await expect(marker(page, "B")).toBeVisible();
     // Every chip carries the driver code and the word, never colour alone.
     await expect(chip(page, "A")).toContainText("TSA");
@@ -223,7 +239,13 @@ test.describe("trackside circuit", () => {
     await expect(toggle(page)).toHaveText("Pause");
     await scrub(page, 50);
     await expect(toggle(page)).toHaveText("Play");
-    await expect(page.getByText("Inspecting a station on the line")).toBeVisible();
+    // The readout names the station, not an elapsed time; the slider dims; chips say At station.
+    const readout = page.getByTestId("replay-readout");
+    await expect(readout).toHaveText("Station 50 m");
+    await expect(readout).toHaveAttribute("data-kind", "station");
+    await expect(slider(page)).toHaveAttribute("data-station", "true");
+    await expect(chip(page, "A")).toContainText("At station");
+    await expect(chip(page, "B")).toContainText("At station");
     // Both markers sit at the shared station, separated across the track and outlined.
     const a = marker(page, "A");
     const b = marker(page, "B");
@@ -242,8 +264,11 @@ test.describe("trackside circuit", () => {
     await expect(a).toBeVisible();
     // Playing again returns to elapsed mode.
     await toggle(page).click();
-    await expect(page.getByText("Inspecting a station on the line")).toHaveCount(0);
+    await expect(readout).toHaveAttribute("data-kind", "time");
+    await expect(readout).toContainText(" / 11.200");
+    await expect(chip(page, "A")).toContainText("Running");
     await toggle(page).click();
+    await expect(chip(page, "A")).toContainText("Paused");
   });
 
   test("selection change resets replay and zone", async ({ page }) => {
@@ -263,9 +288,9 @@ test.describe("trackside circuit", () => {
 
   test("zoom buttons and reset", async ({ page }) => {
     await open(page);
-    const zoomIn = page.getByRole("button", { name: "Zoom in" });
-    const zoomOut = page.getByRole("button", { name: "Zoom out" });
-    const reset = page.getByRole("button", { name: "Reset view" });
+    const zoomIn = tool(page, "Zoom in");
+    const zoomOut = tool(page, "Zoom out");
+    const reset = tool(page, "Reset view");
     await expect(zoomOut).toBeDisabled();
     await expect(reset).toBeDisabled();
     await zoomIn.click();
@@ -325,9 +350,195 @@ test.describe("trackside circuit", () => {
     expect(options).toEqual(["0.25×", "0.5×", "1×", "2×", "4×"]);
   });
 
+  test("zoom controls keep keyboard focus at their limits", async ({ page }) => {
+    await open(page);
+    const reset = tool(page, "Reset view");
+    await tool(page, "Zoom in").click();
+    await expect(reset).toHaveAttribute("aria-disabled", "false");
+    await reset.focus();
+    await page.keyboard.press("Enter");
+    await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
+    // The button is now unavailable but is not removed from the focus order.
+    await expect(reset).toHaveAttribute("aria-disabled", "true");
+    await expect(reset).toBeFocused();
+    await page.keyboard.press("Enter");
+    await expect(reset).toBeFocused();
+    // Zoom out at 1x behaves the same way.
+    const zoomOut = tool(page, "Zoom out");
+    await zoomOut.focus();
+    await page.keyboard.press("Enter");
+    await expect(zoomOut).toBeFocused();
+    await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
+  });
+
+  test("keyboard focus pans an off-screen zone into view and Shift+arrows pan the map", async ({ page }) => {
+    await open(page, {
+      transform: editReference((d) => {
+        d.zones = [zoneOf(1, 0, 130), zoneOf(2, 130, 270), zoneOf(3, 270, 400)];
+      }),
+    });
+    const zoomIn = tool(page, "Zoom in");
+    for (let i = 0; i < 3; i++) await zoomIn.click();
+    const zoom = await svg(page).getAttribute("data-zoom");
+    const well = page.getByTestId("circuit-well");
+    const inWell = async (label: string) => {
+      const w = (await well.boundingBox())!;
+      const b = await page.getByTestId("circuit-zone-label").filter({ hasText: label }).boundingBox();
+      return !!b && b.x >= w.x - 1 && b.y >= w.y - 1 && b.x + b.width <= w.x + w.width + 1 && b.y + b.height <= w.y + w.height + 1;
+    };
+
+    const z1 = zoneButton(page, /^Zone 1/);
+    await z1.focus();
+    await page.keyboard.press("End");
+    await expect(zoneButton(page, /^Zone 3/)).toBeFocused();
+    await expect.poll(() => inWell("Zone 3")).toBe(true);
+    await page.keyboard.press("Home");
+    await expect(z1).toBeFocused();
+    await expect.poll(() => inWell("Zone 1")).toBe(true);
+    // Panning never changes the zoom.
+    await expect(svg(page)).toHaveAttribute("data-zoom", zoom!);
+
+    // Shift+arrow pans the focused map; plain arrows stay with the zones.
+    const translate = async () => {
+      const t = (await svg(page).locator(":scope > g").first().getAttribute("transform"))!;
+      const m = /translate\((-?[\d.]+) (-?[\d.]+)\)/.exec(t)!;
+      return [Number(m[1]), Number(m[2])];
+    };
+    const [x0, y0] = await translate();
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect.poll(async () => (await translate())[0]).toBeLessThan(x0);
+    await expect(z1).toBeFocused();
+    const [x1, y1] = await translate();
+    await page.keyboard.press("Shift+ArrowLeft");
+    await expect.poll(async () => (await translate())[0]).toBeGreaterThan(x1);
+    await page.keyboard.press("Shift+ArrowDown");
+    await expect.poll(async () => (await translate())[1]).not.toBe(y1);
+    expect(y0).not.toBeNaN();
+    await expect(svg(page)).toHaveAttribute("data-zoom", zoom!);
+    await page.keyboard.press("ArrowRight");
+    await expect(zoneButton(page, /^Zone 2/)).toBeFocused();
+  });
+
+  test("wheel zooms with ctrl always, and plainly only with focus in the map and the pointer over it", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "Wheel gestures are a desktop pointer feature.");
+    await open(page);
+    const well = (await page.getByTestId("circuit-well").boundingBox())!;
+    const over = { x: well.x + well.width / 2, y: well.y + well.height / 2 };
+    await page.mouse.move(over.x, over.y);
+
+    // No focus in the map: a plain wheel leaves the zoom alone.
+    await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(150);
+    await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
+
+    // Ctrl and pinch always zoom.
+    await page.keyboard.down("Control");
+    await page.mouse.wheel(0, -300);
+    await page.keyboard.up("Control");
+    await expect.poll(async () => Number(await svg(page).getAttribute("data-zoom"))).toBeGreaterThan(1.05);
+    await tool(page, "Reset view").click();
+    await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
+
+    // Focus inside the map, pointer over it: a plain wheel zooms.
+    await zoneButton(page, /^Zone 1/).focus();
+    const box = (await page.getByTestId("circuit-well").boundingBox())!;
+    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+    await page.mouse.wheel(0, -300);
+    await expect.poll(async () => Number(await svg(page).getAttribute("data-zoom"))).toBeGreaterThan(1.05);
+    await tool(page, "Reset view").click();
+
+    // Focus inside the map but the pointer elsewhere: no zoom.
+    await zoneButton(page, /^Zone 1/).focus();
+    const bar = (await page.getByTestId("replay-bar").boundingBox())!;
+    await page.mouse.move(bar.x + 4, bar.y + bar.height / 2);
+    await page.mouse.wheel(0, -300);
+    await page.waitForTimeout(150);
+    await expect(svg(page)).toHaveAttribute("data-zoom", "1.00");
+  });
+
+  test("the slider reaches the exact end and arrow keys step", async ({ page }) => {
+    await open(page);
+    await slider(page).fill("11200");
+    await expect(page.getByTestId("replay-readout")).toHaveText("11.200 / 11.200");
+    await expect(slider(page)).toHaveAttribute("aria-valuetext", "11.2 s of 11.200");
+    await slider(page).focus();
+    await page.keyboard.press("Home");
+    await expect(page.getByTestId("replay-readout")).toHaveText("0.000 / 11.200");
+    await page.keyboard.press("ArrowRight");
+    await expect(page.getByTestId("replay-readout")).toHaveText("0.100 / 11.200");
+    await page.keyboard.press("Shift+ArrowRight");
+    await expect(page.getByTestId("replay-readout")).toHaveText("1.100 / 11.200");
+    await page.keyboard.press("End");
+    await expect(page.getByTestId("replay-readout")).toHaveText("11.200 / 11.200");
+    // Paused at the very start the chips say Not started.
+    await page.keyboard.press("Home");
+    await expect(chip(page, "A")).toContainText("Not started");
+    await expect(chip(page, "B")).toContainText("Not started");
+  });
+
+  test("expanding and closing keep the zoom", async ({ page }) => {
+    await open(page);
+    const zoomIn = tool(page, "Zoom in");
+    await zoomIn.click();
+    await zoomIn.click();
+    await expect(svg(page)).toHaveAttribute("data-zoom", "2.56");
+    await tool(page, "Expand map").click();
+    const dialog = page.getByTestId("circuit-dialog");
+    await expect(dialog.getByTestId("circuit-svg")).toHaveAttribute("data-zoom", "2.56");
+    await tool(page, "Close expanded map").click();
+    await expect(dialog).toBeHidden();
+    await expect(svg(page)).toHaveAttribute("data-zoom", "2.56");
+  });
+
+  test("scrollable slot bodies are keyboard regions only when they overflow", async ({ page }) => {
+    await open(page);
+    for (const slot of ["overview", "inspector"]) {
+      const body = page.locator(`[data-slot="${slot}"] > div`).last();
+      const overflowing = await body.evaluate((el) => el.scrollHeight > el.clientHeight + 1);
+      const region = page.locator(`[data-slot="${slot}"]`).getByRole("region", { name: /scrollable/ });
+      await expect(region).toHaveCount(overflowing ? 1 : 0);
+    }
+  });
+
+  test("desktop layout: tall map, one replay row, telemetry edge on the first screen", async ({ page }, info) => {
+    test.skip(info.project.name !== "desktop", "The 1440x900 layout targets are desktop only.");
+    await open(page);
+    const box = async (id: string) => (await page.getByTestId(id).boundingBox())!;
+    const well = await box("circuit-well");
+    expect(well.height).toBeGreaterThanOrEqual(300);
+    const telemetryTop = await page.locator('[data-slot="telemetry"]').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    expect(telemetryTop).toBeLessThanOrEqual(865);
+    console.log(`MEASURED 1440x900 well=${Math.round(well.height)}px telemetryTop=${Math.round(telemetryTop)}px`);
+
+    // Play, restart, slider, time, rate, previous and next zone share one row.
+    const row = page.getByTestId("replay-bar");
+    const ys = await Promise.all(
+      [toggle(page), page.getByRole("button", { name: "Restart" }), slider(page), page.getByTestId("replay-readout"), page.getByLabel("Replay rate"), page.getByRole("button", { name: "Previous zone" }), page.getByRole("button", { name: "Next zone" })].map(async (l) => {
+        const b = (await l.boundingBox())!;
+        return b.y + b.height / 2;
+      }),
+    );
+    expect(Math.max(...ys) - Math.min(...ys)).toBeLessThan(6);
+    expect((await row.boundingBox())!.height).toBeLessThan(60);
+
+    // The driver legend is inside the well.
+    const legend = (await chip(page, "A").boundingBox())!;
+    expect(legend.x).toBeGreaterThanOrEqual(well.x);
+    expect(legend.y).toBeGreaterThanOrEqual(well.y);
+    expect(legend.y + legend.height).toBeLessThanOrEqual(well.y + well.height);
+
+    // A taller viewport gives a larger map.
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await expect.poll(async () => (await box("circuit-well")).height).toBeGreaterThan(well.height + 40);
+    const tall = await box("circuit-well");
+    const tallTop = await page.locator('[data-slot="telemetry"]').evaluate((el) => el.getBoundingClientRect().top + scrollY);
+    console.log(`MEASURED 1920x1080 well=${Math.round(tall.height)}px telemetryTop=${Math.round(tallTop)}px`);
+    expect(tallTop).toBeLessThanOrEqual(1040);
+  });
+
   test("expand dialog traps and restores focus", async ({ page }) => {
     await open(page);
-    const expand = page.getByRole("button", { name: "Expand map" });
+    const expand = tool(page, "Expand map");
     await expand.focus();
     await expand.click();
     const dialog = page.getByTestId("circuit-dialog");
@@ -336,7 +547,7 @@ test.describe("trackside circuit", () => {
     await expect(dialog.getByTestId("circuit-svg")).toBeVisible();
     await expect(dialog.getByTestId("replay-bar")).toBeVisible();
     await expect(dialog.getByTestId("synthetic-label")).toBeVisible();
-    await expect(page.getByRole("button", { name: "Close expanded map" })).toBeVisible();
+    await expect(tool(page, "Close expanded map")).toBeVisible();
 
     // Focus is inside the dialog and stays there while tabbing.
     const inside = () => page.evaluate(() => !!document.activeElement?.closest("dialog"));
@@ -348,14 +559,14 @@ test.describe("trackside circuit", () => {
 
     await page.keyboard.press("Escape");
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", { name: "Expand map" })).toBeFocused();
+    await expect(tool(page, "Expand map")).toBeFocused();
 
     // The same instrument opens and closes again from its own button.
-    await page.getByRole("button", { name: "Expand map" }).click();
+    await tool(page, "Expand map").click();
     await expect(dialog).toBeVisible();
-    await page.getByRole("button", { name: "Close expanded map" }).click();
+    await tool(page, "Close expanded map").click();
     await expect(dialog).toBeHidden();
-    await expect(page.getByRole("button", { name: "Expand map" })).toBeFocused();
+    await expect(tool(page, "Expand map")).toBeFocused();
   });
 
   test("no animation frames while paused (rAF count)", async ({ page }) => {
@@ -371,8 +582,14 @@ test.describe("trackside circuit", () => {
     await open(page);
     const frames = () => page.evaluate(() => (window as unknown as { __raf: number }).__raf);
 
-    // Let load-time work settle, then count over a quiet window.
-    await page.waitForTimeout(400);
+    // Let load-time work (the charts' first paint included) settle, then count over a quiet window.
+    let last = -1;
+    for (let i = 0; i < 15; i++) {
+      const n = await frames();
+      if (n === last) break;
+      last = n;
+      await page.waitForTimeout(400);
+    }
     const idleStart = await frames();
     await page.waitForTimeout(600);
     expect(await frames()).toBe(idleStart);
@@ -390,7 +607,7 @@ test.describe("trackside circuit", () => {
     // Hovering and zooming are not animation either.
     const at = await trackPoint(page, 0.4);
     await page.mouse.move(at.x, at.y);
-    await page.getByRole("button", { name: "Zoom in" }).click();
+    await tool(page, "Zoom in").click();
     await page.waitForTimeout(300);
     expect(await frames()).toBe(pausedAt);
   });
@@ -409,10 +626,11 @@ test.describe("circuit draw-in", () => {
     await expect(group).not.toHaveAttribute("mask", /.+/, { timeout: 5000 });
     await expect(svg(page)).toBeVisible();
 
-    await page.getByRole("button", { name: "Expand map" }).click();
+    await tool(page, "Expand map").click();
     await expect(page.getByTestId("circuit-dialog")).toBeVisible();
     const inDialog = page.getByTestId("circuit-dialog").getByTestId("circuit-track");
     await expect(inDialog).toBeVisible();
     await expect(inDialog.locator("..")).not.toHaveAttribute("mask", /.+/);
   });
 });
+

@@ -228,15 +228,16 @@
   }
 
   /*
-   * The central row has a fixed, bounded height so the telemetry below stays near the first
-   * screen. The map fills it (its SVG scales to fit); the overview and inspector bodies scroll
-   * inside their own slots when their content is taller.
+   * The central row has a bounded height that scales with the viewport, so the telemetry below
+   * shows its edge on the first screen. The map fills it (its SVG scales to fit); the overview
+   * and inspector bodies scroll inside their own slots when their content is taller.
    */
   .central {
     grid-template-columns: 22fr 53fr 25fr;
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
-    height: 20rem;
+    /* About half the viewport: 459px at 900 high (telemetry edge on the first screen), larger on tall screens. */
+    height: clamp(26rem, 51vh, 40rem);
   }
 
   .circuit,

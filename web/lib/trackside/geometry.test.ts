@@ -230,7 +230,8 @@ describe("roleStationAt", () => {
       coverage: { position: [[0, 1000]] },
       points: [pt(0, 0), pt(500, 50), pt(1000, 100)],
     };
-    expect(roleStationAt(short, 1000)).toEqual({ stationM: 100, finished: false });
+    // Just before its own last sample it is still located; at the sample it reads Finished.
+    expect(roleStationAt(short, 999)).toEqual({ stationM: expect.closeTo(99.9, 1), finished: false });
     const after = roleStationAt(short, 1200);
     expect(after.finished).toBe(true);
     expect(after.stationM).toBeNull();
@@ -242,6 +243,21 @@ describe("roleStationAt", () => {
     };
     expect(roleStationAt(ragged, 700).finished).toBe(false);
     expect(roleStationAt(ragged, 1000).finished).toBe(true);
+  });
+
+  it("reads Finished at exactly its own last sample (the backend's elapsed_end_ms is the largest sample time)", () => {
+    // The longer lap's last sample time equals elapsed_end_ms: playback ends exactly there.
+    const longer: LapSeries = {
+      lap_id: "L",
+      coverage: { position: [[0, 1200]] },
+      points: [pt(0, 0), pt(600, 60), pt(1200, 120)],
+    };
+    expect(roleStationAt(longer, 1200)).toEqual({ stationM: null, finished: true });
+    expect(roleStationAt(longer, 1199).finished).toBe(false);
+    // A series with no position coverage at all still finishes at its last sample.
+    const uncovered: LapSeries = { lap_id: "U", coverage: {}, points: [pt(0, 0), pt(500, 50)] };
+    expect(roleStationAt(uncovered, 500).finished).toBe(true);
+    expect(roleStationAt(uncovered, 499).finished).toBe(false);
   });
 
   it("is neither finished nor located for an empty series", () => {
