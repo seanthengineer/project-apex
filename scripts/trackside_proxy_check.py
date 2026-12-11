@@ -74,7 +74,9 @@ def run(session, output):
             records = json.loads(catalogue)["data"]["sessions"]
             assert any(row["session_id"] == session for row in records)
             assert ask(local_web + BASE + "/catalog", headers={"Origin": "http://example.org"})[0] == 403
-            status, body = ask(f"{local_web}{BASE}/sessions/{session}/prepare", method="POST")
+            prepare_url = f"{local_web}{BASE}/sessions/{session}/prepare"
+            assert ask(prepare_url, method="POST", headers={"Origin": f"http://localhost:{web_port}"})[0] == 403
+            status, body = ask(prepare_url, method="POST", headers={"Origin": local_web})
             assert status in (200, 202), (status, body[:400])
             body = json.loads(body)["data"]
             if status == 202:
@@ -96,7 +98,8 @@ def run(session, output):
             status, body = ask(local_web + "/research/m09")
             assert status == 200 and b"M09" in body
             print(json.dumps({"catalogue": 200, "private_api_without_key": 403,
-                              "proxy_cross_origin": 403, "session": 200, "research_m09": status,
+                              "proxy_cross_origin": 403, "proxy_same_origin_prepare": True,
+                              "session": 200, "research_m09": status,
                               "session_id": session, "catalogue_count": len(records)}))
         finally:
             for process in reversed(processes):

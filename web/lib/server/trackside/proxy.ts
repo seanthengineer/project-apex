@@ -1,5 +1,6 @@
 const pathPattern = /^(?:catalog(?:\/refresh)?|sessions\/[^/]+(?:\/(?:prepare|comparison))?|references\/[^/]+|comparisons\/[^/]+\/(?:series|zones\/[1-9][0-9]*)|jobs\/[^/]+)$/;
 const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
+const loopbackAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i;
 const prefix = "/api/trackside/v1/";
 
 function failure(status: number, code: string, message: string, retryable = false) {
@@ -32,12 +33,16 @@ export async function proxyTrackside(request: Request, route: string[]) {
   const configured = process.env.TRACKSIDE_BACKEND_URL;
   const secret = process.env.TRACKSIDE_ACCESS_KEY;
   const incoming = new URL(request.url);
+  // NextURL normalises loopback hostnames. Origin must still match the authority the browser used.
+  const host = request.headers.get("host") ?? incoming.host;
+  const authority = loopbackAuthority.exec(host);
   if (process.env.TRACKSIDE_LOCAL_REAL_DATA !== "1" || !configured || !secret ||
-      !loopback.has(incoming.hostname)) {
+      !loopback.has(incoming.hostname) || !authority || Number(authority[1]) > 65535) {
     return failure(403, "real_data_disabled", "Private Trackside data access is disabled.");
   }
   const originHeader = request.headers.get("origin");
-  if (originHeader && originHeader !== incoming.origin) {
+  const browserOrigin = new URL(`${incoming.protocol}//${host}`);
+  if (browserOrigin.port !== incoming.port || (originHeader && originHeader !== browserOrigin.origin)) {
     return failure(403, "origin_not_allowed", "Use the local Trackside application.");
   }
 
