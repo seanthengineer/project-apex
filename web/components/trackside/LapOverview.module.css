@@ -1,8 +1,6 @@
-/* Lap overview: directly on the burgundy, ruled by hairlines, aligned in columns. */
+/* Lap overview: battle and lap context, directly on the burgundy, ruled by hairlines. */
 
 .overview {
-  display: grid;
-  gap: var(--sp-3);
   min-width: 0;
   font-family: var(--font-din);
   font-variant-numeric: tabular-nums;
@@ -19,25 +17,6 @@
   }
 }
 
-.times,
-.facts {
-  width: 100%;
-  border-collapse: collapse;
-}
-
-.times th,
-.times td,
-.facts th,
-.facts td {
-  padding: 0.22rem 0;
-  font-weight: 400;
-  vertical-align: baseline;
-}
-
-.times {
-  table-layout: fixed;
-}
-
 .head {
   display: inline-flex;
   align-items: center;
@@ -50,9 +29,14 @@
   height: 9px;
 }
 
-.times thead th,
-.times thead td {
-  padding-bottom: var(--sp-2);
+.facts {
+  width: 100%;
+  border-collapse: collapse;
+  table-layout: fixed;
+}
+
+.facts thead th {
+  padding: 0 0 var(--sp-2);
   border-bottom: 1px solid var(--line-strong);
   font-size: 0.75rem;
   font-weight: 600;
@@ -61,51 +45,15 @@
   text-align: right;
 }
 
-.times thead td:first-child {
-  width: 2.25rem;
-}
-
-.times tbody th {
-  width: 2.25rem;
-  font-size: 0.6875rem;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
-  text-align: left;
-}
-
-.times tbody tr + tr > * {
-  border-top: 1px solid var(--line);
-}
-
-.num,
-.strong {
-  font-size: 0.9375rem;
-  text-align: right;
-  white-space: nowrap;
-}
-
-.num {
-  color: var(--text);
-}
-
-.strong {
-  color: var(--text);
-  font-weight: 500;
-}
-
-.times td[data-unavailable="true"] {
-  font-size: 0.75rem;
-  color: var(--text-3);
-}
-
-/* Context: label, then the two lap values. */
-.facts {
-  border-top: 1px solid var(--line-strong);
+.facts tbody th,
+.facts tbody td {
+  padding: 0.2rem 0;
+  font-weight: 400;
+  vertical-align: top;
 }
 
 .facts tbody th {
-  width: 36%;
+  width: 40%;
   padding-right: var(--sp-2);
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
@@ -113,12 +61,11 @@
   text-transform: uppercase;
   color: var(--text-3);
   text-align: left;
-  vertical-align: top;
-  padding-top: 0.45rem;
+  padding-top: 0.3rem;
 }
 
 .facts tbody td {
-  width: 32%;
+  width: 30%;
   padding-left: var(--sp-2);
   font-size: 0.8125rem;
   line-height: 1.35;
@@ -129,6 +76,20 @@
 
 .facts tbody tr + tr > * {
   border-top: 1px solid var(--line);
+}
+
+/* A value shared by the pair spans both columns and reads left to right. */
+.facts tbody tr[data-shared="true"] td {
+  text-align: left;
+  padding-left: var(--sp-2);
+}
+
+.caption {
+  display: block;
+  font-family: var(--font-text);
+  font-size: 0.6875rem;
+  line-height: 1.35;
+  color: var(--text-3);
 }
 
 .facts tbody tr[data-wide="true"] td {

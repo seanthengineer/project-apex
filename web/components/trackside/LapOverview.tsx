@@ -1,12 +1,17 @@
 "use client";
 
-import type { ReactNode } from "react";
-
-import type { Comparison, Lap, Role } from "@/lib/trackside/contract";
-import { UNAVAILABLE, lapTime, sectorTime, signedMs } from "@/lib/trackside/format";
+import type { Comparison, Lap, Role, SessionDetails } from "@/lib/trackside/contract";
+import { UNAVAILABLE } from "@/lib/trackside/format";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { compoundName, lapsText, speedText } from "@/lib/trackside/workstation";
+import {
+  battleLabel,
+  compoundName,
+  lapsText,
+  speedText,
+  trackStatusLabel,
+  verificationText,
+} from "@/lib/trackside/workstation";
 
 import type { PairView } from "./pair";
 import { PaneState } from "./PaneState";
@@ -36,10 +41,22 @@ function tyre(lap: Lap): string {
   return UNAVAILABLE;
 }
 
+function rank(data: Comparison, role: Role): string {
+  const n = data.classification?.ranks[role] ?? null;
+  return n === null ? UNAVAILABLE : `P${n}`;
+}
+
+function battleText(data: Comparison, details: SessionDetails | null): string {
+  if (data.mode === "free") return "Free comparison";
+  const battle = details?.battles.find((b) => b.battle_id === data.battle_id);
+  return battle ? battleLabel(battle) : UNAVAILABLE;
+}
+
 /**
- * Lap overview for the pair: official times with the backend's differences, then the context the
- * provider recorded for each lap. Values the provider did not record read "Unavailable", never
- * zero. The highest sampled speed is shown only where the distance series covers the whole lap.
+ * Lap overview for the pair: the battle and its classification, then the context the provider
+ * recorded for each lap. The lap and sector times live in the timing board only. Values the
+ * provider did not record read "Unavailable", never zero. The highest sampled speed is shown only
+ * where the distance series covers the whole lap.
  */
 export function LapOverview({
   store,
@@ -51,6 +68,7 @@ export function LapOverview({
   speeds: SampledSpeeds;
 }) {
   const pane = useTrackside(store, (s) => s.comparison);
+  const details = useTrackside(store, (s) => s.session.data);
   const data = pane.data;
   const A = data?.roles.A ?? null;
   const B = data?.roles.B ?? null;
@@ -60,49 +78,35 @@ export function LapOverview({
       <PaneState
         pane={pane.status === "rejected" ? { ...pane, message: "No laps to show for this battle." } : pane}
         title="Lap overview"
-        idleText="Lap times, tyres and conditions appear when a battle or two laps are chosen."
+        idleText="Battle, tyres and conditions appear when a battle or two laps are chosen."
         onRetry={() => void store.retry("comparison")}
       />
     );
   }
 
-  return <Overview data={data} A={A} B={B} pair={pair} speeds={speeds} />;
-}
-
-function Overview({
-  data,
-  A,
-  B,
-  pair,
-  speeds,
-}: {
-  data: Comparison;
-  A: Lap;
-  B: Lap;
-  pair: PairView;
-  speeds: SampledSpeeds;
-}) {
-  const delta = data.timing_delta;
   const a = code(pair, "A");
   const b = code(pair, "B");
   const speed = (v: number | null) => (v === null && speeds.pending ? "Loading" : speedText(v));
 
   return (
     <div key={`${data.comparison_id}|${A.lap_id}|${B.lap_id}`} className={styles.overview}>
-      <table className={styles.times}>
-        <caption className="visually-hidden">Lap and sector times in seconds, with the difference A minus B.</caption>
+      <table className={styles.facts}>
+        <caption className="visually-hidden">Battle, classification and lap context recorded by the provider.</caption>
+        <colgroup>
+          <col style={{ width: "40%" }} />
+          <col style={{ width: "30%" }} />
+          <col style={{ width: "30%" }} />
+        </colgroup>
         <thead>
           <tr>
-            <td />
+            <th scope="col">
+              <span className="visually-hidden">Measure</span>
+            </th>
             <th scope="col">
               <span className={styles.head}>
                 {a}
                 <RoleKey style={pair.A?.style ?? null} />
               </span>
-            </th>
-            <th scope="col">
-              <span aria-hidden="true">Δ</span>
-              <span className="visually-hidden">Difference, A minus B</span>
             </th>
             <th scope="col">
               <span className={styles.head}>
@@ -113,37 +117,16 @@ function Overview({
           </tr>
         </thead>
         <tbody>
-          <tr>
-            <th scope="row">Lap</th>
-            <Num v={lapTime(A.timing.lap.value_ms)} />
-            <Num v={signedMs(delta?.lap_ms ?? null)} strong />
-            <Num v={lapTime(B.timing.lap.value_ms)} />
-          </tr>
-          {[0, 1, 2].map((i) => (
-            <tr key={i}>
-              <th scope="row">{`S${i + 1}`}</th>
-              <Num v={sectorTime(A.timing.sectors[i].value_ms)} />
-              <Num v={signedMs(delta?.sector_ms[i] ?? null)} strong />
-              <Num v={sectorTime(B.timing.sectors[i].value_ms)} />
-            </tr>
-          ))}
-        </tbody>
-      </table>
-
-      <table className={styles.facts}>
-        <caption className="visually-hidden">Lap context recorded by the provider.</caption>
-        <thead className="visually-hidden">
-          <tr>
-            <th scope="col">Measure</th>
-            <th scope="col">{a}</th>
-            <th scope="col">{b}</th>
-          </tr>
-        </thead>
-        <tbody>
+          <Shared
+            label="Battle"
+            value={battleText(data, details)}
+            caption={`Classification: ${verificationText(data.classification?.verification)}`}
+          />
+          <Fact label="Classified" a={rank(data, "A")} b={rank(data, "B")} />
           <Fact label="Highest sampled speed (car feed)" a={speed(speeds.A)} b={speed(speeds.B)} />
           <Fact label="Tyre" a={tyre(A)} b={tyre(B)} />
           <Fact label="Lap, segment" a={lapAndSegment(A)} b={lapAndSegment(B)} />
-          <Fact label="Track status" a={A.context.track_status ?? UNAVAILABLE} b={B.context.track_status ?? UNAVAILABLE} />
+          <Fact label="Track status" a={trackStatusLabel(A.context.track_status)} b={trackStatusLabel(B.context.track_status)} />
           <Fact label="Flag notes" a={notes(A.context.flag_notes)} b={notes(B.context.flag_notes)} wide />
           <Fact label="Conditions" a={notes(A.context.condition_notes)} b={notes(B.context.condition_notes)} wide />
         </tbody>
@@ -152,11 +135,16 @@ function Overview({
   );
 }
 
-function Num({ v, strong = false }: { v: string; strong?: boolean }): ReactNode {
+/** A value that belongs to the pair, not to one role: it spans both value columns. */
+function Shared({ label, value, caption }: { label: string; value: string; caption?: string }) {
   return (
-    <td className={strong ? styles.strong : styles.num} data-unavailable={v === UNAVAILABLE ? "true" : undefined}>
-      {v}
-    </td>
+    <tr data-shared="true">
+      <th scope="row">{label}</th>
+      <td colSpan={2} data-unavailable={value === UNAVAILABLE ? "true" : undefined}>
+        {value}
+        {caption && <span className={styles.caption}>{caption}</span>}
+      </td>
+    </tr>
   );
 }
 

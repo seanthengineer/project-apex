@@ -2,12 +2,13 @@
 
 import type { CSSProperties } from "react";
 
-import type { Comparison, Role, TimingValue } from "@/lib/trackside/contract";
+import type { Comparison, Lap, Role, TimingValue } from "@/lib/trackside/contract";
 import { lapTime, sectorTime, signedMs } from "@/lib/trackside/format";
 import { BURGUNDY, PORCELAIN, contrast } from "@/lib/trackside/identity/resolve";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
 import { timingProvenance } from "@/lib/trackside/workstation";
+import type { Provenance } from "@/lib/trackside/workstation";
 
 import type { PairView, RoleView } from "./pair";
 import { PaneState } from "./PaneState";
@@ -65,11 +66,14 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
   const delta = data.timing_delta;
   const ranks = data.classification?.ranks;
 
+  // One quiet caption per column; a value is marked only where its source differs from it.
+  const sourceA = columnSource(A);
+  const sourceB = columnSource(B);
   const marks = new Map<string, string>();
-  for (const role of [A, B]) {
+  for (const [role, source] of [[A, sourceA], [B, sourceB]] as const) {
     for (const v of [role.timing.lap, ...role.timing.sectors]) {
       const p = timingProvenance(v);
-      if (p) marks.set(p.mark, p.legend);
+      if (p && p.source !== source?.source) marks.set(p.mark, p.description);
     }
   }
   const lapDelta = delta?.lap_ms ?? null;
@@ -87,15 +91,17 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
           </caption>
           <thead>
             <tr>
-              <td className={styles.corner} />
-              <ColumnHead role="A" view={pair.A} rank={ranks?.A ?? null} />
+              <th scope="col" className={styles.corner}>
+                <span className="visually-hidden">Measure</span>
+              </th>
+              <ColumnHead role="A" view={pair.A} rank={ranks?.A ?? null} source={sourceA} />
               <th scope="col" className={styles.deltaHead}>
                 <span className={styles.deltaLabel}>
                   <span aria-hidden="true">Δ A − B</span>
                   <span className="visually-hidden">Difference, A minus B</span>
                 </span>
               </th>
-              <ColumnHead role="B" view={pair.B} rank={ranks?.B ?? null} />
+              <ColumnHead role="B" view={pair.B} rank={ranks?.B ?? null} source={sourceB} />
             </tr>
           </thead>
           <tbody>
@@ -103,7 +109,7 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
               <th scope="row" className={styles.rowHead}>
                 Lap
               </th>
-              <TimeCell role="A" value={A.timing.lap} view={pair.A} big />
+              <TimeCell role="A" value={A.timing.lap} view={pair.A} column={sourceA} big />
               <td className={styles.deltaCell}>
                 <span className={styles.deltaBig}>
                   {signedMs(lapDelta)}
@@ -111,45 +117,60 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
                 </span>
                 {lapDelta !== null && <span className={styles.direction}>{direction}</span>}
               </td>
-              <TimeCell role="B" value={B.timing.lap} view={pair.B} big />
+              <TimeCell role="B" value={B.timing.lap} view={pair.B} column={sourceB} big />
             </tr>
             {[0, 1, 2].map((i) => (
               <tr key={i} className={styles.sectorRow}>
                 <th scope="row" className={styles.rowHead}>{`S${i + 1}`}</th>
-                <TimeCell role="A" value={A.timing.sectors[i]} view={pair.A} sector />
+                <TimeCell role="A" value={A.timing.sectors[i]} view={pair.A} column={sourceA} sector />
                 <td className={styles.deltaCell}>
                   <span className={styles.deltaSmall}>{signedMs(delta?.sector_ms[i] ?? null)}</span>
                 </td>
-                <TimeCell role="B" value={B.timing.sectors[i]} view={pair.B} sector />
+                <TimeCell role="B" value={B.timing.sectors[i]} view={pair.B} column={sourceB} sector />
               </tr>
             ))}
           </tbody>
         </table>
         <p className={styles.note}>
-          Seconds. Δ is role A minus role B: negative means A is faster.
-          {marks.size > 0 && (
-            <>
+          Seconds. Δ is A minus B: negative means A is faster.
+          {[...marks].map(([mark, description]) => (
+            <span key={mark}>
               {" "}
-              {[...marks].map(([mark, description], i) => (
-                <span key={mark}>
-                  {i > 0 && " "}
-                  <b className={styles.legendMark}>{mark}</b> {description}.
-                </span>
-              ))}
-            </>
+              <b className={styles.legendMark}>{mark}</b> {description}.
+            </span>
+          ))}
+          {data.status === "limited" && data.reasons.length > 0 && (
+            <span className={styles.limited}>
+              {" "}
+              <b className={styles.limitedWord}>Limited</b> {data.reasons.map((r) => r.message).join(" ")}
+            </span>
           )}
         </p>
-        {data.status === "limited" && data.reasons.length > 0 && (
-          <p className={styles.limited}>
-            <span className={styles.limitedWord}>Limited</span> {data.reasons.map((r) => r.message).join(" ")}
-          </p>
-        )}
       </div>
     </section>
   );
 }
 
-function ColumnHead({ role, view, rank }: { role: Role; view: RoleView | null; rank: number | null }) {
+/** The source most of a role's lap and sector values share: the lap time's, else the first. */
+function columnSource(lap: Lap): Provenance | null {
+  for (const v of [lap.timing.lap, ...lap.timing.sectors]) {
+    const p = timingProvenance(v);
+    if (p) return p;
+  }
+  return null;
+}
+
+function ColumnHead({
+  role,
+  view,
+  rank,
+  source,
+}: {
+  role: Role;
+  view: RoleView | null;
+  rank: number | null;
+  source: Provenance | null;
+}) {
   return (
     <th scope="col" className={styles.colHead} data-role={role}>
       <span className={styles.colHeadInner}>
@@ -160,6 +181,11 @@ function ColumnHead({ role, view, rank }: { role: Role; view: RoleView | null; r
         </span>
         {rank !== null && <span className={styles.rank}>{`P${rank}`}</span>}
       </span>
+      {source && (
+        <span className={styles.caption} data-testid={`column-source-${role}`}>
+          {source.caption}
+        </span>
+      )}
     </th>
   );
 }
@@ -168,12 +194,15 @@ function TimeCell({
   role,
   value,
   view,
+  column,
   big = false,
   sector = false,
 }: {
   role: Role;
   value: TimingValue;
   view: RoleView | null;
+  /** The column's shared source: only a value that differs from it carries a visible mark. */
+  column: Provenance | null;
   big?: boolean;
   sector?: boolean;
 }) {
@@ -191,13 +220,16 @@ function TimeCell({
         <span className={big ? styles.timeBig : styles.timeSmall} data-unavailable={unavailable ? "true" : undefined}>
           {text}
         </span>
+        {provenance && provenance.source !== column?.source && (
+          <span className={styles.mark} data-source={value.source} aria-hidden="true" title={provenance.description}>
+            {provenance.mark}
+          </span>
+        )}
+        {/* Every value keeps its full description for assistive technology. */}
         {provenance && (
-          <>
-            <span className={styles.mark} data-source={value.source} aria-hidden="true" title={provenance.description}>
-              {provenance.mark}
-            </span>
-            <span className="visually-hidden">{` (${provenance.description})`}</span>
-          </>
+          <span className="visually-hidden" data-provenance={value.source}>
+            {` (${provenance.description})`}
+          </span>
         )}
       </span>
     </td>

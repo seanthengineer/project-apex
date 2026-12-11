@@ -3,7 +3,7 @@
 import { useId, useRef, useState } from "react";
 import type { KeyboardEvent, ReactNode } from "react";
 
-import type { Comparison, SessionDetails } from "@/lib/trackside/contract";
+import type { SessionDetails } from "@/lib/trackside/contract";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
 import { battleLabel, groupLapsBySegment, lapOptionLabel, quickestSelectable } from "@/lib/trackside/workstation";
@@ -23,19 +23,33 @@ const AVAILABILITY_NOTE: Record<string, string> = {
   unavailable: "unavailable",
 };
 
-function draftFrom(roles: Comparison["roles"] | undefined): Draft {
+/** The two laps a free selection asked for, with their drivers once the session is loaded. */
+function draftFrom(selection: { lap_a: string; lap_b: string } | null, details: SessionDetails | null): Draft {
+  if (!selection) return EMPTY_DRAFT;
+  const driverOf = (lapId: string) => details?.laps.find((l) => l.lap_id === lapId)?.driver_id ?? "";
   return {
-    driverA: roles?.A?.driver_id ?? "",
-    lapA: roles?.A?.lap_id ?? "",
-    driverB: roles?.B?.driver_id ?? "",
-    lapB: roles?.B?.lap_id ?? "",
+    driverA: driverOf(selection.lap_a),
+    lapA: selection.lap_a,
+    driverB: driverOf(selection.lap_b),
+    lapB: selection.lap_b,
   };
 }
 
-function Field({ label, children, wide = false }: { label: string; children: (id: string) => ReactNode; wide?: boolean }) {
+function Field({
+  label,
+  children,
+  wide = false,
+  field,
+}: {
+  label: string;
+  children: (id: string) => ReactNode;
+  wide?: boolean;
+  /** Names the field for the phone layout (Season and Session sit side by side). */
+  field?: string;
+}) {
   const id = useId();
   return (
-    <div className={styles.field} data-wide={wide ? "true" : undefined}>
+    <div className={styles.field} data-wide={wide ? "true" : undefined} data-field={field}>
       <label htmlFor={id}>{label}</label>
       {children(id)}
     </div>
@@ -59,15 +73,19 @@ export function Selectors({ store }: { store: TracksideStore }) {
   const [picked, setPicked] = useState<Mode | null>(null);
   const lastBattle = useRef<"A" | "B" | "C">("A");
 
-  // The free-comparison draft follows the pair the store is showing (a swap, a URL, a battle).
-  // It is reset while rendering, not in an effect, so focus stays where the user left it.
-  const pairKey = `${roles?.A?.lap_id ?? ""}|${roles?.B?.lap_id ?? ""}`;
-  const [draft, setDraft] = useState<Draft>(() => draftFrom(roles));
-  const [seenKey, setSeenKey] = useState(pairKey);
-  if (seenKey !== pairKey) {
-    setSeenKey(pairKey);
-    setDraft(draftFrom(roles));
+  // The free-comparison draft is the store's free selection (the laps asked for, so it never
+  // blanks while loading or after an error) plus the user's unsent edits. The edits are reset
+  // while rendering when the requested pair changes (a swap, a URL), not in an effect, so focus
+  // stays where the user left it.
+  const freeSelection = selection?.mode === "free" ? selection : null;
+  const selectionKey = freeSelection ? `${freeSelection.lap_a}|${freeSelection.lap_b}` : "";
+  const [edits, setEdits] = useState<Partial<Draft>>({});
+  const [seenKey, setSeenKey] = useState(selectionKey);
+  if (seenKey !== selectionKey) {
+    setSeenKey(selectionKey);
+    setEdits({});
   }
+  const draft: Draft = { ...draftFrom(freeSelection, details), ...edits };
 
   if (!connected) {
     const word = connection === "connecting" ? "Loading" : connection === "disabled" ? "Not connected" : "Unavailable";
@@ -76,7 +94,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
         <ModeSwitch mode="official" disabled onChange={() => undefined} />
         <div className={styles.row}>
           {["Season", "Grand Prix", "Session", "Battle"].map((label) => (
-            <Field key={label} label={label}>
+            <Field key={label} label={label} field={label.toLowerCase().replace(" ", "")}>
               {(id) => (
                 <select id={id} className={styles.select} disabled value="">
                   <option value="">{word}</option>
@@ -117,7 +135,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
   };
 
   const commit = (next: Draft) => {
-    setDraft(next);
+    setEdits(next);
     const ready = next.lapA && next.lapB && next.driverA && next.driverB && next.driverA !== next.driverB;
     if (ready) void store.selectFree(next.lapA, next.lapB);
   };
@@ -126,7 +144,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
     <div className={styles.controls} role="group" aria-label="Comparison choices">
       <ModeSwitch mode={mode} onChange={onMode} />
       <div className={styles.row}>
-        <Field label="Season">
+        <Field label="Season" field="season">
           {(id) => (
             <select
               id={id}
@@ -146,7 +164,7 @@ export function Selectors({ store }: { store: TracksideStore }) {
             </select>
           )}
         </Field>
-        <Field label="Grand Prix" wide>
+        <Field label="Grand Prix" wide field="grandprix">
           {(id) => (
             <select
               id={id}
@@ -163,15 +181,28 @@ export function Selectors({ store }: { store: TracksideStore }) {
             </select>
           )}
         </Field>
-        <Field label="Session">
+        <Field label="Session" field="session">
           {(id) => (
-            <select id={id} className={styles.select} value="Q" onChange={() => undefined}>
-              <option value="Q">Qualifying</option>
-            </select>
+            // Qualifying is the only supported kind: shown, labelled, but not a control.
+            <>
+              <select
+                id={id}
+                className={styles.select}
+                disabled
+                value="Q"
+                title="Only qualifying sessions are supported"
+                aria-describedby={`${id}-note`}
+              >
+                <option value="Q">Qualifying</option>
+              </select>
+              <span id={`${id}-note`} className="visually-hidden">
+                Only qualifying sessions are supported.
+              </span>
+            </>
           )}
         </Field>
         {mode === "official" && (
-          <Field label="Battle" wide>
+          <Field label="Battle" wide field="battle">
             {(id) => (
               <select
                 id={id}

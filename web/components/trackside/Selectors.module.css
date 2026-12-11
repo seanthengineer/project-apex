@@ -194,6 +194,30 @@
     gap: var(--sp-3);
   }
 
+  /* Season and Session sit side by side; Grand Prix and Battle take the full width. The
+     visual order matches the tab order because Session is not a control. */
+  .row {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .row .field[data-field="season"] {
+    order: 1;
+  }
+
+  .row .field[data-field="session"] {
+    order: 2;
+  }
+
+  .row .field[data-field="grandprix"] {
+    order: 3;
+    grid-column: 1 / -1;
+  }
+
+  .row .field[data-field="battle"] {
+    order: 4;
+    grid-column: 1 / -1;
+  }
+
   .field,
   .field[data-wide="true"] {
     max-width: none;

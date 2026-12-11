@@ -11,7 +11,7 @@ import path from "node:path";
 
 import type { Page } from "@playwright/test";
 
-import type { FixtureFile } from "../lib/trackside/contract";
+import type { Comparison, FixtureFile, SessionDetails } from "../lib/trackside/contract";
 import { fixtureTransport } from "../lib/trackside/fixtureTransport";
 
 const FIXTURE_PATH = path.join(__dirname, "..", "..", "contracts", "trackside", "v1", "fixtures", "workstation.json");
@@ -24,6 +24,25 @@ export function loadFixture(): FixtureFile {
   return JSON.parse(readFileSync(FIXTURE_PATH, "utf8")) as FixtureFile;
 }
 
+/** A comparison envelope's data, read from the fixture by its API path (for expected values). */
+export function fixtureComparison(
+  fixture: FixtureFile,
+  key: "official-A" | "official-B" | "free" | "swapped",
+): Comparison {
+  const base = `/sessions/${SESSION}/comparison?`;
+  const paths = {
+    "official-A": `${base}mode=official&battle=A`,
+    "official-B": `${base}mode=official&battle=B`,
+    free: `${base}mode=free&lap_a=${LAP_A}&lap_b=${LAP_B}`,
+    swapped: `${base}mode=free&lap_a=${LAP_B}&lap_b=${LAP_A}`,
+  };
+  return (fixture.responses[paths[key]] as { data: Comparison }).data;
+}
+
+export function fixtureSession(fixture: FixtureFile): SessionDetails {
+  return (fixture.responses[`/sessions/${SESSION}`] as { data: SessionDetails }).data;
+}
+
 export type MockOptions = {
   /** Answer every request with 403 real_data_disabled, as a deployment without the backend does. */
   disabled?: boolean;
@@ -32,6 +51,8 @@ export type MockOptions = {
   /** Paths (relative to /api/trackside/v1) whose first request fails with a retryable 503. */
   failOnce?: string[];
   latencyMs?: number;
+  /** Fail every matching request with the fixture's retryable 503 (unlike failOnce, not one-shot). */
+  fail?: (request: { method: string; path: string; body: unknown }) => boolean;
   /** Derive a variant of the fixture. The result must still be a synthetic-labelled fixture. */
   transform?: (fixture: FixtureFile) => FixtureFile;
 };
@@ -72,6 +93,11 @@ export async function mockTrackside(page: Page, options: MockOptions = {}): Prom
       return;
     }
     const body = request.method() === "POST" ? (request.postDataJSON() as unknown) : undefined;
+    if (options.fail?.({ method: request.method(), path: rel, body })) {
+      if (options.latencyMs) await new Promise((r) => setTimeout(r, options.latencyMs));
+      await route.fulfill({ status: 503, json: fixture.error });
+      return;
+    }
     const reply = await transport({ method: request.method() as "GET" | "POST" | "DELETE", path: rel, body });
     await route.fulfill({ status: reply.status, json: reply.body });
   });
@@ -119,11 +145,23 @@ export function withRealTeams(fixture: FixtureFile): FixtureFile {
   }) as unknown as FixtureFile;
 }
 
+/** Sector 1 of role A's lap is FIA verified while everything else stays provider reported. */
+export function withMixedSources(fixture: FixtureFile): FixtureFile {
+  return rewrite(fixture as unknown as Json, (_key, v) => {
+    if (v && typeof v === "object" && !Array.isArray(v) && v.lap_id === LAP_A && "timing" in v) {
+      const timing = v.timing as { lap: Json; sectors: Json[] };
+      const first = timing.sectors[0] as { [key: string]: Json };
+      return { ...v, timing: { ...timing, sectors: [{ ...first, source: "fia_verified" }, ...timing.sectors.slice(1)] } };
+    }
+    return undefined;
+  }) as unknown as FixtureFile;
+}
+
 /** Tyre, track and condition context on the two laps, plus two extra laps of driver A. */
 export function withLapContext(fixture: FixtureFile): FixtureFile {
   const contexts: Record<string, Json> = {
     [LAP_A]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: ["Track temperature 31 C"] },
-    [LAP_B]: { track_status: "1", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
+    [LAP_B]: { track_status: "4", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
   };
   const patched = rewrite(fixture as unknown as Json, (_key, v) => {
     if (v && typeof v === "object" && !Array.isArray(v) && "lap_id" in v && "context" in v) {
