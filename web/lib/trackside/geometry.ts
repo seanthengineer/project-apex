@@ -189,8 +189,9 @@ function lastAtOrBefore(points: SeriesPoint[], axis: Axis, at: number): number {
  * sample does not break `position`, the two are at most 600 ms apart and the station does not
  * decrease by more than half a lap between them (a start/finish wrap: never interpolated).
  * `finished` becomes true at or after the last position coverage and at or after the last
- * sample. The backend defines `elapsed_end_ms` as the largest sample time, so the longer lap
- * reaches exactly this instant when playback ends and must then read Finished, not Running.
+ * sample. The boundary is inclusive so a driver reads Finished from its own last sample
+ * onwards, including when the elapsed time equals that sample exactly (boundary consistency:
+ * a role is never both at its last sample and still running).
  */
 export function roleStationAt(
   s: LapSeries,
