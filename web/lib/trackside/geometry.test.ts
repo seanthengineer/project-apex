@@ -245,8 +245,8 @@ describe("roleStationAt", () => {
     expect(roleStationAt(ragged, 1000).finished).toBe(true);
   });
 
-  it("reads Finished at exactly its own last sample (the backend's elapsed_end_ms is the largest sample time)", () => {
-    // The longer lap's last sample time equals elapsed_end_ms: playback ends exactly there.
+  it("reads Finished from its own last sample onwards, including exact equality", () => {
+    // Boundary consistency: at the instant of its last sample a role is Finished, not Running.
     const longer: LapSeries = {
       lap_id: "L",
       coverage: { position: [[0, 1200]] },
