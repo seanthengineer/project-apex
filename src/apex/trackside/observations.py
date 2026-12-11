@@ -206,11 +206,14 @@ def _crossing(t, s, removed, x, max_dt):
     stations, several brackets (a station history that goes back) or a bracket across a gap
     all give None; nothing is bridged or extrapolated."""
     hit = np.flatnonzero(s == x)
-    if hit.size:
-        return float(t[hit[0]]) if hit.size == 1 else None
     low, high = s[:-1], s[1:]
-    found = np.flatnonzero(np.isfinite(low) & np.isfinite(high) & (low < x) & (x < high))
-    if found.size != 1:
+    finite = np.isfinite(low) & np.isfinite(high)
+    forward = finite & (low < x) & (x < high)
+    backward = finite & (high < x) & (x < low)
+    if hit.size:
+        return float(t[hit[0]]) if hit.size == 1 and not (forward | backward).any() else None
+    found = np.flatnonzero(forward)
+    if found.size != 1 or backward.any():
         return None
     k = int(found[0])
     if removed[k] or t[k + 1] - t[k] > max_dt + 1e-12:
@@ -237,23 +240,33 @@ def zone_times(tel, stations, zones) -> dict:
 
 
 def corner_time(comp, values) -> list:
-    """The zone-time measurements of one zone for roles A and B and their difference A - B
-    (positive: A is slower). `values` maps a role to its estimate in ms or None. Always
-    exploratory when present, rounded to the quantity resolution."""
+    """Zone-time estimates by role, with a descriptive A - B estimate for a common method.
+
+    The numerical display step does not establish resolving power for local time differences.
+    """
     a, b = values.get("A"), values.get("B")
-    scoped = {"A": a, "B": b, "pair": None if a is None or b is None else a - b}
+    mixed = a is not None and b is not None and comp.alignment["A"] != comp.alignment["B"]
+    scoped = {"A": a, "B": b, "pair": None if a is None or b is None or mixed else a - b}
     items = []
     for scope, value in scoped.items():
-        shown = value is not None
+        rounded = _snap(value, ZONE_TIME_RESOLUTION_MS)
+        present = value is not None
+        limitations = [ZONE_TIME_LIMITATION] if present else []
+        missing = [] if present else ["corner_time_unavailable"]
+        if scope == "pair" and mixed:
+            missing = ["mixed_alignment"]
+            limitations = ["Zone times use different alignment methods."]
+        elif scope == "pair" and value is not None and abs(value) < ZONE_TIME_RESOLUTION_MS:
+            rounded = None
+            limitations += ["No resolved difference.", "Difference is below the display step."]
         items.append(Measurement(
             quantity="corner_time", label="Zone time (approximate)", phase="corner",
-            scope=scope, unit="ms", value=_snap(value, ZONE_TIME_RESOLUTION_MS),
+            scope=scope, unit="ms", value=rounded,
             resolution=ZONE_TIME_RESOLUTION_MS,
             samples=Samples(n_a=1 if scope in ("A", "pair") else None,
                             n_b=1 if scope in ("B", "pair") else None),
-            missing=[] if shown else ["corner_time_unavailable"],
-            evidence_level="exploratory" if shown else "unavailable",
-            limitations=[ZONE_TIME_LIMITATION] if shown else [], provenance=comp.provenance))
+            missing=missing, evidence_level="exploratory" if present else "unavailable",
+            limitations=limitations, provenance=comp.provenance))
     return items
 
 

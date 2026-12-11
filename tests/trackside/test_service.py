@@ -73,10 +73,12 @@ def codes(comp):
     return [r.code for r in comp.reasons]
 
 
-def test_b1_final_comparison_key_is_invalidated_without_moving_session_records():
+def test_earlier_comparison_keys_are_invalidated_without_moving_session_records():
     selection = free()
-    b1 = stable_id("cmp", [storage.POLICY, "rev-1", SID, selection.model_dump(mode="json")])
-    assert storage.comparison_id("rev-1", SID, selection) != b1
+    identity = ["rev-1", SID, selection.model_dump(mode="json")]
+    earlier = {stable_id("cmp", [storage.POLICY, *identity]),
+               stable_id("cmp", [storage.POLICY, "spatial-1", *identity])}
+    assert storage.comparison_id("rev-1", SID, selection) not in earlier
     assert policy_key(SID) == "exploratory-1:" + SID
 
 

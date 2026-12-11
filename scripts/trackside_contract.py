@@ -273,6 +273,14 @@ def fixture():
             zone_records = [swap_observation(record) for record in zone_records]
         elif candidate is elapsed_only:
             zone_records = [record for record in zone_records if record.scope == "A"]
+        elif candidate is fallback_comp:
+            zone_records = [
+                record.model_copy(update={
+                    "value": None, "evidence_level": "unavailable", "missing": ["mixed_alignment"],
+                    "limitations": ["Zone times use different alignment methods."],
+                }) if record.quantity == "corner_time" and record.scope == "pair" else record
+                for record in zone_records
+            ]
         endpoints[f"{path}/zones/1"] = obs.model_copy(
             update={"comparison_id": candidate.comparison_id, "reference_id": candidate.reference_id,
                     "observations": zone_records})

@@ -16,7 +16,7 @@ METHOD = "trackside-v1-m07-m09.1"
 # part of METHOD: the session fingerprint, reference-inputs and lap-tracks keys derive from
 # METHOD and the input files, so the expensive registration intermediates stay valid.
 POLICY = "exploratory-1"
-COMPARISON_POLICY = "spatial-1"
+COMPARISON_POLICY = "spatial-2"
 # Recent same-size writes can share a filesystem timestamp, particularly on Windows.
 _FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000
 
