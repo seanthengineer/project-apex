@@ -3,6 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { lapTime, sectorTime, signedMs } from "../lib/trackside/format";
 import { resolveIdentity } from "../lib/trackside/identity/resolve";
+import { timingProvenance } from "../lib/trackside/workstation";
 import {
   LAP_A,
   LAP_B,
@@ -30,7 +31,12 @@ const swapped = fixtureComparison(fx, "swapped");
 
 // Any console error or React hydration warning fails the test. Chrome reports the intercepted
 // 403 and 503 responses (the disabled backend, an injected failure) as "Failed to load resource"
-// errors; those are the point of those tests and are ignored.
+// errors; those are the point of those tests and are ignored, but only for /api/trackside/ URLs.
+// A failed logo, font or script request still fails the test.
+function injectedFailure(text: string, url: string): boolean {
+  return /Failed to load resource/.test(text) && url.includes("/api/trackside/");
+}
+
 const test = base.extend<{ consoleGuard: void }>({
   consoleGuard: [
     async ({ page }, use) => {
@@ -38,7 +44,7 @@ const test = base.extend<{ consoleGuard: void }>({
       page.on("console", (message) => {
         const text = message.text();
         if (/hydrat/i.test(text)) problems.push(`hydration: ${text}`);
-        else if (message.type() === "error" && !/Failed to load resource/.test(text)) problems.push(text);
+        else if (message.type() === "error" && !injectedFailure(text, message.location().url)) problems.push(text);
       });
       page.on("pageerror", (error) => problems.push(`pageerror: ${error.message}`));
       await use();
@@ -61,10 +67,23 @@ function rgb(hex: string): string {
   return `rgb(${n(0)}, ${n(1)}, ${n(2)})`;
 }
 
-const driverA = session.drivers[0];
-const driverB = session.drivers[1];
 const rolesA = officialA.roles.A!;
 const rolesB = officialA.roles.B!;
+// The drivers of roles A and B, resolved through the roles, not by position in the driver list.
+const driverA = session.drivers.find((d) => d.driver_id === rolesA.driver_id)!;
+const driverB = session.drivers.find((d) => d.driver_id === rolesB.driver_id)!;
+
+// The distance series of the official battle A comparison: the highest sampled speed of a role is
+// the maximum of its speed points (its coverage is read here too, so the test knows which role
+// qualifies).
+const distanceSeries = (
+  fx.responses["/comparisons/synthetic-comparison-v1/series?axis=distance"] as {
+    data: { roles: Record<"A" | "B", { coverage: Record<string, [number, number][]>; points: Array<{ values: { speed_kmh?: unknown } }> }> };
+  }
+).data;
+const sampledMax = (role: "A" | "B") =>
+  Math.max(...distanceSeries.roles[role].points.map((p) => p.values.speed_kmh).filter((v): v is number => typeof v === "number"));
+const captionOf = (v: Parameters<typeof timingProvenance>[0]) => timingProvenance(v)!.caption;
 
 test.describe("trackside workstation", () => {
   test("unconnected state when backend disabled", async ({ page }) => {
@@ -175,8 +194,10 @@ test.describe("trackside workstation", () => {
     const values = [rolesA, rolesB].flatMap((r) => [r.timing.lap, ...r.timing.sectors]);
     const providerValues = values.filter((v) => v.source === "provider_reported").length;
     expect(providerValues).toBe(values.length);
-    await expect(page.getByTestId("column-source-A")).toHaveText("Provider timing");
-    await expect(page.getByTestId("column-source-B")).toHaveText("Provider timing");
+    await expect(page.getByTestId("column-source-A")).toHaveText(captionOf(rolesA.timing.lap));
+    await expect(page.getByTestId("column-source-B")).toHaveText(captionOf(rolesB.timing.lap));
+    // The caption says in words that the values are not FIA verified.
+    await expect(page.getByTestId("column-source-A")).toContainText("not FIA verified");
     await expect(table.locator("[data-source]")).toHaveCount(0);
     await expect(table.locator('[data-provenance="provider_reported"]')).toHaveCount(providerValues);
     await expect(lap.getByRole("cell").nth(0)).toContainText("Provider reported, not FIA verified");
@@ -193,7 +214,7 @@ test.describe("trackside workstation", () => {
     await page.goto("/trackside");
     await loaded(page);
     const table = timingTable(page);
-    await expect(page.getByTestId("column-source-A")).toHaveText("Provider timing");
+    await expect(page.getByTestId("column-source-A")).toHaveText(captionOf(rolesA.timing.lap));
     const marks = table.locator("[data-source]");
     await expect(marks).toHaveCount(1);
     await expect(marks).toHaveText("FIA");
@@ -251,15 +272,22 @@ test.describe("trackside workstation", () => {
     await expect(facts.getByRole("row", { name: /Tyre/ })).toContainText("Medium, 1 lap");
     await expect(facts.getByRole("row", { name: /Lap, segment/ })).toContainText(`${rolesA.lap_number} · ${rolesA.segment}`);
     // Track status shows the provider code with its name.
+    // (Role B's lap status in the variant is "412": three codes seen during the lap.)
     await expect(facts.getByRole("row", { name: /Track status/ })).toContainText("1 · Track clear");
-    await expect(facts.getByRole("row", { name: /Track status/ })).toContainText("4 · Safety car");
+    await expect(facts.getByRole("row", { name: /Track status/ })).toContainText(
+      "4 · Safety car, 1 · Track clear, 2 · Yellow flag",
+    );
     await expect(facts.getByRole("row", { name: /Flag notes/ })).toContainText("None reported");
     await expect(facts.getByRole("row", { name: /Flag notes/ })).toContainText("Yellow flag in sector 2");
     await expect(facts.getByRole("row", { name: /Conditions/ })).toContainText("Track temperature 31 C");
     // Role A's speed coverage spans the whole lap; role B's has gaps, so it stays Unavailable.
+    expect(distanceSeries.roles.A.coverage.speed_kmh).toHaveLength(1);
+    expect(distanceSeries.roles.B.coverage.speed_kmh.length).toBeGreaterThan(1);
     const speed = facts.getByRole("row", { name: /Highest sampled speed \(car feed\)/ });
-    await expect(speed).toContainText("270 km/h");
+    await expect(speed).toContainText(`${sampledMax("A")} km/h`);
     await expect(speed).toContainText("Unavailable");
+    // The row states its rule in plain words.
+    await expect(facts).toContainText("Shown only with unbroken coverage within 25 m of both lap ends.");
   });
 
   test("rejected battle", async ({ page }) => {
@@ -515,7 +543,7 @@ test.describe("trackside workstation", () => {
     }
   });
 
-  test("1440x900: the identity and timing band is short and the telemetry starts high", async ({ page }, info) => {
+  test("1440x900: the identity and timing band height, the driver number size and the overview table height", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop geometry");
     await mockTrackside(page, { transform: (f) => withLapContext(withRealTeams(f)) });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -530,7 +558,9 @@ test.describe("trackside workstation", () => {
     // The overview's own content is compact (the central row also holds the circuit map, whose
     // height is set by the map component).
     const facts = (await page.locator('[data-slot="overview"] table').boundingBox())!;
-    expect(facts.height, "lap overview table height").toBeLessThanOrEqual(330);
+    // (About 316 px with single-code statuses; the variant's three-code status and the speed rule
+    // note add the rest.)
+    expect(facts.height, "lap overview table height").toBeLessThanOrEqual(400);
     // The driver number is 112 to 128px.
     const number = await page.locator('section[data-role="A"]').getByText("91", { exact: true }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
     expect(number).toBeGreaterThanOrEqual(112);

@@ -161,7 +161,7 @@ export function withMixedSources(fixture: FixtureFile): FixtureFile {
 export function withLapContext(fixture: FixtureFile): FixtureFile {
   const contexts: Record<string, Json> = {
     [LAP_A]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: ["Track temperature 31 C"] },
-    [LAP_B]: { track_status: "4", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
+    [LAP_B]: { track_status: "412", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
   };
   const patched = rewrite(fixture as unknown as Json, (_key, v) => {
     if (v && typeof v === "object" && !Array.isArray(v) && "lap_id" in v && "context" in v) {

@@ -5,6 +5,7 @@ import { UNAVAILABLE } from "@/lib/trackside/format";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
 import {
+  COVERAGE_END_TOLERANCE_M,
   battleLabel,
   compoundName,
   lapsText,
@@ -123,10 +124,20 @@ export function LapOverview({
             caption={`Classification: ${verificationText(data.classification?.verification)}`}
           />
           <Fact label="Classified" a={rank(data, "A")} b={rank(data, "B")} />
-          <Fact label="Highest sampled speed (car feed)" a={speed(speeds.A)} b={speed(speeds.B)} />
+          <Fact
+            label="Highest sampled speed (car feed)"
+            note={`Shown only with unbroken coverage within ${COVERAGE_END_TOLERANCE_M} m of both lap ends.`}
+            a={speed(speeds.A)}
+            b={speed(speeds.B)}
+          />
           <Fact label="Tyre" a={tyre(A)} b={tyre(B)} />
           <Fact label="Lap, segment" a={lapAndSegment(A)} b={lapAndSegment(B)} />
-          <Fact label="Track status" a={trackStatusLabel(A.context.track_status)} b={trackStatusLabel(B.context.track_status)} />
+          <Fact
+            label="Track status"
+            a={trackStatusLabel(A.context.track_status)}
+            b={trackStatusLabel(B.context.track_status)}
+            wide
+          />
           <Fact label="Flag notes" a={notes(A.context.flag_notes)} b={notes(B.context.flag_notes)} wide />
           <Fact label="Conditions" a={notes(A.context.condition_notes)} b={notes(B.context.condition_notes)} wide />
         </tbody>
@@ -148,12 +159,32 @@ function Shared({ label, value, caption }: { label: string; value: string; capti
   );
 }
 
-function Fact({ label, a, b, wide = false }: { label: string; a: string; b: string; wide?: boolean }) {
+function Fact({
+  label,
+  a,
+  b,
+  wide = false,
+  note,
+}: {
+  label: string;
+  a: string;
+  b: string;
+  wide?: boolean;
+  /** A plain-words rule for the row, shown under its label. */
+  note?: string;
+}) {
   return (
-    <tr data-wide={wide ? "true" : undefined}>
-      <th scope="row">{label}</th>
-      <td data-unavailable={a === UNAVAILABLE ? "true" : undefined}>{a}</td>
-      <td data-unavailable={b === UNAVAILABLE ? "true" : undefined}>{b}</td>
-    </tr>
+    <>
+      <tr data-wide={wide ? "true" : undefined} data-has-note={note ? "true" : undefined}>
+        <th scope="row">{label}</th>
+        <td data-unavailable={a === UNAVAILABLE ? "true" : undefined}>{a}</td>
+        <td data-unavailable={b === UNAVAILABLE ? "true" : undefined}>{b}</td>
+      </tr>
+      {note && (
+        <tr data-note="true">
+          <td colSpan={3}>{note}</td>
+        </tr>
+      )}
+    </>
   );
 }

@@ -151,7 +151,10 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
   );
 }
 
-/** The source most of a role's lap and sector values share: the lap time's, else the first. */
+/**
+ * The source that stands for a role's column: the lap time's source, else the first available
+ * sector's. It is not a majority vote: a value whose source differs from it carries a mark.
+ */
 function columnSource(lap: Lap): Provenance | null {
   for (const v of [lap.timing.lap, ...lap.timing.sectors]) {
     const p = timingProvenance(v);
