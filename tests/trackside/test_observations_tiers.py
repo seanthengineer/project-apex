@@ -251,6 +251,14 @@ def test_unregistered_or_ambiguous_stations_give_no_zone_time():
     assert observations.zone_times(tel, np.full(len(t), np.nan), ZONES) == {1: None, 2: None}
 
 
+def test_an_exact_station_does_not_hide_a_second_crossing():
+    tel, _ = hand_lap([0.0, 0.1, 0.2, 0.3, 0.4])
+    stations = np.asarray([0.0, 5.0, 10.0, 4.0, 12.0])
+    got = observations.zone_times(tel, stations, [
+        SimpleNamespace(zone_id=1, start_m=5.0, end_m=12.0)])
+    assert got[1] is None
+
+
 def test_a_zone_outside_the_registered_span_is_unavailable():
     tel, stations = hand_lap(np.arange(0.0, 3.0, 0.25))
     assert observations.zone_times(tel, stations, [SimpleNamespace(
@@ -280,6 +288,23 @@ def test_zone_time_is_the_difference_a_minus_b_and_needs_both_roles(comparison):
     assert {i.evidence_level for i in nothing} == {"unavailable"}
     slower = {i.scope: i for i in observations.corner_time(comparison, {"A": 2500.0, "B": 2000.0})}
     assert slower["pair"].value == 500                           # positive: A is slower
+
+
+def test_zone_time_keeps_its_role_values_with_mixed_alignment(comparison):
+    comp = comparison.model_copy(update={
+        "alignment": {"A": "research", "B": "speed_scaled"}})
+    items = {i.scope: i for i in observations.corner_time(comp, {"A": 1050, "B": 1000})}
+    assert (items["A"].value, items["B"].value) == (1050, 1000)
+    assert items["pair"].value is None and items["pair"].evidence_level == "unavailable"
+    assert items["pair"].missing == ["mixed_alignment"]
+
+
+@pytest.mark.parametrize("difference", [-9, -4, 0, 4, 9])
+def test_zone_time_near_zero_does_not_show_a_signed_point(comparison, difference):
+    items = {i.scope: i for i in observations.corner_time(
+        comparison, {"A": 1000 + difference, "B": 1000})}
+    assert items["pair"].value is None
+    assert "No resolved difference." in items["pair"].limitations
 
 
 # ---------------------------------------------------------------- building a zone's record

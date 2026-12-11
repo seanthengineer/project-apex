@@ -113,7 +113,9 @@ def test_fixture_zones_follow_each_comparison_reference_and_role_order(responses
                 if item.quantity == "corner_time"}
 
     assert values(zone("synthetic-swapped-v1")) == {"A": 4600, "B": 4000, "pair": 600}
-    assert zone("synthetic-fallback-v1").reference_id == "synthetic-reference-relaxed-v1"
+    fallback = zone("synthetic-fallback-v1")
+    assert fallback.reference_id == "synthetic-reference-relaxed-v1"
+    assert values(fallback) == {"A": 4000, "B": 4600, "pair": None}
     assert values(zone("synthetic-elapsed-v1")) == {"A": 4000}
     elapsed = m.Envelope[m.Series].model_validate(
         responses["/comparisons/synthetic-elapsed-v1/series?axis=elapsed"]).data
