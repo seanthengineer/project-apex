@@ -17,7 +17,7 @@ from apex.qualifying.rules import knockout_format
 
 from .jobs import ServiceError
 from .models import Reason
-from .provider import Loaded, protected
+from .provider import Loaded
 from .storage import METHOD, digest
 
 ROOT = "https://api.openf1.org/v1/"
@@ -76,8 +76,6 @@ class OpenF1:
         self.fingerprint = fingerprint
 
     def load(self, item, report, *, offline):
-        if protected(item.season, item.event, item.circuit_label):
-            raise ServiceError(403, "protected_session", "This qualifying session is reserved.")
         source = self.store.read("alternate-index", item.session_id)
         data = None
         if source:
@@ -88,8 +86,6 @@ class OpenF1:
         if data is None or source is None:
             raise ServiceError(503, "historical_timing_missing",
                                "The cached historical timing is incomplete.", retryable=True)
-        if protected(item.season, item.event, str(source["location"])):
-            raise ServiceError(403, "protected_session", "This qualifying session is reserved.")
         historical = self._normalize(data, item)
         summary = item.model_copy(update={"availability": "limited",
                                           "circuit_label": str(source["location"]),
@@ -102,12 +98,12 @@ class OpenF1:
         # Match the same validated fingerprint on lookup, preparation and after restart.
         revision = self.fingerprint(item.session_id)
         return Loaded(historical, summary, revision or digest([METHOD, VERSION, data]), {},
-                      "Historical sector crossing clocks have not been verified for registration.",
+                      "Historical sector timing is not verified for distance alignment.",
                       "OpenF1 historical timing and car data")
 
     @staticmethod
     def _fetch_timing(item, report):
-        report("acquiring", "Finding the historical qualifying session.")
+        report("acquiring", "Finding the historical session.")
         catalogue = request("sessions", {"year": item.season, "session_name": "Qualifying"})
         target = pd.to_datetime(item.date, utc=True, errors="coerce")
         candidates = [s for s in catalogue if s.get("location", "").casefold()
@@ -118,8 +114,6 @@ class OpenF1:
             raise ServiceError(503, "historical_identity_unverified",
                                "The historical source did not uniquely identify this qualifying session.")
         source = candidates[0]
-        if protected(item.season, item.event, str(source["location"])):
-            raise ServiceError(403, "protected_session", "This qualifying session is reserved.")
         data = {"session": source}
         for endpoint in ("drivers", "laps", "race_control", "session_result"):
             report("acquiring", f"Reading historical {endpoint.replace('_', ' ')}.")
@@ -220,7 +214,7 @@ class OpenF1:
             except ValueError:
                 pass
         reason = Reason(code="historical_registration_unverified",
-                        message="Historical sector crossing clocks are unverified for spatial analysis.")
+                        message="Historical sector timing is not verified for distance alignment.")
         return Historical(self, source, drivers, audit, analysis, [reason])
 
     def car(self, session_key, driver, report):

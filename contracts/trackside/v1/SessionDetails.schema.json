@@ -2,6 +2,7 @@
   "$defs": {
     "Battle": {
       "additionalProperties": false,
+      "description": "status \"rejected\" means a deciding lap could not be identified (see `reasons`).\n\nderivation: discovery (research battle discovery) or provider_fallback (built directly\nfrom the provider classification when discovery could not run).",
       "properties": {
         "battle_id": {
           "title": "Battle Id",
@@ -27,6 +28,15 @@
             "Q3"
           ],
           "title": "Segment",
+          "type": "string"
+        },
+        "derivation": {
+          "default": "discovery",
+          "enum": [
+            "discovery",
+            "provider_fallback"
+          ],
+          "title": "Derivation",
           "type": "string"
         },
         "status": {
@@ -195,6 +205,7 @@
     },
     "Lap": {
       "additionalProperties": false,
+      "description": "One provider lap. `reasons` are short notes for the user; none of them gates selection.\n\nkind: timed (a recorded lap time, not an out or in lap), out_lap, in_lap or no_time.\nvalidity: deleted (race control or provider), unverified (validity could not be\nchecked, or a deletion may refer to the lap) or valid. `selectable` is true when the\nlap has a lap time or car samples inside its time bounds. `analysis_eligibility` is\ninformational: candidate where the research rules would accept the lap.",
       "properties": {
         "lap_id": {
           "title": "Lap Id",
@@ -224,6 +235,27 @@
           ],
           "default": null,
           "title": "Segment"
+        },
+        "kind": {
+          "default": "timed",
+          "enum": [
+            "timed",
+            "out_lap",
+            "in_lap",
+            "no_time"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "validity": {
+          "default": "valid",
+          "enum": [
+            "valid",
+            "deleted",
+            "unverified"
+          ],
+          "title": "Validity",
+          "type": "string"
         },
         "selectable": {
           "title": "Selectable",

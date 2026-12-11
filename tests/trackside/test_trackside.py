@@ -17,7 +17,7 @@ from apex.trackside import models as m, observations, series, storage
 from apex.trackside.api import create_app
 from apex.trackside.config import Config
 from apex.trackside.jobs import Jobs, ServiceError
-from apex.trackside.provider import Loaded, Provider, protected
+from apex.trackside.provider import Loaded, Provider
 from apex.trackside.storage import Store
 
 FIXTURE = (Path(__file__).resolve().parents[2] /
@@ -157,7 +157,7 @@ def test_job_timeout_and_recovery():
         jobs.shutdown()
 
 
-def test_cache_independent_catalogue_and_firewall(tmp_path):
+def test_cache_independent_catalogue_and_reserved_circuits_are_accessible(tmp_path):
     config = Config(tmp_path / "store", tmp_path / "inputs", tmp_path / "writes",
                     tmp_path / "fia", last_year=2026)
     store = Store(config.storage)
@@ -169,11 +169,12 @@ def test_cache_independent_catalogue_and_firewall(tmp_path):
     assert provider.catalogue().sessions[0].availability == "discoverable"
     reserved = provider.summary(2026, "Belgian Grand Prix", 15, "Spa", "2026-07-18")
     provider.summaries[reserved.session_id] = reserved
-    with pytest.raises(ServiceError) as error:
-        provider.get(reserved.session_id)
-    assert error.value.status == 403
-    assert protected(2023, "Spanish Grand Prix", "")
-    assert not protected(2026, "Spanish Grand Prix", "Madrid")
+    # Reserved research circuits, and Barcelona, are ordinary sessions for Trackside.
+    assert provider.get(reserved.session_id).availability == "discoverable"
+    barcelona = provider.summary(2023, "Spanish Grand Prix", 8, "Barcelona", "2023-06-03")
+    provider.summaries[barcelona.session_id] = barcelona
+    assert provider.get(barcelona.session_id).modes == ["official", "free"]
+    assert {s.availability for s in provider.catalogue().sessions} == {"discoverable"}
 
 
 @pytest.mark.parametrize("enabled,status", [(False, 403), (True, 200)])

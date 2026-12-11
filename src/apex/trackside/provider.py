@@ -13,24 +13,16 @@ from apex.comparison import fastf1_adapter as adapter
 from apex.comparison.engine import _markers
 from apex.comparison.fia import REGISTRY, load_registry
 from apex.corner_analysis.session import session_id
-from apex.validation.catalogue import session_role
 
+from . import acquire
 from .config import Config
 from .jobs import ServiceError
 from .models import Catalogue, Provenance, Reason, SessionSummary
-from .storage import METHOD, Store, digest
+from .storage import METHOD, Store, digest, policy_key
 
 LOG = logging.getLogger(__name__)
 NEEDED = {"_extended_timing_data.ff1pkl", "car_data.ff1pkl"}
 CANONICAL_CACHE_DATE = 11
-
-
-def protected(year: int, event: str, location: str) -> bool:
-    loc = location.casefold()
-    barcelona = ((year <= 2025 and event == "Spanish Grand Prix")
-                 or any(name in loc for name in ("barcelona", "montmel", "catalunya")))
-    return barcelona or session_role(year, event, location, "Q") != "development"
-
 
 @dataclass
 class Loaded:
@@ -55,19 +47,24 @@ class Provider:
         self._inventory()
         prior = self.store.read("catalogue", "schedule", Catalogue)
         if prior:
-            self.summaries.update((s.session_id, s) for s in prior.sessions)
+            self.summaries.update((s.session_id, self._rederive(s)) for s in prior.sessions)
             self.uncovered = set(prior.uncovered_seasons)
 
     @staticmethod
     def summary(year, event, round_number, location, session_date):
-        restricted = protected(year, event, location)
         return SessionSummary(
             session_id=session_id(year, event), season=year, event=event, round=round_number,
             circuit_label=location or event, date=session_date,
-            availability="restricted" if restricted else "discoverable",
-            modes=[] if restricted else ["official", "free"],
-            reasons=[Reason(code="protected_session", message="This session is reserved.")]
-            if restricted else [])
+            availability="discoverable", modes=["official", "free"])
+
+    @staticmethod
+    def _rederive(record: SessionSummary) -> SessionSummary:
+        """Catalogue records written under the old reserved-session rule say "restricted".
+        Every session is accessible now, so such a record is discoverable again."""
+        if record.availability != "restricted":
+            return record
+        return record.model_copy(update={
+            "availability": "discoverable", "modes": ["official", "free"], "reasons": []})
 
     def _inventory(self):
         # First match wins. Primary telemetry stays the default for existing sessions.
@@ -89,9 +86,8 @@ class Provider:
         with self.lock:
             sessions = []
             for key, original in self.summaries.items():
-                details = self.store.read("session-current", key)
-                if (details and original.availability != "restricted"
-                        and details.get("revision") == self.fingerprint(key)):
+                details = self.store.read("session-current", policy_key(key))
+                if details and details.get("revision") == self.fingerprint(key):
                     record = SessionSummary.model_validate(details["summary"])
                 elif key in self.failed:
                     record = original.model_copy(update={
@@ -155,8 +151,6 @@ class Provider:
             item = self.summaries.get(key)
         if item is None:
             raise ServiceError(404, "session_not_found", "Qualifying session not found.")
-        if item.availability == "restricted":
-            raise ServiceError(403, "protected_session", "This qualifying session is reserved.")
         return item
 
     def fingerprint(self, key):
@@ -184,7 +178,7 @@ class Provider:
         with self.lock:
             source = self.source_files.get(key)
         if source:
-            report("loading", "Reading the cached session and validating its timing feeds.")
+            report("loading", "Loading cached session.")
             try:
                 with _FASTF1_LOCK:
                     return self._load_fastf1(item, source[0], offline=True)
@@ -194,7 +188,7 @@ class Provider:
         from .openf1 import OpenF1
         alternative = OpenF1(self.store, self.config, self.fingerprint)
         if self.store.read("alternate-index", key) is not None:
-            report("loading", "Reading the cached historical timing and telemetry.")
+            report("loading", "Loading cached historical session.")
             try:
                 return alternative.load(item, report, offline=True)
             except ServiceError as error:
@@ -206,21 +200,19 @@ class Provider:
             raise ServiceError(503, "missing_offline_session",
                                "This session needs acquisition. The provider is disabled.",
                                retryable=True)
-        report("acquiring", "Requesting timing and telemetry through FastF1.")
+        report("acquiring", "Downloading telemetry.")
         try:
             with _FASTF1_LOCK, self._write_lock():
                 result = self._load_fastf1(item, self.config.acquisition_cache, offline=False)
             with self.lock:
                 self.failed.pop(key, None)
             return result
-        except adapter.ReservedAccessError:
-            raise ServiceError(403, "protected_session", "This circuit is reserved.") from None
         except (adapter.SessionUnavailableError, OSError):
             LOG.warning("FastF1 acquisition unavailable: %s", key, exc_info=True)
 
         if item.season >= 2023:
             try:
-                report("acquiring", "Checking documented OpenF1 historical coverage.")
+                report("acquiring", "Checking historical coverage.")
                 result = alternative.load(item, report, offline=False)
                 with self.lock:
                     self.failed.pop(key, None)
@@ -237,15 +229,9 @@ class Provider:
                            retryable=True)
 
     def _load_fastf1(self, item, cache, *, offline):
-        session = adapter.open_session(item.season, item.event, cache_dir=cache, offline=offline)
-        if not offline and not adapter.has_telemetry(session):
-            raise adapter.SessionUnavailableError("Acquisition did not supply car and position data.")
+        session = acquire.open_session(item.season, item.event, cache_dir=cache, offline=offline)
         metadata = adapter.event_info(session)
-        if (metadata["year"] != item.season or metadata["event"] != item.event
-                or session.name != "Qualifying"):
-            raise adapter.SessionUnavailableError("Provider returned a different session.")
-        if protected(item.season, item.event, metadata["location"]):
-            raise adapter.ReservedAccessError("The circuit is reserved.")
+        acquire.check_identity(session, metadata, item.season, item.event, offline=offline)
         circuit = adapter.circuit_identity(session)
         markers, note = _markers(session, circuit)
         summary = item.model_copy(update={

@@ -1,0 +1,279 @@
+"""Component isolation in comparison processing (R16) and record versioning (R17)."""
+# ruff: noqa: E402
+import json
+from pathlib import Path
+from types import SimpleNamespace
+
+import pytest
+
+pytest.importorskip("fastapi")
+
+from conftest import build_session
+
+from apex.trackside import models as m, series, storage
+from apex.trackside.config import Config
+from apex.trackside.jobs import Cancelled, ServiceError
+from apex.trackside.provider import Loaded
+from apex.trackside.science import Prepared
+from apex.trackside.service import Service
+from apex.trackside.storage import policy_key, stable_id
+
+SID = "2025_Synthetic_Grand_Prix"
+FIXTURE = (Path(__file__).resolve().parents[2] /
+           "contracts/trackside/v1/fixtures/workstation.json")
+FORBIDDEN = ("eligib", "M09", "evidence gate", "publication", "verified lap", "validated")
+
+
+class Reports:
+    def __init__(self):
+        self.messages = []
+
+    def __call__(self, stage=None, message=None, **_):
+        if message:
+            self.messages.append(message)
+
+
+@pytest.fixture
+def service(tmp_path, monkeypatch):
+    config = Config(tmp_path / "store", tmp_path / "inputs", tmp_path / "writes",
+                    tmp_path / "fia", last_year=2026)
+    svc = Service(config)
+    monkeypatch.setattr(svc.provider, "fingerprint", lambda _sid: "rev-1")
+    yield svc
+    svc.close()
+
+
+def make_prepared(service, session=None):
+    session = session or build_session(car_samples=True)
+    summary = m.SessionSummary(session_id=SID, season=2025, event="Synthetic Grand Prix",
+                               round=3, circuit_label="Syntheticville", availability="ready",
+                               modes=[])
+    return Prepared(Loaded(session, summary, "rev-1", {}, None), service.config,
+                    lambda *a, **k: None, service.store)
+
+
+def free(a="1:2", b="2:2"):
+    return m.Selection(mode="free", lap_a=f"{SID}:{a}", lap_b=f"{SID}:{b}")
+
+
+def process(service, prepared, selection=None):
+    comp = prepared.comparison(selection or free())
+    report = Reports()
+    service._process(prepared, comp, report, "/url")
+    return comp, report
+
+
+def reference():
+    wire = json.loads(FIXTURE.read_text(encoding="utf8"))["responses"]
+    return m.Envelope[m.Reference].model_validate(
+        wire["/references/synthetic-reference-v1"]).data
+
+
+def codes(comp):
+    return [r.code for r in comp.reasons]
+
+
+def test_a_reference_failure_leaves_elapsed_telemetry_available(service):
+    prepared = make_prepared(service)        # the synthetic session has no position feed
+    comp, report = process(service, prepared)
+    assert comp.availability == {"timing": "ready", "elapsed": "ready", "distance": "unavailable",
+                                 "reference": "unavailable", "observations": "unavailable"}
+    assert codes(comp).count("reference_unavailable") + codes(comp).count(
+        "position_or_anchor_unavailable") >= 1
+    assert comp.status == "limited" and comp.alignment == {"A": "unavailable", "B": "unavailable"}
+    stored = service.store.read("comparison-final", comp.comparison_id, m.Comparison)
+    assert stored.availability == comp.availability
+    elapsed = service.series(comp.comparison_id, "elapsed")
+    assert all(role is not None and role.points for role in elapsed.roles.values())
+    assert all(len(message) < 40 for message in report.messages)
+    for message in report.messages:
+        assert not any(word in message for word in FORBIDDEN), message
+
+
+def test_one_role_failing_never_removes_the_other(service, monkeypatch):
+    prepared = make_prepared(service)
+    original = prepared._basic
+
+    def fail_for_a(lap, report):
+        if lap.lap_id.endswith("1:2"):
+            raise RuntimeError("synthetic failure")
+        return original(lap, report)
+
+    monkeypatch.setattr(prepared, "_basic", fail_for_a)
+    comp, _ = process(service, prepared)
+    assert comp.availability["elapsed"] == "ready" and comp.availability["timing"] == "ready"
+    assert "car_samples_unavailable" in codes(comp)
+    assert [r.message for r in comp.reasons if r.code == "car_samples_unavailable"] == [
+        "Car samples are unavailable for role A."]
+    elapsed = service.series(comp.comparison_id, "elapsed")
+    assert elapsed.roles["A"] is None and elapsed.roles["B"].points
+
+
+def test_a_series_payload_failure_is_isolated_per_role(service, monkeypatch):
+    prepared = make_prepared(service)
+    original = series.payload
+
+    def payload(frame, lap_id, axis):
+        if lap_id.endswith("2:2"):
+            raise ValueError("synthetic failure")
+        return original(frame, lap_id, axis)
+
+    monkeypatch.setattr(series, "payload", payload)
+    comp, _ = process(service, prepared)
+    assert comp.availability["elapsed"] == "ready"
+    assert "elapsed_role_B_unavailable" in codes(comp)
+    elapsed = service.series(comp.comparison_id, "elapsed")
+    assert elapsed.roles["A"].points and elapsed.roles["B"] is None
+
+
+def stub_registration(prepared, monkeypatch, *, register, observe=None):
+    bundle = SimpleNamespace(reference=reference())
+    monkeypatch.setattr(prepared, "prepare_spatial",
+                        lambda comp, report: (bundle, {"A": ("a", 1), "B": ("b", 1)}, []))
+    monkeypatch.setattr(prepared, "register_pair", register)
+    if observe is not None:
+        monkeypatch.setattr(prepared, "observations", observe)
+
+
+def test_a_registration_failure_keeps_the_reference(service, monkeypatch):
+    prepared = make_prepared(service)
+
+    def broken(*args):
+        raise ArithmeticError("synthetic failure")
+
+    stub_registration(prepared, monkeypatch, register=broken)
+    comp, _ = process(service, prepared)
+    assert comp.availability["reference"] == "ready" and comp.reference_id == "synthetic-reference-v1"
+    assert comp.availability["distance"] == "unavailable"
+    assert comp.availability["elapsed"] == "ready"
+    assert comp.availability["observations"] == "unavailable"
+    assert codes(comp) == ["registration_incomplete"]
+    assert service.store.read("reference", "synthetic-reference-v1", m.Reference).length_m == 400
+
+
+def test_an_observations_failure_keeps_distance_and_alignment(service, monkeypatch):
+    prepared = make_prepared(service)
+
+    def register(bundle, keys, frames, report):
+        placed = {role: frame.assign(station_m=frame.elapsed_ms / 100) for role, frame in
+                  frames.items()}
+        return SimpleNamespace(), placed, []
+
+    def observe(*args):
+        raise KeyError("synthetic failure")
+        yield  # pragma: no cover
+
+    stub_registration(prepared, monkeypatch, register=register, observe=observe)
+    comp, _ = process(service, prepared)
+    assert comp.availability == {"timing": "ready", "elapsed": "ready", "distance": "ready",
+                                 "reference": "ready", "observations": "unavailable"}
+    assert codes(comp) == ["observations_unavailable"]
+    assert comp.alignment == {"A": "research", "B": "research"}
+    assert service.series(comp.comparison_id, "distance").roles["A"].points
+
+
+def test_cancellation_and_the_time_limit_are_not_swallowed(service, monkeypatch):
+    prepared = make_prepared(service)
+
+    def cancelled(comp, report):
+        raise Cancelled
+
+    monkeypatch.setattr(prepared, "prepare_spatial", cancelled)
+    with pytest.raises(Cancelled):
+        process(service, prepared)
+
+    def timeout(comp, report):
+        raise ServiceError(504, "processing_timeout", "Processing exceeded its time limit.")
+
+    monkeypatch.setattr(prepared, "prepare_spatial", timeout)
+    with pytest.raises(ServiceError) as error:
+        process(service, prepared)
+    assert error.value.detail.code == "processing_timeout"
+
+
+def test_a_rejected_comparison_is_published_with_its_reason(service):
+    session = build_session()
+    session.laps = session.laps[~((session.laps.DriverNumber == "2")
+                                  & (session.laps.LapNumber == 8))]
+    prepared = make_prepared(service, session)
+    comp, report = process(service, prepared, m.Selection(mode="official", battle="A"))
+    stored = service.store.read("comparison-final", comp.comparison_id, m.Comparison)
+    assert stored.status == "rejected" and stored.reasons[0].message.startswith("No provider lap")
+    assert report.messages == ["Publishing comparison."]
+
+
+# ---------------------------------------------------------------------------- versioning
+
+def test_decisions_are_stored_under_the_policy_and_old_records_are_ignored(service, monkeypatch):
+    session = build_session()
+    monkeypatch.setattr(service.provider, "get", lambda sid: None)
+    summary = m.SessionSummary(session_id=SID, season=2025, event="Synthetic Grand Prix",
+                               round=3, circuit_label="Syntheticville", availability="ready",
+                               modes=[])
+    monkeypatch.setattr(service.provider, "load",
+                        lambda sid, report: Loaded(session, summary, "rev-1", {}, None))
+    old = m.SessionDetails(
+        session=summary.model_copy(update={"availability": "restricted", "modes": []}),
+        drivers=[], laps=[], battles=[], provenance=make_prepared(service).provenance)
+    service.store.write("session-details", "rev-1", old)        # a pre-policy record
+    with pytest.raises(ServiceError) as error:
+        service.details(SID)
+    assert error.value.detail.code == "session_pending"
+    prepared = service._prepare(SID, lambda *a, **k: None)
+    assert service.store.read("session-details", "rev-1", m.SessionDetails).session.availability \
+        == "restricted"                                         # raw record left untouched
+    current = service.details(SID)
+    assert current.session.availability == "ready" and len(current.drivers) == 20
+    assert service.store.read("session-current", SID) is None
+    stored = service.store.read("session-current", policy_key(SID))
+    assert stored["revision"] == prepared.revision == "rev-1"
+
+
+def test_a_stale_catalogue_current_record_is_not_reused(service):
+    item = service.provider.summary(2025, "Synthetic Grand Prix", 3, "Syntheticville",
+                                    "2025-03-15")
+    service.provider.summaries[item.session_id] = item
+    stale = item.model_copy(update={"availability": "limited", "modes": []})
+    record = {"revision": "rev-1", "summary": stale.model_dump(mode="json")}
+    service.store.write("session-current", item.session_id, record)
+    assert service.provider.catalogue().sessions[0].availability == "discoverable"
+    service.store.write("session-current", policy_key(item.session_id), record)
+    assert service.provider.catalogue().sessions[0].availability == "limited"
+
+
+def test_the_comparison_id_carries_the_policy(monkeypatch):
+    selection = free()
+    first = storage.comparison_id("rev-1", SID, selection)
+    assert first == storage.comparison_id("rev-1", SID, selection)
+    assert first != stable_id("cmp", ["rev-1", SID, selection.model_dump(mode="json")])
+    monkeypatch.setattr(storage, "POLICY", "exploratory-next")
+    assert storage.comparison_id("rev-1", SID, selection) != first
+
+
+def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, monkeypatch,
+                                                                         tmp_path):
+    prepared = make_prepared(service)
+    seen = []
+    original = service.store.read
+
+    def spy(namespace, key, schema=None):
+        seen.append((namespace, key))
+        return original(namespace, key, schema)
+
+    monkeypatch.setattr(service.store, "read", spy)
+
+    def keys():
+        seen.clear()
+        with pytest.raises(AttributeError):          # no cleaned laps on the synthetic session
+            prepared._geometry({"Team 1", "Team 2"})
+        return [k for k in seen if k[0] == "reference-inputs"]
+
+    before = keys()
+    assert before and before[0][1] == stable_id("geometry", ["rev-1", ("Team 1", "Team 2")])
+    monkeypatch.setattr(storage, "POLICY", "exploratory-next")
+    assert keys() == before
+    source = tmp_path / "input"
+    source.write_bytes(b"data")
+    first = service.store.fingerprint([source], "basis")
+    monkeypatch.setattr(storage, "POLICY", "exploratory-other")
+    assert service.store.fingerprint([source], "basis") == first
