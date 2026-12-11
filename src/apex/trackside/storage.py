@@ -5,10 +5,17 @@ import os
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import RLock
+from time import time_ns
 
 from pydantic import ValidationError
 
 METHOD = "trackside-v1-m07-m09.1"
+# Recent same-size writes can share a filesystem timestamp, particularly on Windows.
+_FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000
+
+
+def _stat_stamp(info: os.stat_result):
+    return (info.st_dev, info.st_ino, info.st_size, info.st_mtime_ns, info.st_ctime_ns)
 
 
 def digest(value) -> str:
@@ -69,19 +76,23 @@ class Store:
             for path in sorted(files):
                 try:
                     before = path.stat()
-                    stamp = (before.st_size, before.st_mtime_ns, before.st_ctime_ns)
+                    stamp = _stat_stamp(before)
                     previous = self._fingerprints.get(path)
-                    if previous and previous[0] == stamp:
+                    settled = time_ns() - before.st_mtime_ns > _FINGERPRINT_STAMP_SETTLE_NS
+                    if settled and previous and previous[0] == stamp:
                         identities.append((path.name, previous[1]))
                         continue
                     with path.open("rb") as stream:
                         fingerprint = hashlib.file_digest(stream, "sha256").hexdigest()
                     after = path.stat()
-                    if (after.st_size, after.st_mtime_ns, after.st_ctime_ns) != stamp:
+                    if _stat_stamp(after) != stamp:
                         raise OSError("Session cache was modified during validation.")
                 except FileNotFoundError:
                     identities.append((path.name, None))
                     continue
-                self._fingerprints[path] = (stamp, fingerprint)
+                if settled:
+                    self._fingerprints[path] = (stamp, fingerprint)
+                else:
+                    self._fingerprints.pop(path, None)
                 identities.append((path.name, fingerprint))
         return digest([METHOD, basis, identities])
