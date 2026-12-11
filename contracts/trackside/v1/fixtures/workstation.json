@@ -2287,12 +2287,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  9600.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -2323,7 +2317,13 @@
                   9600.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ]
             },
             "points": [
               {
@@ -2656,16 +2656,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  2000.0
-                ],
-                [
-                  4000.0,
-                  10000.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -2716,7 +2706,17 @@
                   10000.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ]
             },
             "points": [
               {
@@ -3111,12 +3111,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  400.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -3147,7 +3141,13 @@
                   400.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ]
             },
             "points": [
               {
@@ -3480,16 +3480,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  71.42857142857143
-                ],
-                [
-                  142.85714285714286,
-                  357.14285714285717
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -3540,7 +3530,17 @@
                   357.14285714285717
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ]
             },
             "points": [
               {
@@ -4191,12 +4191,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  9600.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -4227,7 +4221,13 @@
                   9600.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ]
             },
             "points": [
               {
@@ -4560,16 +4560,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  2000.0
-                ],
-                [
-                  4000.0,
-                  10000.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -4620,7 +4610,17 @@
                   10000.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ]
             },
             "points": [
               {
@@ -5015,12 +5015,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  400.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -5051,7 +5045,13 @@
                   400.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ]
             },
             "points": [
               {
@@ -5384,16 +5384,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  71.42857142857143
-                ],
-                [
-                  142.85714285714286,
-                  357.14285714285717
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -5444,7 +5434,17 @@
                   357.14285714285717
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ]
             },
             "points": [
               {
@@ -5766,7 +5766,7 @@
             "quantity": "min_speed_kmh",
             "label": "Minimum sampled speed",
             "phase": "minimum",
-            "scope": "A",
+            "scope": "B",
             "unit": "km/h",
             "value": 130.0,
             "range_low": null,
@@ -5834,7 +5834,7 @@
             "quantity": "min_speed_kmh",
             "label": "Minimum sampled speed",
             "phase": "minimum",
-            "scope": "B",
+            "scope": "A",
             "unit": "km/h",
             "value": 126.0,
             "range_low": null,
@@ -5872,8 +5872,8 @@
             "scope": "pair",
             "unit": "km/h",
             "value": null,
-            "range_low": -2.0,
-            "range_high": 8.0,
+            "range_low": -8.0,
+            "range_high": 2.0,
             "range_kind": "envelope",
             "per_method": {},
             "resolution": 2.0,
@@ -5904,7 +5904,7 @@
             "quantity": "corner_time",
             "label": "Zone time (approximate)",
             "phase": "corner",
-            "scope": "A",
+            "scope": "B",
             "unit": "ms",
             "value": 4000.0,
             "range_low": null,
@@ -5939,7 +5939,7 @@
             "quantity": "corner_time",
             "label": "Zone time (approximate)",
             "phase": "corner",
-            "scope": "B",
+            "scope": "A",
             "unit": "ms",
             "value": 4600.0,
             "range_low": null,
@@ -5976,7 +5976,7 @@
             "phase": "corner",
             "scope": "pair",
             "unit": "ms",
-            "value": -600.0,
+            "value": 600.0,
             "range_low": null,
             "range_high": null,
             "range_kind": null,
@@ -6095,16 +6095,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  2000.0
-                ],
-                [
-                  4000.0,
-                  10000.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -6155,7 +6145,17 @@
                   10000.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ]
             },
             "points": [
               {
@@ -6456,12 +6456,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  9600.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -6492,7 +6486,13 @@
                   9600.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ]
             },
             "points": [
               {
@@ -6919,16 +6919,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  71.42857142857143
-                ],
-                [
-                  142.85714285714286,
-                  357.14285714285717
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -6979,7 +6969,17 @@
                   357.14285714285717
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ]
             },
             "points": [
               {
@@ -7280,12 +7280,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  400.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -7316,7 +7310,13 @@
                   400.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ]
             },
             "points": [
               {
@@ -7663,7 +7663,7 @@
       "revision": "synthetic-v1",
       "data": {
         "comparison_id": "synthetic-fallback-v1",
-        "reference_id": "synthetic-reference-v1",
+        "reference_id": "synthetic-reference-relaxed-v1",
         "zone_id": 1,
         "observations": [
           {
@@ -7999,12 +7999,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  9600.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -8035,7 +8029,13 @@
                   9600.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ]
             },
             "points": [
               {
@@ -8368,16 +8368,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  2000.0
-                ],
-                [
-                  4000.0,
-                  10000.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -8428,7 +8418,17 @@
                   10000.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  2000.0
+                ],
+                [
+                  4000.0,
+                  10000.0
+                ]
+              ]
             },
             "points": [
               {
@@ -8823,12 +8823,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  400.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -8859,7 +8853,13 @@
                   400.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ]
             },
             "points": [
               {
@@ -9192,16 +9192,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  71.42857142857143
-                ],
-                [
-                  142.85714285714286,
-                  357.14285714285717
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -9252,7 +9242,17 @@
                   357.14285714285717
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  71.42857142857143
+                ],
+                [
+                  142.85714285714286,
+                  357.14285714285717
+                ]
+              ]
             },
             "points": [
               {
@@ -9604,187 +9604,12 @@
             "station_m": null
           },
           {
-            "quantity": "brake_on",
-            "label": "Braking onset",
-            "phase": "braking",
-            "scope": "pair",
-            "unit": "m",
-            "value": null,
-            "range_low": null,
-            "range_high": null,
-            "range_kind": null,
-            "per_method": {},
-            "resolution": null,
-            "samples": {
-              "n_a": null,
-              "n_b": null,
-              "spatial_step_m": null
-            },
-            "missing": [
-              "telemetry_gaps"
-            ],
-            "evidence_level": "unavailable",
-            "limitations": [],
-            "provenance": {
-              "data_kind": "synthetic",
-              "source": "Synthetic development data",
-              "source_version": null,
-              "method_version": "fixture-v1",
-              "input_fingerprint": "synthetic-v1",
-              "source_refs": [],
-              "evidence_scope": "synthetic"
-            },
-            "claim_id": null,
-            "offset_m": null,
-            "station_m": null
-          },
-          {
-            "quantity": "min_speed_kmh",
-            "label": "Minimum sampled speed",
-            "phase": "minimum",
-            "scope": "B",
-            "unit": "km/h",
-            "value": 126.0,
-            "range_low": null,
-            "range_high": null,
-            "range_kind": null,
-            "per_method": {},
-            "resolution": 2.0,
-            "samples": {
-              "n_a": null,
-              "n_b": null,
-              "spatial_step_m": null
-            },
-            "missing": [],
-            "evidence_level": "exploratory",
-            "limitations": [
-              "Approximate."
-            ],
-            "provenance": {
-              "data_kind": "synthetic",
-              "source": "Synthetic development data",
-              "source_version": null,
-              "method_version": "fixture-v1",
-              "input_fingerprint": "synthetic-v1",
-              "source_refs": [],
-              "evidence_scope": "synthetic"
-            },
-            "claim_id": null,
-            "offset_m": null,
-            "station_m": null
-          },
-          {
-            "quantity": "min_speed_kmh",
-            "label": "Minimum sampled speed",
-            "phase": "minimum",
-            "scope": "pair",
-            "unit": "km/h",
-            "value": null,
-            "range_low": -2.0,
-            "range_high": 8.0,
-            "range_kind": "envelope",
-            "per_method": {},
-            "resolution": 2.0,
-            "samples": {
-              "n_a": null,
-              "n_b": null,
-              "spatial_step_m": null
-            },
-            "missing": [],
-            "evidence_level": "exploratory",
-            "limitations": [
-              "Direction differs between alignment methods."
-            ],
-            "provenance": {
-              "data_kind": "synthetic",
-              "source": "Synthetic development data",
-              "source_version": null,
-              "method_version": "fixture-v1",
-              "input_fingerprint": "synthetic-v1",
-              "source_refs": [],
-              "evidence_scope": "synthetic"
-            },
-            "claim_id": null,
-            "offset_m": null,
-            "station_m": null
-          },
-          {
             "quantity": "corner_time",
             "label": "Zone time (approximate)",
             "phase": "corner",
             "scope": "A",
             "unit": "ms",
             "value": 4000.0,
-            "range_low": null,
-            "range_high": null,
-            "range_kind": null,
-            "per_method": {},
-            "resolution": 10.0,
-            "samples": {
-              "n_a": null,
-              "n_b": null,
-              "spatial_step_m": null
-            },
-            "missing": [],
-            "evidence_level": "exploratory",
-            "limitations": [
-              "Estimated from aligned positions at the zone boundaries; not an official timing split."
-            ],
-            "provenance": {
-              "data_kind": "synthetic",
-              "source": "Synthetic development data",
-              "source_version": null,
-              "method_version": "fixture-v1",
-              "input_fingerprint": "synthetic-v1",
-              "source_refs": [],
-              "evidence_scope": "synthetic"
-            },
-            "claim_id": null,
-            "offset_m": null,
-            "station_m": null
-          },
-          {
-            "quantity": "corner_time",
-            "label": "Zone time (approximate)",
-            "phase": "corner",
-            "scope": "B",
-            "unit": "ms",
-            "value": 4600.0,
-            "range_low": null,
-            "range_high": null,
-            "range_kind": null,
-            "per_method": {},
-            "resolution": 10.0,
-            "samples": {
-              "n_a": null,
-              "n_b": null,
-              "spatial_step_m": null
-            },
-            "missing": [],
-            "evidence_level": "exploratory",
-            "limitations": [
-              "Estimated from aligned positions at the zone boundaries; not an official timing split."
-            ],
-            "provenance": {
-              "data_kind": "synthetic",
-              "source": "Synthetic development data",
-              "source_version": null,
-              "method_version": "fixture-v1",
-              "input_fingerprint": "synthetic-v1",
-              "source_refs": [],
-              "evidence_scope": "synthetic"
-            },
-            "claim_id": null,
-            "offset_m": null,
-            "station_m": null
-          },
-          {
-            "quantity": "corner_time",
-            "label": "Zone time (approximate)",
-            "phase": "corner",
-            "scope": "pair",
-            "unit": "ms",
-            "value": -600.0,
             "range_low": null,
             "range_high": null,
             "range_kind": null,
@@ -9903,12 +9728,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  9600.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -9939,7 +9758,13 @@
                   9600.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  9600.0
+                ]
+              ]
             },
             "points": [
               {
@@ -10272,16 +10097,6 @@
           "B": {
             "lap_id": "2026_Synthetic_Grand_Prix:92:6",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  2000.0
-                ],
-                [
-                  4000.0,
-                  10000.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -10332,11 +10147,12 @@
                   10000.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": []
             },
             "points": [
               {
-                "station_m": 0.0,
+                "station_m": null,
                 "elapsed_ms": 0.0,
                 "values": {
                   "speed_kmh": 200,
@@ -10349,7 +10165,7 @@
                 "break_before": []
               },
               {
-                "station_m": 14.285714285714286,
+                "station_m": null,
                 "elapsed_ms": 400.0,
                 "values": {
                   "speed_kmh": 205,
@@ -10362,7 +10178,7 @@
                 "break_before": []
               },
               {
-                "station_m": 28.571428571428573,
+                "station_m": null,
                 "elapsed_ms": 800.0,
                 "values": {
                   "speed_kmh": 210,
@@ -10375,7 +10191,7 @@
                 "break_before": []
               },
               {
-                "station_m": 42.857142857142854,
+                "station_m": null,
                 "elapsed_ms": 1200.0,
                 "values": {
                   "speed_kmh": 215,
@@ -10388,7 +10204,7 @@
                 "break_before": []
               },
               {
-                "station_m": 57.142857142857146,
+                "station_m": null,
                 "elapsed_ms": 1600.0,
                 "values": {
                   "speed_kmh": 220,
@@ -10401,7 +10217,7 @@
                 "break_before": []
               },
               {
-                "station_m": 71.42857142857143,
+                "station_m": null,
                 "elapsed_ms": 2000.0,
                 "values": {
                   "speed_kmh": 225,
@@ -10414,7 +10230,7 @@
                 "break_before": []
               },
               {
-                "station_m": 142.85714285714286,
+                "station_m": null,
                 "elapsed_ms": 4000.0,
                 "values": {
                   "speed_kmh": 250,
@@ -10425,7 +10241,6 @@
                   "drs_code": null
                 },
                 "break_before": [
-                  "position",
                   "speed_kmh",
                   "throttle_pct",
                   "brake",
@@ -10434,7 +10249,7 @@
                 ]
               },
               {
-                "station_m": 157.14285714285714,
+                "station_m": null,
                 "elapsed_ms": 4400.0,
                 "values": {
                   "speed_kmh": 255,
@@ -10447,7 +10262,7 @@
                 "break_before": []
               },
               {
-                "station_m": 171.42857142857142,
+                "station_m": null,
                 "elapsed_ms": 4800.0,
                 "values": {
                   "speed_kmh": 260,
@@ -10460,7 +10275,7 @@
                 "break_before": []
               },
               {
-                "station_m": 185.71428571428572,
+                "station_m": null,
                 "elapsed_ms": 5200.0,
                 "values": {
                   "speed_kmh": 265,
@@ -10473,7 +10288,7 @@
                 "break_before": []
               },
               {
-                "station_m": 200.0,
+                "station_m": null,
                 "elapsed_ms": 5600.0,
                 "values": {
                   "speed_kmh": 270,
@@ -10486,7 +10301,7 @@
                 "break_before": []
               },
               {
-                "station_m": 214.28571428571428,
+                "station_m": null,
                 "elapsed_ms": 6000.0,
                 "values": {
                   "speed_kmh": 265,
@@ -10499,7 +10314,7 @@
                 "break_before": []
               },
               {
-                "station_m": 228.57142857142858,
+                "station_m": null,
                 "elapsed_ms": 6400.0,
                 "values": {
                   "speed_kmh": 260,
@@ -10512,7 +10327,7 @@
                 "break_before": []
               },
               {
-                "station_m": 242.85714285714286,
+                "station_m": null,
                 "elapsed_ms": 6800.0,
                 "values": {
                   "speed_kmh": 255,
@@ -10525,7 +10340,7 @@
                 "break_before": []
               },
               {
-                "station_m": 257.14285714285717,
+                "station_m": null,
                 "elapsed_ms": 7200.0,
                 "values": {
                   "speed_kmh": 250,
@@ -10538,7 +10353,7 @@
                 "break_before": []
               },
               {
-                "station_m": 271.42857142857144,
+                "station_m": null,
                 "elapsed_ms": 7600.0,
                 "values": {
                   "speed_kmh": 245,
@@ -10551,7 +10366,7 @@
                 "break_before": []
               },
               {
-                "station_m": 285.7142857142857,
+                "station_m": null,
                 "elapsed_ms": 8000.0,
                 "values": {
                   "speed_kmh": 240,
@@ -10564,7 +10379,7 @@
                 "break_before": []
               },
               {
-                "station_m": 300.0,
+                "station_m": null,
                 "elapsed_ms": 8400.0,
                 "values": {
                   "speed_kmh": 235,
@@ -10577,7 +10392,7 @@
                 "break_before": []
               },
               {
-                "station_m": 314.2857142857143,
+                "station_m": null,
                 "elapsed_ms": 8800.0,
                 "values": {
                   "speed_kmh": 230,
@@ -10590,7 +10405,7 @@
                 "break_before": []
               },
               {
-                "station_m": 328.57142857142856,
+                "station_m": null,
                 "elapsed_ms": 9200.0,
                 "values": {
                   "speed_kmh": 225,
@@ -10603,7 +10418,7 @@
                 "break_before": []
               },
               {
-                "station_m": 342.85714285714283,
+                "station_m": null,
                 "elapsed_ms": 9600.0,
                 "values": {
                   "speed_kmh": 220,
@@ -10616,7 +10431,7 @@
                 "break_before": []
               },
               {
-                "station_m": 357.14285714285717,
+                "station_m": null,
                 "elapsed_ms": 10000.0,
                 "values": {
                   "speed_kmh": 215,
@@ -10727,12 +10542,6 @@
           "A": {
             "lap_id": "2026_Synthetic_Grand_Prix:91:8",
             "coverage": {
-              "position": [
-                [
-                  0.0,
-                  400.0
-                ]
-              ],
               "speed_kmh": [
                 [
                   0.0,
@@ -10763,7 +10572,13 @@
                   400.0
                 ]
               ],
-              "drs_code": []
+              "drs_code": [],
+              "position": [
+                [
+                  0.0,
+                  400.0
+                ]
+              ]
             },
             "points": [
               {

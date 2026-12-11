@@ -102,3 +102,20 @@ def test_fixture_exercises_the_spatial_tiers_and_exploratory_observations(respon
                                     "not an official timing split."]
     assert by["corner_time", "pair"].value == by["corner_time", "A"].value - by[
         "corner_time", "B"].value
+
+
+def test_fixture_zones_follow_each_comparison_reference_and_role_order(responses):
+    def zone(id_):
+        return m.Envelope[m.Observations].model_validate(responses[f"/comparisons/{id_}/zones/1"]).data
+
+    def values(data):
+        return {item.scope: item.value for item in data.observations
+                if item.quantity == "corner_time"}
+
+    assert values(zone("synthetic-swapped-v1")) == {"A": 4600, "B": 4000, "pair": 600}
+    assert zone("synthetic-fallback-v1").reference_id == "synthetic-reference-relaxed-v1"
+    assert values(zone("synthetic-elapsed-v1")) == {"A": 4000}
+    elapsed = m.Envelope[m.Series].model_validate(
+        responses["/comparisons/synthetic-elapsed-v1/series?axis=elapsed"]).data
+    assert elapsed.roles["B"].coverage["position"] == []
+    assert all(point.station_m is None for point in elapsed.roles["B"].points)

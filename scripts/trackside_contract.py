@@ -179,9 +179,29 @@ def fixture():
               for scope, value in (("A", 4_000), ("B", 4_600), ("pair", -600))],
         ])
 
+    def swap_observation(record):
+        samples = m.Samples(n_a=record.samples.n_b, n_b=record.samples.n_a,
+                            spatial_step_m=record.samples.spatial_step_m)
+        if record.scope in ("A", "B"):
+            return record.model_copy(update={"scope": "B" if record.scope == "A" else "A",
+                                             "samples": samples})
+
+        def reverse(value):
+            return -value if value is not None else None
+
+        return record.model_copy(update={
+            "samples": samples, "value": reverse(record.value),
+            "range_low": reverse(record.range_high), "range_high": reverse(record.range_low),
+            "per_method": {method: reverse(value) for method, value in record.per_method.items()},
+        })
+
     def traces(axis, ready_comparison, role_order):
         roles = {}
         for role, i in zip(("A", "B"), role_order, strict=True):
+            position = ready_comparison.alignment[role] != "unavailable"
+            if axis == "distance" and not position:
+                roles[role] = None
+                continue
             duration = laps[i].timing.lap.value_ms
             stop = duration if i == 0 else 10_000
             points, coverage = [], [[]]
@@ -195,17 +215,17 @@ def fixture():
                 v = 200 + round(70 * (1 - abs(2 * t / duration - 1)))
                 values = {"speed_kmh": v, "throttle_pct": 65, "brake": t % 3000 < 800,
                           "gear": 5, "rpm": 11_200, "drs_code": None}
-                points.append(m.Point(station_m=s, elapsed_ms=t if axis == "elapsed" else None,
-                                      values=values, break_before=[
-                                          "position", *list(values)[:-1]] if broken else []))
+                broken_keys = (["position"] if position else []) + list(values)[:-1]
+                points.append(m.Point(station_m=s if position else None,
+                                      elapsed_ms=t if axis == "elapsed" else None,
+                                      values=values, break_before=broken_keys if broken else []))
                 coverage[-1].append(t if axis == "elapsed" else s)
             intervals = [(group[0], group[-1]) for group in coverage]
-            if axis == "distance" and ready_comparison.alignment[role] == "unavailable":
-                roles[role] = None
-                continue
             roles[role] = m.LapSeries(lap_id=ready_comparison.roles[role].lap_id,
                                      coverage={key: [] if key == "drs_code" else intervals
-                                               for key in ("position", *values)}, points=points)
+                                               for key in values} | {
+                                                   "position": intervals if position else []},
+                                     points=points)
         return m.Series(comparison_id=ready_comparison.comparison_id,
                         reference_id=ready_comparison.reference_id,
                         axis=axis, channels=ready_comparison.channels, roles=roles,
@@ -245,12 +265,17 @@ def fixture():
     for candidate, order in [(comp, (0, 1)), (free, (0, 1)), (swapped, (1, 0)),
                              (fallback_comp, (0, 1)), (elapsed_only, (0, 1))]:
         path = f"/comparisons/{candidate.comparison_id}"
+        zone_records = obs.observations
         if order == (1, 0):
             candidate.channels = [c.model_copy(update={"availability_by_role": {
                 "A": c.availability_by_role["B"], "B": c.availability_by_role["A"]}})
                 for c in candidate.channels]
+            zone_records = [swap_observation(record) for record in zone_records]
+        elif candidate is elapsed_only:
+            zone_records = [record for record in zone_records if record.scope == "A"]
         endpoints[f"{path}/zones/1"] = obs.model_copy(
-            update={"comparison_id": candidate.comparison_id})
+            update={"comparison_id": candidate.comparison_id, "reference_id": candidate.reference_id,
+                    "observations": zone_records})
         for axis in ("elapsed", "distance"):
             endpoints[f"{path}/series?axis={axis}"] = traces(axis, candidate, order)
     return {"label": "Synthetic development data",
