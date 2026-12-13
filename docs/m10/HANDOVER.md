@@ -304,3 +304,7 @@ From the repository root, for the Python side: `python -m pytest -q` and `python
 - Plan and design: [implementation-roadmap.md](implementation-roadmap.md), [approved-visual-direction.md](approved-visual-direction.md), [inspiration-audit.md](inspiration-audit.md), `design-references/m10/README.txt`.
 - Chapter designs: [stage-3b-m01-chapter-proposal.md](stage-3b-m01-chapter-proposal.md), `stage-3-prototype-0*.md`.
 - Science sources: `engineering/publication-policy.md`, `engineering/measurement-uncertainty.md`, `research/m0*/README.md`.
+
+## Trackside satellite imagery freeze
+
+See [the satellite checkpoint](trackside-satellite-checkpoint.md) for the frozen implementation, private registry and browser evidence. [Avalon’s Austin geometry handoff](avalon-austin-2018.md) records the remaining upstream defect.

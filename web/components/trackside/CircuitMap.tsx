@@ -23,6 +23,7 @@ import { useTrackside } from "@/lib/trackside/store";
 import styles from "./CircuitMap.module.css";
 import { usePair } from "./pair";
 import { ReplayStatus } from "./ReplayStatus";
+import { SatelliteLayer, type SatelliteAttribution } from "./SatelliteLayer";
 import { useClock, useClockSubscription, useTracksideStore } from "./TracksideContext";
 
 gsap.registerPlugin(useGSAP);
@@ -107,8 +108,10 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
   // Only where a role's alignment is approximate or speed-scaled: one short note, no warning block.
   const alignmentSource = useTrackside(store, (s) => s.comparison.data?.alignment);
   const alignment = useMemo(() => alignmentNote(alignmentSource), [alignmentSource]);
+  const [satelliteAttribution, setSatelliteAttribution] = useState<SatelliteAttribution | null>(null);
 
-  const [size, setSize] = useState({ width: VIEW.w as number, height: VIEW.h as number });
+  const [measuredSize, setSize] = useState<{ width: number; height: number } | null>(null);
+  const size = measuredSize ?? { width: VIEW.w, height: VIEW.h };
   const scale = size.width / VIEW.w;
   const viewHeight = Math.round(size.height / scale);
   const geometry = useMemo<MapGeometry | null>(
@@ -292,7 +295,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
       // Screen pixels per map unit (the viewBox fit): overlays divide it out to keep their pixel size.
       const measure = () => {
         const { clientWidth: width, clientHeight: height } = node;
-        if (width && height) setSize((old) => old.width === width && old.height === height ? old : { width, height });
+        if (width && height) setSize((old) => old?.width === width && old.height === height ? old : { width, height });
       };
       measure();
       if (typeof ResizeObserver !== "undefined") {
@@ -535,6 +538,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
             </mask>
           </defs>
           <g ref={worldRef} className={styles.world}>
+            {measuredSize && <SatelliteLayer reference={reference} projector={geometry.projector} onAttribution={setSatelliteAttribution} />}
             <g ref={trackRef} mask={revealing ? `url(#${maskId})` : undefined}>
               <path className={styles.track} d={geometry.d} data-testid="circuit-track" />
               {zones.map((z, i) => {
@@ -649,6 +653,14 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
             })}
           </g>
         </svg>
+
+        {satelliteAttribution && (
+          <p className={styles.attribution}>
+            <a href={satelliteAttribution.href} target="_blank" rel="noreferrer">
+              {satelliteAttribution.text}
+            </a>
+          </p>
+        )}
 
         <div className={styles.toolbar} role="group" aria-label="Map view controls">
           {/* aria-disabled, not disabled: a disabled button drops keyboard focus to the page. */}
