@@ -1,46 +1,33 @@
-/*
- * APEX design system.
- *
- * Brand palette (owner specification, 10 December 2026; frozen; see
- * docs/m10/visual-refinement.md): Mugello burgundy is the one continuous
- * environment of every route, porcelain white is type on burgundy and the
- * Research Lab's paper, jet black is Research Lab type, machined silver is a
- * physical material reserved for the logo, the header rods, the Hungaroring
- * object and selected car parts (never ordinary text or interface). Hierarchy
- * comes from spacing, type and composition, not extra colours or boxes.
- * Scientific and official Formula 1 colours are outside this palette and are
- * never restyled by it.
- */
+/* APEX ground, surfaces and functional colour roles. */
 
 :root {
   color-scheme: dark;
 
   /* Brand palette (frozen) */
-  --burgundy: #490a16;
+  --ground: #0d0d0d;
+  --graphite: #202124;
+  --surface: color-mix(in srgb, var(--graphite) 90%, transparent);
   --silver: #c6c9cf;
   --porcelain: #f5f1eb;
   --jet: #000000;
 
-  /*
-   * Legacy surface names, kept so existing components resolve: every one now
-   * points at the burgundy environment (no second background colour).
-   */
-  --graphite-950: var(--burgundy);
-  --graphite-900: var(--burgundy);
-  --graphite-850: var(--burgundy);
-  --navy-900: var(--burgundy);
-  --navy-800: var(--burgundy);
-  --navy-700: var(--burgundy);
+  /* Prototype surface aliases. */
+  --graphite-950: var(--ground);
+  --graphite-900: var(--ground);
+  --graphite-850: var(--ground);
+  --navy-900: var(--ground);
+  --navy-800: var(--ground);
+  --navy-700: var(--ground);
 
-  /* Type on burgundy: porcelain at three strengths (contrast on #490a16: 13.9, 9.6, 5.9 to 1) */
+  /* Porcelain type on the near-black ground. */
   --text: var(--porcelain);
   --text-2: rgb(245 241 235 / 0.84);
   --text-3: rgb(245 241 235 / 0.62);
-  --text-on-accent: var(--burgundy);
+  --text-on-accent: var(--ground);
 
-  /* Lines on burgundy: porcelain hairlines */
-  --line: rgb(245 241 235 / 0.14);
-  --line-strong: rgb(245 241 235 / 0.3);
+  /* Silver hairlines on the near-black ground. */
+  --line: rgb(198 201 207 / 0.17);
+  --line-strong: rgb(198 201 207 / 0.32);
   --line-draft: rgb(245 241 235 / 0.07);
 
   /*
@@ -133,12 +120,13 @@
   --hdr-pad: clamp(0.75rem, 0.4rem + 1.2vw, 1.4rem);
   --header-h: calc(var(--hdr-pad) * 2 + var(--hdr-logo-h));
   --hdr-rod-y: calc(var(--hdr-pad) + var(--hdr-logo-h) * 0.625);
-  /* The burgundy frame round the Research Lab's porcelain plane (section 8). */
+  /* The frame around the Research Lab's porcelain plane. */
   --frame: clamp(0.5rem, 0.1rem + 1.6vw, 1.5rem);
 
   /* Shape: instrument-like, nearly square */
   --radius-1: 2px;
   --radius-2: 4px;
+  --instrument-radius: 7px;
 
   /* Depth: offset, soft blur */
   --shadow-panel: 0 18px 40px -24px rgb(0 0 0 / 0.75);
@@ -161,9 +149,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   text-size-adjust: 100%;
-  scrollbar-color: rgb(245 241 235 / 0.28) var(--burgundy);
+  scrollbar-width: none;
   scroll-padding-top: calc(var(--header-h) + var(--sp-4));
-  background: var(--burgundy);
+  background: var(--ground);
 }
 
 body {
@@ -171,8 +159,7 @@ body {
   min-height: 100dvh;
   display: flex;
   flex-direction: column;
-  /* One continuous burgundy environment: no gradient, no second colour. */
-  background-color: var(--burgundy);
+  isolation: isolate;
   color: var(--text);
   font-family: var(--font-text);
   font-size: var(--step-0);
@@ -242,7 +229,7 @@ samp {
 /* Browser surfaces carry the design */
 ::selection {
   background: var(--porcelain);
-  color: var(--burgundy);
+  color: var(--ground);
 }
 
 :focus {
@@ -255,20 +242,7 @@ samp {
   border-radius: var(--radius-1);
 }
 
-::-webkit-scrollbar {
-  width: 10px;
-  height: 10px;
-}
-
-::-webkit-scrollbar-track {
-  background: var(--burgundy);
-}
-
-::-webkit-scrollbar-thumb {
-  background: rgb(245 241 235 / 0.28);
-  border: 2px solid var(--burgundy);
-  border-radius: 6px;
-}
+html::-webkit-scrollbar { display: none; }
 
 /* Utilities */
 .visually-hidden {

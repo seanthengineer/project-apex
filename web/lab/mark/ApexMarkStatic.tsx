@@ -127,7 +127,7 @@ export function MarkLetters({ id }: { id: string }) {
 export const ARC_BLADE_PATH = arcBladePath();
 
 /**
- * The burgundy terminal with its fine silver edge. The edge is a 1 px
+ * The transparent terminal with its fine silver edge. The edge is a 1 px
  * non-scaling stroke, so it stays fine from the 108 px header mark to the
  * 940 px intro mark.
  */

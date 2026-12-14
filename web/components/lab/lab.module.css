@@ -17,8 +17,8 @@
   --a-ink: #1d1f22;
   --a-ink2: rgb(29 31 34 / 0.62);
   --a-hair: rgb(29 31 34 / 0.13);
-  --a-acc: #490a16;
-  --a-acc-soft: rgb(73 10 22 / 0.1);
+  --a-acc: var(--jet);
+  --a-acc-soft: rgb(0 0 0 / 0.1);
 }
 
 .plateIvory > span {
@@ -27,8 +27,8 @@
     2px 2px 0 #c6c9cf,
     3px 3px 0 #a7acb4,
     4px 4px 0 #a7acb4,
-    0 40px 60px -36px rgb(24 6 10 / 0.42),
-    0 14px 24px -18px rgb(24 6 10 / 0.3);
+    0 40px 60px -36px rgb(0 0 0 / 0.42),
+    0 14px 24px -18px rgb(0 0 0 / 0.3);
 }
 
 /* ---------------------------------------------------------------- figure marks */
@@ -171,7 +171,7 @@
 
 /* A table wider than a phone scrolls: its region is focusable so the keyboard can scroll it (WCAG 2.1.1). */
 .tableWrap:focus-visible {
-  outline: 2px solid var(--burgundy);
+  outline: 2px solid var(--ground);
   outline-offset: 2px;
 }
 

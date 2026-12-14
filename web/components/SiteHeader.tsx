@@ -3,18 +3,14 @@
 /**
  * The permanent global header (M10 visual refinement, Stage 3).
  *
- * No bar: no box, card, glass, border or shadow. Its only background is the
- * burgundy of the environment, there so content scrolling beneath it never
- * crosses the logo. The approved APEX logo sits at the exact centre of the
- * viewport (a three-column grid with equal outer tracks), independent of
- * everything else. Thin machined silver rods run out from both sides at the
+ * The header is transparent. The approved APEX logo sits at the viewport
+ * centre independently of the rods and controls. Thin machined silver rods run out from both sides at the
  * height of the letterforms' centre; the right rod is interrupted, in order,
  * for GitHub, LinkedIn and the menu.
  *
  * On the homepage the intro's own mark lands in the logo's place and stays
  * there (components/home/HomeHero.tsx), so the header leaves that slot empty;
- * the rods and links grow out from it once the intro settles, and the header
- * takes the burgundy ground only once the page scrolls.
+ * the rods and links grow out from it once the intro settles.
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
@@ -25,29 +21,46 @@ import { GitHubMark, LinkedInMark } from "./Icons";
 import { SiteMenu } from "./SiteMenu";
 import s from "./SiteHeader.module.css";
 
-function subscribeScroll(onChange: () => void) {
-  window.addEventListener("scroll", onChange, { passive: true });
-  return () => window.removeEventListener("scroll", onChange);
+function subscribePosition(update: () => void) {
+  window.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  return () => {
+    window.removeEventListener("scroll", update);
+    window.removeEventListener("resize", update);
+  };
 }
 
-const readScrolled = () => window.scrollY > 2;
+function paperReachesControls() {
+  const header = document.querySelector<HTMLElement>("body > header");
+  return header !== null && window.scrollY >= header.offsetHeight / 2;
+}
 
 export function SiteHeader() {
-  const home = usePathname() === "/";
-  const scrolled = useSyncExternalStore(subscribeScroll, readScrolled, () => false);
+  const pathname = usePathname();
+  const home = pathname === "/";
+  const trackside = pathname === "/trackside";
+  const research = pathname === "/research" || pathname.startsWith("/research/");
+  const scrolled = useSyncExternalStore(subscribePosition, paperReachesControls, () => false);
+  const onPaper = /^\/research\/m\d+[a-z]?$/.test(pathname) && scrolled;
 
   return (
-    <header className={s.header} data-on-home={home ? "" : undefined} data-scrolled={scrolled ? "" : undefined}>
+    <header className={s.header} data-on-home={home ? "" : undefined} data-on-paper={onPaper ? "" : undefined}
+      data-trackside={trackside ? "" : undefined} data-research={research ? "" : undefined}>
       <div className={s.side} data-side="left" aria-hidden="true">
         <span className={s.rod} data-seg="lead" />
       </div>
 
-      {home ? (
-        <span className={s.logoSlot} aria-hidden="true" />
-      ) : (
+      {!home && (
         <Link href="/" className={s.logo} aria-label="APEX home" data-menu-inert="">
           <ApexMarkStatic id="header-mark" className={s.mark} title={null} />
         </Link>
+      )}
+      {trackside && (
+        <nav className={s.tracksideNav} aria-label="Primary">
+          <Link href="/" data-menu-inert="">Home</Link>
+          <Link href="/research" data-menu-inert="">Research Lab</Link>
+          <Link href="/trackside" aria-current="page" data-menu-inert="">Trackside</Link>
+        </nav>
       )}
 
       <div className={s.side} data-side="right">

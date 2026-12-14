@@ -1,7 +1,7 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="14 39 168 168" role="img" aria-label="APEX">
 <style>
-.a0{stop-color:#3c4a56}.a1{stop-color:#1b252d}.r0{stop-color:#56656f}.r1{stop-color:#3c4a56}.t{fill:#490a16;stroke:#a7acb4}
-@media (prefers-color-scheme:dark){.a0{stop-color:#f4f8fb}.a1{stop-color:#b7c5cf}.r0{stop-color:#e3eaef}.r1{stop-color:#c6c9cf}.t{fill:#490a16;stroke:#c6c9cf}}
+.a0{stop-color:#3c4a56}.a1{stop-color:#1b252d}.r0{stop-color:#56656f}.r1{stop-color:#3c4a56}.t{fill:none;stroke:#a7acb4}
+@media (prefers-color-scheme:dark){.a0{stop-color:#f4f8fb}.a1{stop-color:#b7c5cf}.r0{stop-color:#e3eaef}.r1{stop-color:#c6c9cf}.t{fill:none;stroke:#c6c9cf}}
 </style>
 <defs>
 <linearGradient id="a" gradientUnits="userSpaceOnUse" x1="30" y1="100" x2="140" y2="166"><stop offset="0" class="a0"/><stop offset="1" class="a1"/></linearGradient>

@@ -25,34 +25,8 @@
   align-items: start;
   height: var(--header-h);
   padding-inline: var(--frame);
-  background: var(--burgundy);
+  background: transparent;
   color: var(--text);
-  transition: background-color 240ms var(--ease-out);
-}
-
-/*
- * The homepage's scene runs under the header. Once the page scrolls, a soft fade
- * in the veiled scene's own deep burgundy (burgundy under the scene's black veil)
- * keeps the passing words off the logo: no edge, no fill line, no container.
- */
-.header[data-on-home] {
-  background-color: transparent;
-}
-
-.header[data-on-home]::before {
-  content: "";
-  position: absolute;
-  inset: 0 0 auto;
-  z-index: -1;
-  height: calc(var(--header-h) + 2.5rem);
-  background: linear-gradient(to bottom, rgb(28 4 9 / 0.94) 0%, rgb(28 4 9 / 0.78) 55%, transparent 100%);
-  opacity: 0;
-  transition: opacity 320ms var(--ease-out);
-  pointer-events: none;
-}
-
-.header[data-on-home][data-scrolled]::before {
-  opacity: 1;
 }
 
 .side {
@@ -63,10 +37,12 @@
 }
 
 .side[data-side="left"] {
+  grid-column: 1;
   padding-right: var(--hdr-gap);
 }
 
 .side[data-side="right"] {
+  grid-column: 3;
   padding-left: var(--hdr-gap);
 }
 
@@ -102,12 +78,13 @@
 
 /* ------------------------------------------------------------------ logo --- */
 
-.logo,
-.logoSlot {
-  grid-column: 2;
+.logo {
+  position: absolute;
+  top: var(--hdr-pad);
+  left: 50%;
+  transform: translateX(-50%);
   display: block;
   width: var(--hdr-logo-w);
-  margin-top: var(--hdr-pad);
   line-height: 0;
 }
 
@@ -115,6 +92,54 @@
   display: block;
   width: 100%;
   height: auto;
+}
+
+:global(html:has(body > header[data-trackside])) {
+  --hdr-logo-w: clamp(6.25rem, 7.5vw, 8rem);
+  --hdr-pad: clamp(0.75rem, 0.9vw, 0.875rem);
+  --frame: clamp(0.75rem, 0.84vw, 0.875rem);
+  scroll-padding-top: var(--sp-4);
+}
+
+:global(body:has(> header:is([data-trackside], [data-research])) > main) { padding-top: 0; }
+
+:global(html[data-site-menu="open"]:has(body > header:is([data-trackside], [data-research]))) { overflow: hidden; }
+
+.header:is([data-trackside], [data-research]) { position: relative; }
+
+.header[data-trackside] .logo {
+  left: var(--frame);
+  transform: none;
+}
+
+.header[data-trackside] .side[data-side="left"] {
+  visibility: hidden;
+}
+
+.tracksideNav {
+  position: absolute;
+  inset: 0 auto 0 calc(var(--frame) + var(--hdr-logo-w) + 2rem);
+  display: flex;
+  align-items: center;
+  gap: clamp(1rem, 2.2vw, 2.3rem);
+  font: 500 0.75rem var(--font-din);
+  letter-spacing: 0.13em;
+  text-transform: uppercase;
+}
+
+.tracksideNav a {
+  text-decoration: none;
+  color: var(--text-2);
+  padding-block: 0.55rem;
+}
+
+.tracksideNav a[aria-current="page"] {
+  color: var(--porcelain);
+  border-bottom: 1px solid var(--silver);
+}
+
+@media (max-width: 53rem) {
+  .tracksideNav { display: none; }
 }
 
 /* ----------------------------------------------------------- icon controls --- */
@@ -136,6 +161,14 @@
 .icon {
   color: var(--text-2);
   transition: color var(--dur-2) var(--ease-out);
+}
+
+:global(html:not([data-site-menu="open"])) .header[data-on-paper] :is(.icon, .menuTrigger) {
+  color: var(--jet);
+}
+
+:global(html:not([data-site-menu="open"])) .header[data-on-paper] :is(.icon, .menuTrigger, .logo):focus-visible {
+  outline-color: var(--jet);
 }
 
 .glyph {
@@ -229,7 +262,7 @@
   position: fixed;
   inset: 0;
   z-index: -1;
-  background: var(--burgundy);
+  background: var(--ground);
   opacity: 0;
   visibility: hidden;
   transition:
@@ -249,7 +282,7 @@
   --type: #000000;
   --type-3: rgb(0 0 0 / 0.64);
   --hairline: rgb(0 0 0 / 0.14);
-  --accent: var(--burgundy);
+  --accent: var(--ground);
   position: fixed;
   top: var(--header-h);
   left: var(--frame);
@@ -290,7 +323,7 @@
 }
 
 .menu :focus-visible {
-  outline-color: var(--burgundy);
+  outline-color: var(--ground);
 }
 
 .menuGrid {

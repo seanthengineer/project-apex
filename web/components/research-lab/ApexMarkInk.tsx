@@ -4,7 +4,7 @@
  * geometry (lab/mark/geometry.ts), unchanged; only the tones adapt: graphite
  * letters and a graphite arc. The terminal carries the two owner-authorised logo
  * changes of the M10 visual refinement (docs/m10/visual-refinement.md, decision 1):
- * Mugello Burgundy #490A16 with a fine machined silver edge.
+ * A transparent terminal with a fine machined silver edge.
  */
 import { LETTERS, MARK_COLOURS, MARK_VIEWBOX, TERMINAL_PATH, arcBladePath } from "@/lab/mark/geometry";
 

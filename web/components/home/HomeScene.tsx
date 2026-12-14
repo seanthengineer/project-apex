@@ -65,9 +65,8 @@ type Props = {
   onError: (message: string) => void;
 };
 
-/** The reflection room and floor in deep burgundy (M10 visual refinement): the car's
- * clearcoat mirrors the environment it stands in instead of a blue-black studio. */
-const HOME_ROOM = { room: "#1c040a", floor: "#2a0710" };
+/** The graphite room and floor reflected in the car's clearcoat. */
+const HOME_ROOM = { room: "#202124", floor: "#333436" };
 
 /** Rim light intensity (a directional light from behind and above; see assembleRig). */
 const HOME_RIM_LIGHT = 1.8;
