@@ -9,7 +9,7 @@ on:
       - "assets/**"
       - ".github/workflows/web-ci.yml"
   push:
-    branches: [main, "docs/portfolio-refinement"]
+    branches: [main]
     paths:
       - "web/**"
       - "research/**"

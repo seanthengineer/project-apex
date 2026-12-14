@@ -40,6 +40,6 @@ I use consistent names and units across the telemetry, classification and model 
 | Registration uncertainty | m or ms | Method- and sample-dependent estimate |
 | Corner-time allocation | s | Model dependent; unresolved until supported |
 
-I document source-specific output schemas and quality labels in each experiment's report. I do not treat an unavailable physical state as a measured channel.
+For advanced corner measurements, consult the [typed measurement contracts](../src/apex/corner_analysis/contracts.py), [measurement uncertainty](measurement-uncertainty.md) and [M09 research](../research/m09/README.md). The [evidence model](../src/apex/evidence/model.py) defines qualification records. Unavailable physical states are not measured channels.
 
 Source conventions: [FastF1 documentation](https://docs.fastf1.dev/).
