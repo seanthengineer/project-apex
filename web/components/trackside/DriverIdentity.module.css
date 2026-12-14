@@ -1,200 +1,194 @@
-/*
- * Driver identity: a vertical stack directly on the burgundy. Constructor logo (on a small
- * porcelain plate) beside the team name, the driver's full name, then an oversized typographic
- * number in the identity colour, closed by a 3px identity-colour rule. Role B mirrors it.
- */
-
 .identity {
   --identity: var(--porcelain);
-  --halo: transparent;
+  --logo-base: clamp(3.5rem, 5.1vw, 5.15rem);
+  --slant: clamp(7px, 1.1vw, 19px);
+  --logo-inline: min(calc(var(--logo-base) * var(--logo-width, 1)), 39%);
+  position: relative;
+  isolation: isolate;
   display: grid;
-  align-content: start;
-  gap: var(--sp-1);
+  grid-template-columns: minmax(0, var(--logo-inline)) minmax(0, 1fr);
+  align-content: center;
+  align-items: center;
   min-width: 0;
+  min-height: max(100%, 7.75rem);
+  gap: clamp(0.65rem, 1.05vw, 1.15rem);
+  padding: 0.85rem calc(var(--slant) + 0.65rem) 0.9rem 0.95rem;
+}
+
+.identity[data-logo-detail="high"] {
+  --logo-base: clamp(3.75rem, 5.6vw, 5.6rem);
+}
+
+.identity::before,
+.identity::after {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  content: "";
+  clip-path: polygon(0 0, calc(100% - var(--slant)) 0, 100% 100%, 0 100%);
+}
+
+.identity::before {
+  background: color-mix(in srgb, var(--graphite) 72%, transparent);
+}
+
+.identity::after {
+  inset-block-start: auto;
+  height: 4px;
+  background: linear-gradient(to right, var(--identity) 40%, transparent);
 }
 
 .identity[data-role="B"] {
-  justify-items: end;
+  grid-template-columns: minmax(0, 1fr) minmax(0, var(--logo-inline));
+  padding-inline: calc(var(--slant) + 0.625rem) 0.875rem;
   text-align: right;
 }
 
-.team {
-  display: flex;
-  align-items: center;
-  gap: var(--sp-3);
-  min-height: 1.5rem;
+.identity[data-role="B"]::before,
+.identity[data-role="B"]::after {
+  transform: scaleX(-1);
+}
+
+.brand {
+  display: grid;
+  place-items: center;
   min-width: 0;
 }
 
-.identity[data-role="B"] .team {
-  flex-direction: row-reverse;
-}
-
-/* The files carry dark fills: a porcelain plate (radius 2px, 4px padding, 24px logo). */
-.plate {
-  display: inline-flex;
-  flex: none;
-  align-items: center;
-  justify-content: center;
-  width: 4.5rem;
-  height: 1.75rem;
-  padding: 3px 5px;
-  background: var(--porcelain);
-  border-radius: var(--radius-1);
+.identity[data-role="B"] .brand {
+  order: 1;
 }
 
 .logo {
   display: block;
   width: 100%;
-  height: 100%;
+  height: calc(var(--logo-base) * var(--logo-height));
   object-fit: contain;
+  translate: calc(var(--logo-base) * var(--logo-x)) calc(var(--logo-base) * var(--logo-y));
 }
 
-.teamName {
-  font-family: var(--font-din);
-  font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  line-height: 1.25;
+.monogram {
+  display: grid;
+  width: var(--logo-base);
+  height: var(--logo-base);
+  place-items: center;
+  border: 1px solid var(--line);
+  border-radius: 3px;
+  color: var(--text);
+  font: 600 0.875rem / 1 var(--font-din);
+  letter-spacing: 0.08em;
   text-transform: uppercase;
-  color: var(--text-2);
-  overflow-wrap: anywhere;
 }
 
-.teamName[data-missing="true"] {
-  color: var(--text-3);
+.driver {
+  display: grid;
+  gap: 0.25rem;
+  min-width: 0;
+  color: var(--text);
+  font-family: var(--font-din);
 }
 
 .name {
-  font-family: var(--font-din);
-  font-size: clamp(1.25rem, 0.9rem + 0.9vw, 1.75rem);
-  line-height: 1.1;
-  letter-spacing: 0.01em;
-  color: var(--text);
+  font-family: var(--trackside-identity-font);
+  font-size: clamp(1rem, 0.61rem + 0.83vw, 1.7rem);
+  line-height: 1.2;
+  font-weight: 700;
+  letter-spacing: 0.025em;
+  text-transform: uppercase;
   overflow-wrap: anywhere;
 }
 
-.given {
-  font-weight: 400;
+.name strong {
+  font-weight: inherit;
 }
 
-.surname {
-  font-weight: 600;
-  text-transform: uppercase;
-  letter-spacing: 0.04em;
-}
-
-.numberRow {
-  display: flex;
-  align-items: flex-end;
-  gap: var(--sp-4);
-}
-
-.identity[data-role="B"] .numberRow {
-  flex-direction: row-reverse;
-}
-
-/* The one intentional oblique: a skew, never a fake bold. Origin on the baseline edge. */
-.number {
+.team,
+.roleWord {
+  color: var(--text-2);
   font-family: var(--font-din);
-  /* 112 to 128px on a 1440x900 screen: the height keeps the band short on a landscape display. */
-  font-size: clamp(4.5rem, min(8vw, 14vh), 10.5rem);
+  font-size: 0.6875rem;
   font-weight: 600;
-  font-variant-numeric: tabular-nums;
-  line-height: 0.78;
-  letter-spacing: -0.02em;
-  color: var(--identity);
-  transform: skewX(-9deg);
-  transform-origin: 0 100%;
-  /* A porcelain halo only where the official colour is too dark for the burgundy. */
-  -webkit-text-stroke: 3px var(--halo);
-  paint-order: stroke fill;
-  padding-block: 0.06em 0;
+  letter-spacing: 0.12em;
+  line-height: 1.24;
+  overflow-wrap: anywhere;
+  text-transform: uppercase;
 }
 
-.identity[data-role="B"] .number {
-  transform-origin: 100% 100%;
+.team[data-missing="true"] {
+  color: var(--text-3);
+}
+
+.team {
+  font-family: var(--trackside-identity-font);
+  font-size: clamp(0.7rem, 0.5rem + 0.4vw, 1.02rem);
+  font-weight: 500;
+  letter-spacing: 0.04em;
+  line-height: 1.28;
 }
 
 .key {
-  display: grid;
-  gap: 2px;
-  justify-items: start;
-  padding-bottom: 0.2rem;
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+  color: var(--text-2);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
 }
 
 .identity[data-role="B"] .key {
-  justify-items: end;
+  flex-direction: row-reverse;
 }
 
-.code {
-  font-family: var(--font-din);
-  font-size: 1.125rem;
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  color: var(--text);
+.identity[data-empty="true"] {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: start;
+  gap: 0.25rem;
+  min-height: 5rem;
 }
 
-.roleWord {
-  font-family: var(--font-din);
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
+.identity[data-empty="true"][data-role="B"] {
+  align-items: end;
+}
+
+.identity[data-empty="true"]::after {
+  height: 1px;
+  background: var(--line-strong);
 }
 
 .emptyText {
-  font-size: var(--step--1);
+  max-width: 25ch;
   color: var(--text-3);
-  max-width: 26ch;
-}
-
-.rule {
-  align-self: stretch;
-  height: 3px;
-  margin-top: var(--sp-1);
-  background: var(--identity);
-}
-
-.identity[data-empty="true"] .rule {
-  background: var(--line-strong);
-  height: 1px;
+  font-size: var(--step--1);
 }
 
 @media (max-width: 47.99rem) {
-  .identity {
-    gap: var(--sp-1);
+  .identity,
+  .identity[data-role="B"] {
+    --logo-inline: min(calc(var(--logo-base) * var(--logo-width, 1)), 100%);
+    grid-template-columns: minmax(0, 1fr);
+    grid-template-rows: 3.85rem minmax(0, 1fr);
+    align-items: start;
+    gap: 0.55rem;
+    padding-block: 0.65rem 0.9rem;
   }
 
-  .plate {
-    width: 3.6rem;
-    height: 1.5rem;
+  .identity[data-role="B"] .brand {
+    order: 0;
+    justify-items: end;
   }
 
-  .team {
-    gap: var(--sp-2);
-    min-height: 1.5rem;
+  .brand {
+    min-height: 3.85rem;
+    justify-items: start;
   }
 
-  .teamName {
-    font-size: 0.6875rem;
-    letter-spacing: 0.08em;
+  .logo {
+    width: min(100%, var(--logo-inline));
+    height: min(3.85rem, calc(var(--logo-base) * var(--logo-height)));
   }
 
-  .name {
-    font-size: 1.125rem;
-  }
-
-  .number {
-    font-size: 4.75rem;
-  }
-
-  .numberRow {
-    gap: var(--sp-2);
-  }
-
-  .code {
-    font-size: 1rem;
-  }
+  .name { font-size: clamp(0.83rem, 3.65vw, 1.3rem); }
 }

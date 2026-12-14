@@ -14,7 +14,7 @@ export function SyntheticLabel({ store }: { store: TracksideStore }) {
   if (!synthetic) return null;
   return (
     <p className={styles.label} data-testid="synthetic-label">
-      Synthetic development data
+      Simulated data
     </p>
   );
 }

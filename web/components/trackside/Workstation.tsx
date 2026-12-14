@@ -11,7 +11,7 @@ import {
   writeUrlSelection,
 } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { DISCLAIMER, statusReport } from "@/lib/trackside/status";
+import { statusReport } from "@/lib/trackside/status";
 import { highestSampledSpeed } from "@/lib/trackside/workstation";
 
 import { Announcer } from "./Announcer";
@@ -87,9 +87,6 @@ function useTracksideStore(): TracksideStore {
   return store;
 }
 
-const PRIVATE_SERVICE_TEXT =
-  "Trackside reads qualifying data from a private service that runs on the project owner's own computer. It is not connected here, so no session, lap or telemetry value is shown.";
-
 /**
  * The workstation status area: one state word from the status vocabulary, the one sentence that
  * explains it (written nowhere else), and the action that helps: Retry, or Free Comparison for a
@@ -104,7 +101,7 @@ function StatusLine({ store }: { store: TracksideStore }) {
   if (connection === "disabled") {
     return (
       <p className={styles.status} data-kind="notice">
-        {PRIVATE_SERVICE_TEXT} <span className={styles.statusStrong}>Nothing on this page is sample data.</span>
+        Trackside data is unavailable here.
       </p>
     );
   }
@@ -161,6 +158,17 @@ export function Workstation() {
   const detailOverlay = useRef<SVGSVGElement>(null);
   const detailPath = useRef<SVGPathElement>(null);
   const detail = useDetailNavigation(scope, detailOverlay, detailPath);
+  const resumeReplay = useRef(false);
+  const showDetail = () => {
+    if (!detail.open) resumeReplay.current = clock.getSnapshot().playing;
+    clock.pause();
+    detail.show();
+  };
+  const returnToCircuit = () => {
+    detail.returnToCircuit();
+    if (resumeReplay.current) clock.play();
+    resumeReplay.current = false;
+  };
 
   const comparison = useTrackside(store, (s) => s.comparison);
   const reference = useTrackside(store, (s) => s.reference);
@@ -198,6 +206,7 @@ export function Workstation() {
       <header className={styles.bar} data-trackside-enter>
         <div className={styles.titleBlock}>
           <h1 className={styles.title}>Trackside</h1>
+          <p className={styles.descriptors}>Circuit analysis <span>/</span> Driver comparison <span>/</span> Lap telemetry</p>
           <SyntheticLabel store={store} />
         </div>
         <Selectors store={store} />
@@ -224,13 +233,13 @@ export function Workstation() {
           </Slot>
         </div>
         <div className={styles.circuit}>
-          <Slot slot="circuit" title="Circuit" context={circuit && length ? `${circuit} · ${(length / 1000).toFixed(2)} km registered` : undefined}>
+          <Slot slot="circuit" title="Circuit" context={circuit && length ? `${circuit} · ${(length / 1000).toFixed(2)} km` : undefined}>
             <CircuitPane />
           </Slot>
         </div>
         <div className={styles.inspector}>
           <Slot slot="inspector" title="Corner inspector">
-            <CornerInspector pair={pair} />
+            <CornerInspector pair={pair} onDetail={showDetail} />
           </Slot>
         </div>
       </div>
@@ -243,20 +252,17 @@ export function Workstation() {
         </div>
         <div className={styles.takeaway}>
           <Slot slot="takeaway" title="Key takeaway">
-            <KeyTakeaway pair={pair} detailOpen={detail.open} onDetail={() => { clock.pause(); detail.show(); }} />
+            <KeyTakeaway pair={pair} detailOpen={detail.open} onDetail={showDetail} />
           </Slot>
         </div>
       </div>
 
-      {detail.open && <TechnicalDetail pair={pair} onReturn={detail.returnToCircuit} />}
+      {detail.open && <TechnicalDetail pair={pair} onReturn={returnToCircuit} />}
       {!detail.open && !comparison.data && (
-        <Slot slot="detail" title="Technical detail">
-          <p className={styles.detailWaiting}>Choose a comparison to inspect its methods and data sources.</p>
+        <Slot slot="detail" title="Corner analysis">
+          <p className={styles.detailWaiting}>Choose a comparison to explore its corners.</p>
         </Slot>
       )}
-      <p className={styles.disclaimer} data-testid="trackside-disclaimer">
-        {DISCLAIMER}
-      </p>
       <svg className={styles.detailTransition} ref={detailOverlay} aria-hidden="true" focusable="false">
         <path ref={detailPath} />
       </svg>

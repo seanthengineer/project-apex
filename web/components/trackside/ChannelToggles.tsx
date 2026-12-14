@@ -38,7 +38,7 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
               aria-pressed={on}
               aria-disabled={state.enabled ? undefined : true}
               aria-describedby={state.enabled ? undefined : reasonId}
-              title={state.enabled ? undefined : state.reason ?? undefined}
+              title={state.enabled ? undefined : "Unavailable for these laps"}
               data-channel={spec.key}
               data-state={state.enabled ? (on ? "on" : "off") : "unavailable"}
               onClick={() => {
@@ -46,6 +46,7 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
               }}
             >
               <span className={styles.label}>{spec.label}</span>
+              {spec.unit && spec.unit !== "rpm" && <span className={styles.unit} aria-hidden="true">{spec.unit}</span>}
               {state.enabled && state.missing.length > 0 && (
                 <span className={styles.tag}>{state.missing.map((r) => codes[r]).join(", ")} unavailable</span>
               )}
@@ -55,9 +56,9 @@ export function ChannelToggles({ channels, selected, codes, onToggle }: Props) {
       </div>
       {unavailable.length > 0 && (
         <ul className="visually-hidden">
-          {unavailable.map(({ spec, state }) => (
+          {unavailable.map(({ spec }) => (
             <li key={spec.key} id={`${base}-${spec.key}`}>
-              {spec.label} {state.reason}
+              {spec.label} is unavailable for these laps.
             </li>
           ))}
         </ul>

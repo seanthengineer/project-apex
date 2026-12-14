@@ -9,7 +9,7 @@
 // - Brake is drawn as 0/1 and gear and DRS as steps. Nothing discrete is ever smoothed.
 // - A value that cannot be supported reads "Unavailable", never 0.
 
-import type { ChannelInfo, ChannelKey, LapSeries, Role, Zone } from "./contract";
+import type { ChannelInfo, ChannelKey, Comparison, LapSeries, Role, Series, Zone } from "./contract";
 import type { ClockMode } from "./clock";
 import { UNAVAILABLE, measurement } from "./format";
 import { MAX_ADJACENCY_MS, roleStationAt, valueAt } from "./geometry";
@@ -40,7 +40,7 @@ export const CHANNELS: readonly ChannelSpec[] = [
   { key: "brake", label: "Brake", unit: "", discrete: true, defaultOn: true, weight: 0.8 },
   { key: "gear", label: "Gear", unit: "", discrete: true, defaultOn: true, weight: 1 },
   { key: "rpm", label: "RPM", unit: "rpm", discrete: false, defaultOn: false, weight: 1 },
-  { key: "drs_code", label: "DRS (provider code)", unit: "", discrete: true, defaultOn: false, weight: 0.8 },
+  { key: "drs_code", label: "DRS code", unit: "", discrete: true, defaultOn: false, weight: 0.8 },
 ];
 
 export const CHANNEL_BY_KEY: Record<ChannelKey, ChannelSpec> = Object.fromEntries(
@@ -236,6 +236,104 @@ export function elapsedAtStation(series: LapSeries | null, stationM: number): nu
     return a.elapsed_ms + f * (b.elapsed_ms - a.elapsed_ms);
   }
   return null;
+}
+
+type Passage = { start: number; end: number; fromMs: number; toMs: number };
+
+/** Invert only supported, forward position segments. A revisited station is ambiguous. */
+function passages(series: LapSeries): Passage[] {
+  const segments: Passage[] = [];
+  const coverage = series.coverage.position ?? [];
+  let interval = 0;
+  for (let i = 1; i < series.points.length; i++) {
+    const a = series.points[i - 1];
+    const b = series.points[i];
+    if (a.station_m === null || b.station_m === null || a.elapsed_ms === null || b.elapsed_ms === null) continue;
+    const from = a.elapsed_ms;
+    const to = b.elapsed_ms;
+    const start = a.station_m;
+    const end = b.station_m;
+    if (![from, to, start, end].every(Number.isFinite)) continue;
+    if (end <= start || to <= from || to - from > MAX_ADJACENCY_MS || b.break_before.includes("position")) continue;
+    while (interval < coverage.length && coverage[interval][1] < to) interval++;
+    const supported = coverage[interval];
+    if (supported && supported[0] <= from && to <= supported[1]) segments.push({ start, end, fromMs: from, toMs: to });
+  }
+  segments.sort((a, b) => a.start - b.start);
+  const ambiguous = segments.some((sample, index) => {
+    const previous = segments[index - 1];
+    return previous && (sample.start < previous.end || (sample.start === previous.end && sample.fromMs !== previous.toMs));
+  });
+  return ambiguous ? [] : segments;
+}
+
+function passageTime(passage: Passage, at: number): number {
+  return passage.fromMs + (at - passage.start) * (passage.toMs - passage.fromMs) / (passage.end - passage.start);
+}
+
+/**
+ * Modelled elapsed difference in seconds (A minus B) on the same reference. Compare only
+ * the intersections of supported positions from matching position-based methods.
+ */
+export function lapDeltaTrace(elapsed: Series | null, comparison: Comparison | null, referenceId: string | null): TracePoint[] {
+  if (!elapsed || !comparison || !referenceId || elapsed.axis !== "elapsed"
+    || elapsed.comparison_id !== comparison.comparison_id || elapsed.reference_id !== referenceId
+    || comparison.reference_id !== referenceId || !elapsed.roles.A || !elapsed.roles.B) return [];
+  const { alignment } = comparison;
+  if ((alignment?.A !== "research" && alignment?.A !== "approximate") || alignment.A !== alignment.B) return [];
+
+  const a = passages(elapsed.roles.A);
+  const b = passages(elapsed.roles.B);
+  const result: TracePoint[] = [];
+  for (let i = 0, j = 0; i < a.length && j < b.length;) {
+    const start = Math.max(a[i].start, b[j].start);
+    const end = Math.min(a[i].end, b[j].end);
+    if (start < end) {
+      const value = (at: number) => (passageTime(a[i], at) - passageTime(b[j], at)) / 1000;
+      const last = result.at(-1);
+      if (!last || last[0] < start) {
+        if (last) result.push([(last[0] + start) / 2, null]);
+        result.push([start, value(start)]);
+      }
+      result.push([end, value(end)]);
+    }
+    if (a[i].end <= b[j].end) i++;
+    else j++;
+  }
+  return result;
+}
+
+/** Whether the diagnostic trace has positional support at a station. */
+export function deltaSupported(data: TracePoint[], at: number): boolean {
+  let low = 0;
+  let high = data.length;
+  while (low < high) {
+    const mid = (low + high) >> 1;
+    if (data[mid][0] < at) low = mid + 1;
+    else high = mid;
+  }
+  const next = data[low];
+  const previous = data[low - 1];
+  return Boolean(next && next[1] !== null && (next[0] === at || (previous && previous[1] !== null)));
+}
+
+export function deltaScale(data: TracePoint[]): YScale {
+  const max = data.reduce((bound, [, value]) => value === null ? bound : Math.max(bound, Math.abs(value)), 0.05);
+  const magnitude = 10 ** Math.floor(Math.log10(max));
+  const step = [1, 2, 2.5, 5, 10].find((part) => part * magnitude >= max) ?? 10;
+  const bound = step * magnitude;
+  return { min: -bound, max: bound, ticks: [-bound, 0, bound] };
+}
+
+/** Keep both supported replay markers in view when possible, with useful look-ahead. */
+export function followWindow(lines: CursorLine[], extent: number, axis: Axis): [number, number] | null {
+  if (!(extent > 0) || lines.length === 0) return null;
+  const points = lines.map((line) => line.x);
+  const first = Math.min(...points);
+  const last = Math.max(...points);
+  const span = Math.min(extent, Math.max((last - first) * 1.4, extent * 0.24, axis === "distance" ? 20 : 400));
+  const start = Math.min(extent - span, Math.max(0, (first + last) / 2 - span * 0.42));
+  return [start, start + span];
 }
 
 // ------------------------------------------------------------------ cursors

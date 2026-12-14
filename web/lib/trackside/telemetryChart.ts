@@ -37,7 +37,7 @@ export const LAYOUT = {
 } as const;
 
 export type PlotChannel = {
-  key: ChannelKey;
+  key: ChannelKey | "lap_delta";
   /** The label printed above the plot ("Speed km/h"). */
   title: string;
   discrete: boolean;
@@ -54,23 +54,33 @@ export type PlotInput = {
   xMax: number;
   xMin?: number;
   zoomable?: boolean;
+  density?: PlotDensity;
   fontFamily: string;
 };
 
 export type PlotLayout = { tops: number[]; heights: number[]; total: number };
+export type PlotDensity = "standard" | "compact" | "desktop";
+
+const DENSITIES = {
+  standard: { top: LAYOUT.top, gap: LAYOUT.gap, unit: LAYOUT.unit, tail: LAYOUT.axis + LAYOUT.slider + LAYOUT.bottom },
+  compact: { top: LAYOUT.top, gap: 11, unit: 29, tail: 39 },
+  desktop: { top: 13, gap: 5, unit: 22, tail: 29 },
+};
 
 /** Pixel rows of the stacked plots. Each plot's height follows its weight. */
-export function plotLayout(weights: number[]): PlotLayout {
+export function plotLayout(weights: number[], density: PlotDensity = "standard"): PlotLayout {
   const tops: number[] = [];
   const heights: number[] = [];
-  let y: number = LAYOUT.top;
+  const { top, gap, unit, tail } = DENSITIES[density];
+  let y = top;
   weights.forEach((w, i) => {
-    const h = Math.round(LAYOUT.unit * Math.max(w, 0.6));
+    const weight = density === "desktop" && w > 1 ? 1 + (w - 1) / 2 : w;
+    const h = Math.round(unit * Math.max(weight, 0.6));
     tops.push(y);
     heights.push(h);
-    y += h + (i < weights.length - 1 ? LAYOUT.gap : 0);
+    y += h + (i < weights.length - 1 ? gap : 0);
   });
-  return { tops, heights, total: y + LAYOUT.axis + LAYOUT.slider + LAYOUT.bottom };
+  return { tops, heights, total: y + tail };
 }
 
 function axisLabel(axis: Axis, v: number): string {
@@ -79,8 +89,9 @@ function axisLabel(axis: Axis, v: number): string {
   return `${Number.isInteger(s) ? s : s.toFixed(1)} s`;
 }
 
-function yLabel(key: ChannelKey, v: number): string {
+function yLabel(key: PlotChannel["key"], v: number): string {
   if (key === "brake") return v === 1 ? "On" : v === 0 ? "Off" : "";
+  if (key === "lap_delta") return v === 0 ? "0" : `${v < 0 ? "−" : "+"}${Math.abs(v).toLocaleString("en-GB", { maximumFractionDigits: 2 })}`;
   return String(Math.round(v));
 }
 
@@ -131,8 +142,10 @@ export function cursorSeries(
 }
 
 export function buildOption(input: PlotInput): EChartsCoreOption {
-  const { axis, channels, styles, xMin = 0, xMax, fontFamily, zoomable = true } = input;
-  const layout = plotLayout(channels.map((c) => c.weight));
+  const { axis, channels, styles, xMin = 0, xMax, fontFamily, zoomable = true, density = "standard" } = input;
+  const compact = density !== "standard";
+  const desktop = density === "desktop";
+  const layout = plotLayout(channels.map((c) => c.weight), density);
   const last = channels.length - 1;
   const all = channels.map((_, i) => i);
 
@@ -148,13 +161,14 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
     gridIndex: i,
     min: xMin,
     max: xMax,
+    splitNumber: compact ? 5 : undefined,
     axisLine: { show: true, lineStyle: { color: LINE_STRONG } },
     axisTick: { show: i === last, lineStyle: { color: LINE_STRONG } },
     axisLabel: {
       show: i === last,
       color: TEXT,
-      fontSize: 11,
-      margin: 8,
+      fontSize: compact ? 10 : 11,
+      margin: compact ? 4 : 8,
       hideOverlap: true,
       formatter: (v: number) => axisLabel(axis, v),
     },
@@ -172,16 +186,17 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
     gridIndex: i,
     min: c.scale.min,
     max: c.scale.max,
-    name: c.title,
+    name: desktop ? "" : c.title,
     nameLocation: "end" as const,
-    nameGap: 7,
-    nameTextStyle: { color: TEXT_STRONG, fontSize: 11, align: "left" as const, padding: [0, 0, 0, -(LAYOUT.left - 8)] },
+    nameGap: compact ? 3 : 7,
+    nameTextStyle: { color: TEXT_STRONG, fontSize: compact ? 10 : 11, align: "left" as const, padding: [0, 0, 0, -(LAYOUT.left - 8)] },
     axisLine: { show: false },
     axisTick: { show: false, customValues: c.scale.ticks },
     axisLabel: {
       color: TEXT,
-      fontSize: 11,
-      margin: 8,
+      fontSize: compact ? 10 : 11,
+      margin: compact ? 5 : 8,
+      hideOverlap: true,
       customValues: c.scale.ticks,
       formatter: (v: number) => yLabel(c.key, v),
     },
@@ -191,7 +206,30 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
 
   const series: unknown[] = [];
   channels.forEach((c, i) => {
+    if (c.key === "lap_delta") {
+      series.push({
+        id: c.key,
+        type: "line",
+        xAxisIndex: i,
+        yAxisIndex: i,
+        data: c.traces.A,
+        connectNulls: false,
+        showSymbol: false,
+        smooth: false,
+        silent: true,
+        z: 3,
+        lineStyle: { color: SHARED_CURSOR, width: 1.5 },
+        markLine: {
+          silent: true,
+          symbol: "none",
+          label: { show: false },
+          lineStyle: { color: LINE_STRONG, width: 1, type: "dashed" },
+          data: [{ yAxis: 0 }],
+        },
+      });
+    }
     for (const role of ["A", "B"] as const) {
+      if (c.key === "lap_delta") continue;
       const style = styles[role];
       const data = c.traces[role];
       if (!style || data.length === 0) continue;
@@ -216,7 +254,7 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
           id: `${c.key}:${role}:halo`,
           z: 2,
           showSymbol: false,
-          lineStyle: { color: HALO, width: 4.5, type },
+          lineStyle: { color: HALO, width: compact ? 2.8 : 4.5, type },
         });
       }
       series.push({
@@ -226,8 +264,8 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
         z: 3,
         showSymbol: data.length <= MARKER_LIMIT,
         symbol: style.marker === "circle" ? "circle" : "rect",
-        symbolSize: 6,
-        lineStyle: { color: style.colour, width: 2, type },
+        symbolSize: compact ? 3.5 : 6,
+        lineStyle: { color: style.colour, width: compact ? 1.4 : 2, type },
         itemStyle: {
           color: style.colour,
           borderColor: style.outline ? HALO : INSTRUMENT_WELL,
@@ -275,8 +313,8 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
         filterMode: "none",
         left: LAYOUT.left,
         right: LAYOUT.right,
-        bottom: LAYOUT.bottom,
-        height: LAYOUT.slider,
+        bottom: compact ? 4 : LAYOUT.bottom,
+        height: desktop ? 10 : compact ? 13 : LAYOUT.slider,
         brushSelect: false,
         showDataShadow: false,
         showDetail: false,

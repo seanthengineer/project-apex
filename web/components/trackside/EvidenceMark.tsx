@@ -1,26 +1,24 @@
 import type { Measurement } from "@/lib/trackside/contract";
-import { measurement } from "@/lib/trackside/format";
-import { APPROXIMATE_MARK, recordReading } from "@/lib/trackside/observations";
-import styles from "./Observations.module.css";
+import { UNAVAILABLE } from "@/lib/trackside/format";
+import { isApproximate, recordReading } from "@/lib/trackside/observations";
+import type { PairReading } from "@/lib/trackside/observations";
 
-/** The full evidence level, as the technical detail names it. */
-export function EvidenceMark({ level }: { level: Measurement["evidence_level"] }) {
-  return <span className={styles.evidence} data-level={level}>{level[0].toUpperCase() + level.slice(1)}</span>;
+export const MISSING_READING = "–";
+
+function Approximate() {
+  return <span role="img" aria-label="Approximate"> ≈</span>;
 }
 
-/**
- * The quiet mark beside a value in the tables. A measured value carries none. An approximate
- * (exploratory) one reads "Approx."; a supported one keeps its own word. Not a warning block.
- */
-export function ValueMark({ level }: { level: Measurement["evidence_level"] | null | undefined }) {
-  if (!level || level === "measured" || level === "unavailable") return null;
-  const text = level === "exploratory" ? APPROXIMATE_MARK : level[0].toUpperCase() + level.slice(1);
-  return <span className={styles.evidence} data-level={level}>{text}</span>;
+export function ObservationReading({ record }: { record: Measurement | null }) {
+  const value = recordReading(record);
+  if (value === UNAVAILABLE) return MISSING_READING;
+  return <>{value}{isApproximate(record) && <Approximate />}</>;
 }
 
-export function observationRange(record: Measurement): string | null {
-  if (record.evidence_level === "unavailable" || record.range_low === null || record.range_high === null) return null;
-  return `${measurement(record.range_low, record.unit, record.resolution)} to ${measurement(record.range_high, record.unit, record.resolution)}`;
+export function DifferenceReading({ result }: { result: PairReading }) {
+  if (result.kind === "unavailable") return MISSING_READING;
+  if (result.kind === "within") return "No clear difference";
+  if (result.kind !== "exploratory") return result.text;
+  const [value, note] = result.text.split(". ", 2);
+  return <>{value}<Approximate />{note && <small>Direction is uncertain.</small>}</>;
 }
-
-export { recordReading as reading };
