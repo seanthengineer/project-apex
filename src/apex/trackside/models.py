@@ -96,12 +96,23 @@ class Timing(Model):
     sectors: tuple[TimingValue, TimingValue, TimingValue]
 
 
+class LapWeather(Model):
+    air_temp_c: float | None = None
+    track_temp_c: float | None = None
+    humidity_pct: float | None = None
+    pressure_mbar: float | None = None
+    wind_speed_ms: float | None = None
+    wind_direction_deg: int | None = None
+    rainfall: bool | None = None
+
+
 class LapContext(Model):
     track_status: str | None = None
     flag_notes: list[str] = Field(default_factory=list)
     tyre_compound: str | None = None
     tyre_life_laps: float | None = None
     condition_notes: list[str] = Field(default_factory=list)
+    weather: LapWeather | None = None
 
 
 class Lap(Model):

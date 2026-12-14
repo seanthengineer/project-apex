@@ -48,23 +48,25 @@ class Service:
         return self.jobs.submit("catalogue", "catalogue", None, run)
 
     def details(self, sid):
-        revision = self.provider.fingerprint(sid)
-        if revision is not None:
-            current = self.store.read("session-details", policy_key(revision), m.SessionDetails)
-            if current is not None:
-                return current
+        if not self.provider.weather_supplement_pending(sid):
+            revision = self.provider.fingerprint(sid)
+            if revision is not None:
+                current = self.store.read("session-details", policy_key(revision), m.SessionDetails)
+                if current is not None:
+                    return current
         raise ServiceError(409, "session_pending", "Prepare this session to see its laps.",
                            retryable=True)
 
     def _prepare(self, sid, report):
         with self._session_lock(sid):
             report()
-            revision = self.provider.fingerprint(sid)
-            with self.guard:
-                existing = self.sessions.get(sid)
-                if existing is not None and existing.revision == revision:
-                    self.sessions.move_to_end(sid)
-                    return existing
+            if not self.provider.weather_supplement_pending(sid):
+                revision = self.provider.fingerprint(sid)
+                with self.guard:
+                    existing = self.sessions.get(sid)
+                    if existing is not None and existing.revision == revision:
+                        self.sessions.move_to_end(sid)
+                        return existing
             loaded = self.provider.load(sid, report)
             prepared = Prepared(loaded, self.config, report, self.store)
             report()
@@ -100,16 +102,17 @@ class Service:
         return comparison_id(revision, sid, selection)
 
     def comparison(self, sid, selection):
-        revision = self.provider.fingerprint(sid)
-        if revision is not None:
-            key = self._id(sid, revision, selection)
-            final = self.store.read("comparison-final", key, m.Comparison)
-            if final is not None and not self.store.read("damaged", key):
-                return final
-            with self.guard:
-                preview = self.partial.get(key)
-            if preview is not None:
-                return preview
+        if not self.provider.weather_supplement_pending(sid):
+            revision = self.provider.fingerprint(sid)
+            if revision is not None:
+                key = self._id(sid, revision, selection)
+                final = self.store.read("comparison-final", key, m.Comparison)
+                if final is not None and not self.store.read("damaged", key):
+                    return final
+                with self.guard:
+                    preview = self.partial.get(key)
+                if preview is not None:
+                    return preview
         raise ServiceError(409, "comparison_pending", "Request this comparison to prepare it.",
                            retryable=True)
 

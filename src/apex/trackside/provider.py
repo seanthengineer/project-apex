@@ -43,6 +43,7 @@ class Provider:
         self.source_files: dict[str, tuple[Path, Path]] = {}
         self.summaries = {}
         self.failed = {}
+        self._weather_checked: set[str] = set()
         self.uncovered = set(range(config.start_year, (config.last_year or date.today().year) + 1))
         self._inventory()
         prior = self.store.read("catalogue", "schedule", Catalogue)
@@ -86,7 +87,8 @@ class Provider:
         with self.lock:
             sessions = []
             for key, original in self.summaries.items():
-                details = self.store.read("session-current", policy_key(key))
+                details = None if self.weather_supplement_pending(key) else self.store.read(
+                    "session-current", policy_key(key))
                 if details and details.get("revision") == self.fingerprint(key):
                     record = SessionSummary.model_validate(details["summary"])
                 elif key in self.failed:
@@ -153,6 +155,37 @@ class Provider:
             raise ServiceError(404, "session_not_found", "Qualifying session not found.")
         return item
 
+    def _supplement_weather_file(self, input_ref: tuple[Path, Path] | None) -> Path | None:
+        if input_ref is None:
+            return None
+        root, folder = input_ref
+        if root == self.config.acquisition_cache or (folder / "weather_data.ff1pkl").is_file():
+            return None
+        try:
+            rel = folder.relative_to(root)
+        except ValueError:
+            return None
+        candidate = self.config.acquisition_cache / rel / "weather_data.ff1pkl"
+        return candidate if candidate.is_file() else None
+
+    def weather_supplement_pending(self, key: str) -> bool:
+        """True when an input-cache session lacks weather_data.ff1pkl and online supplementation has not yet run."""
+        if not self.config.allow_acquisition:
+            return False
+        with self.lock:
+            if key in self._weather_checked:
+                return False
+            input_ref = self.source_files.get(key)
+        if input_ref is None:
+            return False
+        root, folder = input_ref
+        if root == self.config.acquisition_cache or (folder / "weather_data.ff1pkl").is_file():
+            return False
+        if self._supplement_weather_file(input_ref) is not None:
+            return False
+        checked = self.store.read("weather-supplement", policy_key(key))
+        return not (isinstance(checked, dict) and checked.get("checked") is True)
+
     def fingerprint(self, key):
         item = self.get(key)
         with self.lock:
@@ -164,6 +197,9 @@ class Provider:
         files = [REGISTRY]
         if input_ref:
             files.extend(input_ref[1].glob("*.ff1pkl"))
+            supplement = self._supplement_weather_file(input_ref)
+            if supplement is not None:
+                files.append(supplement)
         if registered:
             files.append(self.config.fia_dir / registered.transcription)
         return self.store.fingerprint(files, digest([key, fastf1.__version__, alternate]))
@@ -181,7 +217,8 @@ class Provider:
             report("loading", "Loading cached session.")
             try:
                 with _FASTF1_LOCK:
-                    return self._load_fastf1(item, source[0], offline=True)
+                    loaded = self._load_fastf1(item, source[0], offline=True)
+                    return self._ensure_weather(loaded, source[0], report)
             except (adapter.SessionUnavailableError, OSError):
                 LOG.warning("Cached session could not be loaded: %s", key, exc_info=True)
 
@@ -246,6 +283,34 @@ class Provider:
         if revision is None:
             raise adapter.SessionUnavailableError("Required timing cache was not written.")
         return Loaded(session, summary, revision, markers, note)
+
+    def _ensure_weather(self, loaded: Loaded, cache: Path, report) -> Loaded:
+        session = loaded.session
+        api_path = getattr(session, "api_path", None)
+        if acquire.has_weather(session) or not api_path or cache == self.config.acquisition_cache:
+            return loaded
+        rel = api_path.removeprefix("/static/").strip("/")
+        supplement = self.config.acquisition_cache / rel / "weather_data.ff1pkl"
+        if supplement.is_file():
+            acquire.supplement_weather(session, cache_dir=self.config.acquisition_cache,
+                                       offline=True)
+        elif self.config.allow_acquisition:
+            sid = loaded.summary.session_id
+            with self.lock:
+                self._weather_checked.add(sid)
+            report("acquiring", "Downloading weather.")
+            with self._write_lock():
+                ok = acquire.supplement_weather(session, cache_dir=self.config.acquisition_cache,
+                                                offline=False)
+            if not ok and not supplement.is_file():
+                self.store.write("weather-supplement", policy_key(sid), {"checked": True})
+        else:
+            return loaded
+        revision = self.fingerprint(loaded.summary.session_id)
+        if revision is None or revision == loaded.revision:
+            return loaded
+        return Loaded(session, loaded.summary, revision, loaded.markers, loaded.marker_note,
+                      loaded.source)
 
 
 # FastF1 has process-global cache state; switch it only while holding this lock.

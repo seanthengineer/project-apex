@@ -121,3 +121,22 @@ def test_fixture_zones_follow_each_comparison_reference_and_role_order(responses
         responses["/comparisons/synthetic-elapsed-v1/series?axis=elapsed"]).data
     assert elapsed.roles["B"].coverage["position"] == []
     assert all(point.station_m is None for point in elapsed.roles["B"].points)
+
+
+def test_fixture_exercises_lap_weather_and_unavailable_measurements(responses):
+    comp = m.Envelope[m.Comparison].model_validate(
+        responses[f"/sessions/{SESSION}/comparison?mode=official&battle=A"]).data
+    weather_a = comp.roles["A"].context.weather
+    weather_b = comp.roles["B"].context.weather
+    assert weather_a is not None and weather_b is not None
+    assert all(getattr(weather_a, field) is not None for field in m.LapWeather.model_fields)
+    assert weather_b.pressure_mbar is None
+    assert weather_b.air_temp_c is not None and weather_b.rainfall is not None
+    swapped = m.Envelope[m.Comparison].model_validate(
+        responses[f"/sessions/{SESSION}/comparison?mode=free"
+                  f"&lap_a={comp.roles['B'].lap_id}&lap_b={comp.roles['A'].lap_id}"]).data
+    assert swapped.roles["A"].context.weather == weather_b
+    assert swapped.roles["B"].context.weather == weather_a
+    details = m.Envelope[m.SessionDetails].model_validate(responses[f"/sessions/{SESSION}"]).data
+    out_lap = next(lap for lap in details.laps if lap.kind == "out_lap")
+    assert out_lap.context.weather is None

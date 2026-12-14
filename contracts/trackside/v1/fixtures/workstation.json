@@ -115,7 +115,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           },
           {
@@ -158,7 +167,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           },
           {
@@ -206,7 +224,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           },
           {
@@ -254,7 +273,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           },
           {
@@ -302,7 +322,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           },
           {
@@ -354,7 +375,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           }
         ],
@@ -504,7 +526,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           },
           "B": {
@@ -547,7 +578,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           }
         },
@@ -798,7 +838,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           },
           "B": {
@@ -841,7 +890,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           }
         },
@@ -1031,7 +1089,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           },
           "B": {
@@ -1074,7 +1133,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           }
         },
@@ -1178,7 +1246,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           },
           "B": {
@@ -1221,7 +1298,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           }
         },
@@ -1398,7 +1484,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.1,
+                "track_temp_c": 34.2,
+                "humidity_pct": 59.5,
+                "pressure_mbar": null,
+                "wind_speed_ms": 2.9,
+                "wind_direction_deg": 152,
+                "rainfall": false
+              }
             }
           },
           "B": {
@@ -1441,7 +1536,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           }
         },
@@ -1622,7 +1726,16 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": {
+                "air_temp_c": 21.4,
+                "track_temp_c": 34.8,
+                "humidity_pct": 58.0,
+                "pressure_mbar": 1012.6,
+                "wind_speed_ms": 2.4,
+                "wind_direction_deg": 145,
+                "rainfall": false
+              }
             }
           },
           "B": {
@@ -1670,7 +1783,8 @@
               "flag_notes": [],
               "tyre_compound": null,
               "tyre_life_laps": null,
-              "condition_notes": []
+              "condition_notes": [],
+              "weather": null
             }
           }
         },

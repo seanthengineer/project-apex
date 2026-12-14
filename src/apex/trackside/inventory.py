@@ -27,7 +27,7 @@ from apex.qualifying.laps import (assign_segments, match_deletions, parse_deleti
 from apex.qualifying.numbers import car_number
 
 from . import models as m
-from . import series
+from . import series, weather
 
 LOG = logging.getLogger(__name__)
 
@@ -283,7 +283,7 @@ def _samples(session, sid, table):
         rows = list(session.laps.iterrows())
     except Exception:  # noqa: BLE001 - unknown samples never block a timed lap
         LOG.warning("Car-sample coverage unavailable for %s", sid, exc_info=True)
-        return samples, cover, raw_rows
+        return samples, cover, raw_rows, None
     for position, (_, lap) in enumerate(rows[:len(table)]):
         try:
             car = car_number(lap["DriverNumber"])
@@ -295,12 +295,13 @@ def _samples(session, sid, table):
                 raw_rows.setdefault((car, int(number)), lap)
         except Exception:  # noqa: BLE001 - this lap's samples stay unknown (-1)
             LOG.warning("Car samples unreadable for lap %d of %s", position, sid, exc_info=True)
-    return samples, cover, raw_rows
+    return samples, cover, raw_rows, clock
 
 
 def _finish(session, sid, drivers, table, windows, deletions, notes, source, audited) -> Inventory:
-    samples, cover, raw_rows = _samples(session, sid, table)
-    table = table.assign(samples=samples, coverage_ms=cover)
+    samples, cover, raw_rows, clock = _samples(session, sid, table)
+    lap_weather = weather.for_laps(session, sid, len(table), clock)
+    table = table.assign(samples=samples, coverage_ms=cover, weather=lap_weather)
     return Inventory(drivers=drivers, laps=_classify(_unique(table), windows, deletions, audited),
                      windows=windows, deletions=deletions, notes=notes, raw_rows=raw_rows,
                      segments_from=source, audited=audited)
@@ -332,7 +333,7 @@ def historical(session, sid) -> Inventory:
     drivers = [m.Driver(driver_id=f"{sid}:{key}", car_number=key, code=value["code"],
                         name=value.get("name"), team=value.get("team"))
                for key, value in found.items()]
-    table = audit.assign(samples=-1, coverage_ms=None)
+    table = audit.assign(samples=-1, coverage_ms=None, weather=None)
     if "provider_segment" not in table.columns:
         table["provider_segment"] = None
     return Inventory(drivers=drivers, laps=_classify(_unique(table), {}, None, True,
@@ -415,7 +416,8 @@ def lap_models(inv: Inventory, *, sid, source_ref, research_available, notes=Non
                                 sectors=tuple(timing_value(s, source_ref) for s in sectors)),
                 context=m.LapContext(track_status=present(row.track_status),
                                      tyre_compound=present(row.compound),
-                                     tyre_life_laps=series.num(row.tyre_life))), row))
+                                     tyre_life_laps=series.num(row.tyre_life),
+                                     weather=getattr(row, "weather", None))), row))
         except Exception:  # noqa: BLE001 - one unreadable lap never removes the others
             skipped += 1
             LOG.warning("Lap %s of %s could not be read", getattr(row, "lap_number", "?"), sid,
