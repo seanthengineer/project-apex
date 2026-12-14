@@ -1,0 +1,780 @@
+{
+  "$defs": {
+    "Battle": {
+      "additionalProperties": false,
+      "description": "status \"rejected\" means a deciding lap could not be identified (see `reasons`).\n\nderivation: discovery (research battle discovery) or provider_fallback (built directly\nfrom the provider classification when discovery could not run).",
+      "properties": {
+        "battle_id": {
+          "title": "Battle Id",
+          "type": "string"
+        },
+        "code": {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "title": "Code",
+          "type": "string"
+        },
+        "title": {
+          "title": "Title",
+          "type": "string"
+        },
+        "segment": {
+          "enum": [
+            "Q1",
+            "Q2",
+            "Q3"
+          ],
+          "title": "Segment",
+          "type": "string"
+        },
+        "derivation": {
+          "default": "discovery",
+          "enum": [
+            "discovery",
+            "provider_fallback"
+          ],
+          "title": "Derivation",
+          "type": "string"
+        },
+        "status": {
+          "enum": [
+            "complete",
+            "limited",
+            "rejected"
+          ],
+          "title": "Status",
+          "type": "string"
+        },
+        "lap_ids": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Lap Ids",
+          "type": "object"
+        },
+        "classification": {
+          "$ref": "#/$defs/Classification"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "battle_id",
+        "code",
+        "title",
+        "segment",
+        "status",
+        "lap_ids",
+        "classification"
+      ],
+      "title": "Battle",
+      "type": "object"
+    },
+    "Classification": {
+      "additionalProperties": false,
+      "properties": {
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Ref"
+        },
+        "verification": {
+          "enum": [
+            "fia_verified",
+            "provider_reported",
+            "unavailable"
+          ],
+          "title": "Verification",
+          "type": "string"
+        },
+        "ranks": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Ranks",
+          "type": "object"
+        },
+        "tie_break": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tie Break"
+        }
+      },
+      "required": [
+        "verification",
+        "ranks"
+      ],
+      "title": "Classification",
+      "type": "object"
+    },
+    "Driver": {
+      "additionalProperties": false,
+      "properties": {
+        "driver_id": {
+          "title": "Driver Id",
+          "type": "string"
+        },
+        "car_number": {
+          "title": "Car Number",
+          "type": "string"
+        },
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "name": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Name"
+        },
+        "team": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Team"
+        }
+      },
+      "required": [
+        "driver_id",
+        "car_number",
+        "code"
+      ],
+      "title": "Driver",
+      "type": "object"
+    },
+    "Lap": {
+      "additionalProperties": false,
+      "description": "One provider lap. `reasons` are short notes for the user; none of them gates selection.\n\nkind: timed (a recorded lap time, not an out or in lap), out_lap, in_lap or no_time.\nvalidity: deleted (race control or provider), unverified (validity could not be\nchecked, or a deletion may refer to the lap) or valid. `selectable` is true when the\nlap has a lap time or car samples inside its time bounds. `analysis_eligibility` is\ninformational: candidate where the research rules would accept the lap.",
+      "properties": {
+        "lap_id": {
+          "title": "Lap Id",
+          "type": "string"
+        },
+        "driver_id": {
+          "title": "Driver Id",
+          "type": "string"
+        },
+        "lap_number": {
+          "title": "Lap Number",
+          "type": "integer"
+        },
+        "segment": {
+          "anyOf": [
+            {
+              "enum": [
+                "Q1",
+                "Q2",
+                "Q3"
+              ],
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Segment"
+        },
+        "kind": {
+          "default": "timed",
+          "enum": [
+            "timed",
+            "out_lap",
+            "in_lap",
+            "no_time"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "validity": {
+          "default": "valid",
+          "enum": [
+            "valid",
+            "deleted",
+            "unverified"
+          ],
+          "title": "Validity",
+          "type": "string"
+        },
+        "selectable": {
+          "title": "Selectable",
+          "type": "boolean"
+        },
+        "telemetry": {
+          "enum": [
+            "available",
+            "partial",
+            "unavailable",
+            "unknown"
+          ],
+          "title": "Telemetry",
+          "type": "string"
+        },
+        "analysis_eligibility": {
+          "enum": [
+            "candidate",
+            "restricted",
+            "unknown"
+          ],
+          "title": "Analysis Eligibility",
+          "type": "string"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        },
+        "timing": {
+          "$ref": "#/$defs/Timing"
+        },
+        "context": {
+          "$ref": "#/$defs/LapContext"
+        }
+      },
+      "required": [
+        "lap_id",
+        "driver_id",
+        "lap_number",
+        "selectable",
+        "telemetry",
+        "analysis_eligibility",
+        "timing"
+      ],
+      "title": "Lap",
+      "type": "object"
+    },
+    "LapContext": {
+      "additionalProperties": false,
+      "properties": {
+        "track_status": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Track Status"
+        },
+        "flag_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Flag Notes",
+          "type": "array"
+        },
+        "tyre_compound": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tyre Compound"
+        },
+        "tyre_life_laps": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Tyre Life Laps"
+        },
+        "condition_notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Condition Notes",
+          "type": "array"
+        },
+        "weather": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/LapWeather"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        }
+      },
+      "title": "LapContext",
+      "type": "object"
+    },
+    "LapWeather": {
+      "additionalProperties": false,
+      "properties": {
+        "air_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Air Temp C"
+        },
+        "track_temp_c": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Track Temp C"
+        },
+        "humidity_pct": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Humidity Pct"
+        },
+        "pressure_mbar": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Pressure Mbar"
+        },
+        "wind_speed_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Speed Ms"
+        },
+        "wind_direction_deg": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Wind Direction Deg"
+        },
+        "rainfall": {
+          "anyOf": [
+            {
+              "type": "boolean"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Rainfall"
+        }
+      },
+      "title": "LapWeather",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "data_kind": {
+          "enum": [
+            "provider",
+            "synthetic"
+          ],
+          "title": "Data Kind",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "evidence_scope": {
+          "default": "development",
+          "enum": [
+            "development",
+            "synthetic"
+          ],
+          "title": "Evidence Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_kind",
+        "source",
+        "method_version",
+        "input_fingerprint"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Reason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "SessionDetails": {
+      "additionalProperties": false,
+      "properties": {
+        "session": {
+          "$ref": "#/$defs/SessionSummary"
+        },
+        "drivers": {
+          "items": {
+            "$ref": "#/$defs/Driver"
+          },
+          "title": "Drivers",
+          "type": "array"
+        },
+        "laps": {
+          "items": {
+            "$ref": "#/$defs/Lap"
+          },
+          "title": "Laps",
+          "type": "array"
+        },
+        "battles": {
+          "items": {
+            "$ref": "#/$defs/Battle"
+          },
+          "title": "Battles",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "session",
+        "drivers",
+        "laps",
+        "battles",
+        "provenance"
+      ],
+      "title": "SessionDetails",
+      "type": "object"
+    },
+    "SessionSummary": {
+      "additionalProperties": false,
+      "properties": {
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "season": {
+          "title": "Season",
+          "type": "integer"
+        },
+        "event": {
+          "title": "Event",
+          "type": "string"
+        },
+        "round": {
+          "title": "Round",
+          "type": "integer"
+        },
+        "kind": {
+          "const": "Q",
+          "default": "Q",
+          "title": "Kind",
+          "type": "string"
+        },
+        "circuit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Circuit Id"
+        },
+        "circuit_label": {
+          "title": "Circuit Label",
+          "type": "string"
+        },
+        "date": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Date"
+        },
+        "availability": {
+          "enum": [
+            "ready",
+            "limited",
+            "discoverable",
+            "restricted",
+            "temporarily_inaccessible",
+            "unavailable"
+          ],
+          "title": "Availability",
+          "type": "string"
+        },
+        "modes": {
+          "items": {
+            "enum": [
+              "official",
+              "free"
+            ],
+            "type": "string"
+          },
+          "title": "Modes",
+          "type": "array"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "session_id",
+        "season",
+        "event",
+        "round",
+        "circuit_label",
+        "availability",
+        "modes"
+      ],
+      "title": "SessionSummary",
+      "type": "object"
+    },
+    "Timing": {
+      "additionalProperties": false,
+      "properties": {
+        "lap": {
+          "$ref": "#/$defs/TimingValue"
+        },
+        "sectors": {
+          "maxItems": 3,
+          "minItems": 3,
+          "prefixItems": [
+            {
+              "$ref": "#/$defs/TimingValue"
+            },
+            {
+              "$ref": "#/$defs/TimingValue"
+            },
+            {
+              "$ref": "#/$defs/TimingValue"
+            }
+          ],
+          "title": "Sectors",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lap",
+        "sectors"
+      ],
+      "title": "Timing",
+      "type": "object"
+    },
+    "TimingValue": {
+      "additionalProperties": false,
+      "properties": {
+        "value_ms": {
+          "anyOf": [
+            {
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Value Ms"
+        },
+        "source": {
+          "default": "unavailable",
+          "enum": [
+            "fia_verified",
+            "provider_reported",
+            "unavailable"
+          ],
+          "title": "Source",
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Ref"
+        }
+      },
+      "title": "TimingValue",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/$defs/SessionDetails"
+    }
+  },
+  "required": [
+    "revision",
+    "data"
+  ],
+  "title": "Envelope[SessionDetails]",
+  "type": "object"
+}

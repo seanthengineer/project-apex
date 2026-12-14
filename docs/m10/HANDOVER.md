@@ -2,7 +2,15 @@
 
 Written 9 December 2026. Facts below were read from Git and the repository on that date; nothing was run. Update this file at the end of each M10 session.
 
-## Current checkpoint: visual refinement (10 December 2026)
+## Trackside · local owner review
+
+The 11 December architectural correction is tracked separately. Start with its restriction audit and active checkpoint for exploratory access, spatial fallbacks and private validation. The earlier visual and delivery record below remains relevant to the workstation composition. [Exploratory correction handover](trackside-exploratory-correction.md)
+
+The Trackside comparison workstation and landing transition are implemented on `feat/trackside-frontend`, continuing `9088b19`. The dedicated backend worktree continues `f187dda` and owns the loopback-origin and Windows input-fingerprint fixes incorporated into the frontend branch. Start from the current local frontend tip. The handover includes startup, test evidence, screenshot locations and pending review. [Trackside frontend handover](trackside-frontend.md)
+
+Trackside provider data remains limited to the private loopback integration. Public release still requires the A1 redistribution decision and owner authorisation. [Release blockers](release-blockers.md)
+
+## Visual refinement checkpoint (10 December 2026)
 
 **Read this first.** It supersedes the position below, which is kept as the 9 December record.
 
@@ -296,3 +304,18 @@ From the repository root, for the Python side: `python -m pytest -q` and `python
 - Plan and design: [implementation-roadmap.md](implementation-roadmap.md), [approved-visual-direction.md](approved-visual-direction.md), [inspiration-audit.md](inspiration-audit.md), `design-references/m10/README.txt`.
 - Chapter designs: [stage-3b-m01-chapter-proposal.md](stage-3b-m01-chapter-proposal.md), `stage-3-prototype-0*.md`.
 - Science sources: `engineering/publication-policy.md`, `engineering/measurement-uncertainty.md`, `research/m0*/README.md`.
+
+## Trackside satellite imagery freeze
+
+See [the satellite checkpoint](trackside-satellite-checkpoint.md) for the frozen implementation, private registry and browser evidence. [Avalon’s Austin geometry handoff](avalon-austin-2018.md) records the remaining upstream defect.
+
+## Trackside weather integration (13 December 2026)
+
+Committed locally on `feat/trackside-backend` (`8b2f459`), cherry-picked onto `feat/trackside-frontend` (`b7a0d77`), and completed with the frontend Conditions tab and checkpoint commit on `feat/trackside-frontend` (preserving all prior committed and uncommitted work; no push, merge, or deployment). See [Weather integration checkpoint](trackside-exploratory-correction.md#weather-integration-checkpoint-13-december-2026).
+
+## Cinematic landing page integration (14 December 2026)
+
+Integrated the approved Blender production assets from `Website Assets` (`manifest.json` v1.0.0, 515 files, 69.05 MB) into `web/public/assets/` on `feat/trackside-frontend`:
+- **Cinematic car (`HomeHero.tsx`, `assetManifest.ts`, `frameSequence.ts`, `home.module.css`):** 2.25 s technical blueprint opening `<video>` (desktop 1080p / mobile 720p, WebM + MP4) with zero-flash handoff to the 154-frame scroll-controlled WebP `<canvas>` sequence, progressive priority loader with bounded `ImageBitmap` cache (32 desktop / 22 mobile frames, `ImageBitmap.close()` eviction) and strided keyframe preloading, reversible scroll control, "Watch the full build" retained, `hero-final` reduced-motion fallback, and `mix-blend-mode: lighten` compositing over `#0B0B0B` grain.
+- **Metallic flags & Trackside transition (`MetallicFlagsObject.tsx`, `Destinations.tsx`, `TracksideTransition.tsx`, `Entrance.tsx`, `layout.tsx`):** Replaced `HungaroringObject` with metallic chequered flags (3.0 s idle loop, 2.042 s hover, VP9 RGBA WebM + H.264 MP4 Safari fallback), universal 85-frame RGBA WebP `<canvas>` transition with route swap at Local Frame 64 inside the verified coverage window (`Frames 56–71`), and GPU-composited APEX logo flight from central landing slot to left-aligned Trackside header slot. Research Lab paper-stack interaction preserved.
+- **Performance optimization:** Eliminated per-frame `getBoundingClientRect()` reflows in `drawFrameIndex`, switched the car 2D context to `{ alpha: false, desynchronized: true }`, capped canvas backing buffers at native asset dimensions (`<= 1.25` DPR), and paused off-screen flag videos via `IntersectionObserver`.

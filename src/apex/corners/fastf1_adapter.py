@@ -24,9 +24,10 @@ from apex.qualifying.numbers import car_number
 
 def lap_telemetry_from_frames(car: pd.DataFrame, pos: pd.DataFrame, *, t_start: float,
                               t_s1: float, t_s2: float, t_end: float,
-                              meta: dict | None = None) -> LapTelemetry:
+                              meta: dict | None = None,
+                              allow_missing_position: bool = False) -> LapTelemetry:
     raw = raw_lap_from_frames(car, pos, t_start=t_start, t_s1=t_s1, t_s2=t_s2, t_end=t_end,
-                              meta=meta)
+                              meta=meta, allow_missing_position=allow_missing_position)
     keep = ~((car["Speed"] == 0) & (car["RPM"] == 0)).to_numpy()
     brake = car["Brake"].to_numpy()
     if brake.dtype == object:
@@ -53,14 +54,22 @@ def lap_meta(lap) -> dict:
                 fastf1_version=fastf1.__version__, **lap_flags(lap))
 
 
-def lap_telemetry_from_fastf1(lap, pad: int = 4) -> LapTelemetry:
-    """LapTelemetry from a fastf1.core.Lap, padded by `pad` samples on both sides."""
+def lap_telemetry_from_fastf1(lap, pad: int = 4, *,
+                             allow_missing_position: bool = False) -> LapTelemetry:
+    """LapTelemetry from a FastF1 lap. Speed-only consumers may opt in to empty positions."""
     car = lap.get_car_data(pad=pad, pad_side="both")
-    pos = lap.get_pos_data(pad=pad, pad_side="both")
+    try:
+        pos = lap.get_pos_data(pad=pad, pad_side="both")
+    except KeyError as error:
+        if not allow_missing_position or error.args != (lap["DriverNumber"],):
+            raise
+        pos = pd.DataFrame({"SessionTime": pd.Series(dtype="timedelta64[ns]"),
+                            "X": [], "Y": [], "Z": []})
     return lap_telemetry_from_frames(car, pos, t_start=_td(lap["LapStartTime"]),
                                      t_s1=_td(lap["Sector1SessionTime"]),
                                      t_s2=_td(lap["Sector2SessionTime"]),
-                                     t_end=_td(lap["Time"]), meta=lap_meta(lap))
+                                     t_end=_td(lap["Time"]), meta=lap_meta(lap),
+                                     allow_missing_position=allow_missing_position)
 
 
 def load_session(year: int, event: str | int, session: str = "Q", *,

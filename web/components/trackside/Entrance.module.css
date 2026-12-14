@@ -1,0 +1,9 @@
+.overlay {
+  position: fixed;
+  z-index: 25;
+  left: 0;
+  top: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transform-origin: center;
+}
