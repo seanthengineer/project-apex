@@ -6,12 +6,12 @@
   <linearGradient id="accent" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#490A16"/><stop offset="50%" stop-color="#7E2135"/><stop offset="100%" stop-color="#C6C9CF"/></linearGradient>
   <linearGradient id="silver" x1="0" y1="0" x2="1" y2="0"><stop offset="0%" stop-color="#C6C9CF"/><stop offset="100%" stop-color="#F5F1EB"/></linearGradient>
   <style>
-    .mono{font-family:Consolas,Monaco,"DejaVu Sans Mono",monospace}
-    .sans{font-family:Arial,Helvetica,sans-serif}
-    .fine{fill:#95A0AB;font-size:13px;letter-spacing:2px}
+    .mono{font-family:"IBM Plex Mono","JetBrains Mono",Consolas,Monaco,monospace}
+    .sans{font-family:"Inter Display","Space Grotesk",Inter,"Segoe UI",Arial,sans-serif}
+    .fine{fill:#95A0AB;font-size:13px;letter-spacing:1.5px}
     .small{fill:#AAB3BC;font-size:16px}
-    .heading{fill:#F5F1EB;font-size:58px;font-weight:800;letter-spacing:3px}
-    .subtitle{fill:#D5D8DD;font-size:26px;font-weight:500}
+    .heading{fill:#F5F1EB;font-size:60px;font-weight:800;letter-spacing:1.4px}
+    .subtitle{fill:#D5D8DD;font-size:25px;font-weight:500;letter-spacing:.1px}
     .meta{fill:#C6C9CF;font-size:15px;letter-spacing:1px}
     .pill{fill:#F5F1EB;font-size:15px;font-weight:600;letter-spacing:.7px}
     .grid{stroke:#23262D;stroke-width:1}
