@@ -55,12 +55,9 @@ Results carry an evidence level under the [publication policy v2.0](../../engine
 
 Uncertainty is measurement-specific ([specification](../../engineering/measurement-uncertainty.md)). No corner-time gain and no causal explanation is presented as a finding. A minimum-speed location is the lowest sampled speed, not a geometric apex.
 
-## Status
+## Limitations
 
-- **Development research, not independently validated.** All 18 battles are `limited`, mainly because no FIA classification document is registered for these sessions.
-- **Panel coverage.** It meets its composition criterion only under the configuration definition frozen in the ledger: Sakhir counts as a new configuration, not a new venue.
-- **Release.** I merged M09 into `main` as an owner-approved engineering release under policy v2.0 ([PR #9](https://github.com/seanthengineer/project-apex/pull/9), 3 December 2026). The bounded release review returned **"REVISED M09 RELEASE: BLOCKED"** before the B1 and B2 corrections. I accepted those tested corrections without another independent review. The earlier reviews did not confirm closure under the original criteria. I preserve that history in the [report](../../docs/research/m09/report.md), sections 9.1 to 9.4; the merge is not independent scientific validation.
-- **R0 retired.** The provider timing-label question is retired unresolved ([record](../../docs/research/archive/r0-retired.md)). It does not reach the single-lap speed, braking, throttle and gear observations. It reaches comparisons only indirectly, through lap eligibility and the circuit reference, and that is already covered by the conditional ceiling.
+This six-session development panel is not independently validated. All 18 battles are classified as limited, mainly because the sessions lack registered FIA classification documents. The panel counts Sakhir as a distinct configuration, not a distinct venue. The [technical report](../../docs/research/m09/report.md), sections 9.1 to 9.4, preserves the release review, tested corrections and their lack of a subsequent independent re-review. The timing-label question is [retired unresolved](../../docs/research/archive/r0-retired.md).
 
 ## Further evidence
 
