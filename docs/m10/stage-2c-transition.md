@@ -6,7 +6,7 @@ this stage builds the transition from technical drawing to finished carbon car a
 prototype at `/lab/car-transition`. It is not on the homepage. Nothing is committed, pushed or
 deployed.
 
-![Contact sheet: fifteen frames of the 12 second transition, from plan-view reference volumes to the finished carbon car](stage-2-evidence/transition-contact-sheet.jpg)
+*Historical visual evidence (image removed): Contact sheet: fifteen frames of the 12 second transition, from plan-view reference volumes to the finished carbon car*
 
 ## Summary
 
@@ -68,12 +68,12 @@ a queue. Scrub them at 0.25x:
 - 6.8 to 7.2 s, where the last group lands as the scan plane appears;
 - 9.6 to 10.4 s, where the reflection pass starts.
 
-![Chapter 01: plan view of the FIA reference volumes, wheelbase and half-width dimensions](stage-2-evidence/transition-01-reference.jpg)
-![Chapter 02: exploded components drawn as sections and crease lines](stage-2-evidence/transition-02-section-drawing.jpg)
-![Chapter 03: components docking into the volumes](stage-2-evidence/transition-03-assembly.jpg)
-![Chapter 04: the scan plane leads the drawing-to-primer sweep](stage-2-evidence/transition-04-primer-sweep.jpg)
-![Chapter 04: carbon replacing primer, nose to tail](stage-2-evidence/transition-04-carbon-sweep.jpg)
-![Chapter 05: final frame, identical to the approved hero view](stage-2-evidence/transition-05-final.jpg)
+*Historical visual evidence (image removed): Chapter 01: plan view of the FIA reference volumes, wheelbase and half-width dimensions*
+*Historical visual evidence (image removed): Chapter 02: exploded components drawn as sections and crease lines*
+*Historical visual evidence (image removed): Chapter 03: components docking into the volumes*
+*Historical visual evidence (image removed): Chapter 04: the scan plane leads the drawing-to-primer sweep*
+*Historical visual evidence (image removed): Chapter 04: carbon replacing primer, nose to tail*
+*Historical visual evidence (image removed): Chapter 05: final frame, identical to the approved hero view*
 
 <img src="stage-2-evidence/transition-mobile.jpg" width="320" alt="The transition page on a 390 px phone: stage, caption and chapter rail stacked">
 

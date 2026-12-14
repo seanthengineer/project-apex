@@ -30,11 +30,11 @@ The finish now has four layers, all clipped to the letterforms:
 
 It stays short of mirror chrome: no full-black reflections and no high-contrast environment map.
 
-[![Finished mark with the machined-steel finish](stage-2-evidence/logo-steel-final.png)](stage-2-evidence/logo-steel-final.png)
+*Historical visual evidence (image removed): Finished mark with the machined-steel finish* (historical image removed)
 
 *Finished frame of the reveal, captured headless in Chrome at 2x.*
 
-[![The mark at 120, 48 and 28 px](stage-2-evidence/logo-steel-working-sizes.png)](stage-2-evidence/logo-steel-working-sizes.png)
+*Historical visual evidence (image removed): The mark at 120, 48 and 28 px* (historical image removed)
 
 *Working sizes 120, 48 and 28 px. The horizon and edge highlight still read at header size.*
 
@@ -61,7 +61,7 @@ The real files were rendered by Chrome in tab mock-ups using Chrome's own tab co
 `#ffffff` on `#dee1e6`, dark `#35363a` on `#202124`. The top row is actual size; the rows below
 are 3x nearest-neighbour enlargements of the same pixels.
 
-[![Favicon at 16 and 32 px on light and dark tabs](stage-2-evidence/favicon-tabs-16-32.png)](stage-2-evidence/favicon-tabs-16-32.png)
+*Historical visual evidence (image removed): Favicon at 16 and 32 px on light and dark tabs* (historical image removed)
 
 Measured contrast (WCAG relative luminance) of the main colours against the tab they sit on:
 
@@ -137,25 +137,25 @@ Everything is generated in the browser from code: no downloaded model, texture, 
 
 ### Views
 
-[![Front three-quarter view](stage-2-evidence/car-2026-three-quarter.jpg)](stage-2-evidence/car-2026-three-quarter.jpg)
+*Historical visual evidence (image removed): Front three-quarter view* (historical image removed)
 
 *Front three-quarter, Corner Mode. Real-time WebGL render in Chrome, 2x.*
 
-[![Side view](stage-2-evidence/car-2026-side.jpg)](stage-2-evidence/car-2026-side.jpg)
+*Historical visual evidence (image removed): Side view* (historical image removed)
 
 *Side view (long lens, close to orthographic).*
 
-[![Top view](stage-2-evidence/car-2026-top.jpg)](stage-2-evidence/car-2026-top.jpg)
+*Historical visual evidence (image removed): Top view* (historical image removed)
 
 *Top view.*
 
-[![Front view](stage-2-evidence/car-2026-front.jpg)](stage-2-evidence/car-2026-front.jpg)
-[![Rear three-quarter view](stage-2-evidence/car-2026-rear-three-quarter.jpg)](stage-2-evidence/car-2026-rear-three-quarter.jpg)
+*Historical visual evidence (image removed): Front view* (historical image removed)
+*Historical visual evidence (image removed): Rear three-quarter view* (historical image removed)
 
 *Front and rear three-quarter.*
 
-[![Side view with FIA reference volumes](stage-2-evidence/car-2026-side-envelopes.jpg)](stage-2-evidence/car-2026-side-envelopes.jpg)
-[![Top view with FIA reference volumes](stage-2-evidence/car-2026-top-envelopes.jpg)](stage-2-evidence/car-2026-top-envelopes.jpg)
+*Historical visual evidence (image removed): Side view with FIA reference volumes* (historical image removed)
+*Historical visual evidence (image removed): Top view with FIA reference volumes* (historical image removed)
 
 *Blueprint overlay (the "FIA envelopes" toggle). Cyan lines are Section C volumes drawn from
 the regulation text: front wing profiles with their swept trims, the rear wing cuboid and endplate
@@ -163,7 +163,7 @@ band, sidepod and engine-cover plans, wake-board volumes, the nose-top cylinder,
 and the 950 mm half-width lines. This is the Heron AI blueprint language applied to real
 regulation geometry.*
 
-[![Rear three-quarter in Straight Mode](stage-2-evidence/car-2026-rear-three-quarter-straight.jpg)](stage-2-evidence/car-2026-rear-three-quarter-straight.jpg)
+*Historical visual evidence (image removed): Rear three-quarter in Straight Mode* (historical image removed)
 
 *Straight Mode: the flaps flatten. The angles are illustrative; the real flap kinematics are not
 modelled.*

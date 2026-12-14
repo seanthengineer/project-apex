@@ -296,3 +296,7 @@ From the repository root, for the Python side: `python -m pytest -q` and `python
 - Plan and design: [implementation-roadmap.md](implementation-roadmap.md), [approved-visual-direction.md](approved-visual-direction.md), [inspiration-audit.md](inspiration-audit.md), `design-references/m10/README.txt`.
 - Chapter designs: [stage-3b-m01-chapter-proposal.md](stage-3b-m01-chapter-proposal.md), `stage-3-prototype-0*.md`.
 - Science sources: `engineering/publication-policy.md`, `engineering/measurement-uncertainty.md`, `research/m0*/README.md`.
+
+## Portfolio imagery decision (14 December 2026)
+
+The owner requested removal of website concept images and captured website imagery from the current repository tree. The design-reference images and stage 2/3 visual evidence are omitted from this portfolio branch; historical text and commit history remain intact. References to their former filenames in earlier checkpoints are historical. Runtime assets and scientific figures are retained.

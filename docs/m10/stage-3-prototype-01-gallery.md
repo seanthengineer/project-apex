@@ -12,7 +12,7 @@ This record covers the first full-screen gallery of the eleven research chapters
 - Nothing is committed, pushed or deployed.
 - `/research`, the chapter pages, M01's content and Trackside are unchanged.
 
-![Desktop, 1440 x 900: M08 at the crest of the arc, upright, with its description beneath it. M07 leans down the arc to the left; M08A, smaller and joined to M08 by an amber bracket, leans to the right, then M09. The counter at top right reads 08 / 11. A chapter ruler runs along the foot of the page](stage-3-evidence/gallery01-desktop-m08.jpg)
+*Historical visual evidence (image removed): Desktop, 1440 x 900: M08 at the crest of the arc, upright, with its description beneath it. M07 leans down the arc to the left; M08A, smaller and joined to M08 by an amber bracket, leans to the right, then M09. The counter at top right reads 08 / 11. A chapter ruler runs along the foot of the page*
 
 ## Summary
 
@@ -36,33 +36,33 @@ Desktop, 1440 x 900 (Chrome, production build):
 
 | | |
 | --- | --- |
-| ![M01 at the crest: the hairline start of the blade on its card; M02 leaning down the arc to the right; M03 barely visible further down](stage-3-evidence/gallery01-desktop-m01.jpg) | ![M04 at the crest; M03 and M05 leaning either side](stage-3-evidence/gallery01-desktop-m04.jpg) |
+| *Historical visual evidence (image removed): M01 at the crest: the hairline start of the blade on its card; M02 leaning down the arc to the right; M03 barely visible further down* | *Historical visual evidence (image removed): M04 at the crest; M03 and M05 leaning either side* |
 | M01, first arrival | M04 |
-| ![Between two stops: the cards mid-travel along the arc, neither upright, the outgoing description fading](stage-3-evidence/gallery01-desktop-between-stops.jpg) | ![M08A at the crest, labelled Supplement to M08, with the amber bracket on the arc behind it linking back to M08 on the left](stage-3-evidence/gallery01-desktop-m08a.jpg) |
+| *Historical visual evidence (image removed): Between two stops: the cards mid-travel along the arc, neither upright, the outgoing description fading* | *Historical visual evidence (image removed): M08A at the crest, labelled Supplement to M08, with the amber bracket on the arc behind it linking back to M08 on the left* |
 | Between stops, mid-travel | M08A, the supplement |
-| ![M10 at the crest: the blade complete with the amber APEX terminal; M09 leaning to the left; nothing beyond it to the right](stage-3-evidence/gallery01-desktop-m10.jpg) | ![The entrance 0.4 s after first paint: the cards still arriving from down the right-hand side of the arc](stage-3-evidence/gallery01-desktop-entrance-0.4s.jpg) |
+| *Historical visual evidence (image removed): M10 at the crest: the blade complete with the amber APEX terminal; M09 leaning to the left; nothing beyond it to the right* | *Historical visual evidence (image removed): The entrance 0.4 s after first paint: the cards still arriving from down the right-hand side of the arc* |
 | M10, the end of the sequence | Entrance at 0.4 s (first visit per session) |
 
 Motion, captured from the real-time recording. Input came from CDP synthesised scroll gestures; frames were taken from a 60 fps screencast. The frames show the entrance as the cards arrive along the arc, the rest on M01, the sequence mid-rotation, and the arrival on M02. The last two frames repeat the rest on M01 (their order on the sheet comes from sorting by file name):
 
-![Twelve frames from the desktop recording: the entrance, the rest on M01, travel, and the arrival on M02](stage-3-evidence/gallery01-desktop-motion-sheet.jpg)
+*Historical visual evidence (image removed): Twelve frames from the desktop recording: the entrance, the rest on M01, travel, and the arrival on M02*
 
 Phone, 390 x 844 (emulated, driven by CDP touch events):
 
 | | | | |
 | --- | --- | --- | --- |
-| ![Phone, M01 at the crest with its description beneath, neighbours cut off at both edges](stage-3-evidence/gallery01-mobile-m01.jpg) | ![Phone, mid-travel between two cards](stage-3-evidence/gallery01-mobile-between-stops.jpg) | ![Phone, M08A at the crest, labelled Supplement to M08, with the amber bracket beneath](stage-3-evidence/gallery01-mobile-m08a.jpg) | ![Phone, M10 at the crest with the completed blade and terminal](stage-3-evidence/gallery01-mobile-m10.jpg) |
+| *Historical visual evidence (image removed): Phone, M01 at the crest with its description beneath, neighbours cut off at both edges* | *Historical visual evidence (image removed): Phone, mid-travel between two cards* | *Historical visual evidence (image removed): Phone, M08A at the crest, labelled Supplement to M08, with the amber bracket beneath* | *Historical visual evidence (image removed): Phone, M10 at the crest with the completed blade and terminal* |
 | M01 | Mid-travel | M08A | M10 |
 
-![Eight frames from the phone recording: entrance, rest, swipe, mid-travel, settle](stage-3-evidence/gallery01-mobile-motion-sheet.jpg)
+*Historical visual evidence (image removed): Eight frames from the phone recording: entrance, rest, swipe, mid-travel, settle*
 
 Other sizes and states:
 
 | | |
 | --- | --- |
-| ![Tablet, 768 x 1024: M05 at the crest](stage-3-evidence/gallery01-tablet-m05.jpg) | ![Phone landscape, 844 x 390: the compact layout with smaller cards and no lede or footer; the description crosses the arc line behind a soft dark scrim](stage-3-evidence/gallery01-phone-landscape-m05.jpg) |
+| *Historical visual evidence (image removed): Tablet, 768 x 1024: M05 at the crest* | *Historical visual evidence (image removed): Phone landscape, 844 x 390: the compact layout with smaller cards and no lede or footer; the description crosses the arc line behind a soft dark scrim* |
 | Tablet, M05 | Phone landscape, compact layout |
-| ![Keyboard focus: an amber focus ring on the card at the crest, which Tab has brought there](stage-3-evidence/gallery01-desktop-keyboard-focus.jpg) | ![Reduced motion, captured mid-scroll: the cards sit exactly on a stop, upright at the crest, with no travel](stage-3-evidence/gallery01-desktop-reduced-motion.jpg) |
+| *Historical visual evidence (image removed): Keyboard focus: an amber focus ring on the card at the crest, which Tab has brought there* | *Historical visual evidence (image removed): Reduced motion, captured mid-scroll: the cards sit exactly on a stop, upright at the crest, with no travel* |
 | Keyboard focus | Reduced motion, mid-scroll |
 
 ## Interaction model

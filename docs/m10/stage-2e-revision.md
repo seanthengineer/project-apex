@@ -5,11 +5,11 @@ Owner direction of 5 December 2026 ("PROJECT APEX | M10 Homepage Revision"). Rev
 The landing page is now full screen and clean: the approved reveal plays in the centre, the car
 builds, the mark rises to the top, and the camera comes to rest on a side close-up of the carbon
 car, after the approved reference
-([01_Landing_Approved.png](../../design-references/m10/01_Landing_Approved.png)). The two
+(01_Landing_Approved.png (historical image removed)). The two
 destinations arrive on scroll over the living car. Implemented locally on `feat/m10-website`.
 Nothing is committed, pushed or deployed.
 
-![The resting homepage: the APEX mark small at the top centre, a low side close-up of the carbon car (halo, cockpit, sidepod, engine cover) filling the lower two thirds, "Scroll to continue" at the foot and three quiet text controls at the bottom right](stage-2-evidence/home2e-rest.jpg)
+*Historical visual evidence (image removed): The resting homepage: the APEX mark small at the top centre, a low side close-up of the carbon car (halo, cockpit, sidepod, engine cover) filling the lower two thirds, "Scroll to continue" at the foot and three quiet text controls at the bottom right*
 
 ## Summary
 
@@ -45,7 +45,7 @@ the car clock (each car second now takes 1.2 s).
 From the start of the intro to the resting frame takes 12.1 to 12.3 s on a warm desktop, about
 the same as 2d (12.2 s): the slower tempo is paid for by removing the pull back.
 
-![Twelve frames from a real-time recording at 1440 by 900: the corner reveal, the mark forming, the finished mark held in the centre, the mark rising as the section drawing opens, docking, the wireframe car, the primer car with the scan plane, the push-in along the carbon flank and the resting side close-up](stage-2-evidence/home2e-contact-sheet.jpg)
+*Historical visual evidence (image removed): Twelve frames from a real-time recording at 1440 by 900: the corner reveal, the mark forming, the finished mark held in the centre, the mark rising as the section drawing opens, docking, the wireframe car, the primer car with the scan plane, the push-in along the carbon flank and the resting side close-up*
 
 <img src="stage-2-evidence/home2e-scroll-half.jpg" width="49%" alt="Half a screen of scroll: the camera has eased back and round a little and the two panels are rising into the lower edge"> <img src="stage-2-evidence/home2e-destinations.jpg" width="49%" alt="One screen of scroll: the Trackside and Research Lab panels over the dimmed car, the mark still at the top">
 
@@ -56,7 +56,7 @@ real time, compositor frames encoded in the browser).
 
 ## The carbon finish
 
-![Detail of the resting frame: the twill weave across the engine cover and sidepod, under a clear lacquer with long highlight lines](stage-2-evidence/home2e-carbon-detail.jpg)
+*Historical visual evidence (image removed): Detail of the resting frame: the twill weave across the engine cover and sidepod, under a clear lacquer with long highlight lines*
 
 - **Where.** `createMaterials({ finish: "carbon" })` in `web/lab/car2026/materials.ts`. The
   geometry, proportions and material keys are untouched; only the materials behind the keys
@@ -90,7 +90,7 @@ real time, compositor frames encoded in the browser).
   leads; the car's light answers in the panel's colour (from 2d). On keyboard focus the plate
   comes in at once and shows a 2 px accent edge.
 
-![Keyboard focus on the Trackside panel: a two-pixel cyan edge around the cut plate, the car behind it lit cyan](stage-2-evidence/home2e-focus.jpg)
+*Historical visual evidence (image removed): Keyboard focus on the Trackside panel: a two-pixel cyan edge around the cut plate, the car behind it lit cyan*
 
 **Copy.** I trimmed, not rewrote: each panel keeps its summary, status line and action word for
 word. The two bullet points per card and the line icons are gone, and each panel gained an index
