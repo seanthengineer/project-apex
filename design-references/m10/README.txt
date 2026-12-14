@@ -1,6 +1,6 @@
 PROJECT APEX | M10 SOURCE VISUAL REFERENCES
 
-REFERENCE IMAGES
+HISTORICAL REFERENCE IMAGES (removed from the current tree at the owner's request on 14 December 2026; filenames below record the original design inputs)
 01_Landing_Approved.png: visual identity and homepage atmosphere; not a fixed finished layout.
 02_Trackside_Approved.png: driver panels left, synchronized plots and circuit center, corner inspector right.
 03_Research_Lab_Approved.png: inside an opened research chapter, NOT a replacement for the M01-M10 milestone-card entrance.
@@ -14,4 +14,4 @@ OWNER DECISIONS
 - Avoid recognizable AI-generated design patterns. Preserve the visual identity, refine layout, realism, typography and behavior.
 - Reference images are design inputs; do not use them as fake UI backgrounds or treat illustrative numbers as actual telemetry.
 
-The coding assistant must see the real files, not rely on text descriptions or chat memory. Do not commit, deploy, or push without owner's approval.
+Historical design-input record only. The production website uses its own runtime assets.

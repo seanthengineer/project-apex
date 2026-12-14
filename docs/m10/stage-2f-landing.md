@@ -9,7 +9,7 @@ gradually draws itself over the car, and the page ends with a single centred att
 The work is implemented locally on `feat/m10-website`. Nothing is committed, pushed or deployed.
 Research Lab and Trackside were not changed beyond the shared footer label rule described below.
 
-![The end of the landing page on desktop: the small APEX mark at the top centre; a drafting sheet with zone numbers 1 to 8 and letters A to E framing the screen; the research statement in large type on the left; the carbon car at rest on the right, overlaid with a thin construction arc, its centre mark and a detail balloon "A"; and the one-line attribution centred at the foot](stage-2-evidence/home2f-statement.jpg)
+*Historical visual evidence (image removed): The end of the landing page on desktop: the small APEX mark at the top centre; a drafting sheet with zone numbers 1 to 8 and letters A to E framing the screen; the research statement in large type on the left; the carbon car at rest on the right, overlaid with a thin construction arc, its centre mark and a detail balloon "A"; and the one-line attribution centred at the foot*
 
 ## Summary
 
@@ -31,29 +31,29 @@ The sequence runs: opening, logo reveal, engineering to carbon, logo to the top,
 "Scroll to continue", panels on scroll with the car alive behind them, statement, attribution.
 Scroll drives every beat from "Scroll to continue" onwards, so it can be reversed at any point.
 
-![Desktop intro frames from the real-time recording: the APEX mark alone in the centre; the exploded section drawing; the assembly; the carbon car with the mark settled at the top; the side close-up; the resting frame with "Scroll to continue"](stage-2-evidence/home2f-intro-contact-sheet.jpg)
+*Historical visual evidence (image removed): Desktop intro frames from the real-time recording: the APEX mark alone in the centre; the exploded section drawing; the assembly; the carbon car with the mark settled at the top; the side close-up; the resting frame with "Scroll to continue"*
 
-![Desktop states after the intro: rest, half scroll, panels, hand-over, statement entering, end](stage-2-evidence/home2f-desktop-contact-sheet.jpg)
+*Historical visual evidence (image removed): Desktop states after the intro: rest, half scroll, panels, hand-over, statement entering, end*
 
-![The hand-over on desktop, captured from the recording: the panels fade under the settled mark while the car turns slightly towards the viewer and the statement rises from below](stage-2-evidence/home2f-handover.jpg)
+*Historical visual evidence (image removed): The hand-over on desktop, captured from the recording: the panels fade under the settled mark while the car turns slightly towards the viewer and the statement rises from below*
 
 Phone (390 x 844, emulated):
 
-![Phone states: rest with "Scroll to continue" and the three controls; half scroll; the Trackside panel; the Research Lab panel passing under the mark; the statement entering over the lowered car; the end with the attribution line](stage-2-evidence/home2f-mobile-contact-sheet.jpg)
+*Historical visual evidence (image removed): Phone states: rest with "Scroll to continue" and the three controls; half scroll; the Trackside panel; the Research Lab panel passing under the mark; the statement entering over the lowered car; the end with the attribution line*
 
 Tablet portrait (834 x 1194) and small landscape (1024 x 768):
 
-![Tablet portrait states](stage-2-evidence/home2f-tablet-contact-sheet.jpg)
+*Historical visual evidence (image removed): Tablet portrait states*
 
-![Landscape tablet states](stage-2-evidence/home2f-landscape-contact-sheet.jpg)
+*Historical visual evidence (image removed): Landscape tablet states*
 
-Single frames: [rest](stage-2-evidence/home2f-rest.jpg),
-[destinations](stage-2-evidence/home2f-destinations.jpg),
-[statement entering](stage-2-evidence/home2f-statement-entering.jpg),
-[phone hand-over](stage-2-evidence/home2f-mobile-handover.jpg),
-[phone end](stage-2-evidence/home2f-mobile-statement.jpg),
-[tablet end](stage-2-evidence/home2f-tablet-statement.jpg),
-[phone intro](stage-2-evidence/home2f-mobile-intro-contact-sheet.jpg).
+Single frames: rest (historical image removed),
+destinations (historical image removed),
+statement entering (historical image removed),
+phone hand-over (historical image removed),
+phone end (historical image removed),
+tablet end (historical image removed),
+phone intro (historical image removed).
 
 **Recordings.** Two real-time screen recordings cover the whole page, from a cold load through
 the intro and a visitor-paced scroll to the end. Both were made on the final production build,

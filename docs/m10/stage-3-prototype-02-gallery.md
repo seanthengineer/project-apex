@@ -88,7 +88,7 @@ The findings, limitations and statuses are unchanged in the research reports and
 
 | | | |
 | --- | --- | --- |
-| ![Final gallery, desktop 1440 x 900, M01 centred: the new introduction at top left, the plate labelled Lap telemetry, the approved description beneath, counter 01 / 09](stage-3-evidence/gallery02-final-desktop-m01.jpg) | ![Final index, desktop: Home, Trackside and Research Lab, and nine chapters with M08A inside M08](stage-3-evidence/gallery02-final-desktop-index.jpg) | ![Final gallery, phone 390 x 844, M01 centred: the heading in four lines beside the wordmark, counter 01 / 09](stage-3-evidence/gallery02-final-phone-m01.jpg) |
+| *Historical visual evidence (image removed): Final gallery, desktop 1440 x 900, M01 centred: the new introduction at top left, the plate labelled Lap telemetry, the approved description beneath, counter 01 / 09* | *Historical visual evidence (image removed): Final index, desktop: Home, Trackside and Research Lab, and nine chapters with M08A inside M08* | *Historical visual evidence (image removed): Final gallery, phone 390 x 844, M01 centred: the heading in four lines beside the wordmark, counter 01 / 09* |
 | Desktop, M01 | Index | Phone, M01 |
 
 **Verification of the final revision** (production build, `APEX_LAB=1`):
@@ -96,7 +96,7 @@ The findings, limitations and statuses are unchanged in the research reports and
 - Playwright, full suite: **196 passed, 8 skipped, 0 failed** (6.9 min). The gallery spec now checks nine plates, no M08A or M10 plate, counter 01 / 09, the new introduction, the nine approved descriptions verbatim, the nine subject labels, and that no progress or verdict status remains in the gallery's text (the SVG drawings are excluded: M07's diagram labels its backend's complete, limited and rejected outcomes).
 - axe-core: 0 violations at desktop, laptop 1280 x 720, tablet 834 x 1194, phone 390 x 844, phone landscape 844 x 390, desktop under reduced motion, and with the index open on desktop and phone. No horizontal overflow at any of these sizes. The counter reads 09 / 09 on the last chapter.
 
-![Desktop, 1440 x 900, M08 at rest in the centre: an ivory plate with a dependency drawing (position feed and timing labels into the circuit reference, an amber M08A claim-evidence layer beneath, and an R0 marker reading label question unresolved). M07 and M09 hang either side on the arc, turned away and slightly smaller; further plates fade at the edges. The APEX wordmark sits centred at the top, an Index control at top right, the counter 08 / 10 at bottom left](stage-3-evidence/gallery02-desktop-m08.jpg)
+*Historical visual evidence (image removed): Desktop, 1440 x 900, M08 at rest in the centre: an ivory plate with a dependency drawing (position feed and timing labels into the circuit reference, an amber M08A claim-evidence layer beneath, and an R0 marker reading label question unresolved). M07 and M09 hang either side on the arc, turned away and slightly smaller; further plates fade at the edges. The APEX wordmark sits centred at the top, an Index control at top right, the counter 08 / 10 at bottom left*
 
 ## Summary
 
@@ -120,35 +120,35 @@ Desktop, 1440 x 900 (Chrome, production build):
 
 | | |
 | --- | --- |
-| ![M01 centred: a graphite plate with Verstappen's and Norris's measured speed traces at Suzuka 2025, throttle, brake and gear strips beneath and the circuit outline at top right. M02 hangs to the right, turned away; M03 beyond it](stage-3-evidence/gallery02-desktop-m01.jpg) | ![M04 centred: a graphite plate drawing the anatomy of a corner in plan and two illustrative speed profiles beneath. M03 to the left, M05 to the right](stage-3-evidence/gallery02-desktop-m04.jpg) |
+| *Historical visual evidence (image removed): M01 centred: a graphite plate with Verstappen's and Norris's measured speed traces at Suzuka 2025, throttle, brake and gear strips beneath and the circuit outline at top right. M02 hangs to the right, turned away; M03 beyond it* | *Historical visual evidence (image removed): M04 centred: a graphite plate drawing the anatomy of a corner in plan and two illustrative speed profiles beneath. M03 to the left, M05 to the right* |
 | M01, first arrival | M04 |
-| ![180 ms after one wheel notch from M04: the whole collection has begun to travel towards M05; M04 is still near the centre, slightly lifted and turned, with its caption still showing](stage-3-evidence/gallery02-desktop-between-stops.jpg) | ![M10 centred: a stone plate with an exploded isometric drawing of the website, the data-package layer dashed and marked planned. M09 to the left, nothing beyond to the right](stage-3-evidence/gallery02-desktop-m10.jpg) |
+| *Historical visual evidence (image removed): 180 ms after one wheel notch from M04: the whole collection has begun to travel towards M05; M04 is still near the centre, slightly lifted and turned, with its caption still showing* | *Historical visual evidence (image removed): M10 centred: a stone plate with an exploded isometric drawing of the website, the data-package layer dashed and marked planned. M09 to the left, nothing beyond to the right* |
 | Travel begins, 180 ms after one wheel notch from M04 | M10, the end of the collection |
-| ![The entrance 0.45 s after load: the collection still deep and to the right, M01 small and travelling in along the arc](stage-3-evidence/gallery02-desktop-entrance-0.45s.jpg) | ![The entrance 0.8 s after load: M01 nearly in place, M02 and M03 following along the arc, the caption resolving](stage-3-evidence/gallery02-desktop-entrance-0.8s.jpg) |
+| *Historical visual evidence (image removed): The entrance 0.45 s after load: the collection still deep and to the right, M01 small and travelling in along the arc* | *Historical visual evidence (image removed): The entrance 0.8 s after load: M01 nearly in place, M02 and M03 following along the arc, the caption resolving* |
 | Entrance at 0.45 s (first visit per session) | Entrance at 0.8 s |
-| ![The index open: a full-height paper sheet with Home, Trackside and Research Lab set large on the left, the ten chapters in two columns on the right with M08's line Includes M08A, and the centred wordmark and Close control above](stage-3-evidence/gallery02-desktop-index.jpg) | ![Keyboard focus: the centred M03 plate carries a dark outline offset from its face, brought to the centre by Tab](stage-3-evidence/gallery02-desktop-keyboard-focus.jpg) |
+| *Historical visual evidence (image removed): The index open: a full-height paper sheet with Home, Trackside and Research Lab set large on the left, the ten chapters in two columns on the right with M08's line Includes M08A, and the centred wordmark and Close control above* | *Historical visual evidence (image removed): Keyboard focus: the centred M03 plate carries a dark outline offset from its face, brought to the centre by Tab* |
 | Index open | Keyboard focus |
-| ![Reduced motion, M03: the same resting composition, reached without any travel](stage-3-evidence/gallery02-desktop-reduced-motion.jpg) | ![Laptop, 1280 x 720: M05 centred, the plates scaled to the shorter window](stage-3-evidence/gallery02-laptop-m05.jpg) |
+| *Historical visual evidence (image removed): Reduced motion, M03: the same resting composition, reached without any travel* | *Historical visual evidence (image removed): Laptop, 1280 x 720: M05 centred, the plates scaled to the shorter window* |
 | Reduced motion | Laptop, 1280 x 720 |
 
 Motion, from the real-time recording. Input was CDP-synthesised wheel gestures; frames come from a 60 fps screencast. The sheet shows the entrance, the rest on M01, travel between chapters and a settle:
 
-![Twelve frames from the desktop recording: the entrance from depth, the rest on M01, plates travelling along the arc, and the arrival on the next chapter](stage-3-evidence/gallery02-desktop-motion-sheet.jpg)
+*Historical visual evidence (image removed): Twelve frames from the desktop recording: the entrance from depth, the rest on M01, plates travelling along the arc, and the arrival on the next chapter*
 
 Tablet and phone (phone emulated, driven by CDP touch events):
 
 | | | | |
 | --- | --- | --- | --- |
-| ![Tablet, 834 x 1194: M05 centred with its caption beneath; neighbours to either side](stage-3-evidence/gallery02-tablet-m05.jpg) | ![Phone, 390 x 844: M01 centred, a narrower arc, neighbours partly in view at both edges](stage-3-evidence/gallery02-phone-m01.jpg) | ![Phone, M05 centred with its caption beneath](stage-3-evidence/gallery02-phone-m05.jpg) | ![Phone, the index open: Home, Trackside and Research Lab stacked, the chapters beneath](stage-3-evidence/gallery02-phone-index.jpg) |
+| *Historical visual evidence (image removed): Tablet, 834 x 1194: M05 centred with its caption beneath; neighbours to either side* | *Historical visual evidence (image removed): Phone, 390 x 844: M01 centred, a narrower arc, neighbours partly in view at both edges* | *Historical visual evidence (image removed): Phone, M05 centred with its caption beneath* | *Historical visual evidence (image removed): Phone, the index open: Home, Trackside and Research Lab stacked, the chapters beneath* |
 | Tablet, M05 | Phone, M01 | Phone, M05 | Phone, index |
 
-![Phone landscape, 844 x 390: the arc moves to the left half and the caption sits in the right half, so the two never overlap](stage-3-evidence/gallery02-phone-landscape-m05.jpg)
+*Historical visual evidence (image removed): Phone landscape, 844 x 390: the arc moves to the left half and the caption sits in the right half, so the two never overlap*
 
-![Eight frames from the phone recording: entrance, rest, swipe, travel and settle](stage-3-evidence/gallery02-phone-motion-sheet.jpg)
+*Historical visual evidence (image removed): Eight frames from the phone recording: entrance, rest, swipe, travel and settle*
 
 ## Side-by-side: Prototype 01, Prototype 02 and the references
 
-![Comparison sheet in three rows. Top: Prototype 01 (dark navy drafting dashboard), Prototype 02 at rest on M01, Prototype 02 with the index open. Middle: the A24 concept site (discs in perspective on light grey), Heron AI (hairline isometric drawings on warm paper; archive capture with the donation banner cropped), Forge Automotive with its navigation open (dark red full-screen overlay). Bottom: Arc Marumo (box cases on a concave arc), Delta Cafés (centred logo), Prototype 02 on M08](stage-3-evidence/gallery02-comparison.jpg)
+*Historical visual evidence (image removed): Comparison sheet in three rows. Top: Prototype 01 (dark navy drafting dashboard), Prototype 02 at rest on M01, Prototype 02 with the index open. Middle: the A24 concept site (discs in perspective on light grey), Heron AI (hairline isometric drawings on warm paper; archive capture with the donation banner cropped), Forge Automotive with its navigation open (dark red full-screen overlay). Bottom: Arc Marumo (box cases on a concave arc), Delta Cafés (centred logo), Prototype 02 on M08*
 
 What the comparison shows:
 - **Against Prototype 01:** the whole register has changed, from a dark navy dashboard with a visible drafting grid and a header strip to paper, objects and almost no chrome. The arc is no longer drawn; it is read from the plates' movement.
@@ -219,7 +219,7 @@ All motion comes from one number: the rendered position `p`, in chapter units (0
 
 All ten are original SVG drawn in one language: hairline construction, small DIN annotations, one amber accent per plate. Measured data appears only where the project has it; everything else says "schematic" on the plate itself and in its accessible description.
 
-![The ten plates at 2x: M01 measured speed, throttle, brake and gear traces; M02 offset laps registered to a reference with an uncertainty envelope; M03 the knockout ladder with the three cuts; M04 corner anatomy and two profiles; M05 repeated-lap envelopes with a marked counterexample; M06 twelve circuit outlines in one frame; M07 the backend architecture and the 36 of 41 bar against the 90 percent target; M08 the integrity dependency drawing with the M08A layer; M09 six phases, the evidence gate and the hypothesis record; M10 the exploded website](stage-3-evidence/gallery02-plates.jpg)
+*Historical visual evidence (image removed): The ten plates at 2x: M01 measured speed, throttle, brake and gear traces; M02 offset laps registered to a reference with an uncertainty envelope; M03 the knockout ladder with the three cuts; M04 corner anatomy and two profiles; M05 repeated-lap envelopes with a marked counterexample; M06 twelve circuit outlines in one frame; M07 the backend architecture and the 36 of 41 bar against the 90 percent target; M08 the integrity dependency drawing with the M08A layer; M09 six phases, the evidence gate and the hypothesis record; M10 the exploded website*
 
 | Plate | Material | What it draws | Source |
 | --- | --- | --- | --- |

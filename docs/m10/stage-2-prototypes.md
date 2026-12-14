@@ -18,7 +18,7 @@ Ship the **corner-to-APEX logo reveal** as the first homepage motion once you ap
 
 ## 1. Logo reveal (`/lab/logo`)
 
-![Twelve frames of the reveal from 0.10 s to 2.55 s: track edges draw, the racing line runs outside, inside at a late apex and outside again, the line morphs into the arc and the apex marker becomes the amber terminal, letter outlines draw and fill with metal, one glint crosses.](stage-2-evidence/logo-reveal-frames.png)
+*Historical visual evidence (image removed): Twelve frames of the reveal from 0.10 s to 2.55 s: track edges draw, the racing line runs outside, inside at a late apex and outside again, the line morphs into the arc and the apex marker becomes the amber terminal, letter outlines draw and fill with metal, one glint crosses.*
 
 *Real render of the prototype (production build, Chrome, 1440 px viewport), frames captured by seeking the GSAP timeline. Illustrative artwork; carries no data.*
 
@@ -38,17 +38,17 @@ Ship the **corner-to-APEX logo reveal** as the first homepage motion once you ap
 - An ink-mask overlay against the reference gives IoU **0.89** on the letters and **0.66** in the arc band. The arc-band shortfall comes from two features of the reference image that were deliberately not copied: its background construction artwork, and the soft orange bloom at the arc's end.
 - Mean letter colour is within about 8 levels per channel of the reference, after one correction. The X had read too warm (R − B was +19 against the reference's +5); it is now +7.
 
-![Reference logo above, SVG reconstruction below.](stage-2-evidence/logo-reference-vs-svg.png)
-![Mask overlay at 2x: white is shared ink, red is reference only, cyan is SVG only.](stage-2-evidence/logo-overlay-masks.png)
+*Historical visual evidence (image removed): Reference logo above, SVG reconstruction below.*
+*Historical visual evidence (image removed): Mask overlay at 2x: white is shared ink, red is reference only, cyan is SVG only.*
 
 **Reduced motion.** The prototype honours the system setting, and has a preview checkbox. The finished mark appears with a 0.2 s fade and nothing draws. Escape on the focusable stage skips to the end. If JavaScript fails, a CSS failsafe shows the mark after 2.5 s.
 
-![Reduced-motion state: the finished mark only.](stage-2-evidence/logo-reduced-motion.png)
+*Historical visual evidence (image removed): Reduced-motion state: the finished mark only.*
 
 **Working sizes and favicon (Concept 02, the A with its arc).** The mark holds up at 48 px. At 28 px (header) the arc thins to a hairline. The favicon needs its plate: without it, the light metal disappears on a light tab. A hand-hinted 16 px variant with a heavier arc is advised when the production icon files are made.
 
-![Mark at 120, 48 and 28 px.](stage-2-evidence/logo-working-sizes.png)
-![Favicon at 16, 32, 48 and 64 px on dark and light tabs, with and without the plate.](stage-2-evidence/favicon-tiles.png)
+*Historical visual evidence (image removed): Mark at 120, 48 and 28 px.*
+*Historical visual evidence (image removed): Favicon at 16, 32, 48 and 64 px on dark and light tabs, with and without the plate.*
 
 **Performance.** Production build, local server, Chrome, desktop 1440 × 900. Each condition was measured in three runs; two runs were excluded because Chrome throttled the unfocused test window to 1 Hz rAF.
 
@@ -72,8 +72,8 @@ JS weight: the `/lab/logo` route adds **one 32.1 KB chunk** (transferred, compre
 
 The subject is a **test article, not a car**: a generic carbon wing element with endplates, built in code from a NACA 6412 section. It answers the delivery question before any car asset exists.
 
-![Eight frames: drafting lines draw across the span, a cut plane reveals carbon behind them, one light sweep crosses the clear coat.](stage-2-evidence/car-test-article-reveal.png)
-![Final frame of the test article in procedural carbon twill.](stage-2-evidence/car-test-article-final.png)
+*Historical visual evidence (image removed): Eight frames: drafting lines draw across the span, a cut plane reveals carbon behind them, one light sweep crosses the clear coat.*
+*Historical visual evidence (image removed): Final frame of the test article in procedural carbon twill.*
 
 *Real-time WebGL render (three.js r187, React Three Fiber 9.8). The carbon is procedural: 2×2 twill normal and anisotropy maps generated in the browser. Lighting is three.js's procedural RoomEnvironment. No model, texture or HDR file was downloaded or licensed.*
 

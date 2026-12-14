@@ -25,7 +25,7 @@ Local lint, typecheck, build and Playwright results are recorded in HANDOVER.md,
 2. [Frozen toolkit and anti-vibe-coded design standards (Notion)](https://app.notion.com/p/42c3bf956132816c918cf6199020af80).
 3. Existing scientific source-of-truth: `engineering/publication-policy.md`, `engineering/measurement-uncertainty.md`, `src/apex/`, and published milestone reports.
 
-The approved full-resolution references are in `design-references/m10/` (committed in `63cc4ee`; see its `README.txt`). They are development-only. Do not deploy the screenshots as fake UI backgrounds.
+The approved full-resolution references were originally committed in `63cc4ee`; the owner subsequently removed these images from the current portfolio tree (see `design-references/m10/README.txt`). They are development-only. Do not deploy the screenshots as fake UI backgrounds.
 
 ## Fixed product contract
 

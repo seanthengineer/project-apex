@@ -6,7 +6,7 @@ car and the engineering-to-carbon transition now run as one homepage sequence at
 the two destinations. Implemented locally on `feat/m10-website`. Nothing is committed, pushed or
 deployed.
 
-![The sidepod close-up as it plays in real time: the approved APEX lettering on the near sidepod, highlights crossing the carbon, the two destination cards below](stage-2-evidence/home-sidepod-closeup.jpg)
+*Historical visual evidence (image removed): The sidepod close-up as it plays in real time: the approved APEX lettering on the near sidepod, highlights crossing the carbon, the two destination cards below*
 
 ## Summary
 
@@ -41,7 +41,7 @@ Times are seconds from the start of the intro. H is the end of the hold; c is th
 
 <img src="stage-2-evidence/home-logo-hold.jpg" width="49%" alt="The finished APEX mark, large and centred, holding while the scene prepares"> <img src="stage-2-evidence/home-carbon-sweep.jpg" width="49%" alt="The assembled car in primer as the carbon sweep begins, inside the inset drawing-sheet frame">
 
-![The settled homepage: APEX mark and tagline, the carbon car in a low front three-quarter view, Trackside and Research Lab cards below](stage-2-evidence/home-settled.jpg)
+*Historical visual evidence (image removed): The settled homepage: APEX mark and tagline, the carbon car in a low front three-quarter view, Trackside and Research Lab cards below*
 
 <img src="stage-2-evidence/home-mobile-contact-sheet.jpg" alt="The same eleven moments on a 390 px phone">
 
