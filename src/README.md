@@ -1,13 +1,21 @@
 # Python source
 
-I keep the reusable numerical and analytical code under `src/apex/`. Session access belongs in dedicated FastF1 adapters; the rest of the implementation handles typed records, geometry, classification rules, numerical analysis and reports.
+[Project APEX](../README.md) · [Architecture](../engineering/architecture.md) · [Tests](../tests/README.md)
+
+The reusable research code lives in `src/apex/`. Provider-specific adapters isolate session access; numerical modules handle typed records, geometry, classification, measurement and reporting.
 
 | Package | Responsibility |
-|---|---|
-| `alignment/` | Spatial registration and timing methods |
-| `qualifying/` | Sporting formats, classifications and deciding laps |
-| `corners/` | Circuit model and corner/straight descriptors |
-| `repeatability/` | Multi-lap comparisons and downstream analysis |
-| `validation/` | Cross-circuit error and uncertainty checks |
+| :--- | :--- |
+| [alignment](apex/alignment/) | Spatial reference, registration, smoothing and uncertainty |
+| [qualifying](apex/qualifying/) | Official ranks, session rules and deciding laps |
+| [comparison](apex/comparison/) | Integrated qualifying comparisons and structured reports |
+| [corners](apex/corners/) | Circuit regions, station support and telemetry descriptors |
+| [repeatability](apex/repeatability/) | Eligible-lap cohorts and downstream analysis |
+| [validation](apex/validation/) | Cross-circuit evaluation, error scoring and holdouts |
+| [integrity](apex/integrity/) | Position and timing diagnostics |
+| [evidence](apex/evidence/) | Provenance and evidence-qualified findings |
+| [corner_analysis](apex/corner_analysis/) | Advanced corner-phase measurements and repeated-lap hypotheses |
+| [time_delta.py](apex/time_delta.py) | Numerical integration baselines and sign conventions |
+| [data_quality.py](apex/data_quality.py) | Input and telemetry quality checks |
 
-I avoid mixing official observed durations with model-estimated local times. The [architecture guide](../engineering/architecture.md) describes how the components connect; the [tests](../tests/README.md) explain the expected behavior.
+[Methodology](../engineering/methodology.md) · [Measurement uncertainty](../engineering/measurement-uncertainty.md) · [Reproducibility](../engineering/reproducibility.md)
