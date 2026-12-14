@@ -1,5 +1,7 @@
 # M05: Corner dynamics and repeatability
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M04](../m04/README.md) · [Next: M06](../m06/README.md)
+
 ## Abstract
 
 A single lap pair can exaggerate the importance of an unusual braking event or exit speed. I used repeated qualifying laps to ask **which differences persist across attempts**, which overlap with ordinary lap-to-lap variation, and whether an exit difference carries into the next straight.

@@ -1,5 +1,7 @@
 # M04: Two-driver corner atlas
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M03](../m03/README.md) · [Next: M05](../m05/README.md)
+
 ## Abstract
 
 I developed a shared-reference comparison of two qualifying laps to examine **corner approach, braking, minimum speed, throttle pickup, exit and the following straight**. The analysis uses the exact deciding laps identified by M03. It separates directly observed telemetry from reconstructed station and estimated local time.
