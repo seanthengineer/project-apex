@@ -39,6 +39,7 @@ class RawLap:
 
     car_t, speed_ms : car-feed timestamps (s) and Speed channel converted to m/s
     pos_t, x, y, z  : position-feed timestamps (s) and coordinates (m)
+    allow_missing_position : an opt-in for speed-only consumers with no position feed
     """
 
     car_t: np.ndarray
@@ -49,6 +50,7 @@ class RawLap:
     z: np.ndarray
     anchors: TimingAnchors
     meta: dict = field(default_factory=dict)
+    allow_missing_position: bool = field(default=False, kw_only=True, repr=False)
 
     def __post_init__(self):
         for name in ("car_t", "speed_ms", "pos_t", "x", "y", "z"):
@@ -59,6 +61,8 @@ class RawLap:
             raise ValueError("position arrays lengths differ")
         for name in ("car_t", "pos_t"):
             t = getattr(self, name)
+            if name == "pos_t" and self.allow_missing_position and not len(t):
+                continue
             if len(t) < 2 or np.any(np.diff(t) <= 0):
                 raise ValueError(f"{name} must be strictly increasing with >= 2 samples")
         if not np.all(np.isfinite(np.concatenate(

@@ -18,7 +18,8 @@ def _seconds(td) -> np.ndarray:
 
 
 def raw_lap_from_frames(car: pd.DataFrame, pos: pd.DataFrame, *, t_start: float, t_s1: float,
-                        t_s2: float, t_end: float, meta: dict | None = None) -> RawLap:
+                        t_s2: float, t_end: float, meta: dict | None = None,
+                        allow_missing_position: bool = False) -> RawLap:
     car_t, pos_t = _seconds(car["SessionTime"]), _seconds(pos["SessionTime"])
     car_zero = ((car["Speed"] == 0) & (car["RPM"] == 0)).to_numpy()
     pos_zero = ((pos["X"] == 0) & (pos["Y"] == 0) & (pos["Z"] == 0)).to_numpy()
@@ -33,7 +34,8 @@ def raw_lap_from_frames(car: pd.DataFrame, pos: pd.DataFrame, *, t_start: float,
         car_t=car_t[ck], speed_ms=car["Speed"].to_numpy(float)[ck] / 3.6,
         pos_t=pos_t[pk], x=pos["X"].to_numpy(float)[pk] / 10.0,
         y=pos["Y"].to_numpy(float)[pk] / 10.0, z=pos["Z"].to_numpy(float)[pk] / 10.0,
-        anchors=TimingAnchors(t_start, t_s1, t_s2, t_end), meta=m)
+        anchors=TimingAnchors(t_start, t_s1, t_s2, t_end), meta=m,
+        allow_missing_position=allow_missing_position)
 
 
 def _td(x) -> float:

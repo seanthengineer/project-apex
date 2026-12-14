@@ -1,0 +1,383 @@
+{
+  "$defs": {
+    "ChannelInfo": {
+      "additionalProperties": false,
+      "properties": {
+        "key": {
+          "enum": [
+            "speed_kmh",
+            "throttle_pct",
+            "brake",
+            "gear",
+            "rpm",
+            "drs_code"
+          ],
+          "title": "Key",
+          "type": "string"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "unit": {
+          "title": "Unit",
+          "type": "string"
+        },
+        "kind": {
+          "enum": [
+            "continuous",
+            "discrete"
+          ],
+          "title": "Kind",
+          "type": "string"
+        },
+        "source_ref": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Ref"
+        },
+        "availability_by_role": {
+          "additionalProperties": {
+            "enum": [
+              "available",
+              "partial",
+              "unavailable"
+            ],
+            "type": "string"
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Availability By Role",
+          "type": "object"
+        },
+        "reasons": {
+          "items": {
+            "$ref": "#/$defs/Reason"
+          },
+          "title": "Reasons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "key",
+        "label",
+        "unit",
+        "kind",
+        "availability_by_role"
+      ],
+      "title": "ChannelInfo",
+      "type": "object"
+    },
+    "LapSeries": {
+      "additionalProperties": false,
+      "properties": {
+        "lap_id": {
+          "title": "Lap Id",
+          "type": "string"
+        },
+        "coverage": {
+          "additionalProperties": {
+            "items": {
+              "maxItems": 2,
+              "minItems": 2,
+              "prefixItems": [
+                {
+                  "type": "number"
+                },
+                {
+                  "type": "number"
+                }
+              ],
+              "type": "array"
+            },
+            "type": "array"
+          },
+          "title": "Coverage",
+          "type": "object"
+        },
+        "points": {
+          "items": {
+            "$ref": "#/$defs/Point"
+          },
+          "title": "Points",
+          "type": "array"
+        }
+      },
+      "required": [
+        "lap_id",
+        "coverage",
+        "points"
+      ],
+      "title": "LapSeries",
+      "type": "object"
+    },
+    "Point": {
+      "additionalProperties": false,
+      "properties": {
+        "station_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Station M"
+        },
+        "elapsed_ms": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Elapsed Ms"
+        },
+        "values": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "type": "boolean"
+              },
+              {
+                "type": "integer"
+              },
+              {
+                "type": "number"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "speed_kmh",
+              "throttle_pct",
+              "brake",
+              "gear",
+              "rpm",
+              "drs_code"
+            ]
+          },
+          "title": "Values",
+          "type": "object"
+        },
+        "break_before": {
+          "items": {
+            "anyOf": [
+              {
+                "enum": [
+                  "speed_kmh",
+                  "throttle_pct",
+                  "brake",
+                  "gear",
+                  "rpm",
+                  "drs_code"
+                ],
+                "type": "string"
+              },
+              {
+                "const": "position",
+                "type": "string"
+              }
+            ]
+          },
+          "title": "Break Before",
+          "type": "array"
+        }
+      },
+      "required": [
+        "station_m",
+        "values"
+      ],
+      "title": "Point",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "data_kind": {
+          "enum": [
+            "provider",
+            "synthetic"
+          ],
+          "title": "Data Kind",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "evidence_scope": {
+          "default": "development",
+          "enum": [
+            "development",
+            "synthetic"
+          ],
+          "title": "Evidence Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_kind",
+        "source",
+        "method_version",
+        "input_fingerprint"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Reason": {
+      "additionalProperties": false,
+      "properties": {
+        "code": {
+          "title": "Code",
+          "type": "string"
+        },
+        "message": {
+          "title": "Message",
+          "type": "string"
+        }
+      },
+      "required": [
+        "code",
+        "message"
+      ],
+      "title": "Reason",
+      "type": "object"
+    },
+    "Series": {
+      "additionalProperties": false,
+      "properties": {
+        "comparison_id": {
+          "title": "Comparison Id",
+          "type": "string"
+        },
+        "reference_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Reference Id"
+        },
+        "axis": {
+          "enum": [
+            "distance",
+            "elapsed"
+          ],
+          "title": "Axis",
+          "type": "string"
+        },
+        "channels": {
+          "items": {
+            "$ref": "#/$defs/ChannelInfo"
+          },
+          "title": "Channels",
+          "type": "array"
+        },
+        "roles": {
+          "additionalProperties": {
+            "anyOf": [
+              {
+                "$ref": "#/$defs/LapSeries"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "propertyNames": {
+            "enum": [
+              "A",
+              "B"
+            ]
+          },
+          "title": "Roles",
+          "type": "object"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        }
+      },
+      "required": [
+        "comparison_id",
+        "reference_id",
+        "axis",
+        "channels",
+        "roles",
+        "provenance"
+      ],
+      "title": "Series",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/$defs/Series"
+    }
+  },
+  "required": [
+    "revision",
+    "data"
+  ],
+  "title": "Envelope[Series]",
+  "type": "object"
+}

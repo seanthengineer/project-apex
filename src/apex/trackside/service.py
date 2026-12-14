@@ -1,0 +1,347 @@
+"""Cache-first orchestration and progressive publication for Trackside."""
+import logging
+from collections import OrderedDict
+from threading import RLock
+from urllib.parse import quote, urlencode
+
+from filelock import FileLock
+
+from . import models as m
+from . import series
+from .jobs import Jobs, ServiceError, is_control
+from .provider import Provider
+from .science import Prepared
+from .storage import Store, comparison_id, policy_key, stable_id
+
+LOG = logging.getLogger(__name__)
+ROOT = "/api/trackside/v1"
+
+
+class Service:
+    def __init__(self, config):
+        self.config = config
+        self.store = Store(config.storage)
+        self.provider = Provider(config, self.store)
+        self.jobs = Jobs(config.workers, config.max_pending, config.timeout)
+        self.guard = RLock()
+        self.sessions = OrderedDict()
+        self.session_locks = {}
+        self.partial: dict[str, m.Comparison] = {}
+        self.file_lock = FileLock(config.storage / "service.lock", timeout=0)
+
+    def start(self):
+        self.config.storage.mkdir(parents=True, exist_ok=True)
+        self.file_lock.acquire()
+
+    def close(self):
+        self.jobs.shutdown()
+        self.file_lock.release()
+
+    def _session_lock(self, sid):
+        with self.guard:
+            return self.session_locks.setdefault(sid, RLock())
+
+    def refresh(self):
+        def run(report):
+            self.provider.refresh(report)
+            return f"{ROOT}/catalog"
+        return self.jobs.submit("catalogue", "catalogue", None, run)
+
+    def details(self, sid):
+        if not self.provider.weather_supplement_pending(sid):
+            revision = self.provider.fingerprint(sid)
+            if revision is not None:
+                current = self.store.read("session-details", policy_key(revision), m.SessionDetails)
+                if current is not None:
+                    return current
+        raise ServiceError(409, "session_pending", "Prepare this session to see its laps.",
+                           retryable=True)
+
+    def _prepare(self, sid, report):
+        with self._session_lock(sid):
+            report()
+            if not self.provider.weather_supplement_pending(sid):
+                revision = self.provider.fingerprint(sid)
+                with self.guard:
+                    existing = self.sessions.get(sid)
+                    if existing is not None and existing.revision == revision:
+                        self.sessions.move_to_end(sid)
+                        return existing
+            loaded = self.provider.load(sid, report)
+            prepared = Prepared(loaded, self.config, report, self.store)
+            report()
+            self.store.write("session-details", policy_key(prepared.revision), prepared.details)
+            self.store.write("session-current", policy_key(sid), {
+                "revision": prepared.revision,
+                "summary": prepared.details.session.model_dump(mode="json")})
+            with self.guard:
+                self.sessions[sid] = prepared
+                self.sessions.move_to_end(sid)
+                while len(self.sessions) > self.config.session_limit:
+                    self.sessions.popitem(last=False)
+            return prepared
+
+    def prepare(self, sid):
+        self.provider.get(sid)
+        try:
+            return self.details(sid)
+        except ServiceError as error:
+            if error.detail.code != "session_pending":
+                raise
+
+        def run(report):
+            prepared = self._prepare(sid, report)
+            report("publishing", "Publishing session.",
+                   revision=prepared.revision)
+            return f"{ROOT}/sessions/{quote(sid)}"
+        return self.jobs.submit(f"session:{sid}", "session", sid, run,
+                                revision=self.provider.fingerprint(sid))
+
+    @staticmethod
+    def _id(sid, revision, selection):
+        return comparison_id(revision, sid, selection)
+
+    def comparison(self, sid, selection):
+        if not self.provider.weather_supplement_pending(sid):
+            revision = self.provider.fingerprint(sid)
+            if revision is not None:
+                key = self._id(sid, revision, selection)
+                final = self.store.read("comparison-final", key, m.Comparison)
+                if final is not None and not self.store.read("damaged", key):
+                    return final
+                with self.guard:
+                    preview = self.partial.get(key)
+                if preview is not None:
+                    return preview
+        raise ServiceError(409, "comparison_pending", "Request this comparison to prepare it.",
+                           retryable=True)
+
+    def request(self, sid, selection):
+        self.provider.get(sid)
+        try:
+            ready = self.comparison(sid, selection)
+            if ready is not None and all(value != "pending" for value in ready.availability.values()):
+                if self.store.read("comparison-final", ready.comparison_id, m.Comparison):
+                    return ready
+        except ServiceError as error:
+            if error.detail.code != "comparison_pending":
+                raise
+        key = stable_id("job", [sid, selection.model_dump(mode="json")])
+        query = urlencode(selection.model_dump(exclude_none=True, mode="json"))
+        url = f"{ROOT}/sessions/{quote(sid)}/comparison?{query}"
+
+        def run(report):
+            # Serialise mutations of the shared cleaned session and reference cache.
+            with self._session_lock(sid):
+                report()
+                prepared = self._prepare(sid, report)
+                comp = prepared.comparison(selection)
+                final = self.store.read("comparison-final", comp.comparison_id, m.Comparison)
+                if final and not self.store.read("damaged", comp.comparison_id):
+                    return url
+                try:
+                    self._process(prepared, comp, report, url)
+                finally:
+                    with self.guard:
+                        self.partial.pop(comp.comparison_id, None)
+            return url
+        return self.jobs.submit(key, "comparison", sid, run,
+                                revision=self.provider.fingerprint(sid))
+
+    def _preview(self, comp, report, stage, message, url):
+        report()
+        # Store a deep copy because the worker continues updating the live description.
+        with self.guard:
+            self.partial[comp.comparison_id] = comp.model_copy(deep=True)
+        report(stage, message, comparison_id=comp.comparison_id,
+               availability=comp.availability.copy(), result_url=url,
+               revision=comp.provenance.input_fingerprint)
+
+    @staticmethod
+    def _note(comp, code, message):
+        if code not in {reason.code for reason in comp.reasons}:
+            comp.reasons.append(m.Reason(code=code, message=message))
+
+    def _merge(self, comp, reasons):
+        for reason in reasons:
+            self._note(comp, reason.code, reason.message)
+
+    def _attempt(self, comp, part, call, code, message):
+        """Run one optional component. Its failure is logged with its traceback and recorded
+        as one short reason; it never affects another component. Cancellation and the time
+        limit still stop the job."""
+        try:
+            return True, call()
+        except Exception as error:  # noqa: BLE001 - isolation boundary
+            if is_control(error):
+                raise
+            LOG.warning("%s unavailable for %s", part, comp.comparison_id, exc_info=True)
+            self._note(comp, code, message)
+            return False, None
+
+    def _publish_series(self, comp, frames, axis, season):
+        role_values = {}
+        for role in ("A", "B"):
+            role_values[role] = None
+            if role not in frames or (axis == "distance" and comp.alignment[role] == "unavailable"):
+                continue
+            ok, value = self._attempt(
+                comp, f"{axis} series for role {role}",
+                lambda role=role: series.payload(frames[role], comp.roles[role].lap_id, axis),
+                f"{axis}_role_{role}_unavailable",
+                f"{axis.capitalize()} data for role {role} is unavailable.")
+            role_values[role] = value if ok else None
+        available = any(r is not None and any(r.coverage[k] for k in series.COLUMNS)
+                        for r in role_values.values())
+        if available:
+            channels = series.channel_info(role_values, comp.provenance, season=season)
+            data = m.Series(comparison_id=comp.comparison_id, axis=axis, roles=role_values,
+                            reference_id=comp.reference_id, channels=channels,
+                            provenance=comp.provenance)
+            self.store.write("series", f"{comp.comparison_id}:{axis}", data)
+            if axis == "elapsed":
+                comp.channels = channels
+        comp.availability[axis] = "ready" if available else "unavailable"
+        if any(c.availability_by_role["A"] == "partial" or
+               c.availability_by_role["B"] == "partial" for c in comp.channels
+               if c.key == "speed_kmh"):
+            self._note(comp, "telemetry_gaps", "Samples are missing between retained points.")
+
+    def _publish(self, comp, axis, frames, season):
+        """Publish one series axis. A failure marks only that axis unavailable."""
+        ok, _ = self._attempt(comp, f"{axis} series", lambda: self._publish_series(
+            comp, frames, axis, season), f"{axis}_unavailable", f"The {axis} view is unavailable.")
+        if not ok:
+            comp.availability[axis] = "unavailable"
+
+    def _process(self, prepared, comp, report, url):
+        if comp.status == "rejected":
+            report("publishing", "Publishing comparison.", comparison_id=comp.comparison_id,
+                   availability=comp.availability.copy(), result_url=url,
+                   revision=comp.provenance.input_fingerprint)
+            self.store.write("comparison-final", comp.comparison_id, comp)
+            self.store.write("damaged", comp.comparison_id, False)
+            return
+        self._preview(comp, report, "selecting", "Processing comparison.", url)
+        frames, basic_reasons = prepared.basic(comp, report)
+        self._merge(comp, basic_reasons)
+        self._publish(comp, "elapsed", frames, prepared.season)
+        self._preview(comp, report, "calibrating", "Building circuit reference.", url)
+
+        bundle = keys = reg = None
+        ok, spatial = self._attempt(
+            comp, "circuit reference", lambda: prepared.prepare_spatial(comp, report),
+            "reference_unavailable", "The circuit reference is unavailable.")
+        if ok:
+            bundle, keys, reasons = spatial
+            self._merge(comp, reasons)
+        if bundle is not None:
+            ok, _ = self._attempt(
+                comp, "circuit reference", lambda: self._store_reference(comp, bundle),
+                "reference_unavailable", "The circuit reference is unavailable.")
+            if not ok:
+                bundle = None
+        if bundle is not None:
+            self._preview(comp, report, "registering", "Circuit reference is ready.", url)
+            ok, registered = self._attempt(
+                comp, "distance alignment",
+                lambda: prepared.register_pair(bundle, keys, frames, report),
+                "registration_incomplete", "Distance alignment is unavailable.")
+            if ok:
+                reg = registered
+                frames = reg.frames
+                comp.alignment.update(reg.alignment)
+                self._merge(comp, reg.reasons)
+        else:
+            comp.availability["reference"] = "unavailable"
+        aligned = any(tier != "unavailable" for tier in comp.alignment.values())
+        if aligned:
+            self._publish(comp, "distance", frames, prepared.season)
+        else:
+            comp.availability["distance"] = "unavailable"
+        if comp.reference_id is not None:
+            self._publish(comp, "elapsed", frames, prepared.season)
+        self._preview(comp, report, "qualifying", "Calculating corner measurements.", url)
+        if aligned and reg is not None:
+            ok, zones_written = self._attempt(
+                comp, "corner measurements",
+                lambda: self._store_observations(prepared, comp, bundle, reg, report),
+                "observations_unavailable", "Corner measurements are unavailable.")
+            comp.availability["observations"] = "ready" if ok and zones_written else "unavailable"
+        if comp.availability["observations"] == "pending":
+            comp.availability["observations"] = "unavailable"
+        if not comp.reasons and all(v == "ready" for v in comp.availability.values()):
+            comp.status = "complete"
+        self._current(comp.session_id, comp.provenance.input_fingerprint)
+        report("publishing", "Publishing comparison.", comparison_id=comp.comparison_id,
+               availability=comp.availability.copy(), result_url=url,
+               revision=comp.provenance.input_fingerprint)
+        self.store.write("comparison-final", comp.comparison_id, comp)
+        self.store.write("damaged", comp.comparison_id, False)
+
+    def _store_reference(self, comp, bundle):
+        self.store.write("reference", bundle.reference.reference_id, bundle.reference)
+        comp.reference_id = bundle.reference.reference_id
+        comp.availability["reference"] = "ready"
+
+    def _store_observations(self, prepared, comp, bundle, reg, report):
+        written, failed = 0, 0
+        for item in prepared.observations(comp, bundle, reg, report):
+            report()
+            try:
+                self.store.write("observations", f"{comp.comparison_id}:{item.zone_id}", item)
+            except (OSError, ValueError):
+                LOG.warning("Zone %s could not be stored for %s", item.zone_id, comp.comparison_id,
+                            exc_info=True)
+                failed += 1
+            else:
+                written += 1
+        if failed:
+            self._merge(comp, [m.Reason(code="zone_publication_incomplete",
+                                         message="Some corner measurements could not be saved.")])
+        return written
+
+    def _current(self, sid, prior):
+        if self.provider.fingerprint(sid) != prior:
+            raise ServiceError(409, "stale_revision", "Input data changed. Refresh the selection.",
+                               retryable=True)
+
+    def reference(self, ident):
+        reference = self.store.read("reference", ident, m.Reference)
+        if reference is None:
+            raise ServiceError(404, "reference_not_found", "The circuit reference is unavailable.")
+        self._current(reference.session_id, reference.provenance.input_fingerprint)
+        return reference
+
+    def _part(self, ident, part, namespace, key, schema):
+        comp = self.store.read("comparison-final", ident, m.Comparison)
+        if comp is None:
+            with self.guard:
+                comp = self.partial.get(ident)
+        if comp is None:
+            raise ServiceError(404, "comparison_not_found", "The comparison is unavailable.")
+        self._current(comp.session_id, comp.provenance.input_fingerprint)
+        status = comp.availability[part]
+        if status == "pending":
+            raise ServiceError(409, "component_pending", "This comparison part is still processing.",
+                               retryable=True)
+        if status == "unavailable":
+            raise ServiceError(422, "component_unavailable",
+                               "This comparison part did not meet its requirements.")
+        data = self.store.read(namespace, key, schema)
+        if data is None:
+            self.store.write("damaged", ident, True)
+            raise ServiceError(503, "package_incomplete",
+                               "This comparison part needs to be processed again.", retryable=True)
+        return data
+
+    def series(self, ident, axis):
+        return self._part(ident, axis, "series", f"{ident}:{axis}", m.Series)
+
+    def observations(self, ident, zone):
+        comp = self.store.read("comparison-final", ident, m.Comparison)
+        if comp is not None and comp.reference_id:
+            reference = self.reference(comp.reference_id)
+            if not any(z.zone_id == zone for z in reference.zones):
+                raise ServiceError(404, "zone_not_found", "This reference has no such zone.")
+        return self._part(ident, "observations", "observations", f"{ident}:{zone}", m.Observations)

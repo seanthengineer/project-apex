@@ -1,0 +1,14 @@
+.key {
+  display: block;
+  flex: none;
+  overflow: visible;
+}
+
+.empty {
+  display: block;
+  flex: none;
+  width: 28px;
+  height: 12px;
+  border-bottom: 1px dashed var(--line-strong);
+  transform: translateY(-5px);
+}

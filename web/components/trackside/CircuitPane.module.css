@@ -1,0 +1,79 @@
+.stack {
+  display: grid;
+  gap: var(--sp-3);
+  min-width: 0;
+}
+
+@media (min-width: 80rem) {
+  .stack:not([data-expanded]) {
+    height: 100%;
+    grid-template-rows: minmax(0, 1fr) auto;
+    gap: var(--sp-2);
+  }
+}
+
+.placeholder {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1000 / 720;
+  min-height: 15rem;
+  padding: var(--sp-4);
+  font-size: var(--step--1);
+  text-align: center;
+  color: var(--text-3);
+  background: #1a0509;
+  border: 1px dashed var(--line-strong);
+  border-radius: var(--radius-1);
+}
+
+/* Expanded: a full-viewport modal on the burgundy. The native dialog traps focus and closes on Escape. */
+.dialog {
+  width: 100vw;
+  max-width: none;
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: var(--sp-5) var(--gutter);
+  color: var(--text);
+  background: var(--burgundy);
+  border: 0;
+  border-radius: 0;
+  overflow: hidden;
+}
+
+.dialog[open] {
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr);
+  gap: var(--sp-4);
+}
+
+.dialog::backdrop {
+  background: #000;
+}
+
+.dialogHead {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--sp-2) var(--sp-4);
+  padding-bottom: var(--sp-2);
+  border-bottom: 1px solid var(--line-strong);
+}
+
+.dialogTitle {
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text-2);
+}
+
+.dialogBody {
+  min-height: 0;
+  min-width: 0;
+}
+
+.stack[data-expanded="true"] {
+  height: 100%;
+  grid-template-rows: minmax(0, 1fr) auto;
+}
