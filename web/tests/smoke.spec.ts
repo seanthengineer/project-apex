@@ -165,6 +165,14 @@ test.describe("primary navigation", () => {
     await page.keyboard.press("Tab"); // skip link
     await page.keyboard.press("Tab");
     await expect(page.getByRole("link", { name: "APEX home" })).toBeFocused();
+    // Desktop Trackside header renders its primary nav links before the right-hand rod.
+    const primary = page.getByRole("banner").getByRole("navigation", { name: "Primary" });
+    await page.keyboard.press("Tab");
+    await expect(primary.getByRole("link", { name: "Home" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(primary.getByRole("link", { name: "Research Lab" })).toBeFocused();
+    await page.keyboard.press("Tab");
+    await expect(primary.getByRole("link", { name: "Trackside" })).toBeFocused();
     // Then, along the right-hand rod: GitHub, LinkedIn, menu.
     await page.keyboard.press("Tab");
     const github = page.getByRole("link", { name: /Project APEX on GitHub/ });
@@ -243,9 +251,9 @@ test.describe("integrity and layout", () => {
 
   test("trackside shows no telemetry values while unconnected", async ({ page }) => {
     await page.goto("/trackside");
-    await expect(page.getByText("Nothing on this page is sample data.")).toBeVisible();
+    await expect(page.locator("main p").getByText("Trackside data is unavailable here.")).toBeVisible();
     for (const label of ["Season", "Grand Prix", "Session", "Battle"]) {
-      await expect(page.getByLabel(label)).toBeDisabled();
+      await expect(page.getByLabel(label, { exact: true })).toBeDisabled();
     }
   });
 });
