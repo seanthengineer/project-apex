@@ -15,6 +15,7 @@ import type {
   Lap as GenLap,
   LapContext as GenLapContext,
   LapSeries as GenLapSeries,
+  LapWeather as GenLapWeather,
   Marker as GenMarker,
   Measurement as GenMeasurement,
   Observations as GenObservations,
@@ -41,6 +42,7 @@ export type Driver = GenDriver;
 export type Duration = GenDuration;
 export type Lap = GenLap;
 export type LapContext = GenLapContext;
+export type LapWeather = GenLapWeather;
 export type Battle = GenBattle;
 export type Comparison = GenComparison;
 export type ChannelInfo = GenChannelInfo;

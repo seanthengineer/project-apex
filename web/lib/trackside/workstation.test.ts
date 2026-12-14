@@ -3,7 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { describe, expect, it } from "vitest";
 
-import type { Battle, Comparison, Duration, FixtureFile, Lap, Series, SessionDetails, TimingValue } from "./contract";
+import type { Battle, Comparison, Duration, FixtureFile, Lap, LapWeather, Series, SessionDetails, TimingValue } from "./contract";
 import {
   battleLabel,
   battleOptionLabel,
@@ -16,12 +16,14 @@ import {
   lapTags,
   quickestSelectable,
   roleDuration,
+  sectorResult,
   speedText,
   splitName,
   stageMessage,
   timingProvenance,
   trackStatusLabel,
   verificationText,
+  weatherRows,
 } from "./workstation";
 import type { StageInput } from "./workstation";
 
@@ -90,7 +92,7 @@ describe("battleLabel", () => {
 
 describe("laps", () => {
   it("labels a lap with time, tyre and age", () => {
-    const l = lap({ n: 14, ms: 86995, context: { track_status: null, flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: [] } });
+    const l = lap({ n: 14, ms: 86995, context: { track_status: null, flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: [], weather: null } });
     expect(lapOptionLabel(l)).toBe("Lap 14 · 1:26.995 · Soft, 3 laps");
   });
   it("omits unknown tyre data and says No time for a missing time", () => {
@@ -131,7 +133,7 @@ describe("laps", () => {
     expect(compoundName("MEDIUM")).toBe("Medium");
     expect(compoundName("")).toBeNull();
     expect(
-      lapOptionLabel(lap({ n: 8, context: { track_status: null, flag_notes: [], tyre_compound: "HARD", tyre_life_laps: 1, condition_notes: [] } })),
+      lapOptionLabel(lap({ n: 8, context: { track_status: null, flag_notes: [], tyre_compound: "HARD", tyre_life_laps: 1, condition_notes: [], weather: null } })),
     ).toBe("Lap 8 · 1:26.995 · Hard, 1 lap");
   });
   it("groups by segment in order with ungrouped laps last", () => {
@@ -294,7 +296,7 @@ describe("stageMessage", () => {
   };
   it("follows the stages", () => {
     expect(stageMessage({ ...base, connection: "connecting" })).toBe("Connecting to Trackside.");
-    expect(stageMessage({ ...base, connection: "disabled" })).toMatch(/not connected/);
+    expect(stageMessage({ ...base, connection: "disabled" })).toBe("Trackside data is unavailable here.");
     expect(stageMessage({ ...base, sessionStatus: "loading", sessionMessage: "Preparing the session." })).toBe(
       "Preparing the session.",
     );
@@ -307,7 +309,68 @@ describe("stageMessage", () => {
     );
     expect(stageMessage({ ...base, comparisonStatus: "error", comparisonMessage: "Failed.", jobMessage: "x" })).toBe("Failed.");
     expect(stageMessage({ ...base, comparisonStatus: "rejected", comparisonMessage: "Not comparable." })).toBe(
-      "This battle cannot be compared. Not comparable.",
+      "Not comparable.",
     );
+  });
+});
+
+it("only ranks sector times that differ at displayed precision", () => {
+  expect(sectorResult(27_498, 27_556)).toBe("faster");
+  expect(sectorResult(27_556, 27_498)).toBe("slower");
+  expect(sectorResult(27_498.1, 27_498.3)).toBeUndefined();
+  expect(sectorResult(null, 27_498)).toBeUndefined();
+  expect(sectorResult(27_498, null)).toBeUndefined();
+  expect(sectorResult(-1, 27_498)).toBeUndefined();
+  expect(sectorResult(27_498, Number.NaN)).toBeUndefined();
+});
+
+describe("weatherRows", () => {
+  const sampleA: LapWeather = {
+    air_temp_c: 14.4,
+    track_temp_c: 28.8,
+    humidity_pct: 61.0,
+    pressure_mbar: 1013.2,
+    wind_speed_ms: 3.2,
+    wind_direction_deg: 121,
+    rainfall: false,
+  };
+  const sampleB: LapWeather = {
+    air_temp_c: -0.5,
+    track_temp_c: -0.02,
+    humidity_pct: null,
+    pressure_mbar: null,
+    wind_speed_ms: 0,
+    wind_direction_deg: 360,
+    rainfall: true,
+  };
+
+  it("formats all seven FastF1 weather channels in order with units and U+2212 minus", () => {
+    expect(weatherRows(sampleA, sampleB)).toEqual([
+      { label: "Air temperature", a: "14.4 °C", b: "−0.5 °C" },
+      { label: "Track temperature", a: "28.8 °C", b: "0.0 °C" },
+      { label: "Humidity", a: "61.0 %", b: "Unavailable" },
+      { label: "Atmospheric pressure", a: "1013.2 mbar", b: "Unavailable" },
+      { label: "Wind speed", a: "3.2 m/s", b: "0.0 m/s" },
+      { label: "Wind direction", a: "121°", b: "360°" },
+      { label: "Rainfall", a: "No", b: "Yes" },
+    ]);
+  });
+
+  it("marks every row Unavailable when a lap has no weather record or non-finite values", () => {
+    const broken: LapWeather = {
+      air_temp_c: Number.NaN,
+      track_temp_c: Number.POSITIVE_INFINITY,
+      humidity_pct: null,
+      pressure_mbar: null,
+      wind_speed_ms: Number.NaN,
+      wind_direction_deg: null,
+      rainfall: null,
+    };
+    const rows = weatherRows(null, broken);
+    expect(rows).toHaveLength(7);
+    for (const row of rows) {
+      expect(row.a).toBe("Unavailable");
+      expect(row.b).toBe("Unavailable");
+    }
   });
 });
