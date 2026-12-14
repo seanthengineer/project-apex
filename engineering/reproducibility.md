@@ -6,7 +6,7 @@ Published figures and result tables can be inspected without downloading session
 
 ## Reference environment
 
-Python 3.13 is used in [continuous integration](../.github/workflows/ci.yml). The package declares Python 3.11 or newer in [pyproject.toml](../pyproject.toml); CI evidence applies to 3.13. Dependencies are declared as version ranges, so an exact historical environment is not guaranteed by a fresh installation.
+Python 3.13 is used in [continuous integration](../.github/workflows/ci.yml). The package declares Python 3.11 or newer in [pyproject.toml](../pyproject.toml); CI evidence applies to 3.13. Dependencies are declared as version ranges. The [CI reference constraints](../requirements/ci-reference.txt) record the package versions installed in the successful 10 December 2026 Linux/Python 3.13 run. They are a reference snapshot, not a complete cross-platform lock. To request those versions, run `python -m pip install -c requirements/ci-reference.txt -e ".[dev]"` from the repository root. The snapshot has not been independently reinstalled.
 
 From the repository root on Windows PowerShell:
 

@@ -18,11 +18,9 @@ I evaluated the backend on 20 development sessions from 2019 to 2026, 60 battles
 
 No corner-level time difference is resolved. The backend reports observations about single laps, not validated time allocations.
 
-## Milestone closure
+## Scope of the results
 
-**Disposition: closed as a completed software and engineering milestone; research acceptance target not achieved.** I verified the integrated backend through automated tests, source-document checks, reproducibility comparisons and independent code review. The final prespecified decision figure is **36 of 41 eligible battles complete (87.8 %)** across 20 development sessions, below the **90 %** threshold. I therefore do **not** claim that M07 passed its research acceptance criterion or underwent independent data validation.
-
-The originally frozen **16/22 (72.7 %)** result remains preserved. Under Amendment A1 the same 13 sessions yield **21/22 (95.5 %)** retrospectively, and the seven sessions first assessed after the amendment yield **15/19 (78.9 %)**. The combined **87.8 %** is a decision result, not evidence of a controlled 15.1-point gain in software accuracy. I close this bounded investigation with its negative acceptance result visible, rather than changing the benchmark or screening rules after observing the data. Reference robustness at Hockenheim, ambiguous deletion evidence and wet-reference support remain documented research limitations for separate, prospectively tested work.
+The software implementation was verified; the research benchmark was not met (36/41, 87.8%, against 90%). The original 16/22 result, retrospective 21/22 comparison and prospective 15/19 comparison represent different assessment contexts, not a controlled accuracy improvement. Full protocol and review evidence: [technical report](../../docs/research/m07/report.md).
 
 ## The engineering problem
 
@@ -203,13 +201,9 @@ Both laps carry exactly 72,000 ms. Russell set his 7 min 8 s earlier, so he rank
 
 Agreement with the FIA document is agreement between two records of the same official timing. It does not physically validate the timing.
 
-## What remains unresolved
+## Limitations
 
-- **Corner time allocation.** No zone time difference is resolved. Registration methods disagree by 10 to 23 m at slow corners, and [M06](../m06/README.md) showed that accurate sector totals do not certify local corner times.
-- **Acceptance benchmark.** Under its own protocol the decision figure is 87.8 %, below the 90 % benchmark (prospective sessions alone: 78.9 %). Meeting it honestly needs the reference-robustness item below fixed and then evaluated on sessions not yet opened.
-- **Reference robustness.** Position-feed spikes in calibration laps can distort the circuit reference. The length check catches it, but the reference builder has no outlier screen.
-- **Single laps.** Each battle is one lap per driver. A difference observed here is not a repeatable trait, and it does not separate driver, car, set-up, tyres or track evolution.
-- **Independent validation.** None of this is independent validation: the protected validation sessions were never opened.
+The M07 study did not resolve local corner times or meet its acceptance benchmark. Its reference builder lacked an outlier screen; [M08](../m08/README.md) investigates that failure, and [M08A](../m08a/README.md) extends the position diagnostics to individual scored laps. Single-lap observations do not isolate driver effects or establish repeatability. Protected validation sessions remained unopened.
 
 ## Reproduce
 

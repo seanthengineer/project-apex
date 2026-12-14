@@ -28,13 +28,13 @@ Treating a milestone as simply "accepted" or "not accepted" hides what that reco
 - **The scored laps' own position feed matters, not only the reference.**
   - At COTA 2018, after the reference was repaired, the largest errors were concentrated on laps whose position stream disagrees with the official line: K0 errs by 4.2 s RMS on those 13 laps and by 74 ms on the other 84.
   - Across all 2,948 M07-eligible laps in the 20 development sessions, the new diagnostics catch 16 of 17 displaced laps (all at Hockenheim), with a 1.6 % false-flag rate against that proxy.
-  - They are recorded as metadata. They are not yet an exclusion rule.
+  - In M08A these diagnostics are recorded as metadata rather than an exclusion rule.
 - **The position feed and the official timing disagree at the line.** Where the position stream puts the car at the official line time tracks K0's error at that line (r ≈ 0.92). Both share their inputs, so this is a consistency check, not independent evidence, and which record is displaced is not known.
 - **Timing labels reach method D far more than K0.**
   - When provider label errors are simulated, FastF1 re-derives lap boundaries. K0's target-lap prediction moves by at most 0.21 ms; D's follows the boundaries. At Portimão and Paul Ricard, D's mean target-only change had the same sign at every tested error level (±20, ±50, ±150 ms), by tens of milliseconds; opposing circuit responses attenuate a pooled linear slope.
   - New executed tests show labels can also move through S3 values and repeated messages.
-  - The question R0 remains **NOT RESOLVED**.
-- **The reserve re-evaluation could not run.** FastF1 failed to load the reserve without signing in, and a later unauthenticated request to a previously acquired session endpoint returned HTTP 401. No credentials were used. The check is **NOT EVALUABLE** and remains outstanding.
+  - The question R0 remained **NOT RESOLVED** and was subsequently [retired unresolved](../../docs/research/archive/r0-retired.md).
+- **The reserve re-evaluation could not run.** FastF1 failed to load the reserve without signing in, and a later unauthenticated request to a previously acquired session endpoint returned HTTP 401. No credentials were used. The check was **NOT EVALUABLE** in this investigation.
 
 ## What may be presented
 
@@ -45,18 +45,11 @@ Treating a milestone as simply "accepted" or "not accepted" hides what that reco
 | Exploratory | M06's K0-against-D result; the band calibration on unopened circuits |
 | Prohibited | corner-level "time gained" claims; T1's winner; R0 resolved; every causal statement |
 
-The planned M09 corner analysis can proceed on speeds, gears, minimum speeds and downstream speed retention, with per-lap integrity metadata. Event locations are conditional. Corner-level time gains remain prohibited as findings.
+[M09](../m09/README.md) applies measurement-specific qualification to corner speed, gear, braking and throttle observations. The current [publication policy](../../engineering/publication-policy.md) governs their presentation.
 
-A future Race Radio interface may voice only supported or conditional claims, as a read-only consumer, with provenance and uncertainty-limited precision.
+## Scope
 
-## Status
-
-- **Implementation:** the components above exist, each with the verified scope stated in the report.
-- **Software verification:** the supplementary G2 check (Sochi 2020 Q) and G4 check (Hockenheim 2019 Q, Suzuka 2025 Q) passed; the test suite, lint and CI results are in the report.
-- **Research acceptance:** no new acceptance, and every historical verdict is unchanged.
-- **Independent validation:** none.
-
-The [report](../../docs/research/m08a/report.md) separates each of these, lists the residual risks and records the independent review.
+Supplementary checks passed on the named sessions. Historical regression and research verdicts remain unchanged; the results do not constitute independent scientific validation. See the [technical report](../../docs/research/m08a/report.md) for residual risks and review records.
 
 ## Further evidence
 

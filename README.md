@@ -37,7 +37,8 @@ Two qualifying laps may differ by milliseconds, yet their independently integrat
 | Finding | Evidence |
 | :--- | :--- |
 | **12 ms** separated Verstappen and Norris at Suzuka in 2025, exposing the need for a common spatial reference. | [M01](research/m01/README.md) |
-| **61.5 ms vs 91.1 ms** circuit-weighted RMS sector reconstruction error for K0 and Method D on a 12-circuit development set. K0 was lower on 10 circuits. | [M06](research/m06/README.md) |
+| **61.5 ms vs 91.1 ms** circuit-weighted RMS sector reconstruction error for K0 and Method D on a 12-circuit development set. K0 was lower on 10 circuits; operational failures partly explain the difference. | [M06](research/m06/README.md) |
+| **16 of 17** displaced laps flagged across 2,948 eligible development laps, with a 1.6% false-flag rate against the timing-line proxy. | [M08A](research/m08a/README.md) |
 | **559 / 2,250** deciding-lap contrasts retained their direction across four registration methods in a six-session, 18-battle panel. | [M09](research/m09/README.md) |
 | **76 / 1,128** judged repeated-lap contrasts separated; all concerned speed or gear, none concerned braking or throttle event locations. | [M09](research/m09/README.md) |
 

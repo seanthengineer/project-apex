@@ -141,7 +141,7 @@ These are executed in `tests/evidence/test_evidence.py` and seen in the [registr
 
 ## 8. Evidence-to-communication contract (downstream read-only consumers)
 
-Any downstream interface, including the planned Race Radio, is a **read-only consumer** of qualified findings. It never computes a scientific quantity and never composes a conclusion that is not a registered claim. `apex.evidence.communication.callout_decision` returns a structured decision for one claim, and `callout_record` is the only form a consumer receives. Within the rules it checks, anything not explicitly permitted is suppressed with a reason; the limits below say what it does not check.
+Any downstream interface applying this claim registry is a **read-only consumer** of qualified findings. It never computes a scientific quantity and never composes a conclusion that is not a registered claim. `apex.evidence.communication.callout_decision` returns a structured decision for one claim, and `callout_record` is the only form a consumer receives. Within the rules it checks, anything not explicitly permitted is suppressed with a reason; the limits below say what it does not check.
 
 **Limits of the current implementation.** It judges one claim at a time, from that claim's recorded checks. C8 trusts the claim's position-integrity check to state its lap coverage; it does not re-derive per-lap integrity. C7 needs the consumer to supply a finite playback time. Nothing in it renders or voices a message.
 
