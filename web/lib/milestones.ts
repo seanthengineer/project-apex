@@ -6,7 +6,7 @@
  * verdicts in those files; they must never be upgraded here. Edit the
  * research record first, then mirror it in this file.
  *
- * Public copy rule (docs/m10/implementation-roadmap.md): no em dashes.
+ * Public copy rule: no em dashes.
  */
 
 export type ChapterState =
@@ -164,7 +164,7 @@ export const CHAPTERS: readonly Chapter[] = [
       "This website: Trackside lap comparison and the Research Lab. A product engineering milestone, not a scientific experiment.",
     state: "in-progress",
     status: "In progress.",
-    source: "docs/m10/implementation-roadmap.md",
+    source: "web/README.md",
   },
 ] as const;
 

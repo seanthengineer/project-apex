@@ -47,3 +47,6 @@ next-env.d.ts
 
 # The root .gitignore ignores Python build "lib/" folders; this one is source.
 !/lib/
+
+# Locally generated agent instructions
+/AGENTS.md
