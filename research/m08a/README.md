@@ -1,5 +1,7 @@
 # M08A: Qualifying every claim by the evidence it depends on
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M08](../m08/README.md) · [Next: M09](../m09/README.md)
+
 ## Question
 
 M08 left a mixed record:

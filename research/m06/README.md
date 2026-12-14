@@ -1,5 +1,7 @@
 # M06: Cross-circuit registration accuracy
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M05](../m05/README.md) · [Next: M07](../m07/README.md)
+
 ## Abstract
 
 I investigated whether spatial registration methods can reconstruct official sector durations reliably across different circuits. The goal is to measure the **error in the inferred time coordinate**, rather than assume that a visually smooth telemetry overlay gives accurate corner timing.

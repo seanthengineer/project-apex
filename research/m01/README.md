@@ -1,5 +1,7 @@
 # M01: First telemetry comparison
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Next: M02](../m02/README.md)
+
 ## Abstract
 
 I used FastF1 qualifying telemetry to investigate what a two-driver lap comparison can show directly. The initial example compares Max Verstappen and Lando Norris at the **2025 Japanese Grand Prix**. Their fastest qualifying laps differed by **0.012 s**. This experiment established the source channels and visual conventions for APEX; it did not establish a precise location or cause for that difference.
