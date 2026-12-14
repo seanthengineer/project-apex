@@ -256,7 +256,7 @@ describe("store: initial load", () => {
     expect(statusReport(s)).toEqual({
       label: "Source data unavailable",
       tone: "notice",
-      message: "No laps could be read.",
+      message: "Choose another session.",
       action: null,
     });
   });
@@ -334,7 +334,7 @@ describe("store: connection and failures", () => {
       // Only the comparison pane carries the sentence; the others say "Unavailable" and nothing more.
       expect(pane.message).toBeNull();
     }
-    expect(statusReport(s)?.message).toBe("Lap 9 was deleted and cannot be compared.");
+    expect(statusReport(s)?.message).toBe("These laps could not be compared.");
   });
 
   it("retryable failure then retry resubmits the original request", async () => {
@@ -718,7 +718,7 @@ describe("store: progressive loading and jobs", () => {
     expect(s.distance.error?.message).toBe("Registration failed.");
     expect(statusReport(s)).toMatchObject({
       label: "Temporarily unavailable",
-      message: "Registration failed.",
+      message: "Could not load circuit map.",
       // One message and one Retry for the whole failure: the first part that failed carries it.
       action: { kind: "retry", pane: "reference" },
     });

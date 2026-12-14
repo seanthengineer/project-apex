@@ -1,12 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import type { ChannelInfo, LapSeries, Zone } from "./contract";
+import type { ChannelInfo, Comparison, LapSeries, Series, Zone } from "./contract";
 import type { RoleStyle } from "./identity/resolve";
 import {
   channelState,
+  deltaSupported,
   elapsedAtStation,
+  followWindow,
   formatReading,
   hoverLines,
+  lapDeltaTrace,
   readingAt,
   replayCursors,
   traceData,
@@ -25,6 +28,72 @@ const point = (
   values: Values,
   break_before: LapSeries["points"][number]["break_before"] = [],
 ) => ({ station_m, elapsed_ms, values, break_before });
+
+const deltaComparison = {
+  comparison_id: "pair",
+  reference_id: "circuit",
+  alignment: { A: "research", B: "research" },
+} as Comparison;
+
+const deltaSeries: Series = {
+  axis: "elapsed",
+  comparison_id: "pair",
+  reference_id: "circuit",
+  channels: [],
+  provenance: {} as Series["provenance"],
+  roles: {
+    A: {
+      lap_id: "a",
+      coverage: { position: [[0, 900]] },
+      points: [point(0, 0, {}), point(15, 300, {}), point(30, 600, {}), point(45, 900, {})],
+    },
+    B: {
+      lap_id: "b",
+      coverage: { position: [[0, 500], [600, 1000]] },
+      points: [point(0, 0, {}), point(20, 500, {}), point(30, 600, {}, ["position"]), point(45, 1000, {})],
+    },
+  },
+};
+
+describe("lap delta", () => {
+  it("computes A minus B at shared registered positions and leaves a break through unsupported positions", () => {
+    const trace = lapDeltaTrace(deltaSeries, deltaComparison, "circuit");
+    expect(trace).toEqual([[0, 0], [15, -0.075], [20, -0.1], [25, null], [30, 0], [45, -0.1]]);
+    expect(deltaSupported(trace, 40)).toBe(true);
+    expect(deltaSupported(trace, 23)).toBe(false);
+    expect(deltaSupported(trace, 0)).toBe(true);
+    expect(deltaSupported(trace, 50)).toBe(false);
+  });
+
+  it("withholds the estimate when pair, reference or registration method differs", () => {
+    expect(lapDeltaTrace(deltaSeries, deltaComparison, "other")).toEqual([]);
+    expect(lapDeltaTrace(deltaSeries, { ...deltaComparison, comparison_id: "other" }, "circuit")).toEqual([]);
+    expect(lapDeltaTrace(deltaSeries, { ...deltaComparison, alignment: { A: "research", B: "speed_scaled" } }, "circuit")).toEqual([]);
+    expect(lapDeltaTrace(deltaSeries, { ...deltaComparison, alignment: { A: "speed_scaled", B: "speed_scaled" } }, "circuit")).toEqual([]);
+  });
+});
+
+describe("follow window", () => {
+  const cursor = (x: number) => ({ x, role: null, colour: "white", dash: "solid" as const, halo: false });
+
+  it("clamps to the lap and expands to include a widely separated pair", () => {
+    expect(followWindow([cursor(0), cursor(40)], 1000, "distance")).toEqual([0, 240]);
+    expect(followWindow([cursor(980), cursor(1000)], 1000, "distance")).toEqual([760, 1000]);
+    const expanded = followWindow([cursor(150), cursor(800)], 1000, "distance");
+    expect(expanded?.[0]).toBeLessThan(150);
+    expect(expanded?.[1]).toBeGreaterThan(800);
+    expect(followWindow([], 1000, "distance")).toBeNull();
+  });
+});
+
+it("fits the default four desktop channels and preserves space for the terminal ruler", () => {
+  const layout = plotLayout([2, 1, 0.8, 1], "desktop");
+  const bottom = layout.tops[3] + layout.heights[3];
+  expect(layout.total).toBeGreaterThanOrEqual(140);
+  expect(layout.total).toBeLessThanOrEqual(155);
+  expect(layout.total - bottom).toBeGreaterThanOrEqual(25);
+  expect(plotLayout([2, 1, 0.8, 1], "compact").total).toBeGreaterThan(layout.total);
+});
 
 // Distance series with a break before the sample at 150 m and a null speed at 200 m.
 const distance: LapSeries = {

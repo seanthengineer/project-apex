@@ -12,12 +12,12 @@
   min-height: 7rem;
   padding: var(--sp-4);
   border: 1px solid var(--line);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
 
 /* An instrument face: recessed well, inner hairline. Not a card: no shadow, no gradient. */
 .frame[data-variant="well"] {
-  background: #1a0509;
+  background: var(--surface);
   justify-items: center;
   text-align: center;
 }
@@ -58,7 +58,7 @@
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   cursor: pointer;
   transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }

@@ -154,9 +154,10 @@ test.describe("trackside telemetry", () => {
 
   test("toggles hide channels", async ({ page }) => {
     await open(page);
+    const channels = page.getByRole("group", { name: "Channels" });
     const names = ["Speed", "Throttle", "Brake", "Gear", "RPM"];
     for (const [i, name] of names.entries()) {
-      await expect(page.getByRole("button", { name: new RegExp(`^${name}`) }).first()).toHaveAttribute(
+      await expect(channels.getByRole("button", { name: new RegExp(`^${name}`) })).toHaveAttribute(
         "aria-pressed",
         i < 4 ? "true" : "false",
       );
@@ -187,15 +188,15 @@ test.describe("trackside telemetry", () => {
   test("DRS disabled when unavailable", async ({ page }) => {
     await open(page);
     const drs = channelToggle(page, "drs_code");
-    await expect(drs).toContainText("DRS (provider code)");
+    await expect(drs).toContainText("DRS code");
     await expect(drs).toBeDisabled();
     await expect(drs).toHaveAttribute("aria-disabled", "true");
     await expect(drs).toHaveAttribute("aria-pressed", "false");
-    // The compact control keeps the backend reason in its accessible description and tooltip.
+    // Unavailable channels have a plain-language description and tooltip.
     const describedBy = await drs.getAttribute("aria-describedby");
     expect(describedBy).toBeTruthy();
-    await expect(page.locator(`[id="${describedBy}"]`)).toContainText("no data for this channel");
-    await expect(drs).toHaveAccessibleDescription(/no data for this channel/);
+    await expect(page.locator(`[id="${describedBy}"]`)).toContainText("unavailable for these laps");
+    await expect(drs).toHaveAccessibleDescription(/unavailable for these laps/);
     // Clicking it changes nothing.
     await drs.click({ force: true });
     expect((await inspect(page)).grids).toBe(4);
@@ -300,6 +301,62 @@ test.describe("trackside telemetry", () => {
     expect((await inspect(page)).cursorX[0]).toBeCloseTo(104.2, 0);
   });
 
+  test("Lap Delta keeps local values unresolved and cleanly returns to stacked channels", async ({ page }) => {
+    const pageErrors: string[] = [];
+    page.on("pageerror", (error) => pageErrors.push(error.message));
+    await open(page);
+    const telemetry = page.getByRole("tab", { name: "Telemetry", exact: true });
+    const delta = page.getByRole("tab", { name: "Lap Delta" });
+    await telemetry.focus();
+    await page.keyboard.press("ArrowRight");
+    await expect(delta).toBeFocused();
+    await expect(delta).toHaveAttribute("aria-selected", "true");
+    await expect(page.getByRole("tabpanel", { name: "Lap Delta" })).toBeVisible();
+    await expect.poll(async () => (await inspect(page)).grids).toBe(1);
+    const series = byId(await inspect(page), "lap_delta");
+    expect(series?.connectNulls).toBe(false);
+    expect(series?.data.some(([, value]) => value === null)).toBe(true);
+
+    const readout = page.locator("[data-delta-reading]");
+    const slider = page.getByTestId("telemetry-inspect");
+    await slider.fill("30");
+    await expect(readout).toHaveText("Unresolved");
+    await slider.fill("100");
+    await expect(readout).toHaveText("–");
+
+    await telemetry.click();
+    await expect.poll(async () => (await inspect(page)).grids).toBe(4);
+    const restored = await inspect(page);
+    expect(byId(restored, "lap_delta")).toBeUndefined();
+    expect(byId(restored, "brake:A")?.step).toBe("end");
+    expect(pageErrors).toEqual([]);
+  });
+
+  test("Auto Follow moves the magnified window and yields to manual inspection", async ({ page }) => {
+    await open(page);
+    const full = page.getByRole("button", { name: "Full Lap" });
+    const follow = page.getByRole("button", { name: "Auto Follow" });
+    const zoomStart = async () => (await inspect(page)).zoom?.startValue ?? -1;
+    await expect(full).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("replay-slider").fill("3000");
+    await follow.click();
+    await expect(follow).toHaveAttribute("aria-pressed", "true");
+    const start = await zoomStart();
+    expect(start).toBeGreaterThan(0);
+    await page.getByTestId("replay-toggle").click();
+    await expect.poll(zoomStart).toBeGreaterThan(start + 5);
+    await page.getByTestId("telemetry").getByRole("button", { name: "Zoom in", exact: true }).click();
+    await expect(follow).toHaveAttribute("aria-pressed", "false");
+    const inspected = await zoomStart();
+    await expect(page.getByTestId("replay-toggle")).toHaveText("Pause");
+    await page.getByTestId("replay-slider").fill("7000");
+    expect(await zoomStart()).toBe(inspected);
+
+    await full.click();
+    await expect(full).toHaveAttribute("aria-pressed", "true");
+    expect((await inspect(page)).zoom).toMatchObject({ start: 0, end: 100 });
+  });
+
   test("readout distinguishes the recorded finish from missing telemetry near the line", async ({ page }) => {
     await open(page);
     // A finishes at a supported line at 9600 ms. B's samples end before its 11200 ms finish.
@@ -308,7 +365,7 @@ test.describe("trackside telemetry", () => {
     await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText(/^\d+ km\/h$/);
     await expect.poll(async () => (await inspect(page)).cursorX.length).toBe(2);
     await page.getByTestId("replay-slider").fill("10100");
-    await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText("Unavailable");
+    await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText("–");
     await expect(page.getByTestId("replay-status-B")).toContainText(/No position data/i);
     await page.getByTestId("replay-slider").fill("11200");
     await expect(page.getByTestId("readout-speed_kmh-B")).toHaveText("Finished");
@@ -316,7 +373,7 @@ test.describe("trackside telemetry", () => {
     await expect(page.getByTestId("readout-speed_kmh-A")).toHaveText(/^\d+ km\/h$/);
   });
 
-  test("readout says Unavailable inside gap", async ({ page }) => {
+  test("readout shows a dash inside a telemetry gap", async ({ page }) => {
     await open(page);
     const slider = page.getByTestId("telemetry-inspect");
 
@@ -328,12 +385,12 @@ test.describe("trackside telemetry", () => {
     // 100 m: inside lap B's gap. B says Unavailable on every channel, A still reads.
     await slider.fill("100");
     for (const key of ["speed_kmh", "throttle_pct", "brake", "gear"]) {
-      await expect(page.getByTestId(`readout-${key}-B`)).toHaveText("Unavailable");
-      await expect(page.getByTestId(`readout-${key}-A`)).not.toHaveText("Unavailable");
+      await expect(page.getByTestId(`readout-${key}-B`)).toHaveText("–");
+      await expect(page.getByTestId(`readout-${key}-A`)).not.toHaveText("–");
     }
     // The text table says the same, and nothing reads as zero.
     const row = page.getByTestId("telemetry-table").getByRole("row", { name: /^Speed/ });
-    await expect(row.getByRole("cell").nth(1)).toHaveText("Unavailable");
+    await expect(row.getByRole("cell").nth(1)).toHaveText("–");
     await expect(row.getByRole("cell").nth(0)).toHaveText(/\d+ km\/h/);
     await expect(page.getByTestId("readout-speed_kmh-B")).not.toHaveText(/^0/);
   });
@@ -342,7 +399,7 @@ test.describe("trackside telemetry", () => {
     await open(page);
     await expect(chart(page)).toHaveAttribute("role", "img");
     const name = (await chart(page).getAttribute("aria-label")) ?? "";
-    expect(name).toMatch(/Telemetry graph of speed, throttle, brake and gear against distance/);
+    expect(name).toMatch(/Telemetry graph of speed, throttle, brake and gear against lap distance in metres/);
     expect(name).toContain("(role A)");
     const table = page.getByTestId("telemetry-table");
     await expect(table.getByRole("columnheader")).toHaveCount(3);
@@ -377,11 +434,10 @@ test.describe("trackside telemetry", () => {
     const text = (await page.locator('[data-slot="telemetry"]').innerText()) + (await chart(page).getAttribute("aria-label"));
     expect(text).not.toContain("—");
     expect(text).not.toMatch(/not torque|not pressure|Lines break where/);
-    // One short axis note, and nothing about alignment for a research-aligned pair.
-    await expect(page.getByTestId("telemetry-note")).toHaveText("Distance in reference metres.");
+    expect(text).not.toMatch(/reference metres|provider code|retained samples/);
   });
 
-  test("elapsed telemetry still draws when distance alignment is unavailable, with a short note", async ({ page }) => {
+  test("elapsed telemetry still draws when telemetry by distance is unavailable", async ({ page }) => {
     await mockTrackside(page, {
       transform: (fixture) => {
         for (const [key, value] of Object.entries(fixture.responses)) {
@@ -396,10 +452,9 @@ test.describe("trackside telemetry", () => {
     await page.goto("/trackside");
     await expect(chart(page)).toHaveAttribute("data-axis", "elapsed");
     await expect(page.getByTestId("telemetry-axis-distance")).toBeDisabled();
-    await expect(page.getByTestId("telemetry-note")).toHaveText("Elapsed time from the start of each lap. Distance alignment unavailable.");
     // The one status line says which part is missing; the telemetry pane is not a failure frame.
     await expect(page.getByTestId("status-area")).toContainText("Partially available");
-    await expect(page.getByTestId("status-area")).toContainText("distance alignment");
+    await expect(page.getByTestId("status-area")).toContainText("telemetry by distance");
     await expect(page.locator('[data-slot="telemetry"] [data-status]')).toHaveCount(0);
   });
 
@@ -434,10 +489,12 @@ test.describe("trackside telemetry", () => {
     await replay.getByRole("button", { name: "Pause" }).click();
   });
 
-  test("an approximately aligned role adds one short note to the axis note", async ({ page }) => {
+  test("mixed alignment withholds Lap Delta while keeping the individual telemetry", async ({ page }) => {
     await open(page);
     await page.getByLabel("Battle", { exact: true }).selectOption("C");
-    await expect(page.getByTestId("telemetry-note")).toHaveText("Distance in reference metres. Approximate alignment, role B.");
+    await expect(chart(page)).toHaveAttribute("data-axis", "distance");
+    await page.getByRole("tab", { name: "Lap Delta" }).click();
+    await expect(page.getByTestId("telemetry-empty")).toHaveText("Lap delta is unavailable for these laps.");
   });
 
   test("available elapsed telemetry remains usable when distance fails", async ({ page }) => {
@@ -445,6 +502,7 @@ test.describe("trackside telemetry", () => {
     await page.goto("/trackside");
     await expect(chart(page)).toHaveAttribute("data-axis", "elapsed");
     await expect(page.getByTestId("telemetry-axis-distance")).toBeDisabled();
+    await expect(page.getByTestId("announcer")).toHaveText("Could not load telemetry by distance.");
   });
 
   test("unavailable series show an error instead of an empty chart", async ({ page }) => {

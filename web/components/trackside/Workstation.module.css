@@ -1,18 +1,15 @@
 /*
- * The Trackside workstation: a precision instrument on a burgundy bench. Calm, dense, exact.
- * Hierarchy comes from type scale, alignment and spacing. Only the circuit and the telemetry
- * sit in recessed wells (instrument faces); everything else is directly on the burgundy and
- * organised by hairline rules. Nothing glows, floats or shimmers.
+ * Trackside uses compact graphite instruments over the global grain.
  *
  * Desktop (1280+): identities | timing | identities, then overview 22 | circuit 53 | inspector
- * 25, then telemetry 77 | takeaway 23, then technical detail. Tablet (768 to 1279): identities
+ * 25, then telemetry 80 | takeaway 20, then technical detail. Tablet (768 to 1279): identities
  * side by side over the timing board, circuit full width, overview beside inspector, telemetry
  * and takeaway full width. Mobile: one column, identities side by side.
  */
 
 .workstation {
   display: grid;
-  gap: var(--sp-5);
+  gap: clamp(0.7rem, 0.8vw, 0.9rem);
   min-width: 0;
 }
 
@@ -32,12 +29,24 @@
 }
 
 .title {
-  font-size: clamp(1.5rem, 1.2rem + 1vw, 1.875rem);
-  font-weight: 600;
-  letter-spacing: 0.02em;
+  font-family: var(--trackside-heading-font);
+  font-size: clamp(1.85rem, 1rem + 1.65vw, 2.65rem);
+  font-weight: 400;
+  font-style: normal;
+  letter-spacing: 0.045em;
+  text-transform: uppercase;
   line-height: 1;
   color: var(--text);
 }
+
+.descriptors {
+  color: var(--text-2);
+  font: 500 0.7rem var(--font-din);
+  letter-spacing: 0.17em;
+  text-transform: uppercase;
+}
+
+.descriptors span { margin-inline: 0.55em; color: var(--silver); }
 
 /* Plain-language status under the bar (not connected, session loading, a problem and its retry). */
 .status {
@@ -55,11 +64,6 @@
 
 .status[data-kind="problem"] {
   border-left-color: var(--text);
-}
-
-.statusStrong {
-  color: var(--text);
-  font-weight: 500;
 }
 
 .statusWord {
@@ -82,7 +86,7 @@
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   cursor: pointer;
   transition: border-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
@@ -113,11 +117,13 @@
 .identityA {
   grid-area: a;
   min-width: 0;
+  align-self: stretch;
 }
 
 .identityB {
   grid-area: b;
   min-width: 0;
+  align-self: stretch;
 }
 
 .timing {
@@ -173,19 +179,23 @@
 .slot {
   display: grid;
   grid-template-rows: auto minmax(0, 1fr);
-  gap: var(--sp-3);
+  gap: 0.55rem;
   height: 100%;
   min-width: 0;
+  padding: 0.65rem 0.8rem 0.72rem;
+  background: rgb(32 33 36 / 0.53);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--instrument-radius);
 }
 
 .slotTitle {
-  padding-bottom: var(--sp-2);
+  padding-bottom: 0.5rem;
   border-bottom: 1px solid var(--line-strong);
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.12em;
   text-transform: uppercase;
-  color: var(--text-2);
+  color: var(--porcelain);
 }
 
 .slotBody {
@@ -203,16 +213,6 @@
 .detailWaiting {
   color: var(--text-2);
   font-size: 0.875rem;
-}
-
-/* The one site disclaimer: quiet, at the foot of the workstation. */
-.disclaimer {
-  max-width: 78ch;
-  padding-top: var(--sp-3);
-  border-top: 1px solid var(--line);
-  font-size: var(--step--1);
-  line-height: 1.5;
-  color: var(--text-2);
 }
 
 .detailTransition {
@@ -251,16 +251,23 @@
 
 @media (min-width: 80rem) {
   .workstation {
-    gap: var(--sp-4);
+    gap: clamp(0.65rem, 0.72vw, 0.85rem);
   }
 
   .bar {
-    grid-template-columns: auto minmax(0, 1fr);
-    gap: var(--sp-7);
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.55rem 0.85rem;
+  }
+
+  .titleBlock {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.6rem clamp(0.9rem, 2vw, 2rem);
   }
 
   .band {
-    grid-template-columns: minmax(0, 1fr) minmax(30rem, 36rem) minmax(0, 1fr);
+    grid-template-columns: minmax(0, 1fr) minmax(29rem, 44%) minmax(0, 1fr);
     grid-template-areas: "a timing b";
     align-items: stretch;
   }
@@ -271,10 +278,11 @@
    * and inspector bodies scroll inside their own slots when their content is taller.
    */
   .central {
-    grid-template-columns: 22fr 53fr 25fr;
+    grid-template-columns: minmax(0, 22fr) minmax(0, 53fr) minmax(0, 25fr);
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
-    height: clamp(24.5rem, 44vh, 34rem);
+    height: clamp(23rem, 45.2vh, 29rem);
+    gap: inherit;
   }
 
   .circuit,
@@ -290,20 +298,22 @@
   }
 
   .lower {
-    grid-template-columns: 77fr 23fr;
+    grid-template-columns: minmax(0, 80fr) minmax(0, 20fr);
+    gap: inherit;
   }
 }
 
-@media (min-width: 80rem) and (pointer: fine) {
-  .telemetry .slot:has([data-testid="telemetry"]) {
-    position: relative;
-    display: block;
-  }
+.telemetry .slot:has([data-testid="telemetry"]) .slotTitle,
+.overview .slot:has([role="tablist"]) .slotTitle {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+  padding: 0;
+  border: 0;
+}
 
-  .telemetry .slot:has([data-testid="telemetry"]) .slotTitle {
-    position: absolute;
-    inset: 0.55rem auto auto 0;
-    border: 0;
-    pointer-events: none;
-  }
+.slot:has(> .slotBody [role="tablist"]):is([data-slot="telemetry"], [data-slot="overview"]) {
+  grid-template-rows: minmax(0, 1fr);
 }

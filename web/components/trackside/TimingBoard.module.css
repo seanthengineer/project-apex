@@ -1,8 +1,4 @@
-/*
- * The central official timing board, directly on the burgundy. Role A left, role B right, the
- * difference between them. Hierarchy from type scale, alignment and hairline rules, not boxes.
- * Numerals are tabular DIN; "Unavailable" is quiet text, never zero.
- */
+/* The official timing board, with tabular numerals across the two laps. */
 
 .board {
   min-width: 0;
@@ -38,31 +34,22 @@
 }
 
 .table .corner,
-.table .rowHead {
-  width: 2.5rem;
-}
-
-/* Column heads: key, code, rank. B mirrors A. */
-.table .colHead,
-.table .deltaHead {
-  padding-bottom: var(--sp-1);
-  border-bottom: 1px solid var(--line-strong);
+.lapRow .rowHead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
 }
 
 .colHeadInner {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: var(--sp-2);
 }
 
-.colHead[data-role="A"] .colHeadInner {
-  justify-content: flex-end;
-}
-
-.colHead[data-role="B"] .colHeadInner {
-  flex-direction: row-reverse;
-  justify-content: flex-end;
-}
+.colHead[data-role="B"] .colHeadInner { flex-direction: row-reverse; }
 
 .colCode {
   font-size: 0.9375rem;
@@ -71,42 +58,11 @@
   color: var(--text);
 }
 
-/* One quiet caption per column says where its values come from. */
-.caption {
-  display: block;
-  margin-top: 2px;
-  font-size: 0.6875rem;
-  font-weight: 400;
-  letter-spacing: 0.06em;
-  color: var(--text-3);
-}
-
-.colHead[data-role="A"] .caption {
-  text-align: right;
-}
-
-.colHead[data-role="B"] .caption {
-  text-align: left;
-}
-
 .rank {
   font-size: 0.75rem;
   font-weight: 500;
   letter-spacing: 0.08em;
   color: var(--text-2);
-}
-
-.table .deltaHead {
-  width: 9rem;
-  text-align: center;
-}
-
-.deltaLabel {
-  font-size: 0.6875rem;
-  font-weight: 500;
-  letter-spacing: 0.12em;
-  text-transform: uppercase;
-  color: var(--text-3);
 }
 
 .table .rowHead {
@@ -136,22 +92,10 @@
   border-bottom: 0;
 }
 
-/* Time cells: A sits against the difference on its right, B against it on its left. */
-/* Row-reverse puts the start edge on the right, against the difference column. */
-.timeCell[data-role="A"] .timeInner {
-  justify-content: flex-start;
-  flex-direction: row-reverse;
-}
-
-.timeCell[data-role="B"] .timeInner {
-  justify-content: flex-start;
-}
-
 .timeInner {
-  display: flex;
-  align-items: baseline;
-  gap: var(--sp-2);
-  padding-inline: var(--sp-3);
+  display: grid;
+  place-items: center;
+  gap: 2px;
 }
 
 .timeBig {
@@ -170,29 +114,14 @@
   white-space: nowrap;
 }
 
+.timeBig[data-low-contrast="true"] { color: color-mix(in srgb, var(--timing) 56%, var(--porcelain)); }
+.timeSmall[data-result="faster"] { color: var(--trackside-sector-faster); }
+.timeSmall[data-result="slower"] { color: var(--trackside-sector-slower); }
+
 .timeBig[data-unavailable="true"],
 .timeSmall[data-unavailable="true"] {
   font-size: var(--step--1);
   color: var(--text-3);
-}
-
-/* Provenance mark: shape as well as word. FIA ruled, Provider dashed. */
-.mark {
-  flex: none;
-  padding: 0 4px;
-  font-size: 0.6875rem;
-  font-weight: 600;
-  letter-spacing: 0.1em;
-  line-height: 1.5;
-  text-transform: uppercase;
-  color: var(--text-2);
-  border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
-  cursor: help;
-}
-
-.mark[data-source="provider_reported"] {
-  border-style: dashed;
 }
 
 .table .deltaCell {
@@ -235,100 +164,57 @@
   color: var(--text);
 }
 
-.note {
-  margin-top: var(--sp-1);
-  font-size: 0.6875rem;
-  line-height: 1.5;
-  color: var(--text-3);
-}
-
-.legendMark {
-  font-family: var(--font-din);
-  font-weight: 600;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: var(--text-2);
-}
-
-.limited {
-  color: var(--text-2);
-  cursor: pointer;
-}
-
-/* A battle that cannot be compared: the reasons stand where the times would. */
-.rejected {
-  display: grid;
-  gap: var(--sp-2);
-  align-content: start;
-  padding: var(--sp-3) 0 0;
-  border-top: 1px dashed var(--line-strong);
-}
-
-.rejectedHead {
-  font-family: var(--font-din);
-  font-size: 1.375rem;
-  font-weight: 500;
-  color: var(--text);
-}
-
-.reasons {
-  display: grid;
-  gap: var(--sp-1);
-  padding-left: 1.1em;
-  font-size: var(--step--1);
-  color: var(--text-2);
-}
-
-.reasonText {
-  font-size: var(--step--1);
-  color: var(--text-2);
-}
-
-@media (max-width: 47.99rem) {
-  .table .corner,
-  .table .rowHead {
-    width: 1.75rem;
-  }
-
-  .table .deltaHead {
-    width: 5.5rem;
-  }
-
-  .timeCell[data-role] .timeInner {
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 2px;
-    padding-inline: var(--sp-1);
-  }
-
-  .timeBig {
-    font-size: 1.5rem;
-  }
-
-  .deltaBig {
-    font-size: 1.375rem;
-  }
-
-  .colHead[data-role] .colHeadInner {
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: var(--sp-1) var(--sp-2);
-  }
-}
-
-/* A lap with no official time shows the span its telemetry covers, named as such, under the dash. */
-.timeInner:has(.span) {
-  flex-wrap: wrap;
-}
-
 .span {
-  flex: 0 0 100%;
   font-size: 0.6875rem;
   letter-spacing: 0.06em;
   color: var(--text-2);
+  text-align: center;
 }
 
-.timeCell[data-role="A"] .span {
-  text-align: right;
+.table,
+.table thead { display: block; }
+
+.table thead tr,
+.table .lapRow,
+.table tbody {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.25rem 0.45rem;
+  align-items: center;
+}
+
+.table .lapRow { grid-column: 1 / -1; }
+.table .lapRow > * { border: 0; }
+.table .lapRow .deltaCell {
+  padding: 0.12rem 0.2rem;
+  background: rgb(183 188 194 / 0.10);
+  border-radius: 4px;
+}
+
+.table .sectorRow {
+  display: grid;
+  grid-template-columns: max-content repeat(3, minmax(0, 1fr));
+  align-items: baseline;
+  column-gap: 0.25rem;
+  padding: 0 0.3rem;
+  border: 1px solid var(--line);
+  border-radius: 4px;
+  background: rgb(32 33 36 / 0.47);
+}
+
+.table .sectorRow > * { border: 0; }
+.table .sectorRow .rowHead { font-size: 0.7rem; }
+.sectorRow .timeSmall, .sectorRow .deltaSmall { font-size: 0.72rem; }
+
+@media (min-width: 80rem) {
+  .board { min-height: 7.2rem; }
+}
+
+@media (max-width: 47.99rem) {
+  .timeBig { font-size: clamp(1.05rem, 6vw, 1.5rem); }
+  .deltaBig { font-size: clamp(1rem, 5.5vw, 1.375rem); }
+  .colHeadInner { gap: 0.3rem; }
+  .table .sectorRow { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0; padding-inline: 0.18rem; }
+  .table .sectorRow .rowHead { grid-column: 1 / -1; text-align: center; }
+  .sectorRow .timeSmall, .sectorRow .deltaSmall { font-size: clamp(0.6rem, 2.9vw, 0.72rem); }
 }

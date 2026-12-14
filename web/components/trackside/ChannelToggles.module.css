@@ -1,8 +1,4 @@
-/*
- * Channel toggles: text buttons with a hairline border, directly on the burgundy. On is a porcelain
- * border with a 2px rule beneath, never a filled pill. Unavailable is dashed and dim, and its
- * reason is printed in words under the row.
- */
+/* The checkmark identifies active channels even when driver colours cannot be distinguished. */
 
 .root {
   display: grid;
@@ -30,7 +26,7 @@
   color: var(--text-2);
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   cursor: pointer;
   transition:
     border-color var(--dur-1) var(--ease-out),
@@ -68,6 +64,30 @@
   white-space: nowrap;
 }
 
+.unit {
+  display: none;
+}
+
+.toggle::before {
+  content: "";
+  display: grid;
+  width: 0.75rem;
+  aspect-ratio: 1;
+  place-items: center;
+  flex: none;
+  border: 1px solid currentColor;
+  border-radius: 2px;
+}
+
+.toggle[data-state="on"]::before {
+  content: "✓" / "";
+  background: var(--porcelain);
+  border-color: var(--porcelain);
+  color: var(--graphite);
+  font-size: 0.625rem;
+  line-height: 1;
+}
+
 .tag {
   font-size: 0.6875rem;
   letter-spacing: 0.08em;
@@ -76,15 +96,55 @@
 }
 
 @media (min-width: 80rem) and (pointer: fine) {
-  .row { gap: var(--sp-1); }
+  .row {
+    display: grid;
+    gap: 0;
+  }
+
   .toggle {
-    min-height: 1.75rem;
-    padding-inline: var(--sp-2);
+    min-height: 1.875rem;
+    flex-wrap: wrap;
+    gap: 0.2rem var(--sp-2);
+    padding: var(--sp-1) 0;
+    border: 0;
+    border-bottom: 1px solid var(--line);
+    border-radius: 0;
+    text-align: left;
+  }
+
+  .toggle[data-state="on"] {
+    border-color: var(--line);
+    box-shadow: none;
+  }
+
+  .label {
+    white-space: normal;
+  }
+
+  .unit {
+    display: inline;
+    margin-inline-start: auto;
+    color: var(--text-3);
+    font-size: 0.6875rem;
+    letter-spacing: 0;
+    text-transform: none;
+  }
+
+  .tag {
+    width: 100%;
+    padding-inline-start: 1.25rem;
+    white-space: normal;
   }
 }
 
 @media (pointer: coarse), (max-width: 47.99rem) {
   .toggle {
     min-height: 2.75rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .toggle {
+    transition: none;
   }
 }

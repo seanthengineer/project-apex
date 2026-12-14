@@ -8,7 +8,6 @@ import type { Transport } from "./client";
 import type { Comparison, FixtureFile, Job, SessionDetails } from "./contract";
 import { fixtureTransport } from "./fixtureTransport";
 import {
-  DISCLAIMER,
   PROVIDER_CLASSIFICATION,
   SOURCE_ABSENT_CODES,
   STATUS,
@@ -135,7 +134,7 @@ describe("status vocabulary", () => {
     await store.init();
     expect(statusReport(store.getState())).toMatchObject({
       label: "Temporarily unavailable",
-      message: "Trackside processing failed.",
+      message: "This comparison could not be loaded.",
     });
   });
 
@@ -152,7 +151,7 @@ describe("status vocabulary", () => {
     await store.init();
     expect(statusReport(store.getState())).toMatchObject({
       label: "Source data unavailable",
-      message: "No timing was published.",
+      message: "Choose another session.",
     });
   });
 
@@ -230,7 +229,7 @@ describe("a battle that cannot be identified", () => {
     expect(sentence.length).toBeGreaterThan(0);
 
     const report = statusReport(s)!;
-    expect(report.message).toBe(sentence);
+    expect(report.message).toBe("This battle could not be identified.");
     expect(report.action).toEqual({ kind: "free" });
 
     // No other pane carries the sentence: each shows only its own state.
@@ -249,7 +248,7 @@ describe("a battle that cannot be identified", () => {
     await store.selectOfficial("B");
     const state = store.getState();
     expect(statusReport(state)).toMatchObject({
-      message: state.comparison.data!.reasons[0].message,
+      message: "This battle could not be identified.",
       action: { kind: "free" },
     });
   });
@@ -297,7 +296,8 @@ describe("a battle that cannot be identified", () => {
     await store.init();
     await store.selectOfficial("B");
     const report = statusReport(store.getState())!;
-    expect(report.message).toBe("Provider classification lists two drivers at P15.");
+    expect(report.message).toBe("This battle could not be identified.");
+    expect(store.getState().comparison.error?.message).toBe("Provider classification lists two drivers at P15.");
     expect(report.action).toEqual({ kind: "free" });
   });
 
@@ -340,7 +340,7 @@ describe("one failure message across panes", () => {
     const report = statusReport(s)!;
     expect(report).toMatchObject({
       label: "Temporarily unavailable",
-      message: "Timing is temporarily unavailable.",
+      message: "This comparison could not be loaded.",
       action: { kind: "retry", pane: "comparison" },
     });
     // Count every pane message in the state: the sentence appears in exactly one pane.
@@ -361,7 +361,7 @@ describe("one failure message across panes", () => {
     // The retryable provider failure leaves elapsed data available.
     expect(s.distance.error?.code).toBe("provider_unavailable");
     expect(report.label).toBe("Temporarily unavailable");
-    expect(report.message).toBe(s.distance.error!.message);
+    expect(report.message).toBe("Could not load telemetry by distance.");
     expect(report.action).toEqual({ kind: "retry", pane: "distance" });
   });
 
@@ -373,7 +373,7 @@ describe("one failure message across panes", () => {
     expect(state.session.status).toBe("limited");
     expect(state.distance.status).toBe("error");
     expect(statusReport(state)).toMatchObject({
-      message: state.distance.error!.message,
+      message: "Could not load telemetry by distance.",
       action: { kind: "retry", pane: "distance" },
     });
   });
@@ -416,7 +416,7 @@ describe("partial availability", () => {
     expect(statusReport(s)).toEqual({
       label: "Partially available",
       tone: "notice",
-      message: "Unavailable for this pair: distance alignment.",
+      message: "Unavailable for this pair: telemetry by distance.",
       action: null,
     });
   });
@@ -449,18 +449,10 @@ describe("the one disclaimer", () => {
     ...sources(path.resolve(here, "../../app/trackside")),
   ];
 
-  it("is the owner's sentence, verbatim", () => {
-    expect(DISCLAIMER).toBe(
-      "Telemetry and comparative measurements may be approximate due to source sampling and alignment limitations.",
-    );
-  });
-
-  it("is defined once and rendered once", () => {
-    const defining = files.filter((f) => f.text.includes("may be approximate due to source sampling"));
-    expect(defining.map((f) => f.file.replaceAll("\\", "/"))).toEqual(["lib/trackside/status.ts"]);
-    const rendering = files.filter((f) => /\{DISCLAIMER\}/.test(f.text));
-    expect(rendering.map((f) => f.file.replaceAll("\\", "/"))).toEqual(["components/trackside/Workstation.tsx"]);
-    expect(rendering[0].text.match(/\{DISCLAIMER\}/g)).toHaveLength(1);
+  it("limits the owner-approved scientific copy to the corner investigation", () => {
+    const defining = files.filter((f) => f.text.includes("Missing measurements are left unavailable."));
+    expect(defining.map((f) => f.file.replaceAll("\\", "/"))).toEqual(["components/trackside/TechnicalDetail.tsx"]);
+    expect(files.some((f) => f.text.includes("may be approximate due to source sampling"))).toBe(false);
   });
 
   it("leaves none of the retired research caveats in the workstation", () => {

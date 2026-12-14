@@ -10,6 +10,7 @@
  */
 import { constructorFor } from "./constructors";
 import type { ConstructorIdentity } from "./constructors";
+import { preparedConstructorFor, type PreparedConstructor } from "./prepared";
 
 export { constructorFor };
 export type { ConstructorIdentity, Logo } from "./constructors";
@@ -34,6 +35,7 @@ export type DriverIdentity = {
   numberArtwork: null;
   team: string;
   constructor: ConstructorIdentity | null;
+  artwork: PreparedConstructor | null;
   identityColour: string;
   timingColour: string;
 };
@@ -52,9 +54,9 @@ export type ResolveOptions = {
 };
 
 /** Deep burgundy-black the workstation draws behind traces. */
-export const INSTRUMENT_WELL = "#1A0509";
+export const INSTRUMENT_WELL = "#202124";
 /** Mugello burgundy, the dominant surface. */
-export const BURGUNDY = "#490A16";
+export const GROUND = "#0D0D0D";
 /** Porcelain, the neutral fallback for an unknown team. */
 export const PORCELAIN = "#F5F1EB";
 
@@ -184,6 +186,7 @@ export function resolveIdentity(
     numberArtwork: null,
     team: driver.team,
     constructor: team,
+    artwork: preparedConstructorFor(season, driver.team),
     identityColour: team?.identityColour ?? PORCELAIN,
     timingColour: team?.timingColour ?? PORCELAIN,
   };

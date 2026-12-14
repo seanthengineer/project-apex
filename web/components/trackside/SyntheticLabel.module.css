@@ -13,5 +13,5 @@
   text-transform: uppercase;
   color: var(--text);
   border: 1px dashed var(--text-2);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
