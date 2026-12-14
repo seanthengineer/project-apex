@@ -16,6 +16,7 @@ Spatial tiers and approximate values (additive, `schema_version` stays 1):
 - `corner_time` is a zone-time estimate (`Zone time (approximate)`, ms, resolution 10) for scopes `A`, `B` and `pair` (A minus B, positive when A is slower). It is always `exploratory` when present, never an official split, and `unavailable` where a zone boundary falls in removed or sparse car samples.
 - A zone whose measurements fail carries only its zone time and the reason `zone_unavailable`; other zones are unaffected.
 - `SessionSummary.availability` still lists `restricted` for compatibility, but the backend never emits it.
+- `Lap.context.weather` carries per-lap FastF1 weather (`air_temp_c`, `track_temp_c`, `humidity_pct`, `pressure_mbar`, `wind_speed_ms`, `wind_direction_deg`, `rainfall`) associated by session timestamp, or `null` when weather data is unavailable. Individual unavailable channels are `null`.
 
 Display **Synthetic development data** whenever `provenance.data_kind` is `synthetic`. These values and the circuit are generated for interface development. All rights-gated provider material stays outside the fixture.
 

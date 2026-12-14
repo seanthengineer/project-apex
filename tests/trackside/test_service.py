@@ -77,9 +77,10 @@ def test_earlier_comparison_keys_are_invalidated_without_moving_session_records(
     selection = free()
     identity = ["rev-1", SID, selection.model_dump(mode="json")]
     earlier = {stable_id("cmp", [storage.POLICY, *identity]),
-               stable_id("cmp", [storage.POLICY, "spatial-1", *identity])}
+               stable_id("cmp", [storage.POLICY, "spatial-1", *identity]),
+               stable_id("cmp", ["exploratory-1", "spatial-2", *identity])}
     assert storage.comparison_id("rev-1", SID, selection) not in earlier
-    assert policy_key(SID) == "exploratory-1:" + SID
+    assert policy_key(SID) == "exploratory-2:" + SID
 
 
 def test_one_zone_write_failure_keeps_other_observations(service, monkeypatch):

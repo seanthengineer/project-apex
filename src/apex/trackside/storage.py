@@ -15,7 +15,7 @@ METHOD = "trackside-v1-m07-m09.1"
 # policy, such as a rejected or restricted session, are never reused. It is deliberately NOT
 # part of METHOD: the session fingerprint, reference-inputs and lap-tracks keys derive from
 # METHOD and the input files, so the expensive registration intermediates stay valid.
-POLICY = "exploratory-1"
+POLICY = "exploratory-2"
 COMPARISON_POLICY = "spatial-2"
 # Recent same-size writes can share a filesystem timestamp, particularly on Windows.
 _FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000

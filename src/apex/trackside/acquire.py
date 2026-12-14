@@ -44,6 +44,35 @@ def open_session(year: int, event: str, *, cache_dir: str | Path, offline: bool 
     return session
 
 
+def has_weather(session) -> bool:
+    """True when the loaded FastF1 session carries at least one weather observation."""
+    try:
+        frame = session.weather_data
+    except Exception:  # noqa: BLE001 - FastF1 raises DataNotLoadedError when unloaded
+        return False
+    return frame is not None and len(frame) > 0
+
+
+def supplement_weather(session, *, cache_dir: str | Path, offline: bool = True) -> bool:
+    """Load missing weather_data for an already-loaded session into cache_dir."""
+    if has_weather(session):
+        return True
+    loader = getattr(session, "_load_weather_data", None)
+    if loader is None or not getattr(session, "api_path", None):
+        return False
+    import fastf1
+
+    logging.getLogger("fastf1").setLevel(logging.ERROR)
+    Path(cache_dir).mkdir(parents=True, exist_ok=True)
+    fastf1.Cache.configure(cache_dir=str(cache_dir))
+    fastf1.Cache.offline_mode(bool(offline))
+    try:
+        loader()
+    except Exception:  # noqa: BLE001 - weather is contextual and never blocks a session
+        return False
+    return has_weather(session)
+
+
 def check_identity(session, metadata: dict, year: int, event: str, *, offline: bool) -> None:
     """Refuse a session that is not the requested season, event and qualifying session."""
     if not offline and not has_telemetry(session):

@@ -30,14 +30,21 @@ def fixture():
                         name=name, team=team)
                for n, code, name, team in [(91, "TSA", "Test Driver A", "Fixture Team A"),
                                             (92, "TSB", "Test Driver B", "Fixture Team B")]]
+    weather_samples = [
+        m.LapWeather(air_temp_c=21.4, track_temp_c=34.8, humidity_pct=58.0, pressure_mbar=1012.6,
+                     wind_speed_ms=2.4, wind_direction_deg=145, rainfall=False),
+        m.LapWeather(air_temp_c=21.1, track_temp_c=34.2, humidity_pct=59.5, pressure_mbar=None,
+                     wind_speed_ms=2.9, wind_direction_deg=152, rainfall=False),
+    ]
     laps = [m.Lap(
         lap_id=f"{driver.driver_id}:8", driver_id=driver.driver_id, lap_number=8, segment="Q3",
         selectable=True, telemetry="available", analysis_eligibility="candidate",
         timing=m.Timing(
             lap=m.TimingValue(value_ms=lap, source="provider_reported", source_ref=REVISION),
             sectors=tuple(m.TimingValue(value_ms=s, source="provider_reported", source_ref=REVISION)
-                          for s in (3_000, 3_000, lap - 6_000))))
-        for driver, lap in zip(drivers, [9_600, 11_200], strict=True)]
+                          for s in (3_000, 3_000, lap - 6_000))),
+        context=m.LapContext(weather=weather))
+        for driver, lap, weather in zip(drivers, [9_600, 11_200], weather_samples, strict=True)]
     def extra(driver, number, *, kind="timed", validity="valid", selectable=True,
               telemetry="available", notes=(), time=None, segment="Q3"):
         value = m.TimingValue(value_ms=time, source="provider_reported",
