@@ -1,17 +1,14 @@
 # Reproducibility
 
-I make APEX's numerical procedures, source requirements and expected outputs inspectable. The recorded research tables and figures can be reviewed without repeating expensive session downloads. Real-data reproduction requires the relevant source cache and access rights.
+[Project APEX](../README.md) · [Engineering index](README.md)
 
-## Requirements
+Published figures and result tables can be inspected without downloading session telemetry. Synthetic numerical experiments and tests provide independent entry points to the code.
 
-- Python 3.11 or newer, with Python 3.13 used by the repository's continuous-integration workflow.
-- Git and Python packages defined in `pyproject.toml`.
-- FastF1 session data for real qualifying experiments.
-- Local disk space for generated data and figure outputs.
+## Reference environment
 
-## Environment
+Python 3.13 is used in [continuous integration](../.github/workflows/ci.yml). The package declares Python 3.11 or newer in [pyproject.toml](../pyproject.toml); CI evidence applies to 3.13. Dependencies are declared as version ranges. The [CI reference constraints](../requirements/ci-reference.txt) record the package versions installed in the successful 10 December 2026 Linux/Python 3.13 run. They are a reference snapshot, not a complete cross-platform lock. To request those versions, run `python -m pip install -c requirements/ci-reference.txt -e ".[dev]"` from the repository root. The snapshot has not been independently reinstalled.
 
-From a terminal in the repository root:
+From the repository root on Windows PowerShell:
 
 ```powershell
 py -3.13 -m venv .venv
@@ -20,25 +17,28 @@ py -3.13 -m venv .venv
 .\.venv\Scripts\python.exe -m ruff check .
 ```
 
-On macOS or Linux, use `python3 -m venv .venv` and `.venv/bin/python`.
+On macOS or Linux, create the environment with `python3.13 -m venv .venv` and use `.venv/bin/python` in place of the Windows executable.
 
-## Reproduce the synthetic alignment study
+## Synthetic experiment
+
+With the environment active, run:
 
 ```bash
+python -m pytest -q tests/test_time_delta.py
 python scripts/m02b_synthetic_study.py
 python scripts/m02b_figures.py
 ```
 
-The synthetic study does not require Formula One session downloads. I document the expected numerical behavior and comparison with real telemetry in [M02](../research/m02/README.md).
+The synthetic study needs no live session data. See [M02](../research/m02/README.md) and its [technical report](../docs/research/m02b/report.md) for the methods and recorded outcomes. Figure generation may require the additional recorded inputs described in the chapter.
 
-## Reproduce a published qualifying comparison
+## Real-session research
 
-The full commands differ by research chapter. An experiment records its season, event, session, exact selected lap IDs, quality rules, method settings, source versions and output directory. Begin with the appropriate [research chapter](../research/README.md).
+Start with the [research index](../research/README.md). Each chapter identifies the event, session, selected laps, data requirements, method settings and linked results. See [data acquisition](acquisition.md) for source and cache requirements.
 
-For example, the earlier M03 and M04 scripts use the Baku qualifying development session and its registered local data. Later integrated analysis is provided on the separate M07 implementation branch until scientific review completes.
+Raw session caches, credentials and regenerable scratch outputs remain local. Published tables, provenance records, synthetic fixtures and figures are retained with their research chapters.
 
-## Data management
+## Verification
 
-I keep raw telemetry caches, credentials and regenerable scratch outputs out of the Git repository. Research tables, provenance summaries, synthetic fixtures and approved figures remain available where their rights and accuracy allow publication.
+The [reference CI run](https://github.com/seanthengineer/project-apex/actions/runs/48599116839) passed on 10 December 2026. Some tests depend on local session data and can skip in CI. The [testing guide](testing.md) distinguishes synthetic correctness, integration behaviour, regression coverage and independent scientific validation.
 
-A reproducible workflow must record its source, assumptions, sample exclusions, uncertainty and software version. CI passing establishes software checks on available fixtures, not independent empirical timing validation.
+[Data dictionary](data-dictionary.md) · [Testing](testing.md) · [Research limitations](limitations.md)

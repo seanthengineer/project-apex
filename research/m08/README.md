@@ -1,5 +1,7 @@
 # M08: Timing integrity and prospective evaluation
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M07](../m07/README.md) · [Next: M08A](../m08a/README.md)
+
 ## Abstract
 
 Every corner comparison in Project APEX rests on two measurement foundations:
@@ -29,22 +31,9 @@ M08 asks whether either foundation can mislead me without my noticing. I designe
 - **Corner-level times.** Nothing here resolves a corner-level time.
 - **Validation.** Nothing here is validation on M06's protected sessions, which were never opened.
 
-## Milestone closure
+## Scope of the results
 
-Three statuses, kept separate:
-
-- **Software verification: complete, within stated limits.**
-  - The methods, runners, analyses and figures are tested, linted and reproducible.
-  - Two regression gates fall short of their literal wording. The prospective runner matches M06's published scores to within 3 × 10⁻¹⁴ ms rather than exactly. The M07 default path matches the base commit byte for byte except for run metadata.
-  - One cache-isolation window in frozen preparation code is narrowed, not closed.
-- **Research acceptance: not met.**
-  - The position-integrity gates passed where they could be judged, and the no-harm gate was uninformative.
-  - K0 against D was inconclusive on new circuits.
-  - The uncertainty-band gate is not evaluable on the full panel: its coverage is inside the target on the five circuits whose pipeline worked.
-  - R0 remains NOT RESOLVED for all four methods.
-- **Independent scientific validation: none.** M06's protected panel was never opened, and the prospective sessions are development evidence.
-
-The milestone closes as a measurement-integrity study with documented negative and unresolved results. It does not deliver a validated method.
+Software checks established the implemented behaviour within the study's scope. Two original regression gates fell short of literal equality; [M08A](../m08a/README.md) examines serialization and run metadata without changing those verdicts. Research acceptance was not met: some position-integrity and coverage gates were not evaluable, the prospective K0/D comparison was inconclusive, and R0 was unresolved. The protected M06 panel remained unopened.
 
 ## The engineering problem
 
@@ -211,24 +200,9 @@ The pooled linear label pathway is bounded. R0 is not closed.
 - **Independent review.** Three read-only review rounds recomputed the key results. They led to corrections in code and text. The final round did not confirm closure: it asked for the literal gate wording now used, and for the cache window now disclosed. Details are in the [technical report](../../docs/research/m08/report.md#8-independent-review).
 - **Continuous integration.** GitHub Actions passed on the M08 commit `d1b39cf` (lint clean; 581 tests passed, 10 cache-dependent tests skipped): [run](https://github.com/seanthengineer/project-apex/actions/runs/46654193757).
 
-## What remains unresolved
+## Limitations and subsequent evidence
 
-- **R0.** It remains open. The work still needed:
-  - a complete source audit;
-  - receipt-only S1 and S2 errors;
-  - S3 errors;
-  - errors on incomplete, repeated or imputed sector writes;
-  - FastF1's per-driver time alignment and red-flag starts;
-  - deletion matching;
-  - the scoring pathway through failure penalties;
-  - a sign-, size- and circuit-specific bound for D;
-  - a counterfactual on a session like COTA 2018;
-  - a fresh independent review.
-- **Faulty scored laps.** The screen addresses the reference, not a scored lap with the same fault. At COTA 2018, second-scale errors remained on some laps after fold screening. Target laps need their own screen, frozen and tested on new sessions.
-- **COTA 2018 stays poor even after screening.** On unflagged laps, K0's median error is 62.6 ms against 13.7 to 32.3 ms elsewhere, and its 90th percentile is 153 ms against 42 to 90 ms. The cause is unresolved.
-- **K0 against D.** The comparison stays open after the frozen inconclusive result. More circuits would sharpen it. So would understanding the single 882 ms K0 error at Istanbul.
-- **Corner-level times.** All timing evidence is at sector level. Registration accuracy inside a sector remains the binding constraint for corner claims.
-- **Validation.** M06's protected panel was not opened, and any release needs a new frozen protocol and a resolved R0.
+The provider timing-label question (R0) remained unresolved in this study and was subsequently [retired unresolved](../../docs/research/archive/r0-retired.md). The reference screen did not resolve every scored-lap position fault, notably COTA 2018; [M08A](../m08a/README.md) examines target-lap integrity and additional label pathways. Sector-level error and coverage do not establish corner-level time accuracy. The full limitations and original gate outcomes remain in the [technical report](../../docs/research/m08/report.md).
 
 ## Reproduce
 

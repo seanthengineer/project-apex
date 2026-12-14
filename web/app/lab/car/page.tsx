@@ -67,8 +67,7 @@ export default function CarLabPage() {
           </div>
         ))}
         <p className={styles.note}>
-          Measurements on this page come from the browser that opens it. The recorded results and
-          the recommendation are in docs/m10/stage-2-prototypes.md.
+          Measurements on this page come from the browser that opens it.
         </p>
       </section>
     </>

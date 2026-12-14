@@ -1,6 +1,8 @@
 # Engineering documentation
 
-I use this section to explain how Project APEX works and how I test it. It contains the implementation model and reproducibility guidance, not planning meetings, approval history or personal progress notes.
+[Project APEX](../README.md) · [Research index](../research/README.md) · [Source map](../src/README.md)
+
+The engineering reference covers the implementation, mathematical methods, data conventions and verification.
 
 | Document | Question answered |
 |---|---|

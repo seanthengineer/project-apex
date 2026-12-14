@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
 
-import { paneWord } from "@/lib/trackside/status";
+import { paneWord, STATUS } from "@/lib/trackside/status";
 import type { Pane } from "@/lib/trackside/store";
 
 import styles from "./PaneState.module.css";
@@ -43,7 +43,7 @@ export function PaneState({ pane, title, idleText, readyText, variant = "plain",
       break;
     case "loading":
       // The running job's label ("Downloading telemetry"), unless it only repeats the state word.
-      message = pane.message && pane.message !== word ? pane.message : null;
+      message = pane.message === STATUS.downloading || pane.message === STATUS.processing ? pane.message : null;
       break;
     case "ready":
     case "limited":

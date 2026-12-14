@@ -29,6 +29,29 @@ export type MapGeometry = {
 
 const r1 = (v: number) => Math.round(v * 10) / 10;
 
+/** Orient the wide workstation view for scale, using only rigid rotation. */
+export function wideMapRotation(reference: Reference): number {
+  const line = reference.line;
+  const base = reference.rotation_deg;
+  if (line.length < 2) return base;
+  let best = base;
+  let size = 0;
+  // Choose once per reference, so resizing or opening fullscreen does not rotate the map.
+  const well = { w: 1000, h: 380, pad: 45 };
+  for (let step = 0; step < 12; step++) {
+    const angle = base + 15 * step;
+    const projector = makeProjector(line, angle, well);
+    const [x, y] = projector.toScreen(0, 0);
+    const [x2, y2] = projector.toScreen(1, 0);
+    const scale = Math.hypot(x2 - x, y2 - y);
+    if (scale <= size) continue;
+    const [, startY] = projector.toScreen(line[0].x_m, line[0].y_m);
+    best = startY < well.h / 2 ? angle + 180 : angle;
+    size = scale;
+  }
+  return best;
+}
+
 function pathOf(points: ScreenPoint[]): string {
   let d = "";
   for (let i = 0; i < points.length; i++) {
@@ -38,10 +61,10 @@ function pathOf(points: ScreenPoint[]): string {
 }
 
 /** Null when the reference has no usable line. */
-export function buildMapGeometry(reference: Reference, viewport: { w: number; h: number; pad: number } = VIEW): MapGeometry | null {
+export function buildMapGeometry(reference: Reference, viewport: { w: number; h: number; pad: number } = VIEW, rotation = reference.rotation_deg): MapGeometry | null {
   const line: RefPoint[] = reference.line;
   if (line.length < 2 || !(reference.length_m > 0)) return null;
-  const projector = makeProjector(line, reference.rotation_deg, viewport);
+  const projector = makeProjector(line, rotation, viewport);
   const points: ScreenPoint[] = line.map((p) => {
     const [x, y] = projector.toScreen(p.x_m, p.y_m);
     return { x, y, station: p.station_m };

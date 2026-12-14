@@ -92,7 +92,7 @@ test.describe("trackside circuit", () => {
       (el.getAttribute("aria-describedby") ?? "").split(" ").map((id) => document.getElementById(id)?.textContent ?? "").join(" "),
     );
     expect(description).toContain("Start/finish, 0 m along the reference line");
-    expect(description).toContain("Markers sit on one registered reference line");
+    expect(description).toContain("Both drivers are shown on the same circuit outline");
     expect(description).not.toContain("lateral racing lines");
     await expect(page.getByRole("group", { name: "Map view controls" })).toBeVisible();
     await expect(page.getByTestId("synthetic-label")).toHaveCount(1);
@@ -101,19 +101,14 @@ test.describe("trackside circuit", () => {
     await expect(marker(page, "B").locator("rect").last()).toHaveCount(1);
   });
 
-  test("an approximately aligned role gets one short note inside the well", async ({ page }) => {
+  test("mixed alignment keeps the map and withholds speed comparison", async ({ page }) => {
     await open(page);
     // Battle C in the fixture: role A research, role B approximate.
     await page.getByLabel("Battle", { exact: true }).selectOption("C");
-    const note = page.getByTestId("alignment-note");
-    await expect(note).toHaveText("Approximate alignment, role B");
-    const wellBox = (await page.getByTestId("circuit-well").boundingBox())!;
-    const noteBox = (await note.boundingBox())!;
-    expect(noteBox.y).toBeGreaterThanOrEqual(wellBox.y);
-    expect(noteBox.y + noteBox.height).toBeLessThanOrEqual(wellBox.y + wellBox.height + 1);
-    // Back to a research-aligned pair: the note goes.
-    await page.getByLabel("Battle", { exact: true }).selectOption("A");
-    await expect(note).toHaveCount(0);
+    await expect(page.getByTestId("circuit-well")).toBeVisible();
+    await page.getByRole("button", { name: "Speed advantage", exact: true }).click();
+    await expect(page.getByText("Speed comparison unavailable.")).toBeVisible();
+    await expect(page.getByTestId("circuit-well")).not.toContainText("Approximate alignment");
   });
   test("missing markers shows zone labels only", async ({ page }) => {
     await open(page);
@@ -494,18 +489,23 @@ test.describe("trackside circuit", () => {
     await expect(chip(page, "B")).toContainText("Not started");
   });
 
-  test("expanding and closing keep the zoom", async ({ page }) => {
+  test("expanding and closing keep the zoom and display layers", async ({ page }) => {
     await open(page);
     const zoomIn = tool(page, "Zoom in");
     await zoomIn.click();
     await zoomIn.click();
     await expect(svg(page)).toHaveAttribute("data-zoom", "2.56");
+    const sectors = page.getByRole("button", { name: "Sectors", exact: true });
+    await sectors.click();
+    await expect(page.getByTestId("circuit-timing-line")).toHaveCount(0);
     await tool(page, "Expand map").click();
     const dialog = page.getByTestId("circuit-dialog");
     await expect(dialog.getByTestId("circuit-svg")).toHaveAttribute("data-zoom", "2.56");
+    await expect(dialog.getByRole("button", { name: "Sectors", exact: true })).toHaveAttribute("aria-pressed", "false");
     await tool(page, "Close expanded map").click();
     await expect(dialog).toBeHidden();
     await expect(svg(page)).toHaveAttribute("data-zoom", "2.56");
+    await expect(sectors).toHaveAttribute("aria-pressed", "false");
   });
 
   test("scrollable slot bodies are keyboard regions only when they overflow", async ({ page }) => {
@@ -626,8 +626,11 @@ test.describe("trackside circuit", () => {
     const at = await trackPoint(page, 0.4);
     await page.mouse.move(at.x, at.y);
     await tool(page, "Zoom in").click();
+    // A pointer or resize can schedule one chart paint. It must settle while replay stays paused.
+    await page.waitForTimeout(150);
+    const afterInteraction = await frames();
     await page.waitForTimeout(300);
-    expect(await frames()).toBe(pausedAt);
+    expect(await frames()).toBe(afterInteraction);
   });
 });
 

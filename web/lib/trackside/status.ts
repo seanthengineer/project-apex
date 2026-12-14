@@ -22,10 +22,6 @@ export const STATUS = {
 
 export type StatusLabel = (typeof STATUS)[keyof typeof STATUS];
 
-/** The single disclaimer of the workstation, shown once. */
-export const DISCLAIMER =
-  "Telemetry and comparative measurements may be approximate due to source sampling and alignment limitations.";
-
 type JobLike = Pick<Job, "kind" | "state" | "stage" | "error">;
 
 /**
@@ -97,8 +93,8 @@ export type StatusReport = {
 
 const PART_NAMES = {
   reference: "circuit map",
-  distance: "distance alignment",
-  elapsed: "elapsed telemetry",
+  distance: "telemetry by distance",
+  elapsed: "lap replay",
   zone: "corner measurements",
 } as const;
 
@@ -121,7 +117,7 @@ export function statusReport(s: TracksideState): StatusReport | null {
     return {
       label: errorLabel(err),
       tone: "problem",
-      message: s.catalogue.message ?? "Trackside could not load its list of sessions.",
+      message: "Trackside could not load the list of sessions.",
       action: err?.retryable ? { kind: "retry", pane: "catalogue" } : null,
     };
   }
@@ -134,14 +130,14 @@ export function statusReport(s: TracksideState): StatusReport | null {
   if (session.status === "unavailable") {
     // No error means the catalogue itself marks the session as having no source data.
     const label = session.error ? errorLabel(session.error) : STATUS.source;
-    return { label, tone: "notice", message: session.message ?? session.error?.message ?? null, action: null };
+    return { label, tone: "notice", message: "Choose another session.", action: null };
   }
   if (session.status === "error") {
     const err = session.error;
     return {
       label: errorLabel(err),
       tone: "problem",
-      message: session.message ?? err?.message ?? null,
+      message: "This session could not be loaded.",
       action: err?.retryable ? { kind: "retry", pane: "session" } : null,
     };
   }
@@ -151,7 +147,9 @@ export function statusReport(s: TracksideState): StatusReport | null {
     return {
       label: STATUS.partial,
       tone: "notice",
-      message: comparison.data?.reasons[0]?.message ?? comparison.message ?? null,
+      message: official ? "This battle could not be identified."
+        : comparison.error?.code === "drivers_not_distinct" ? "Choose two different drivers."
+          : "These laps could not be compared.",
       action: official && s.session.data ? { kind: "free" } : null,
     };
   }
@@ -160,12 +158,12 @@ export function statusReport(s: TracksideState): StatusReport | null {
     return {
       label: errorLabel(err),
       tone: "problem",
-      message: comparison.message ?? err?.message ?? null,
+      message: "This comparison could not be loaded.",
       action: err?.retryable ? { kind: "retry", pane: "comparison" } : null,
     };
   }
   if (comparison.status === "unavailable") {
-    return { label: errorLabel(comparison.error), tone: "notice", message: comparison.message, action: null };
+    return { label: errorLabel(comparison.error), tone: "notice", message: "Choose another comparison.", action: null };
   }
 
   if (comparison.status === "ready" || comparison.status === "limited") {
@@ -179,7 +177,7 @@ export function statusReport(s: TracksideState): StatusReport | null {
       return {
         label: hasElapsed ? STATUS.partial : errorLabel(err),
         tone: hasElapsed ? "notice" : "problem",
-        message: hasElapsed ? "Elapsed telemetry is available. Replay positions need a refresh." : err?.message ?? null,
+        message: `Could not load ${hasElapsed ? "replay positions" : PART_NAMES[failedPart]}.`,
         action: err?.retryable ? { kind: "retry", pane: failedPart } : null,
       };
     }
@@ -197,7 +195,7 @@ export function statusReport(s: TracksideState): StatusReport | null {
     }
   }
   return session.status === "limited"
-    ? { label: STATUS.partial, tone: "notice", message: session.message, action: null }
+    ? { label: STATUS.partial, tone: "notice", message: null, action: null }
     : null;
 }
 

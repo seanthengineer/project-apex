@@ -1,0 +1,50 @@
+name: Web quality and smoke tests
+
+on:
+  pull_request:
+    paths:
+      - "web/**"
+      - "research/**"
+      - "docs/research/**"
+      - "assets/**"
+      - ".github/workflows/web-ci.yml"
+  push:
+    branches: [main]
+    paths:
+      - "web/**"
+      - "research/**"
+      - "docs/research/**"
+      - "assets/**"
+      - ".github/workflows/web-ci.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  web-quality:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    defaults:
+      run:
+        working-directory: web
+    env:
+      NEXT_TELEMETRY_DISABLED: "1"
+      APEX_TEST_SITE_ONLY: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - name: Install recorded dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: Type checking
+        run: npm run typecheck
+      - name: Install Chrome for Playwright
+        run: npx playwright install --with-deps chrome
+      - name: Production build and browser smoke tests
+        run: npm run test:e2e -- --workers=2 tests/favicon.spec.ts tests/smoke.spec.ts tests/site-integration.spec.ts

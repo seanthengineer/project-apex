@@ -1,4 +1,4 @@
-/* Porcelain type on the burgundy environment, below the content (M10 visual refinement). */
+/* Porcelain type on the near-black ground below the content. */
 .footer {
   margin-top: auto;
 }
@@ -19,6 +19,18 @@
   max-width: 62ch;
 }
 
+:global(body:has(> header[data-trackside])) .inner {
+  display: grid;
+  justify-items: center;
+  justify-content: center;
+  text-align: center;
+}
+
+:global(body:has(> header[data-trackside])) .inner p {
+  margin: 0;
+  text-wrap: balance;
+}
+
 .build {
   font-family: var(--font-din);
   font-variant-numeric: tabular-nums;
@@ -26,7 +38,7 @@
 }
 
 /*
- * Homepage (M10 Stage 2f): one small centred line that ends the page inside the
+ * Homepage (M10 Stage 2f): centred attribution and motion control inside the
  * pinned car scene. It overlaps the space the statement reserves at its foot
  * (landing.module.css, --foot: 7.5rem), so the scene never unpins under it.
  */
@@ -43,7 +55,8 @@
 :global(html[data-home-page]) .inner {
   justify-content: center;
   width: 100%;
-  padding-block: var(--sp-5);
+  padding-block: var(--sp-2);
+  row-gap: var(--sp-1);
   text-align: center;
 }
 

@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PLATES } from "@/components/research-lab/art/plates";
 import { Chapter } from "@/components/m01/Chapter";
-import { m01IntroScript } from "@/components/m01/intro";
 import { loadM01 } from "@/components/m01/facts";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#490a16",
+  themeColor: "#0D0D0D",
   colorScheme: "light",
 };
 
@@ -27,7 +26,6 @@ export default function M01Chapter() {
   const Plate = PLATES.m01;
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: m01IntroScript() }} />
       <Chapter data={data} plateArt={<Plate />} />
     </>
   );

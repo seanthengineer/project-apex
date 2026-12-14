@@ -8,7 +8,7 @@ import { useTrackside } from "@/lib/trackside/store";
 import { zoneMid } from "@/lib/trackside/mapgeom";
 
 import { CircuitMap } from "./CircuitMap";
-import type { MapHandle, ViewState } from "./CircuitMap";
+import type { MapHandle, MapLayers, ViewState } from "./CircuitMap";
 import styles from "./CircuitPane.module.css";
 import { PaneState } from "./PaneState";
 import { ReplayBar } from "./ReplayBar";
@@ -27,6 +27,7 @@ export function CircuitPane() {
   const zoneId = useTrackside(store, (s) => s.zoneId);
 
   const [expanded, setExpanded] = useState(false);
+  const [layers, setLayers] = useState<MapLayers>({ corners: true, sectors: true, advantage: false });
   const [drawnId, setDrawnId] = useState<string | null>(null);
   const [body, setBody] = useState<HTMLDivElement | null>(null);
   const dialogRef = useRef<HTMLDialogElement>(null);
@@ -103,6 +104,8 @@ export function CircuitPane() {
         onToggleExpand={toggleExpand}
         expandRef={expandRef}
         viewRef={viewRef}
+        layers={layers}
+        onLayerToggle={(layer) => setLayers((previous) => ({ ...previous, [layer]: !previous[layer] }))}
         drawIn={drawIn}
         onDrawn={() => setDrawnId(data.reference_id)}
         handleRef={mapRef}

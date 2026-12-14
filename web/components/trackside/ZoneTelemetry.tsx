@@ -38,7 +38,7 @@ export function ZoneTelemetry({ pair, series, zone, length }: { pair: PairView; 
       observer = new ResizeObserver(() => chart?.resize());
       observer.observe(node);
     }).catch(() => {
-      if (alive) node.textContent = "The selected-region plot could not be drawn.";
+      if (alive) node.textContent = "The corner chart could not be loaded.";
     });
     return () => {
       alive = false;
@@ -47,12 +47,12 @@ export function ZoneTelemetry({ pair, series, zone, length }: { pair: PairView; 
     };
   }, [channels, start, end, styleA, styleB, zone, length]);
 
-  if (!channels.length) return <p>Distance telemetry is unavailable in this zone.</p>;
+  if (!channels.length) return <p>Corner telemetry is unavailable.</p>;
   return <div
     ref={host}
     className={styles.sectionPlot}
     style={{ height: plotLayout(channels.map((c) => c.weight)).total }}
     role="img"
-    aria-label={`Selected-region telemetry for ${zone.label} by registered distance. See the main telemetry instrument for accessible cursor values.`}
+    aria-label={`Telemetry through ${zone.label} by distance. Inspect values in the main telemetry panel.`}
   />;
 }

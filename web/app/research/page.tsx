@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PLATES } from "@/components/research-lab/art/plates";
 import { EXHIBITS } from "@/components/research-lab/content";
-import { INTRO_KEY, introScript } from "@/components/research-lab/intro";
 import { ResearchGallery } from "@/components/research-lab/ResearchGallery";
 
 export const metadata: Metadata = {
@@ -11,7 +10,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#490a16",
+  themeColor: "#0D0D0D",
   colorScheme: "light",
 };
 
@@ -31,7 +30,6 @@ export default function ResearchLabPage() {
   });
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: introScript(INTRO_KEY.research) }} />
       <ResearchGallery exhibits={EXHIBITS} plates={plates} />
     </>
   );

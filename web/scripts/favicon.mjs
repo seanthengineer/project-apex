@@ -65,17 +65,17 @@ const ARC = arc();
 const VIEWBOX = "14 39 168 168";
 
 // M10 visual refinement: the logo's only two changes apply here too. The orange
-// terminal is Mugello Burgundy (#490A16) with a fine machined-silver edge (e),
+// terminal is transparent with a fine machined-silver edge (e),
 // and the arc no longer fades to orange: it ends in graphite on light tabs and
 // in silver on dark ones.
 const PALETTES = {
   // For dark tabs: light machined steel; the silver edge carries the terminal.
-  "dark-tab": { a0: "#f4f8fb", a1: "#b7c5cf", r0: "#e3eaef", r1: "#c6c9cf", t: "#490a16", e: "#c6c9cf" },
+  "dark-tab": { a0: "#f4f8fb", a1: "#b7c5cf", r0: "#e3eaef", r1: "#c6c9cf", t: "none", e: "#c6c9cf" },
   // For light tabs: dark steel.
-  "light-tab": { a0: "#3c4a56", a1: "#1b252d", r0: "#56656f", r1: "#3c4a56", t: "#490a16", e: "#a7acb4" },
+  "light-tab": { a0: "#3c4a56", a1: "#1b252d", r0: "#56656f", r1: "#3c4a56", t: "none", e: "#a7acb4" },
   // One colour set that holds on both: mid steel balanced at about 3.5:1 against
   // white and Chrome's dark tab (#35363a) (ICO, where nothing can adapt).
-  neutral: { a0: "#86939e", a1: "#76838e", r0: "#7d8b96", r1: "#76838e", t: "#490a16", e: "#a7acb4" },
+  neutral: { a0: "#86939e", a1: "#76838e", r0: "#7d8b96", r1: "#76838e", t: "none", e: "#a7acb4" },
 };
 
 /** The terminal's silver edge, in view-box units (about 0.3 px at 16 px). */

@@ -56,7 +56,7 @@
   color: var(--text);
   background: transparent;
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   cursor: pointer;
   transition:
     border-color var(--dur-1) var(--ease-out),
@@ -139,7 +139,7 @@
   margin-top: -9px;
   background: var(--porcelain);
   border: 0;
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   appearance: none;
   -webkit-appearance: none;
 }
@@ -149,7 +149,7 @@
   height: 20px;
   background: var(--porcelain);
   border: 0;
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
 
 .readout {
@@ -171,9 +171,9 @@
   font-family: var(--font-din);
   font-size: 0.8125rem;
   color: var(--text);
-  background: var(--burgundy);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
 
 .rate select:disabled {

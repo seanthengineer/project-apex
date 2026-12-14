@@ -21,11 +21,11 @@ export function KeyTakeaway({ pair, detailOpen, onDetail }: { pair: PairView; de
       {summary && (
         <div className={styles.takeaway}>
           <p className={styles.headline} data-testid="takeaway-headline">{summary.headline}.</p>
-          {summary.body.map((text) => <p key={text}>{text}</p>)}
+          {summary.body.slice(0, 2).map((text) => <p key={text}>{text.replace(/ \(Measured\)\.$/, ".")}</p>)}
           {summary.body.length === 0 && (
-            <p>{zone.status === "loading" ? "Loading observations for this corner." : label ? "There is no resolved directional observation to summarise here." : "Select a corner to inspect local observations."}</p>
+            <p>{zone.status === "loading" ? "Loading corner observations." : label ? "No clear differences to highlight here." : "Select a corner to compare the two laps."}</p>
           )}
-          <button className={styles.action} type="button" aria-expanded={detailOpen} aria-controls={detailOpen ? "trackside-detail" : undefined} onClick={onDetail}>
+          <button className={styles.action} type="button" aria-expanded={detailOpen} aria-controls={detailOpen ? "trackside-investigation" : undefined} onClick={onDetail}>
             Find Out More <span aria-hidden="true">→</span>
           </button>
         </div>

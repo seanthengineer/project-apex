@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PLATES } from "@/components/research-lab/art/plates";
 import { EXHIBITS } from "@/components/research-lab/content";
-import { INTRO_KEY, introScript } from "@/components/research-lab/intro";
 import { ResearchGallery } from "@/components/research-lab/ResearchGallery";
 
 export const metadata: Metadata = { title: "Research Lab, prototype 02" };
@@ -26,7 +25,6 @@ export default function ResearchGallery02Page() {
   });
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: introScript(INTRO_KEY.lab) }} />
       <ResearchGallery exhibits={EXHIBITS} plates={plates} labNote="Prototype 02 · lab only" />
     </>
   );

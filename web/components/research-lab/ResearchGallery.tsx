@@ -42,6 +42,8 @@ import {
   type ReactNode,
 } from "react";
 import { CHAPTER_EVENT } from "@/components/SiteMenu";
+import { arrivePaper, hasPaperHandoff, rememberPaper } from "./PaperHandoff";
+import { INTRO_KEY } from "./intro";
 import type { ExhibitEntry } from "./content";
 import s from "./gallery.module.css";
 
@@ -226,6 +228,8 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
       const stageEl = stage.current!;
       const mq = window.matchMedia("(prefers-reduced-motion: reduce)");
       S.rm = mq.matches;
+      const incomingPaper = location.pathname === "/research" && hasPaperHandoff("/research");
+      if (incomingPaper) window.scrollTo({ top: 0, behavior: "instant" });
 
       const measure = () => {
         const first = cards.current[0];
@@ -420,7 +424,9 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
 
       // Start where the page is (restored scroll) or where the link points.
       const fromHash = exhibits.findIndex((e) => `#${e.slug}` === window.location.hash);
-      if (fromHash >= 0) {
+      if (incomingPaper) {
+        S.target = 0;
+      } else if (fromHash >= 0) {
         window.scrollTo({ top: yOf(fromHash), behavior: "instant" });
         S.target = fromHash;
       } else {
@@ -428,7 +434,7 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
       }
       S.p = S.shown = S.target;
 
-      const play = document.documentElement.dataset.g2Intro === "play" && !S.rm;
+      const play = document.documentElement.dataset.g2Intro === "play" && !S.rm && !incomingPaper;
       if (play) {
         S.intro = 1;
         stageEl.dataset.intro = "on";
@@ -446,9 +452,18 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
             document.documentElement.dataset.g2Intro = "done";
           },
         });
+      } else {
+        S.intro = 0;
+        stageEl.dataset.intro = "off";
       }
       render(S.shown - 2.4 * S.intro, 0);
       stageEl.dataset.ready = "true";
+      if (incomingPaper) {
+        const face = cards.current[Math.round(S.shown)]?.querySelector<HTMLElement>(`.${s.face}`);
+        if (face) arrivePaper("/research", face);
+        document.documentElement.dataset.g2Intro = "done";
+        try { sessionStorage.setItem(INTRO_KEY.research, "1"); } catch { /* Storage is optional. */ }
+      }
       ready = true;
       gsap.ticker.add(tick);
 
@@ -467,7 +482,10 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
           e.key === "ArrowDown" || e.key === "ArrowRight" ? 1 : e.key === "ArrowUp" || e.key === "ArrowLeft" ? -1 : 0;
         if (!dir) return;
         const rect = trackEl.getBoundingClientRect();
-        if (rect.top > 1 || rect.bottom < window.innerHeight - 1) return; // stage not in view: native keys
+        // The non-sticky header can still be above the visible first plate at page top.
+        const atEntrance = location.pathname === "/research" && window.scrollY <= 1 && rect.top < window.innerHeight / 3
+          && (e.key === "ArrowLeft" || e.key === "ArrowRight");
+        if ((!atEntrance && rect.top > 1) || rect.bottom < window.innerHeight - 1) return;
         e.preventDefault();
         S.goTo(Math.round(S.target) + dir);
       };
@@ -511,12 +529,15 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
   );
 
   const select = (i: number) => (e: MouseEvent<HTMLAnchorElement>) => {
+    if (e.defaultPrevented || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
     // A plate away from the centre comes to the centre; the centred plate opens its chapter.
     if (i !== Math.round(sim.current.target)) {
       e.preventDefault();
       sim.current.goTo(i);
     } else {
       sim.current.leaving = true;
+      const href = `/research/${exhibits[i].slug}`;
+      rememberPaper(e, href, e.currentTarget.querySelector<HTMLElement>(`.${s.face}`));
     }
   };
 
@@ -569,7 +590,7 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
                 <Link
                   key={e.slug}
                   href={`/research/${e.slug}`}
-                  prefetch={false}
+                  prefetch={i === active}
                   ref={(el) => {
                     cards.current[i] = el;
                   }}

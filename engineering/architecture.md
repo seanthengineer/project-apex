@@ -1,37 +1,42 @@
 # System architecture
 
-I organize APEX around five scientific responsibilities: choosing the correct qualifying evidence, validating data, registering observations to a shared circuit, describing corner behavior and reporting uncertainty.
+[Project APEX](../README.md) · [Engineering index](README.md) · [Source map](../src/README.md)
+
+APEX separates source acquisition, qualifying classification, numerical registration, corner measurements and evidence qualification. The numerical research pipeline does not depend on a browser interface.
 
 ```mermaid
 flowchart TD
-  A["Official qualifying classification"] --> B["Pole and advancement-boundary selection"]
-  B --> C["Deciding-lap identity and validity checks"]
-  C --> D["FastF1 car, position and timing channels"]
-  D --> E["Sample-quality filtering"]
-  E --> F["Shared circuit reference and registration"]
-  F --> G["Entry, braking, minimum speed, exit and following straight"]
-  G --> H["Observable contrasts and unresolved timing estimates"]
-  H --> I["Figures, tables and reproducibility record"]
-  J["Vehicle dynamics and measurement theory"] --> F
-  J --> H
+    A["Official classification and session rules"] --> B["Decisive battle and counted-lap selection"]
+    C["FastF1 car, position and timing channels"] --> D["Input validation and sample quality"]
+    B --> D
+    D --> E["Shared circuit reference and registration"]
+    E --> F["Corner phases and downstream speed"]
+    E --> G["Timing and position integrity"]
+    F --> H["Repeated-lap comparisons"]
+    G --> I["Evidence qualification"]
+    H --> I
+    I --> J["Research tables, figures and reports"]
+    J --> K["Research Lab presentation"]
 ```
 
 ## Components
 
-| Responsibility | Code | Purpose |
-|---|---|---|
-| Numerical alignment | `src/apex/alignment/` | Shared spatial reference, timing methods, input-quality checks |
-| Battle selection | `src/apex/qualifying/` | Session-format rules, official ranks, deciding laps and deletion evidence |
-| Corner analysis | `src/apex/corners/` | Reference circuit, sampling masks, phase descriptors, comparison tables |
-| Repeated-lap analysis | `src/apex/repeatability/` | Eligible-lap cohorts, stability, downstream speed, uncertainty |
-| Cross-circuit validation | `src/apex/validation/` | Sector-time reconstruction error, sensitivity and holdout boundaries |
+| Package | Responsibility |
+| :--- | :--- |
+| [alignment](../src/apex/alignment/) | Circuit reference, smoothing, registration, timing and uncertainty |
+| [qualifying](../src/apex/qualifying/) | Sporting rules, classifications, deciding laps and ties |
+| [comparison](../src/apex/comparison/) | Integrated session comparison, structured results and reports |
+| [corners](../src/apex/corners/) | Circuit regions, station support and telemetry descriptors |
+| [repeatability](../src/apex/repeatability/) | Eligible-lap cohorts, variation and downstream comparisons |
+| [validation](../src/apex/validation/) | Cross-circuit evaluation, holdouts and sensitivity |
+| [integrity](../src/apex/integrity/) | Position-feed and timing-label diagnostics |
+| [evidence](../src/apex/evidence/) | Provenance, claim qualification and measurement requirements |
+| [corner_analysis](../src/apex/corner_analysis/) | Six-phase measurements, four-method agreement and hypothesis evaluation |
 
-The integrated M07 API lives on a separate implementation branch during its verification. This description covers the engineering responsibilities independently of a particular deployment or interface.
+## Design principles
 
-## Design rules
+Source adapters isolate provider access from numerical algorithms. Official timing and model-based estimates remain distinct. Sample gaps and unsupported observations remain explicit rather than silently interpolated. Measurement qualification restricts the conclusions that dependent reports can present.
 
-I keep source-specific FastF1 access in adapters rather than embedding provider calls in numerical functions. I distinguish official lap/sector timing from modeled local passing times. I exclude invalid samples before drawing conclusions, and I record the effect of missing data instead of interpolating across unsupported gaps.
+The [web application](../web/README.md) has its own frontend architecture and commands.
 
-This architecture supports a future interactive application without making a browser interface part of the numerical method.
-
-Related: [methodology](methodology.md), [data dictionary](data-dictionary.md), [tests](testing.md).
+[Methodology](methodology.md) · [Data dictionary](data-dictionary.md) · [Evidence governance](evidence-governance.md) · [Tests](testing.md)
