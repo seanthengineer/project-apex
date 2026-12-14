@@ -8,7 +8,7 @@
  * along its normal, extruded with bevels on every edge. Its half-width plus
  * bevel (22 m at circuit scale) stays inside the tightest turn radius of the
  * line (26.8 m), so the inner edge never folds. Machined Silver, lit by the
- * burgundy studio; drawn on demand, only while it moves.
+ * graphite studio; drawn on demand, only while it moves.
  *
  * Built in stages (owner's scroll corrections, 10 December 2026). Built in one
  * go it held the main thread for about 0.55 s, 0.24 s of it waiting on the GPU
@@ -71,7 +71,7 @@ export async function mountHungaroring(
   if (cancelled()) return abandon();
   const scene = new THREE.Scene();
   const pmrem = new THREE.PMREMGenerator(renderer);
-  scene.environment = pmrem.fromScene(studioEnvironment({ room: "#1c040a", floor: "#2a0710" }), 0.02).texture;
+  scene.environment = pmrem.fromScene(studioEnvironment({ room: "#202124", floor: "#333436" }), 0.02).texture;
   pmrem.dispose();
 
   await nextTask();

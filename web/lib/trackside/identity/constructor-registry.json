@@ -1,0 +1,788 @@
+{
+ "$schema": "constructor-registry/v1",
+ "version": "1.1.0",
+ "generated": "2026-12-11",
+ "background": "#0D0D0D",
+ "porcelain": "#F2EEE6",
+ "emUnitNote": "1em = the height (CSS px) the renderer assigns as the logo base height; display height = heightEm*base, width = widthEm*base; offsets shift the logo (positive = right/down) in em. Suggested base: 36 px in driver panels (browser check: at 28 px the fine-detail logos flagged detail:high are hard to read).",
+ "resolution": {
+  "order": [
+   "Normalise the provider team name (lowercase, replace [^a-z0-9]+ with one space, trim).",
+   "Look the normalised name up in the alias set of ALL constructors; it must map to exactly one lineage (validated: no alias is shared between lineages).",
+   "Within that lineage pick the single entry whose seasons.from<=season<=seasons.to (validated: exactly one for every season 2018-2026). This is why the cached 2018 name \"Racing Point\" resolves to Force India (owner-approved simplification) while the cached 2019-2020 \"Racing Point\" resolves to BWT Racing Point.",
+   "If no alias matches, try providerIds (Ergast/Jolpica constructorId) the same way, then fall back to the monogram. Never guess a logo."
+  ],
+  "normalise": "lowercase; replace [^a-z0-9]+ with a single space; trim",
+  "ownerApprovedSimplifications": [
+   "All 2018 sessions use the Force India asset (including post-summer 2018 Racing Point Force India).",
+   "Racing Bulls asset is used for 2024-2026 RB / Visa Cash App RB names."
+  ],
+  "sessionDataPolicy": "The registry affects display only. Underlying session data, provider team names and results are never rewritten."
+ },
+ "providerIds": {
+  "ergast/jolpica constructorId": {
+   "sauber": [
+    "sauber",
+    "alfa",
+    "alfa_romeo"
+   ],
+   "force-india": [
+    "force_india"
+   ],
+   "bwt-racing-point": [
+    "racing_point"
+   ],
+   "aston-martin": [
+    "aston_martin"
+   ],
+   "toro-rosso": [
+    "toro_rosso"
+   ],
+   "alphatauri": [
+    "alphatauri"
+   ],
+   "racing-bulls": [
+    "rb",
+    "racing_bulls"
+   ],
+   "renault": [
+    "renault"
+   ],
+   "alpine": [
+    "alpine"
+   ],
+   "cadillac": [
+    "cadillac"
+   ],
+   "ferrari": [
+    "ferrari"
+   ],
+   "mercedes": [
+    "mercedes"
+   ],
+   "red-bull-racing": [
+    "red_bull"
+   ],
+   "mclaren": [
+    "mclaren"
+   ],
+   "williams": [
+    "williams"
+   ],
+   "haas": [
+    "haas"
+   ],
+   "audi": [
+    "audi"
+   ]
+  }
+ },
+ "lineages": {
+  "sauber": "Sauber 2018 → Alfa Romeo 2019–23 → Kick Sauber 2024–25 → Audi 2026",
+  "aston": "Force India 2018 → BWT Racing Point 2019–20 → Aston Martin 2021–26",
+  "bulls": "Toro Rosso 2018–19 → AlphaTauri 2020–23 → Racing Bulls 2024–26",
+  "alpine": "Renault 2018–20 → Alpine 2021–26"
+ },
+ "fallback": {
+  "kind": "monogram",
+  "spec": "Two-letter uppercase abbreviation, Titillium-style 600 weight, porcelain on rgba(255,255,255,0.06) pill, same slot size."
+ },
+ "constructors": [
+  {
+   "id": "sauber",
+   "displayName": "Sauber",
+   "shortName": "Sauber",
+   "lineage": "sauber",
+   "seasons": {
+    "from": 2018,
+    "to": 2018
+   },
+   "aliases": [
+    "sauber",
+    "alfa romeo sauber f1 team",
+    "alfa romeo sauber",
+    "sauber f1 team"
+   ],
+   "accentColour": "#DB3224",
+   "assets": {
+    "svg": "logos/processed/svg/sauber.svg",
+    "png": "logos/processed/png/sauber.png"
+   },
+   "source": {
+    "original": "Sauber.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 1,
+   "optical": {
+    "heightEm": 0.86,
+    "widthEm": 0.86,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Solid red tile is very heavy; 0.86 keeps it equal to its neighbours."
+   },
+   "processing": "Raster tile (1817 px). Full-bleed red square; placed as a square badge.",
+   "detail": "normal"
+  },
+  {
+   "id": "alfa-romeo",
+   "displayName": "Alfa Romeo",
+   "shortName": "Alfa Romeo",
+   "lineage": "sauber",
+   "seasons": {
+    "from": 2019,
+    "to": 2023
+   },
+   "aliases": [
+    "alfa romeo",
+    "alfa romeo racing",
+    "alfa romeo f1 team orlen",
+    "alfa romeo f1 team stake",
+    "alfa romeo racing orlen",
+    "alfa"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/alfa-romeo.svg",
+    "png": "logos/processed/png/alfa-romeo.png"
+   },
+   "source": {
+    "original": "Alfa Romeo.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 2.573,
+   "optical": {
+    "heightEm": 0.976,
+    "widthEm": 2.51,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "JPEG-on-white keyed to alpha; black script lettering recoloured porcelain; crimson RACING lifted to 3:1 at constant hue.",
+   "detail": "high"
+  },
+  {
+   "id": "kick-sauber",
+   "displayName": "Kick Sauber",
+   "shortName": "Kick Sauber",
+   "lineage": "sauber",
+   "seasons": {
+    "from": 2024,
+    "to": 2025
+   },
+   "aliases": [
+    "kick sauber",
+    "stake f1 team kick sauber",
+    "stake f1 team",
+    "sauber"
+   ],
+   "accentColour": "#00E701",
+   "assets": {
+    "svg": "logos/processed/svg/kick-sauber.svg",
+    "png": "logos/processed/png/kick-sauber.png"
+   },
+   "source": {
+    "original": "Kick Sauber.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 0.999,
+   "optical": {
+    "heightEm": 0.858,
+    "widthEm": 0.858,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector. Dark disc (#231F20) is near the page colour; the green ring defines the shape.",
+   "detail": "normal"
+  },
+  {
+   "id": "audi",
+   "displayName": "Audi",
+   "shortName": "Audi",
+   "lineage": "sauber",
+   "seasons": {
+    "from": 2026,
+    "to": 2026
+   },
+   "aliases": [
+    "audi",
+    "audi f1 team",
+    "audi revolut f1 team"
+   ],
+   "accentColour": "#FF2D00",
+   "assets": {
+    "svg": "logos/processed/svg/audi.svg",
+    "png": "logos/processed/png/audi.png"
+   },
+   "source": {
+    "original": "Audi.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 1.082,
+   "optical": {
+    "heightEm": 1.2,
+    "widthEm": 1.298,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Reduced from formula 1.35: rings + Revolut lockup reads large."
+   },
+   "processing": "Vector, flattened from nested <svg> wrappers; includes the \"Revolut F1 Team\" lock-up as supplied. Stray prefers-color-scheme style block removed.",
+   "detail": "high"
+  },
+  {
+   "id": "force-india",
+   "displayName": "Force India",
+   "shortName": "Force India",
+   "lineage": "aston",
+   "seasons": {
+    "from": 2018,
+    "to": 2018
+   },
+   "aliases": [
+    "force india",
+    "sahara force india",
+    "sahara force india f1 team",
+    "racing point force india",
+    "racing point force india f1 team",
+    "force_india"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/force-india.svg",
+    "png": "logos/processed/png/force-india.png"
+   },
+   "source": {
+    "original": "Force India.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 1.316,
+   "optical": {
+    "heightEm": 1.22,
+    "widthEm": 1.606,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Open F shape has low ink density; reduced from 1.35."
+   },
+   "processing": "Alpha mask + colour image combined; white sun rays preserved.",
+   "detail": "normal"
+  },
+  {
+   "id": "bwt-racing-point",
+   "displayName": "BWT Racing Point",
+   "shortName": "Racing Point",
+   "lineage": "aston",
+   "seasons": {
+    "from": 2019,
+    "to": 2020
+   },
+   "aliases": [
+    "racing point",
+    "bwt racing point",
+    "bwt racing point f1 team",
+    "sportpesa racing point",
+    "sportpesa racing point f1 team",
+    "racing_point"
+   ],
+   "accentColour": "#F363B8",
+   "assets": {
+    "svg": "logos/processed/svg/bwt-racing-point.svg",
+    "png": "logos/processed/png/bwt-racing-point.png"
+   },
+   "source": {
+    "original": "BWT Racing Point.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 1.676,
+   "optical": {
+    "heightEm": 0.92,
+    "widthEm": 1.543,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; navy (#05233D) recoloured porcelain; BWT blue lifted to 3:1.",
+   "detail": "high"
+  },
+  {
+   "id": "aston-martin",
+   "displayName": "Aston Martin",
+   "shortName": "Aston Martin",
+   "lineage": "aston",
+   "seasons": {
+    "from": 2021,
+    "to": 2026
+   },
+   "aliases": [
+    "aston martin",
+    "aston martin aramco",
+    "aston martin aramco cognizant f1 team",
+    "aston martin aramco f1 team",
+    "aston martin f1 team",
+    "aston_martin"
+   ],
+   "accentColour": "#229971",
+   "assets": {
+    "svg": "logos/processed/svg/aston-martin.svg",
+    "png": "logos/processed/png/aston-martin.png"
+   },
+   "source": {
+    "original": "Aston Martin.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 2.231,
+   "optical": {
+    "heightEm": 1.2,
+    "widthEm": 2.676,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; black wings and wordmark recoloured porcelain; green badge unchanged.",
+   "detail": "high"
+  },
+  {
+   "id": "toro-rosso",
+   "displayName": "Scuderia Toro Rosso",
+   "shortName": "Toro Rosso",
+   "lineage": "bulls",
+   "seasons": {
+    "from": 2018,
+    "to": 2019
+   },
+   "aliases": [
+    "toro rosso",
+    "scuderia toro rosso",
+    "red bull toro rosso honda",
+    "scuderia toro rosso honda",
+    "toro_rosso"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/toro-rosso.svg",
+    "png": "logos/processed/png/toro-rosso.png"
+   },
+   "source": {
+    "original": "Scuderia Torro Rosso.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 4.577,
+   "optical": {
+    "heightEm": 0.634,
+    "widthEm": 2.9,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; navy (#00194C) recoloured porcelain; red and gold unchanged.",
+   "detail": "high"
+  },
+  {
+   "id": "alphatauri",
+   "displayName": "AlphaTauri",
+   "shortName": "AlphaTauri",
+   "lineage": "bulls",
+   "seasons": {
+    "from": 2020,
+    "to": 2023
+   },
+   "aliases": [
+    "alphatauri",
+    "scuderia alphatauri",
+    "scuderia alphatauri honda",
+    "alpha tauri",
+    "scuderia alphatauri f1 team"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/alphatauri.svg",
+    "png": "logos/processed/png/alphatauri.png"
+   },
+   "source": {
+    "original": "Alpha Tauri.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 1.987,
+   "optical": {
+    "heightEm": 0.8,
+    "widthEm": 1.59,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Dense solid mark; formula gives 0.70, nudged up for legibility of the bull cut-out."
+   },
+   "processing": "JPEG-on-white converted to single-colour ink mask (porcelain) to keep interior cut-outs.",
+   "detail": "normal"
+  },
+  {
+   "id": "racing-bulls",
+   "displayName": "Racing Bulls",
+   "shortName": "Racing Bulls",
+   "lineage": "bulls",
+   "seasons": {
+    "from": 2024,
+    "to": 2026
+   },
+   "aliases": [
+    "racing bulls",
+    "rb",
+    "rb f1 team",
+    "visa cash app rb",
+    "visa cash app rb formula one team",
+    "visa cash app racing bulls",
+    "visa cash app racing bulls formula one team",
+    "racing bulls f1 team",
+    "visa cash app racing bulls f1 team"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/racing-bulls.svg",
+    "png": "logos/processed/png/racing-bulls.png"
+   },
+   "source": {
+    "original": "Racing Bulls.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 0.911,
+   "optical": {
+    "heightEm": 1.148,
+    "widthEm": 1.046,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Supplied artwork is white on white; mask extracted from the embedded alpha image. White mark kept.",
+   "detail": "normal"
+  },
+  {
+   "id": "renault",
+   "displayName": "Renault",
+   "shortName": "Renault",
+   "lineage": "alpine",
+   "seasons": {
+    "from": 2018,
+    "to": 2020
+   },
+   "aliases": [
+    "renault",
+    "renault f1 team",
+    "renault sport f1 team",
+    "renault sport",
+    "renault dp world f1 team"
+   ],
+   "accentColour": "#EFDF00",
+   "assets": {
+    "svg": "logos/processed/svg/renault.svg",
+    "png": "logos/processed/png/renault.png"
+   },
+   "source": {
+    "original": "Renault.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 0.8,
+   "optical": {
+    "heightEm": 1.136,
+    "widthEm": 0.909,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; black recoloured Renault yellow #EFDF00 (identity colour, no dark-on-dark).",
+   "detail": "normal"
+  },
+  {
+   "id": "alpine",
+   "displayName": "Alpine",
+   "shortName": "Alpine",
+   "lineage": "alpine",
+   "seasons": {
+    "from": 2021,
+    "to": 2026
+   },
+   "aliases": [
+    "alpine",
+    "alpine f1 team",
+    "bwt alpine f1 team",
+    "alpine renault"
+   ],
+   "accentColour": "#2173B8",
+   "assets": {
+    "svg": "logos/processed/svg/alpine.svg",
+    "png": "logos/processed/png/alpine.png"
+   },
+   "source": {
+    "original": "Alpine.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 1.094,
+   "optical": {
+    "heightEm": 1.25,
+    "widthEm": 1.368,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Trimmed to match Audi/Mercedes square-ish marks."
+   },
+   "processing": "Vector; navy (#02192B) recoloured porcelain; blue/red flag stripes unchanged.",
+   "detail": "high"
+  },
+  {
+   "id": "cadillac",
+   "displayName": "Cadillac",
+   "shortName": "Cadillac",
+   "lineage": "cadillac",
+   "seasons": {
+    "from": 2026,
+    "to": 2026
+   },
+   "aliases": [
+    "cadillac",
+    "cadillac f1 team",
+    "cadillac formula 1 team"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/cadillac.svg",
+    "png": "logos/processed/png/cadillac.png"
+   },
+   "source": {
+    "original": "Cadillac.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 1.968,
+   "optical": {
+    "heightEm": 1.0,
+    "widthEm": 1.968,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Keyed to ink-opacity mask; wide lockup capped at 1.0em height."
+   },
+   "processing": "JPEG-on-white converted to porcelain ink mask; crest detail preserved.",
+   "detail": "high"
+  },
+  {
+   "id": "ferrari",
+   "displayName": "Ferrari",
+   "shortName": "Ferrari",
+   "lineage": "ferrari",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "ferrari",
+    "scuderia ferrari",
+    "scuderia ferrari hp",
+    "scuderia ferrari mission winnow",
+    "scuderia ferrari hp f1 team"
+   ],
+   "accentColour": "#CC2131",
+   "assets": {
+    "svg": "logos/processed/svg/ferrari.svg",
+    "png": "logos/processed/png/ferrari.png"
+   },
+   "source": {
+    "original": "Scuderia Ferrari.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 0.74,
+   "optical": {
+    "heightEm": 1.0,
+    "widthEm": 0.74,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; opaque white background rectangle removed; shield artwork unchanged.",
+   "detail": "normal"
+  },
+  {
+   "id": "mercedes",
+   "displayName": "Mercedes",
+   "shortName": "Mercedes",
+   "lineage": "mercedes",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "mercedes",
+    "mercedes-amg petronas",
+    "mercedes amg petronas",
+    "mercedes-amg petronas f1 team",
+    "mercedes amg petronas formula one team",
+    "mercedes-amg f1 team",
+    "mercedes amg f1 team",
+    "mercedes-amg petronas motorsport"
+   ],
+   "accentColour": null,
+   "assets": {
+    "svg": "logos/processed/svg/mercedes.svg",
+    "png": "logos/processed/png/mercedes.png"
+   },
+   "source": {
+    "original": "Mercedes.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 1.011,
+   "optical": {
+    "heightEm": 1.22,
+    "widthEm": 1.233,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": "Bright silver ring is visually dominant; reduced."
+   },
+   "processing": "Vector with gradients; unchanged colours (silver reads on near-black).",
+   "detail": "normal"
+  },
+  {
+   "id": "red-bull-racing",
+   "displayName": "Red Bull Racing",
+   "shortName": "Red Bull",
+   "lineage": "redbull",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "red bull racing",
+    "red bull",
+    "oracle red bull racing",
+    "aston martin red bull racing",
+    "red bull racing honda",
+    "red bull racing rbpt",
+    "red bull racing honda rbpt",
+    "red_bull",
+    "red bull racing tag heuer"
+   ],
+   "accentColour": "#CC2729",
+   "assets": {
+    "svg": "logos/processed/svg/red-bull-racing.svg",
+    "png": "logos/processed/png/red-bull-racing.png"
+   },
+   "source": {
+    "original": "Redbull Racing.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 1.643,
+   "optical": {
+    "heightEm": 0.894,
+    "widthEm": 1.469,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; unchanged (red #CC2729 passes 3:1).",
+   "detail": "normal"
+  },
+  {
+   "id": "mclaren",
+   "displayName": "McLaren",
+   "shortName": "McLaren",
+   "lineage": "mclaren",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "mclaren",
+    "mclaren f1 team",
+    "mclaren renault",
+    "mclaren mercedes",
+    "mclaren racing"
+   ],
+   "accentColour": "#FF8000",
+   "assets": {
+    "svg": "logos/processed/svg/mclaren.svg",
+    "png": "logos/processed/png/mclaren.png"
+   },
+   "source": {
+    "original": "Mclaren.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 6.657,
+   "optical": {
+    "heightEm": 0.436,
+    "widthEm": 2.9,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; black recoloured papaya #FF8000.",
+   "detail": "normal"
+  },
+  {
+   "id": "williams",
+   "displayName": "Williams",
+   "shortName": "Williams",
+   "lineage": "williams",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "williams",
+    "williams racing",
+    "williams martini racing",
+    "rokit williams racing",
+    "atlassian williams racing",
+    "atlassian williams f1 team"
+   ],
+   "accentColour": "#009FDF",
+   "assets": {
+    "svg": "logos/processed/svg/williams.svg",
+    "png": "logos/processed/png/williams.png"
+   },
+   "source": {
+    "original": "Williams.svg",
+    "kind": "raster"
+   },
+   "aspectRatio": 1.32,
+   "optical": {
+    "heightEm": 1.051,
+    "widthEm": 1.388,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Alpha mask + colour image combined; downsampled to 1024 px.",
+   "detail": "normal"
+  },
+  {
+   "id": "haas",
+   "displayName": "Haas",
+   "shortName": "Haas",
+   "lineage": "haas",
+   "seasons": {
+    "from": 2018,
+    "to": 2026
+   },
+   "aliases": [
+    "haas",
+    "haas f1 team",
+    "haas f1",
+    "moneygram haas f1 team",
+    "uralkali haas f1 team",
+    "rich energy haas f1 team",
+    "money gram haas f1 team",
+    "tgr haas f1 team"
+   ],
+   "accentColour": "#E6002D",
+   "assets": {
+    "svg": "logos/processed/svg/haas.svg",
+    "png": "logos/processed/png/haas.png"
+   },
+   "source": {
+    "original": "Haas.svg",
+    "kind": "vector"
+   },
+   "aspectRatio": 3.032,
+   "optical": {
+    "heightEm": 0.772,
+    "widthEm": 2.34,
+    "offsetXEm": 0,
+    "offsetYEm": 0,
+    "note": ""
+   },
+   "processing": "Vector; black \"F1 Team\" lettering recoloured porcelain; red unchanged.",
+   "detail": "normal"
+  }
+ ]
+}

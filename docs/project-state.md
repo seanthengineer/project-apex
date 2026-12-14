@@ -11,9 +11,8 @@ Relocated from `CLAUDE.local.md` section 6 on 9 December 2026. The body below is
 | M07 | On `origin/main` | tip `994f1db` ancestor; merge `c0844cd` |
 | M08 and M08A | On `origin/main` | tips `d180815`, `bfd6a96` ancestors; merge `a6b1f1a` |
 | M09 | Merged, PR #9, publication policy v2.0 | merge `76aa1e4`; post-merge presentation PR #10 (`2efcc2e`) |
-| M10 | Website: homepage, Research Lab gallery and chapters M01 to M09 merged to `main` by the pull request that carries this row (9 Dec 2026). Trackside not built; not deployed; release blockers recorded | `docs/m10/HANDOVER.md`, `docs/m10/release-blockers.md` |
 
-`origin/main` was `b5c2bd8` when verified, before the M10 merge. Local `main` may be stale; compare against `origin/main`. M09 and M10 have no narrative below because they were never recorded in `CLAUDE.local.md`; use `research/m09/README.md` and `docs/m10/HANDOVER.md`.
+M09 has no narrative below; its research record is in `research/m09/README.md`.
 
 ## Index of the relocated text
 

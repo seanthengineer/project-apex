@@ -1,5 +1,7 @@
 # M02: Spatial and timing alignment
 
+[Project APEX](../../README.md) · [Research index](../README.md) · [Milestones](../../milestones/README.md) · [Previous: M01](../m01/README.md) · [Next: M03](../m03/README.md)
+
 ## Abstract
 
 I investigated how to compare two laps at the **same physical section of circuit** when public telemetry uses different distance and time references. The work includes geometry diagnostics, a source-consistency audit, a synthetic known-answer study and a real-session comparison of spatial alignment methods.

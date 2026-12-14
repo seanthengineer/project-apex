@@ -270,7 +270,7 @@ export const MARK_COLOURS = {
    * apart from the identical burgundy ground by a fine machined-silver edge
    * (the second). Same polygon as before.
    */
-  terminal: "#490a16",
+  terminal: "none",
   terminalEdge: [
     { offset: 0, color: "#f4f8fb" },
     { offset: 0.55, color: "#c6cdd3" },

@@ -1,114 +1,81 @@
 # PROJECT APEX
 
-**An engineering investigation of decisive Formula One qualifying margins**
+**Formula One Telemetry & Performance Intelligence**
 
-I developed Project APEX to examine the differences between qualifying laps that determine pole position and progression through Q1 and Q2. I use official classifications to identify the laps that count, then study braking, corner speed, throttle application, gear selection and the speed carried onto the following straight.
+An independent engineering investigation into the qualifying margins that determine pole position and progression through Q1 and Q2. APEX combines numerical modelling, vehicle dynamics and telemetry analysis to identify where performance differs, which differences persist and what the measurements can establish.
 
-My central question is straightforward: **where do the two deciding laps differ, how consistently do those differences appear, and what can the available telemetry actually establish?**
+[Research](research/README.md) · [Technical contributions](#technical-contributions) · [Selected findings](#selected-findings) · [Architecture](engineering/architecture.md) · [Reproduce](#quick-start)
 
-APEX uses Python, FastF1, numerical methods and vehicle-dynamics principles. I distinguish directly observed telemetry from reconstructed track position, modeled elapsed time and possible explanations.
+[![Mugello 2020 qualifying: Hamilton and Bottas corner-phase comparison, including speed, throttle and braking observations with uncertainty brackets.](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](research/m09/README.md)
 
-## Contents
+*2020 Tuscan Grand Prix, San Donato. The pole margin was 59 ms. Hamilton recorded a 7.0 km/h higher minimum sampled speed; Bottas was 3.9 km/h faster at the reference exit. The braking-onset difference could not be resolved.*
 
-| Explore | What I cover |
-|---|---|
-| [Research investigations](research/README.md) | Questions, methods, experiments, figures and findings |
-| [Milestones](milestones/README.md) | How each investigation advances APEX |
-| [Theoretical framework](research/theoretical-framework/README.md) | Physics, mathematics and measurement assumptions |
-| [Engineering documentation](engineering/README.md) | Architecture, methodology, data and reproducibility |
-| [Testing](tests/README.md) | What the tests verify and why |
-| [Website (M10)](web/README.md) | The source of the APEX website: the Research Lab with its nine interactive chapters, M01 to M09. Trackside is not built and the site is not deployed |
-| [Research limitations](engineering/limitations.md) | What the measurements can and cannot support |
-| [Engineering archive](docs/research/archive/README.md) | Superseded approaches, retired investigations and historical reviews |
+## Explore APEX
 
-## What I measure
+| Research | Engineering |
+| :--- | :--- |
+| [Nine research chapters](milestones/README.md) | [Source and architecture](src/README.md) |
+| [Vehicle dynamics and mathematical foundations](research/theoretical-framework/README.md) | [Methods and data](engineering/README.md) |
+| [Research figures and findings](research/README.md) | [Verification and reproducibility](engineering/reproducibility.md) |
 
-The comparisons begin with the official Grand Prix qualifying classification, not the eventual starting grid.
+## The engineering problem
 
-| Comparison | Drivers | Deciding evidence |
-|---|---|---|
-| **A: Pole position** | Q3 first versus second | The official Q3 laps that established the two positions |
-| **B: Q3 advancement** | Last driver advancing from Q2 versus first eliminated | Their deciding Q2 laps |
-| **C: Q2 advancement** | Last driver advancing from Q1 versus first eliminated | Their deciding Q1 laps |
+Two qualifying laps may differ by milliseconds, yet their independently integrated distance axes do not necessarily describe the same circuit location. Position-feed faults, irregular sampling and timing reconstruction can create convincing but misleading comparisons. APEX combines rules-aware lap identification with spatial registration and measurement-specific uncertainty to separate observed differences from unsupported explanations.
 
-The advancement positions depend on the season's sporting rules and the number of entrants. I verify each segment separately and account for deleted laps, ties and interruptions.
+## Technical contributions
 
-For an identified lap pair, I examine the **approach, braking, minimum-speed region, throttle pickup, exit and subsequent straight**. Official lap and sector differences are measured outcomes. I do not publish precise corner-time gains because the current methods have not established reliable corner-time allocation.
+| Contribution | Implementation |
+| :--- | :--- |
+| Shared circuit references and multiple registration methods | [Spatial alignment](src/apex/alignment/) · [M02](research/m02/README.md) |
+| Pentadiagonal LDLᵀ factorisation for applicable open smoothing fits, reducing solver complexity from O(n³) to O(n) | [Banded solver](src/apex/alignment/banded.py) |
+| Official qualifying boundaries, lap identity, ties and deletions | [Qualifying engine](src/apex/qualifying/) · [M03](research/m03/README.md) |
+| Six-phase corner measurements, repeated-lap comparisons and downstream speed | [Corner analysis](src/apex/corner_analysis/) · [M09](research/m09/README.md) |
+| Position-feed integrity, uncertainty and evidence-based claim qualification | [Integrity](src/apex/integrity/) · [Evidence](src/apex/evidence/) · [M08](research/m08/README.md) |
 
-## Selected investigations
+## Selected findings
 
-### The qualifying boundary
+| Finding | Evidence |
+| :--- | :--- |
+| **12 ms** separated Verstappen and Norris at Suzuka in 2025, exposing the need for a common spatial reference. | [M01](research/m01/README.md) |
+| **61.5 ms vs 91.1 ms** circuit-weighted RMS sector reconstruction error for K0 and Method D on a 12-circuit development set. K0 was lower on 10 circuits; operational failures partly explain the difference. | [M06](research/m06/README.md) |
+| **16 of 17** displaced laps flagged across 2,948 eligible development laps, with a 1.6% false-flag rate against the timing-line proxy. | [M08A](research/m08a/README.md) |
+| **559 / 2,250** deciding-lap contrasts retained their direction across four registration methods in a six-session, 18-battle panel. | [M09](research/m09/README.md) |
+| **76 / 1,128** judged repeated-lap contrasts separated; all concerned speed or gear, none concerned braking or throttle event locations. | [M09](research/m09/README.md) |
 
-I first determine **which laps actually decided advancement or elimination**. At the Azerbaijan Grand Prix, official qualifying records identify three distinct battles, each from its own qualifying segment.
+These are development results, not independently validated local timing estimates. Official lap and sector margins remain distinct from reconstructed corner time. See [measurement limitations](engineering/limitations.md).
 
-[![Ranked qualifying results for Q1, Q2 and Q3, with decisive qualifying positions highlighted.](docs/research/m03/figures/m03_03_classification_ladders.png)](docs/research/m03/figures/m03_03_classification_ladders.png)
+## System architecture
 
-*Qualifying classification by segment. The highlighted boundaries follow the applicable sporting format, not final-grid order.*
+```mermaid
+flowchart LR
+    A["Official classification"] --> B["Deciding laps"]
+    C["FastF1 telemetry"] --> D["Quality & registration"]
+    B --> D
+    D --> E["Corner & repeatability analysis"]
+    E --> F["Evidence qualification"]
+    F --> G["Research results"]
+```
 
-[Explore M03: Decisive qualifying battles](research/m03/README.md)
+**Stack:** Python, FastF1, NumPy, pandas, Matplotlib, pytest and Ruff. [Engineering architecture](engineering/architecture.md) · [Application source](web/README.md).
 
-### Corner entry, apex region and exit
+## Verification
 
-I align the two selected laps to a shared circuit reference before comparing braking, throttle, speed and downstream behavior. I do not treat the reference line as either driver's measured racing line.
+[![Python quality and numerical tests](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml/badge.svg)](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml)
 
-[![Baku speed comparison with both drivers on a common track reference and a speed-difference map.](docs/research/m04/figures/m04_01_speed_maps.png)](docs/research/m04/figures/m04_01_speed_maps.png)
+[Reference CI run, 10 December 2026](https://github.com/seanthengineer/project-apex/actions/runs/48599116839): **1,086 passed**, 16 skipped, 3 expected failures, 61 warnings; Ruff passed. Tests verify numerical and software behaviour, not independent scientific validity.
 
-*Observed speed on a common spatial reference, with differences shown around the circuit. Colors identify the compared drivers; they do not establish cause.*
+## Quick start
 
-[Explore M04: Corner-by-corner analysis](research/m04/README.md)
-
-### What persists across laps?
-
-A fast or slow corner on one lap may not represent a recurring difference. I compare repeated qualifying laps and distinguish persistent separation from ordinary within-driver variation.
-
-[![Multi-lap speed variation and repeatability around the Baku circuit.](docs/research/m05/figures/m05_02_repeatability_maps.png)](docs/research/m05/figures/m05_02_repeatability_maps.png)
-
-*Repeated-lap speed evidence. The shared scale exposes both driver-to-driver differences and variation within each driver's laps.*
-
-[Explore M05: Repeatability and downstream performance](research/m05/README.md)
-
-### How accurately can I locate a time difference?
-
-Telemetry samples do not directly reveal the exact time each car passed every point on a circuit. I test the registration methods against official sector timing, including cases where an apparently plausible reconstruction is wrong.
-
-[![Cross-circuit sector-duration errors and uncertainty diagnostics across the development circuit set.](docs/research/m06/figures/m06_08_cross_circuit.png)](docs/research/m06/figures/m06_08_cross_circuit.png)
-
-*Cross-circuit reconstruction errors. Agreement at official timing lines is necessary, but it cannot independently validate the time spent in every corner.*
-
-[Explore M06: Registration accuracy and resolving power](research/m06/README.md)
-
-### Advanced corner analysis across qualifying sessions
-
-I extended the comparison to six qualifying sessions and 18 decisive battles, measuring approach, braking, minimum speed, throttle recovery, exit and the following straight under four registration methods.
-
-[![Corner-phase analysis of Hamilton and Bottas through Mugello Z1, with speed, throttle, braking and uncertainty brackets.](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)
-
-*The Mugello pole battle, using real telemetry. The figure shows recorded differences and their measurement limitations, not a verified corner-time gain.*
-
-Across the six-session development panel, **76 of 1,128 judged repeated-lap contrasts separated**, all in speed and gear measurements. Two pre-registered association tests passed; a third could not be evaluated with the available sample. The findings are development evidence, not independent scientific validation.
-
-[Explore M09: Advanced corner performance analysis](research/m09/README.md)
-
-## Scientific foundations
-
-The study rests on longitudinal and lateral vehicle dynamics, tyre-force constraints, aerodynamic loads, kinematics, circuit geometry and measurement uncertainty. My [theoretical framework](research/theoretical-framework/README.md) explains how those principles inform the analysis and where public telemetry stops short of measuring the relevant physical state.
-
-## Limitations
-
-I cannot directly measure steering input, tyre forces, brake pressure, aerodynamic balance or energy deployment from standard public telemetry. A driver's observed speed also reflects the car, tyres and track conditions. A shared spatial reference carries alignment uncertainty, so **an accurate sector total does not prove an accurate corner-time estimate**.
-
-I report these constraints explicitly rather than attribute a lap-time margin to driver skill or a single vehicle characteristic.
-
-[Read the full limitations and claims policy](engineering/limitations.md)
-
-## Reproduce the analysis
-
-I provide the source code, documented procedures, test cases and preserved research outputs. Session telemetry may require a local FastF1 cache and source access. My [reproducibility guide](engineering/reproducibility.md) explains the environment and supported reproduction paths.
+Use Python 3.13 for the reference environment. From the repository root:
 
 ```bash
 python -m pip install -e ".[dev]"
-python -m pytest -q
-python -m ruff check .
+python -m pytest -q tests/test_time_delta.py
+python scripts/m02b_synthetic_study.py
 ```
 
-**Project APEX is independent educational engineering research. It is not affiliated with Formula 1, a racing team or a data provider.**
+The synthetic study requires no live session download. See [reproducibility](engineering/reproducibility.md) for environment setup, full tests, figures and real-session procedures.
+
+[Research index](research/README.md) · [Engineering documentation](engineering/README.md) · [Historical research record](docs/research/archive/README.md)
+
+*Independent educational engineering research. Not affiliated with Formula 1, a racing team or a data provider.*

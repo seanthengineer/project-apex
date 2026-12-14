@@ -7,7 +7,7 @@ import { SEASON_COLOURS } from "./colours";
 import { allConstructors, constructorFor } from "./constructors";
 import { LOGOS } from "./provenance";
 import {
-  BURGUNDY,
+  GROUND,
   INSTRUMENT_WELL,
   MIN_CONTRAST,
   PORCELAIN,
@@ -195,8 +195,9 @@ describe("colour maths", () => {
     expect(deltaE("#4781D7", "#6C98FF", "protan")).toBeCloseTo(8.5389, 3);
     expect(minCvdDeltaE("#4781D7", "#6C98FF")).toBeCloseTo(7.891, 3);
     expect(minCvdDeltaE("#00D7B6", "#4781D7")).toBeCloseTo(19.6377, 3);
-    expect(contrast("#4781D7", INSTRUMENT_WELL)).toBeCloseTo(5.0387, 3);
-    expect(contrast("#00D7B6", BURGUNDY)).toBeCloseTo(8.5151, 3);
+    expect(contrast("#4781D7", "#1A0509")).toBeCloseTo(5.0387, 3);
+    expect(contrast("#4781D7", INSTRUMENT_WELL)).toBeCloseTo(4.1315, 3);
+    expect(contrast("#00D7B6", GROUND)).toBeCloseTo(10.5467, 3);
   });
 });
 
@@ -215,12 +216,11 @@ describe("contrast on the instrument well", () => {
     // Official colours are never altered. These historical values are too dark for a 3:1 mark
     // on the well, so the UI gives them an outline or halo (pairStyles sets outline: true).
     const needHalo = allTiming.filter((c) => contrast(c, INSTRUMENT_WELL) < MIN_CONTRAST).sort();
-    expect(needHalo).toEqual(["#0600EF", "#2B4562", "#900000", "#9B0000", "#B12039"]);
-    // Every 2024 to 2026 colour, the seasons Trackside is built around, reaches 3:1 outright.
-    for (const season of [2024, 2025, 2026]) {
-      for (const c of allConstructors().filter((r) => r.seasons[0] === season)) {
-        expect(contrast(c.timingColour, INSTRUMENT_WELL), c.id).toBeGreaterThanOrEqual(MIN_CONTRAST);
-      }
+    expect(needHalo).toEqual([
+      "#005AFF", "#006F62", "#0600EF", "#1E41FF", "#1E5BC6", "#2B4562", "#900000", "#9B0000", "#B12039",
+    ]);
+    for (const colour of needHalo) {
+      expect(needsHalo(colour)).toBe(true);
     }
   });
 
@@ -233,25 +233,18 @@ describe("contrast on the instrument well", () => {
     expect(styles.A.colour).toBe("#9B0000");
   });
 
-  it("reports colours that miss 3:1 against Mugello burgundy (informational)", () => {
-    // Reported, not altered: the UI fixes this with surfaces and outlines, never by changing
-    // the official colour. All 2024 to 2026 colours reach 3:1 on burgundy.
-    const missing = allTiming.filter((c) => contrast(c, BURGUNDY) < MIN_CONTRAST).sort();
+  it("reports colours that need an outline on the near-black ground", () => {
+    const missing = allTiming.filter((c) => contrast(c, GROUND) < MIN_CONTRAST).sort();
     expect(missing).toEqual([
       "#0600EF",
-      "#1E41FF",
-      "#1E5BC6",
       "#2B4562",
-      "#005AFF",
-      "#006F62",
       "#900000",
       "#9B0000",
       "#B12039",
-      "#C92D4B",
     ].sort());
     for (const season of [2024, 2025, 2026]) {
       for (const c of allConstructors().filter((r) => r.seasons[0] === season)) {
-        expect(contrast(c.identityColour, BURGUNDY), c.id).toBeGreaterThanOrEqual(MIN_CONTRAST);
+        expect(contrast(c.identityColour, GROUND), c.id).toBeGreaterThanOrEqual(MIN_CONTRAST);
       }
     }
   });

@@ -13,12 +13,12 @@ import type { ClockSnapshot } from "@/lib/trackside/clock";
 import type { Reference, Role, Zone } from "@/lib/trackside/contract";
 import { INSTRUMENT_WELL } from "@/lib/trackside/identity/resolve";
 import type { RoleStyle } from "@/lib/trackside/identity/resolve";
-import { VIEW, buildMapGeometry, frameAt, nearestStation, outwardNormal, zoneAt, zoneMid, zonePath } from "@/lib/trackside/mapgeom";
+import { VIEW, buildMapGeometry, frameAt, nearestStation, outwardNormal, wideMapRotation, zoneAt, zoneMid, zonePath } from "@/lib/trackside/mapgeom";
 import type { MapGeometry } from "@/lib/trackside/mapgeom";
 import { placeCircuitLabels } from "@/lib/trackside/mapLabels";
 import { roleReplay } from "@/lib/trackside/replay";
-import { alignmentNote } from "@/lib/trackside/status";
 import { useTrackside } from "@/lib/trackside/store";
+import { speedAdvantage } from "@/lib/trackside/speedAdvantage";
 
 import styles from "./CircuitMap.module.css";
 import { usePair } from "./pair";
@@ -35,6 +35,7 @@ export type MapHandle = {
 
 /** The zoom and pan of the map, kept by the pane so expanding and closing preserve the view. */
 export type ViewState = { referenceId: string; k: number; x: number; y: number } | null;
+export type MapLayers = { corners: boolean; sectors: boolean; advantage: boolean };
 
 type Props = {
   reference: Reference;
@@ -42,6 +43,8 @@ type Props = {
   onToggleExpand: () => void;
   expandRef: RefObject<HTMLButtonElement | null>;
   viewRef: RefObject<ViewState>;
+  layers: MapLayers;
+  onLayerToggle: (layer: keyof MapLayers) => void;
   /** Stroke-reveal the track once, now. Latched at mount. */
   drawIn: boolean;
   onDrawn: () => void;
@@ -54,6 +57,7 @@ const MAX_ZOOM = 8;
 const ZOOM_STEP = 1.6;
 const HOVER_RADIUS_PX = 22;
 const HALO = "rgb(245 241 235 / 0.85)";
+const INITIAL_SIZE = { width: VIEW.w, height: VIEW.h };
 
 /** Position a group at a map point while keeping its contents at a constant screen size. */
 const place = (x: number, y: number) =>
@@ -98,29 +102,32 @@ function IconExpand({ open }: { open: boolean }) {
 
 type ZoneView = { zone: Zone; d: string; labelX: number; labelY: number; inX: number; inY: number };
 
-export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, viewRef, drawIn, onDrawn, handleRef }: Props) {
+export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, viewRef, layers, onLayerToggle, drawIn, onDrawn, handleRef }: Props) {
   const store = useTracksideStore();
   const clock = useClock();
   const pair = usePair(store);
   const zoneId = useTrackside(store, (s) => s.zoneId);
   const elapsed = useTrackside(store, (s) => s.elapsed.data);
   const distance = useTrackside(store, (s) => s.distance.data);
-  // Only where a role's alignment is approximate or speed-scaled: one short note, no warning block.
   const alignmentSource = useTrackside(store, (s) => s.comparison.data?.alignment);
-  const alignment = useMemo(() => alignmentNote(alignmentSource), [alignmentSource]);
+  const { corners: cornerLabels, sectors: sectorLines, advantage: showAdvantage } = layers;
   const [satelliteAttribution, setSatelliteAttribution] = useState<SatelliteAttribution | null>(null);
 
   const [measuredSize, setSize] = useState<{ width: number; height: number } | null>(null);
-  const size = measuredSize ?? { width: VIEW.w, height: VIEW.h };
+  const size = measuredSize ?? INITIAL_SIZE;
   const scale = size.width / VIEW.w;
   const viewHeight = Math.round(size.height / scale);
+  const rotation = useMemo(() => wideMapRotation(reference), [reference]);
   const geometry = useMemo<MapGeometry | null>(
-    () => buildMapGeometry(reference, { w: VIEW.w, h: viewHeight, pad: Math.min(viewHeight * 0.19, Math.max(38, 23 / scale)) }),
-    [reference, viewHeight, scale],
+    () => buildMapGeometry(reference, { w: VIEW.w, h: viewHeight, pad: Math.min(viewHeight * 0.19, Math.max(38, 23 / scale)) }, rotation),
+    [reference, viewHeight, scale, rotation],
   );
+  const comparable = alignmentSource?.A === alignmentSource?.B
+    && (alignmentSource?.A === "research" || alignmentSource?.A === "approximate");
+  const advantage = useMemo(() => showAdvantage && geometry && comparable && distance?.reference_id === reference.reference_id
+    ? speedAdvantage(distance, geometry.points) : null, [showAdvantage, comparable, distance, geometry, reference.reference_id]);
   const maskId = useId();
   const descId = useId();
-  const copyId = useId();
   const referenceId = reference.reference_id;
 
   const wellRef = useRef<HTMLDivElement>(null);
@@ -518,7 +525,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
           preserveAspectRatio="xMidYMid meet"
           role="group"
           aria-label={summary}
-          aria-describedby={alignment ? `${descId} ${copyId}` : descId}
+          aria-describedby={descId}
           data-testid="circuit-svg"
           onPointerMove={onPointerMove}
           onPointerLeave={() => clock.hover(null)}
@@ -577,8 +584,14 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
               })}
             </g>
 
+            {advantage && <g className={styles.advantage} aria-hidden="true">
+              {ROLES.map((role) => advantage[role] && <path key={role} d={advantage[role]}
+                stroke={roleStyles[role]?.colour ?? "currentColor"}
+                strokeDasharray={roleStyles[role]?.dash === "dashed" ? "4 3" : undefined} />)}
+            </g>}
+
             <g ref={labelsRef} className={styles.labels} aria-hidden="true">
-              {timing.map(({ line, f }, i) => {
+              {sectorLines && timing.map(({ line, f }, i) => {
                 const b = labelPositions[markers.length + i];
                 return (
                   <g key={line.label} className={styles.timing} style={{ transform: place(f.x, f.y) }} data-testid="circuit-timing-line">
@@ -589,7 +602,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
                   </g>
                 );
               })}
-              {markers.map(({ marker, x, y }, i) => (
+              {cornerLabels && markers.map(({ marker, x, y }, i) => (
                 <g key={`${marker.label}-${marker.station_m}`} className={styles.marker} style={{ transform: place(x, y) }} data-testid="circuit-marker">
                   <line x1={0} y1={0} x2={labelPositions[i].x} y2={labelPositions[i].y} />
                   <circle cx={labelPositions[i].x} cy={labelPositions[i].y} r={Math.max(8.5, marker.label.length * 2.7)} />
@@ -598,7 +611,7 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
                   </text>
                 </g>
               ))}
-              {zones.map((z, i) => {
+              {cornerLabels && zones.map((z, i) => {
                 const b = labelPositions[markers.length + timing.length + i];
                 return (
                   <g
@@ -653,7 +666,16 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
             })}
           </g>
         </svg>
-
+        <div className={styles.layers} role="group" aria-label="Circuit display layers">
+          <button type="button" aria-pressed={cornerLabels} onClick={() => onLayerToggle("corners")}>Corners</button>
+          <button type="button" aria-pressed={sectorLines} onClick={() => onLayerToggle("sectors")}>Sectors</button>
+          <button type="button" aria-pressed={showAdvantage} onClick={() => onLayerToggle("advantage")}>Speed advantage</button>
+        </div>
+        <div className={styles.mapNotes}>
+          {showAdvantage && <p className={styles.note}>{advantage?.A || advantage?.B
+            ? <>Higher speed on coloured sections.{alignmentSource?.A === "approximate" && <span role="img" aria-label="Approximate"> ≈</span>}</>
+            : "Speed comparison unavailable."}</p>}
+        </div>
         {satelliteAttribution && (
           <p className={styles.attribution}>
             <a href={satelliteAttribution.href} target="_blank" rel="noreferrer">
@@ -715,13 +737,8 @@ export function CircuitMap({ reference, expanded, onToggleExpand, expandRef, vie
           <ReplayStatus lengthM={geometry.lengthM} />
           {noMarkers && <p className={styles.note}>Corner numbers unavailable for this session</p>}
         </div>
-        {alignment && (
-          <p id={copyId} className={styles.copy} data-testid="alignment-note">
-            {alignment}
-          </p>
-        )}
         <div id={descId} className="visually-hidden">
-          <p>Markers sit on one registered reference line.
+          <p>Both drivers are shown on the same circuit outline.
             Plus and minus zoom the map and zero resets the view. Shift with the arrow keys pans it. Zones are buttons: the arrow
             keys move between them and Enter selects one.
           </p>

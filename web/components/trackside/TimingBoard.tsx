@@ -2,13 +2,12 @@
 
 import type { CSSProperties } from "react";
 
-import type { Comparison, Lap, Role, TimingValue } from "@/lib/trackside/contract";
-import { lapTime, sectorTime, signedMs } from "@/lib/trackside/format";
-import { BURGUNDY, PORCELAIN, contrast } from "@/lib/trackside/identity/resolve";
+import type { Comparison, Role, TimingValue } from "@/lib/trackside/contract";
+import { lapTime, sectorTime, signedMs, UNAVAILABLE } from "@/lib/trackside/format";
+import { GROUND, PORCELAIN, contrast } from "@/lib/trackside/identity/resolve";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { durationLabel, timingProvenance } from "@/lib/trackside/workstation";
-import type { Provenance } from "@/lib/trackside/workstation";
+import { sectorResult, type SectorResult } from "@/lib/trackside/workstation";
 
 import type { PairView, RoleView } from "./pair";
 import { PaneState } from "./PaneState";
@@ -16,6 +15,7 @@ import { RoleKey } from "./RoleKey";
 import styles from "./TimingBoard.module.css";
 
 const LARGE_TEXT_CONTRAST = 3;
+const DASH = "–";
 
 /** Official qualifying timing for the pair. Differences are the backend's, A minus B. */
 export function TimingBoard({ store, pair }: { store: TracksideStore; pair: PairView }) {
@@ -47,116 +47,71 @@ function Board({ data, pair }: { data: Comparison; pair: PairView }) {
   const delta = data.timing_delta;
   const ranks = data.classification?.ranks;
 
-  // One quiet caption per column; a value is marked only where its source differs from it.
-  const sourceA = columnSource(A);
-  const sourceB = columnSource(B);
-  const marks = new Map<string, string>();
-  for (const [role, source] of [[A, sourceA], [B, sourceB]] as const) {
-    for (const v of [role.timing.lap, ...role.timing.sectors]) {
-      const p = timingProvenance(v);
-      if (p && p.source !== source?.source) marks.set(p.mark, p.description);
-    }
-  }
-  const lapDelta = delta?.lap_ms ?? null;
+  const reportedDelta = delta?.lap_ms ?? null;
+  const lapDelta = lapTime(A.timing.lap.value_ms) !== UNAVAILABLE && lapTime(B.timing.lap.value_ms) !== UNAVAILABLE
+    && Number.isFinite(reportedDelta) ? reportedDelta : null;
   const direction =
     lapDelta === null || Math.round(lapDelta) === 0 ? "Level" : lapDelta < 0 ? "A faster" : "B faster";
+  const faster = lapDelta === null || Math.round(lapDelta) === 0 ? null : pair[lapDelta < 0 ? "A" : "B"]?.identity.code;
 
   return (
     <section className={styles.board} data-state={data.status}>
       <h2 className="visually-hidden">Official timing</h2>
       {/* Keyed so a new comparison crossfades in (opacity only) instead of jumping. */}
       <div key={`${data.comparison_id}|${A.lap_id}|${B.lap_id}`} className={styles.fade}>
-        <table className={styles.table}>
+        <table className={styles.table} role="table">
           <caption className="visually-hidden">
             Official lap and sector times in seconds, with the difference role A minus role B.
           </caption>
-          <thead>
-            <tr>
+          <thead role="rowgroup">
+            <tr role="row">
               <th scope="col" className={styles.corner}>
                 <span className="visually-hidden">Measure</span>
               </th>
-              <ColumnHead role="A" view={pair.A} rank={ranks?.A ?? null} source={sourceA} />
-              <th scope="col" className={styles.deltaHead}>
-                <span className={styles.deltaLabel}>
-                  <span aria-hidden="true">Δ A − B</span>
-                  <span className="visually-hidden">Difference, A minus B</span>
-                </span>
+              <ColumnHead role="A" view={pair.A} rank={ranks?.A ?? null} />
+              <th scope="col">
+                <span className="visually-hidden">Difference, A minus B</span>
               </th>
-              <ColumnHead role="B" view={pair.B} rank={ranks?.B ?? null} source={sourceB} />
+              <ColumnHead role="B" view={pair.B} rank={ranks?.B ?? null} />
             </tr>
           </thead>
-          <tbody>
-            <tr className={styles.lapRow}>
-              <th scope="row" className={styles.rowHead}>
+          <tbody role="rowgroup">
+            <tr className={styles.lapRow} role="row">
+              <th scope="row" className={styles.rowHead} role="rowheader">
                 Lap
               </th>
-              <TimeCell role="A" value={A.timing.lap} view={pair.A} column={sourceA} big span={telemetrySpan(pair.A)} />
-              <td className={styles.deltaCell}>
+              <TimeCell role="A" value={A.timing.lap} constructorColour={pair.A?.identity.identityColour} span={telemetrySpan(pair.A)} />
+              <td className={styles.deltaCell} role="cell">
                 <span className={styles.deltaBig} data-unavailable={lapDelta === null ? true : undefined}>
-                  {signedMs(lapDelta)}
+                  {lapDelta === null ? DASH : signedMs(lapDelta)}
                   {lapDelta !== null && <span className={styles.deltaUnit}>s</span>}
                 </span>
-                {lapDelta !== null && <span className={styles.direction}>{direction}</span>}
+                {lapDelta !== null && <span className={styles.direction} title={faster ? `${faster} (${direction})` : direction}>{faster ? `${faster} faster` : direction}</span>}
               </td>
-              <TimeCell role="B" value={B.timing.lap} view={pair.B} column={sourceB} big span={telemetrySpan(pair.B)} />
+              <TimeCell role="B" value={B.timing.lap} constructorColour={pair.B?.identity.identityColour} span={telemetrySpan(pair.B)} />
             </tr>
-            {[0, 1, 2].map((i) => (
-              <tr key={i} className={styles.sectorRow}>
-                <th scope="row" className={styles.rowHead}>{`S${i + 1}`}</th>
-                <TimeCell role="A" value={A.timing.sectors[i]} view={pair.A} column={sourceA} sector />
-                <td className={styles.deltaCell}>
-                  <span className={styles.deltaSmall}>{signedMs(delta?.sector_ms[i] ?? null)}</span>
+            {([0, 1, 2] as const).map((i) => {
+              const a = A.timing.sectors[i];
+              const b = B.timing.sectors[i];
+              const difference = sectorTime(a.value_ms) !== UNAVAILABLE && sectorTime(b.value_ms) !== UNAVAILABLE
+                ? signedMs(delta?.sector_ms[i] ?? null) : UNAVAILABLE;
+              return <tr key={i} className={styles.sectorRow} role="row">
+                <th scope="row" role="rowheader" className={styles.rowHead}>{`S${i + 1}`}</th>
+                <TimeCell role="A" value={a} sector result={sectorResult(a.value_ms, b.value_ms)} />
+                <td className={styles.deltaCell} role="cell">
+                  <span className={styles.deltaSmall}>{difference === UNAVAILABLE ? DASH : difference}</span>
                 </td>
-                <TimeCell role="B" value={B.timing.sectors[i]} view={pair.B} column={sourceB} sector />
-              </tr>
-            ))}
+                <TimeCell role="B" value={b} sector result={sectorResult(b.value_ms, a.value_ms)} />
+              </tr>;
+            })}
           </tbody>
         </table>
-        <p className={styles.note}>
-          Seconds. Δ is A minus B: negative means A is faster.
-          {[...marks].map(([mark, description]) => (
-            <span key={mark}>
-              {" "}
-              <b className={styles.legendMark}>{mark}</b> {description}.
-            </span>
-          ))}
-        </p>
-        {data.status === "limited" && data.reasons.length > 0 && (
-          <details className={styles.note}>
-            <summary className={styles.limited}>Timing and coverage notes</summary>
-            <ul className={styles.reasons}>
-              {data.reasons.map((r) => <li key={r.code}>{r.message}</li>)}
-            </ul>
-          </details>
-        )}
       </div>
     </section>
   );
 }
 
-/**
- * The source that stands for a role's column: the lap time's source, else the first available
- * sector's. It is not a majority vote: a value whose source differs from it carries a mark.
- */
-function columnSource(lap: Lap): Provenance | null {
-  for (const v of [lap.timing.lap, ...lap.timing.sectors]) {
-    const p = timingProvenance(v);
-    if (p) return p;
-  }
-  return null;
-}
-
-function ColumnHead({
-  role,
-  view,
-  rank,
-  source,
-}: {
-  role: Role;
-  view: RoleView | null;
-  rank: number | null;
-  source: Provenance | null;
-}) {
+function ColumnHead({ role, view, rank }: { role: Role; view: RoleView | null; rank: number | null }) {
   return (
     <th scope="col" className={styles.colHead} data-role={role}>
       <span className={styles.colHeadInner}>
@@ -167,11 +122,6 @@ function ColumnHead({
         </span>
         {rank !== null && <span className={styles.rank}>{`P${rank}`}</span>}
       </span>
-      {source && (
-        <span className={styles.caption} data-testid={`column-source-${role}`}>
-          {source.caption}
-        </span>
-      )}
     </th>
   );
 }
@@ -183,56 +133,41 @@ function ColumnHead({
 function telemetrySpan(view: RoleView | null): string | null {
   const d = view?.duration;
   if (!d || d.basis !== "telemetry_coverage" || view?.lap.timing.lap.value_ms != null) return null;
-  return `${durationLabel(d.basis)} ${lapTime(d.value_ms)}`;
+  return `Recorded span ${lapTime(d.value_ms)}`;
 }
 
 function TimeCell({
   role,
   value,
-  view,
-  column,
-  big = false,
+  constructorColour,
   sector = false,
+  result,
   span = null,
 }: {
   role: Role;
   value: TimingValue;
-  view: RoleView | null;
-  /** The column's shared source: only a value that differs from it carries a visible mark. */
-  column: Provenance | null;
-  big?: boolean;
+  constructorColour?: string;
   sector?: boolean;
-  /** "Telemetry span 1:23.456", shown under an unavailable lap time. */
+  result?: SectorResult;
   span?: string | null;
 }) {
   const text = sector ? sectorTime(value.value_ms) : lapTime(value.value_ms);
-  const unavailable = value.value_ms === null;
-  const provenance = timingProvenance(value);
-  const timing = view?.style?.colour ?? view?.identity.timingColour;
-  // The official colour is never altered: a numeral too dark for the burgundy stays porcelain
-  // and the colour key carries the identity instead.
-  const coloured = big && timing !== undefined && contrast(timing, BURGUNDY) >= LARGE_TEXT_CONTRAST;
-  const vars = { "--timing": coloured ? timing : PORCELAIN } as CSSProperties;
+  const unavailable = text === UNAVAILABLE;
+  const timing = constructorColour ?? PORCELAIN;
+  const needsLift = !sector && contrast(timing, GROUND) < LARGE_TEXT_CONTRAST;
+  const vars = sector ? undefined : { "--timing": timing } as CSSProperties;
   return (
-    <td className={styles.timeCell} data-role={role} data-size={big ? "big" : "small"} style={vars}>
+    <td className={styles.timeCell} role="cell" aria-label={unavailable && !span ? UNAVAILABLE : undefined}
+      data-role={role} data-size={sector ? "small" : "big"} style={vars}>
       <span className={styles.timeInner}>
-        <span className={big ? styles.timeBig : styles.timeSmall} data-unavailable={unavailable ? "true" : undefined}>
-          {text}
+        <span className={sector ? styles.timeSmall : styles.timeBig} data-result={result}
+          data-low-contrast={needsLift || undefined} data-unavailable={unavailable || undefined}>
+          {unavailable ? DASH : text}
         </span>
-        {provenance && provenance.source !== column?.source && (
-          <span className={styles.mark} data-source={value.source} aria-hidden="true" title={provenance.description}>
-            {provenance.mark}
-          </span>
-        )}
+        {result && <span className="visually-hidden">{` (${result})`}</span>}
         {span && (
           <span className={styles.span} data-testid={`telemetry-span-${role}`}>
             {span}
-          </span>
-        )}
-        {/* Every value keeps its full description for assistive technology. */}
-        {provenance && (
-          <span className="visually-hidden" data-provenance={value.source}>
-            {` (${provenance.description})`}
           </span>
         )}
       </span>

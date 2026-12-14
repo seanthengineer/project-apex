@@ -28,6 +28,8 @@ export function useDetailNavigation(
 ) {
   const [open, setOpen] = useState(false);
   const origin = useRef<Outline | null>(null);
+  const originScroll = useRef(0);
+  const originFocus = useRef<HTMLElement | null>(null);
 
   useGSAP(() => {
     const heading = scope.current?.querySelector<HTMLElement>("#trackside-detail");
@@ -65,6 +67,8 @@ export function useDetailNavigation(
       }
       const selected = scope.current?.querySelector<SVGPathElement>('[data-trackside-zone-path="selected"]');
       origin.current = copyOutline(selected ?? null);
+      originScroll.current = window.scrollY;
+      originFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setOpen(true);
     },
     returnToCircuit() {
@@ -72,9 +76,11 @@ export function useDetailNavigation(
       const target = circuit?.querySelector<SVGElement>('[data-zone][data-selected="true"]')
         ?? circuit?.querySelector<HTMLElement>("button")
         ?? circuit?.querySelector<HTMLElement>("h2");
-      circuit?.scrollIntoView({ block: "start", behavior: "instant" });
-      target?.focus({ preventScroll: true });
       setOpen(false);
+      requestAnimationFrame(() => {
+        window.scrollTo({ top: originScroll.current, behavior: "instant" });
+        (originFocus.current?.isConnected ? originFocus.current : target)?.focus({ preventScroll: true });
+      });
     },
   };
 }

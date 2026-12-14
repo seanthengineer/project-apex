@@ -13,15 +13,28 @@
   align-items: center;
 }
 
+.cornerPreview {
+  width: 100%;
+  height: clamp(2.45rem, 4.8vh, 3.25rem);
+  flex: none;
+  border-bottom: 1px solid var(--line);
+}
+
+.cornerPreview path {
+  fill: none;
+  stroke-width: 1.35;
+  vector-effect: non-scaling-stroke;
+}
+
 .zoneControls button,
 .zoneControls select,
 .action {
   min-height: 2rem;
   padding: 0 var(--sp-2);
   color: var(--text);
-  background: var(--burgundy);
+  background: var(--surface);
   border: 1px solid var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
   font-family: var(--font-din);
   font-size: 0.8125rem;
 }
@@ -92,6 +105,16 @@
   white-space: normal;
 }
 
+.observationScroll .table :is(th, td) {
+  padding-block: 0.23rem;
+}
+
+@media (min-width: 80rem) {
+  .observationScroll .table thead th:nth-child(1) { width: 39%; }
+  .observationScroll .table thead th:is(:nth-child(2), :nth-child(3)) { width: 18%; }
+  .observationScroll .table td[data-reading="within"] { white-space: nowrap; font-size: 0.72rem; }
+}
+
 .table th {
   font-weight: 500;
 }
@@ -103,7 +126,7 @@
 
 .table small {
   display: block;
-  max-width: 19ch;
+  margin-inline-start: auto;
   color: var(--text-3);
   font-size: 0.6875rem;
 }
@@ -112,47 +135,16 @@
   color: var(--text-3);
 }
 
-.evidence {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.3em;
-  color: var(--text-2);
-  font-family: var(--font-din);
-  font-size: 0.6875rem;
-  font-weight: 500;
-}
-
-.table .evidence {
-  display: flex;
-  justify-content: flex-end;
-}
-
-.evidence::before {
-  content: "";
-  flex: none;
-  width: 0.5em;
-  height: 0.5em;
-  border: 1px solid var(--evidence-colour);
-  border-radius: 50%;
-}
-
-.evidence[data-level="measured"] { --evidence-colour: var(--ev-measured); }
-.evidence[data-level="supported"] { --evidence-colour: var(--ev-supported); }
-.evidence[data-level="exploratory"] { --evidence-colour: var(--ev-exploratory); }
-.evidence[data-level="unavailable"] { --evidence-colour: var(--ev-unavailable); }
-.evidence:is([data-level="measured"], [data-level="supported"])::before { background: var(--evidence-colour); }
-.evidence[data-level="unavailable"]::before { border-style: dashed; }
-
 .takeaway,
 .detail section {
   display: grid;
   align-content: start;
   gap: var(--sp-2);
+  min-width: 0;
 }
 
 .takeaway p,
-.detail p,
-.detail li {
+.detail p {
   color: var(--text-2);
   font-size: 0.875rem;
   line-height: 1.5;
@@ -197,48 +189,47 @@
   scroll-margin-top: var(--sp-4);
 }
 
-.detail h3 {
+.detail h3,
+.detail h4 {
   color: var(--text);
   font-size: 1rem;
 }
 
-.detailGrid,
-.recordGrid {
+.detailColumns {
   display: grid;
-  gap: var(--sp-5);
+  align-items: start;
+  gap: var(--sp-6);
 }
 
-.detailGrid > section,
-.record {
+.detailColumns > section {
   min-width: 0;
   border-top: 1px solid var(--line);
-  padding-top: var(--sp-2);
+  padding-top: var(--sp-3);
+  gap: var(--sp-3);
 }
 
-.disclosure summary { cursor: pointer; }
-.disclosure { border-top: 1px solid var(--line); padding: var(--sp-2) 0; }
-.detail ul { margin: 0; padding-left: 1.2em; }
-.recordGrid { margin-top: var(--sp-2); }
-.record dl { margin-block: var(--sp-1); }
-
-.metadata {
-  display: grid;
-  grid-template-columns: minmax(0, 2fr) minmax(0, 3fr);
-  gap: 0.25rem var(--sp-2);
-  font-size: 0.8125rem;
+.phaseAnalysis > section + section {
+  margin-top: var(--sp-1);
 }
 
-.metadata > div { display: contents; }
-.metadata dt { color: var(--text-2); }
-.metadata dd { margin: 0; overflow-wrap: anywhere; }
+.detail .table { table-layout: fixed; }
+.detail .table th:first-child { width: 40%; }
+.detail .table thead th:is(:nth-child(2), :nth-child(3)) { width: 18%; }
+.detail .table td { white-space: normal; }
+
+.limitations {
+  max-width: 68ch;
+  border-top: 1px solid var(--line);
+  padding-top: var(--sp-3);
+}
 
 .sectionPlot,
 .downstreamPlot {
   width: 100%;
   min-width: 0;
-  background: #1a0509;
+  background: var(--surface);
   border: 1px solid var(--line);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
 
 .plotAxis line { stroke: var(--line-strong); }
@@ -248,9 +239,8 @@
   font: 11px var(--font-din);
 }
 
-@media (min-width: 48rem) {
-  .detailGrid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .recordGrid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+@media (min-width: 64rem) {
+  .detailColumns { grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); }
 }
 
 @media (pointer: coarse), (max-width: 47.99rem) {

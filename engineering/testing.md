@@ -1,5 +1,7 @@
 # Testing and verification
 
+[Project APEX](../README.md) · [Engineering index](README.md) · [Test catalogue](../tests/README.md)
+
 I test numerical correctness, source handling, sporting rules, error propagation and reproducible outputs. A passing unit test establishes that code behaves as specified for its inputs; it does not automatically establish a valid physical inference.
 
 ## What I test
@@ -12,6 +14,9 @@ I test numerical correctness, source handling, sporting rules, error propagation
 | Corner descriptions | [Corner tests](../tests/corners/README.md) | Braking/throttle event brackets, sample gaps and spatial station support |
 | Repeatability | [Repeatability tests](../tests/repeatability/README.md) | Distinguish a recurring pattern from individual-lap variation |
 | Cross-circuit accuracy | [Validation tests](../tests/validation/README.md) | Official timing-line reconstruction, holdouts and sensitivity |
+| Integrated comparisons | [Comparison tests](../tests/comparison/) | Session analysis, structured outputs and classification consistency |
+| Integrity and evidence | [Integrity tests](../tests/integrity/) · [Evidence tests](../tests/evidence/) | Fault diagnostics, provenance and qualification |
+| Advanced corner analysis | [Corner-phase tests](../tests/corner_analysis/) | Phase measurements and repeated-lap comparisons |
 
 ## Run the checks
 
@@ -21,6 +26,12 @@ python -m ruff check .
 ```
 
 Some real-session checks require locally cached FastF1 data and may skip in hosted CI. I never describe a skipped integration test as a completed real-data verification.
+
+## Continuous integration
+
+- [Python quality and numerical tests](../.github/workflows/ci.yml): Python 3.13, Ruff and pytest. [Reference run](https://github.com/seanthengineer/project-apex/actions/runs/48599116839): 1,086 passed, 16 skipped, 3 expected failures and 61 warnings.
+
+Check the [GitHub Actions results](https://github.com/seanthengineer/project-apex/actions) for the commit under review.
 
 ## Levels of evidence
 

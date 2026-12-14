@@ -21,9 +21,9 @@
   font-size: var(--step--1);
   text-align: center;
   color: var(--text-3);
-  background: #1a0509;
+  background: var(--surface);
   border: 1px dashed var(--line-strong);
-  border-radius: var(--radius-1);
+  border-radius: var(--instrument-radius, var(--radius-1));
 }
 
 /* Expanded: a full-viewport modal on the burgundy. The native dialog traps focus and closes on Escape. */
@@ -35,7 +35,7 @@
   margin: 0;
   padding: var(--sp-5) var(--gutter);
   color: var(--text);
-  background: var(--burgundy);
+  background: var(--surface);
   border: 0;
   border-radius: 0;
   overflow: hidden;

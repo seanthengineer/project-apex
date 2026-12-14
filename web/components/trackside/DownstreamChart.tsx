@@ -1,7 +1,6 @@
 import type { Role, ZoneObservations } from "@/lib/trackside/contract";
-import { UNAVAILABLE } from "@/lib/trackside/format";
-import { isApproximate, pairReading } from "@/lib/trackside/observations";
-import { ValueMark, reading } from "./EvidenceMark";
+import { pairReading } from "@/lib/trackside/observations";
+import { DifferenceReading, ObservationReading } from "./EvidenceMark";
 import { downstreamAtOffsets } from "./CornerInspector";
 import type { PairView } from "./pair";
 import styles from "./Observations.module.css";
@@ -30,7 +29,7 @@ export function DownstreamChart({ data, pair }: { data: ZoneObservations; pair: 
   return (
     <>
       {points.length > 0 && (
-        <svg className={styles.downstreamPlot} role="img" aria-label="Recorded downstream speed by exit offset in kilometres per hour. Values and ranges are listed below." viewBox="0 0 440 152">
+        <svg className={styles.downstreamPlot} role="img" aria-label="Speed in kilometres per hour at distances from corner exit" viewBox="0 0 440 152">
           {[lo, (lo + hi) / 2, hi].map((n) => (
             <g key={n} className={styles.plotAxis}>
               <line x1="43" x2="423" y1={y(n)} y2={y(n)} />
@@ -57,11 +56,16 @@ export function DownstreamChart({ data, pair }: { data: ZoneObservations; pair: 
         </svg>
       )}
       <table className={styles.table}>
-        <caption className="visually-hidden">Downstream speed at registered offsets from the zone exit.</caption>
+        <caption className="visually-hidden">Downstream speed from corner exit</caption>
         <thead><tr><th scope="col">From exit</th><th scope="col">{code("A")}</th><th scope="col">{code("B")}</th><th scope="col">A − B</th></tr></thead>
         <tbody>
           {rows.map(({ offsetM, A, B, pair }) => (
-            <tr key={offsetM}><th scope="row">+{offsetM} m</th><td>{reading(A)}{isApproximate(A) && reading(A) !== UNAVAILABLE && <ValueMark level="exploratory" />}</td><td>{reading(B)}{isApproximate(B) && reading(B) !== UNAVAILABLE && <ValueMark level="exploratory" />}</td><td>{pairReading(pair).text}{pairReading(pair).kind === "exploratory" && <ValueMark level="exploratory" />}</td></tr>
+            <tr key={offsetM}>
+              <th scope="row">+{offsetM} m</th>
+              <td><ObservationReading record={A} /></td>
+              <td><ObservationReading record={B} /></td>
+              <td><DifferenceReading result={pairReading(pair)} /></td>
+            </tr>
           ))}
         </tbody>
       </table>

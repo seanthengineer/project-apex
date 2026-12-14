@@ -1,0 +1,74 @@
+.ground {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+  contain: strict;
+  background: #0b0b0b url("/environment/grain.png") repeat;
+}
+
+.grain {
+  position: absolute;
+  inset: 0;
+}
+
+.ground,
+.grain {
+  background-size: 192px 192px;
+}
+
+@media (prefers-reduced-motion: no-preference) and (forced-colors: none) {
+  .grain[data-animated] {
+    background-image: url("/environment/grain.gif");
+  }
+}
+
+.pause {
+  align-self: center;
+  min-height: 2rem;
+  padding: 0.25rem 0.5rem;
+  color: var(--silver);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  font: inherit;
+  cursor: pointer;
+}
+
+.pause[aria-pressed="true"] {
+  background: var(--surface);
+}
+
+.progress {
+  position: fixed;
+  inset: var(--header-h) var(--frame) auto;
+  height: 2px;
+  z-index: 50;
+  pointer-events: none;
+}
+
+:global(body:has(> header[data-trackside])) .progress {
+  position: absolute;
+}
+
+:global(body:has(> header[data-research])) .progress {
+  inset: 0 0 auto;
+}
+
+.progress span {
+  display: block;
+  height: 100%;
+  background: var(--silver);
+  transform: scaleX(var(--scroll-progress, 0));
+  transform-origin: left center;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pause { display: none; }
+}
+
+@media (forced-colors: active) {
+  .ground, .pause { display: none; }
+  .progress span { forced-color-adjust: none; background: CanvasText; }
+}
