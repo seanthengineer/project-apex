@@ -1,3 +1,12 @@
+<p align="center">
+  <img src="docs/readme/apex-hero.svg" width="100%" alt="Animated Project APEX engineering hero with illustrated telemetry traces, Trackside and Research Lab identity" />
+</p>
+
+<p align="center">
+  <sub><strong>TRACKSIDE</strong> · Telemetry, vehicle dynamics, comparative analysis</sub><br>
+  <sub><strong>RESEARCH LAB</strong> · Methods, findings, validation, reproducibility</sub>
+</p>
+
 <h1 align="center">PROJECT APEX</h1>
 
 <h3 align="center">Formula One Telemetry &amp; Performance Intelligence</h3>
