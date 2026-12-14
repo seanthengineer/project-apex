@@ -9,11 +9,17 @@
     "lint": "eslint",
     "typecheck": "next typegen && tsc --noEmit",
     "test:e2e": "playwright test",
-    "favicon": "node scripts/favicon.mjs"
+    "favicon": "node scripts/favicon.mjs",
+    "trackside:types": "node lib/trackside/generate-types.mjs",
+    "test:unit": "vitest run",
+    "trackside:fixture": "node lib/trackside/sync-fixture.mjs"
   },
   "dependencies": {
     "@gsap/react": "^2.1.2",
     "@react-three/fiber": "^9.8.2",
+    "d3-selection": "3.0.1",
+    "d3-zoom": "3.0.1",
+    "echarts": "6.1.0",
     "gsap": "^3.15.1",
     "next": "16.5.0",
     "react": "19.3.1",
@@ -22,12 +28,16 @@
   },
   "devDependencies": {
     "@playwright/test": "1.65.2",
+    "@types/d3-selection": "3.0.14",
+    "@types/d3-zoom": "3.0.9",
     "@types/node": "^20",
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "@types/three": "^0.187.0",
     "eslint": "^10",
     "eslint-config-next": "16.5.0",
-    "typescript": "^5"
+    "json-schema-to-typescript": "16.0.0",
+    "typescript": "^5",
+    "vitest": "4.1.12"
   }
 }

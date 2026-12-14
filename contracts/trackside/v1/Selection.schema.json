@@ -1,0 +1,61 @@
+{
+  "additionalProperties": false,
+  "properties": {
+    "mode": {
+      "enum": [
+        "official",
+        "free"
+      ],
+      "title": "Mode",
+      "type": "string"
+    },
+    "battle": {
+      "anyOf": [
+        {
+          "enum": [
+            "A",
+            "B",
+            "C"
+          ],
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Battle"
+    },
+    "lap_a": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lap A"
+    },
+    "lap_b": {
+      "anyOf": [
+        {
+          "maxLength": 180,
+          "type": "string"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null,
+      "title": "Lap B"
+    }
+  },
+  "required": [
+    "mode"
+  ],
+  "title": "Selection",
+  "type": "object"
+}

@@ -1,0 +1,747 @@
+{
+  "schemaVersion": "1.0.0",
+  "project": "PROJECT APEX",
+  "generatedAt": "2026-12-14T01:35:00-06:00",
+  "rootDirectory": "C:\\Users\\natha\\Documents\\Project Apex\\Website Assets",
+  "sourceBlendFiles": {
+    "carMaster": "C:\\Users\\natha\\Documents\\Project Apex\\Blender Test Build\\Models\\APEX_F1_2023_Master.blend",
+    "carCinematic": "C:\\Users\\natha\\Documents\\Project Apex\\Blender Test Build\\Models\\APEX_F1_2023_Cinematic.blend",
+    "metallicFlags": "C:\\Users\\natha\\Documents\\Project Apex\\Blender Test Build\\Models\\APEX_Chequered_Flags.blend"
+  },
+  "variants": {
+    "desktop": {
+      "width": 1920,
+      "height": 1080,
+      "fps": 24,
+      "mediaQuery": "(min-width: 769px)"
+    },
+    "mobile": {
+      "width": 1280,
+      "height": 720,
+      "fps": 24,
+      "mediaQuery": "(max-width: 768px)"
+    }
+  },
+  "carCinematic": {
+    "description": "Automatic opening technical blueprint video followed by scroll-controlled 3D exploded assembly, mechanical convergence, carbon fibre scan-plane materialisation, and studio hero reveal.",
+    "autoOpeningIntro": {
+      "playback": "autoplay muted playsinline",
+      "blenderFrames": [
+        1,
+        54
+      ],
+      "frameCount": 54,
+      "fps": 24.0,
+      "durationSec": 2.25,
+      "handoffNote": "Final video frame (Blender Frame 54) is pixel-identical to scrollSequence frame_0001.webp and scrollHandoff posters for zero-flash transition from <video> to scroll <canvas>.",
+      "desktop": {
+        "webm": {
+          "rel_path": "car-cinematic/intro/apex-car-intro-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 54,
+          "fps": 24.0,
+          "duration_sec": 2.25,
+          "bytes": 574023,
+          "size_kb": 560.6,
+          "size_mb": 0.55
+        },
+        "mp4": {
+          "rel_path": "car-cinematic/intro/apex-car-intro-desktop.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 54,
+          "fps": 24.0,
+          "duration_sec": 2.25,
+          "bytes": 320589,
+          "size_kb": 313.1,
+          "size_mb": 0.31
+        },
+        "startPosterWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-blueprint-start-desktop.webp",
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 30278,
+          "size_kb": 29.6
+        },
+        "startPosterPng": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-blueprint-start-desktop.png",
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 208938,
+          "size_kb": 204.0
+        },
+        "handoffPosterWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-scroll-handoff-desktop.webp",
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 34078,
+          "size_kb": 33.3
+        }
+      },
+      "mobile": {
+        "webm": {
+          "rel_path": "car-cinematic/intro/apex-car-intro-mobile.webm",
+          "width": 1280,
+          "height": 720,
+          "frames": 54,
+          "fps": 24.0,
+          "duration_sec": 2.25,
+          "bytes": 291899,
+          "size_kb": 285.1,
+          "size_mb": 0.28
+        },
+        "mp4": {
+          "rel_path": "car-cinematic/intro/apex-car-intro-mobile.mp4",
+          "width": 1280,
+          "height": 720,
+          "frames": 54,
+          "fps": 24.0,
+          "duration_sec": 2.25,
+          "bytes": 183156,
+          "size_kb": 178.9,
+          "size_mb": 0.17
+        },
+        "startPosterWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-blueprint-start-mobile.webp",
+          "width": 1280,
+          "height": 720,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 16558,
+          "size_kb": 16.2
+        },
+        "handoffPosterWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-scroll-handoff-mobile.webp",
+          "width": 1280,
+          "height": 720,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 17872,
+          "size_kb": 17.5
+        }
+      }
+    },
+    "scrollSequence": {
+      "filePattern": "frame_{index:04d}.webp",
+      "indexRange": [
+        1,
+        154
+      ],
+      "frameCount": 154,
+      "blenderFrameRange": [
+        54,
+        360
+      ],
+      "blenderFrameStep": 2,
+      "formula": {
+        "zeroBasedIndex": "Math.min(153, Math.max(0, Math.round(scrollProgress * 153)))",
+        "filename": "`frame_${String(index1Based).padStart(4, '0')}.webp`",
+        "blenderFrame": "54 + 2 * (index1Based - 1)"
+      },
+      "scrollMappingStages": [
+        {
+          "id": "blueprint_to_exploded",
+          "label": "Blueprint to 3D Exploded Car Assembly",
+          "scrollProgress": [
+            0.0,
+            0.157
+          ],
+          "sequenceFrames": [
+            1,
+            25
+          ],
+          "blenderFrames": [
+            54,
+            102
+          ]
+        },
+        {
+          "id": "mechanical_assembly",
+          "label": "Mechanical Components Gradually Converge",
+          "scrollProgress": [
+            0.163,
+            0.471
+          ],
+          "sequenceFrames": [
+            26,
+            73
+          ],
+          "blenderFrames": [
+            104,
+            198
+          ]
+        },
+        {
+          "id": "assembled_unmaterialised",
+          "label": "Fully Assembled Car (Unmaterialised Wireframe State)",
+          "scrollProgress": [
+            0.471,
+            0.556
+          ],
+          "sequenceFrames": [
+            73,
+            86
+          ],
+          "blenderFrames": [
+            198,
+            224
+          ]
+        },
+        {
+          "id": "carbon_materialisation",
+          "label": "Satin-Silver Scan Plane Carbon Fibre Materialisation",
+          "scrollProgress": [
+            0.549,
+            0.81
+          ],
+          "sequenceFrames": [
+            85,
+            125
+          ],
+          "blenderFrames": [
+            222,
+            302
+          ]
+        },
+        {
+          "id": "final_hero_reveal",
+          "label": "Controlled Studio Lighting & Approved Front 3/4 Hero Reveal",
+          "scrollProgress": [
+            0.797,
+            1.0
+          ],
+          "sequenceFrames": [
+            123,
+            154
+          ],
+          "blenderFrames": [
+            298,
+            360
+          ]
+        }
+      ],
+      "desktop": {
+        "rel_dir": "car-cinematic/scroll-sequence/desktop",
+        "frame_count": 154,
+        "contiguous": true,
+        "width": 1920,
+        "height": 1080,
+        "channels": 4,
+        "total_bytes": 26850856,
+        "total_mb": 25.61,
+        "avg_kb": 170.3,
+        "min_kb": 30.4,
+        "max_kb": 256.1,
+        "samples": [
+          {
+            "file": "frame_0001.webp",
+            "w": 1920,
+            "h": 1080,
+            "channels": 4,
+            "corner_alpha": 1.0
+          },
+          {
+            "file": "frame_0078.webp",
+            "w": 1920,
+            "h": 1080,
+            "channels": 4,
+            "corner_alpha": 1.0
+          },
+          {
+            "file": "frame_0154.webp",
+            "w": 1920,
+            "h": 1080,
+            "channels": 4,
+            "corner_alpha": 1.0
+          }
+        ]
+      },
+      "mobile": {
+        "rel_dir": "car-cinematic/scroll-sequence/mobile",
+        "frame_count": 154,
+        "contiguous": true,
+        "width": 1280,
+        "height": 720,
+        "channels": 4,
+        "total_bytes": 11124882,
+        "total_mb": 10.61,
+        "avg_kb": 70.5,
+        "min_kb": 15.9,
+        "max_kb": 104.7,
+        "samples": [
+          {
+            "file": "frame_0001.webp",
+            "w": 1280,
+            "h": 720,
+            "channels": 4,
+            "corner_alpha": 1.0
+          },
+          {
+            "file": "frame_0078.webp",
+            "w": 1280,
+            "h": 720,
+            "channels": 4,
+            "corner_alpha": 1.0
+          },
+          {
+            "file": "frame_0154.webp",
+            "w": 1280,
+            "h": 720,
+            "channels": 4,
+            "corner_alpha": 1.0
+          }
+        ]
+      },
+      "reducedMotionFallbacks": {
+        "desktopWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-hero-final-desktop.webp",
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 145804,
+          "size_kb": 142.4
+        },
+        "desktopPng": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-hero-final-desktop.png",
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 1147570,
+          "size_kb": 1120.7
+        },
+        "mobileWebp": {
+          "rel_path": "car-cinematic/posters/apex-car-poster-hero-final-mobile.webp",
+          "width": 1280,
+          "height": 720,
+          "channels": 4,
+          "corner_alpha": 1.0,
+          "bytes": 60544,
+          "size_kb": 59.1
+        }
+      }
+    }
+  },
+  "metallicFlags": {
+    "description": "Precision-machined metallic crossed chequered flags emblem with seamless resting/idle loop, interactive hover response, and full-viewport transparent Trackside navigation transition.",
+    "restingIdle": {
+      "playback": "loop muted playsinline",
+      "blenderFrames": [
+        1,
+        72
+      ],
+      "frameCount": 72,
+      "fps": 24.0,
+      "durationSec": 3.0,
+      "seamlessLoop": true,
+      "desktop": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/resting-idle/apex-flags-idle-alpha-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 72,
+          "fps": 24.0,
+          "duration_sec": 3.0,
+          "bytes": 2120756,
+          "size_kb": 2071.1,
+          "size_mb": 2.02
+        },
+        "blackWebm": {
+          "rel_path": "metallic-flags/resting-idle/apex-flags-idle-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 72,
+          "fps": 24.0,
+          "duration_sec": 3.0,
+          "bytes": 1498089,
+          "size_kb": 1463.0,
+          "size_mb": 1.43
+        },
+        "blackMp4": {
+          "rel_path": "metallic-flags/resting-idle/apex-flags-idle-desktop.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 72,
+          "fps": 24.0,
+          "duration_sec": 3.0,
+          "bytes": 1022312,
+          "size_kb": 998.4,
+          "size_mb": 0.97
+        }
+      },
+      "mobile": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/resting-idle/apex-flags-idle-alpha-mobile.webm",
+          "width": 1280,
+          "height": 720,
+          "frames": 72,
+          "fps": 24.0,
+          "duration_sec": 3.0,
+          "bytes": 1143106,
+          "size_kb": 1116.3,
+          "size_mb": 1.09
+        },
+        "blackMp4": {
+          "rel_path": "metallic-flags/resting-idle/apex-flags-idle-mobile.mp4",
+          "width": 1280,
+          "height": 720,
+          "frames": 72,
+          "fps": 24.0,
+          "duration_sec": 3.0,
+          "bytes": 538358,
+          "size_kb": 525.7,
+          "size_mb": 0.51
+        }
+      }
+    },
+    "hover": {
+      "blenderFrames": [
+        72,
+        120
+      ],
+      "frameCount": 49,
+      "fps": 24.0,
+      "durationSec": 2.042,
+      "timings": {
+        "enterStartSec": 0.0,
+        "hoverPeakFrameLocal": 23,
+        "hoverPeakBlenderFrame": 94,
+        "hoverPeakSec": 0.917,
+        "returnEndFrameLocal": 49,
+        "returnEndSec": 2.042
+      },
+      "desktop": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/hover/apex-flags-hover-alpha-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 49,
+          "fps": 24.0,
+          "duration_sec": 2.042,
+          "bytes": 1906753,
+          "size_kb": 1862.1,
+          "size_mb": 1.82
+        },
+        "blackWebm": {
+          "rel_path": "metallic-flags/hover/apex-flags-hover-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 49,
+          "fps": 24.0,
+          "duration_sec": 2.042,
+          "bytes": 1316326,
+          "size_kb": 1285.5,
+          "size_mb": 1.26
+        },
+        "blackMp4": {
+          "rel_path": "metallic-flags/hover/apex-flags-hover-desktop.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 49,
+          "fps": 24.0,
+          "duration_sec": 2.042,
+          "bytes": 840032,
+          "size_kb": 820.3,
+          "size_mb": 0.8
+        }
+      },
+      "mobile": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/hover/apex-flags-hover-alpha-mobile.webm",
+          "width": 1280,
+          "height": 720,
+          "frames": 49,
+          "fps": 24.0,
+          "duration_sec": 2.042,
+          "bytes": 1145654,
+          "size_kb": 1118.8,
+          "size_mb": 1.09
+        },
+        "blackMp4": {
+          "rel_path": "metallic-flags/hover/apex-flags-hover-mobile.mp4",
+          "width": 1280,
+          "height": 720,
+          "frames": 49,
+          "fps": 24.0,
+          "duration_sec": 2.042,
+          "bytes": 445839,
+          "size_kb": 435.4,
+          "size_mb": 0.43
+        }
+      }
+    },
+    "tracksideTransition": {
+      "blenderFrames": [
+        120,
+        204
+      ],
+      "frameCount": 85,
+      "fps": 24.0,
+      "durationSec": 3.542,
+      "transitionTimings": {
+        "clickStartLocalFrame": 1,
+        "clickStartSec": 0.0,
+        "fullCoverageWindowLocalFrames": [
+          56,
+          71
+        ],
+        "fullCoverageWindowBlenderFrames": [
+          175,
+          190
+        ],
+        "fullCoverageWindowSec": [
+          2.292,
+          2.917
+        ],
+        "fullCoverageDurationMs": 667,
+        "recommendedRouteSwapLocalFrame": 64,
+        "recommendedRouteSwapBlenderFrame": 183,
+        "recommendedRouteSwapSec": 2.625,
+        "recommendedRouteSwapProgress": 0.75,
+        "sweepRevealClearLocalFrame": 78,
+        "sweepRevealClearBlenderFrame": 197,
+        "sweepRevealClearSec": 3.208,
+        "overlayUnmountLocalFrame": 85,
+        "overlayUnmountSec": 3.542
+      },
+      "compositingStrategies": {
+        "chromiumFirefoxVideo": "Use alphaWebm (<video> VP9 with native RGBA alpha channel) directly in a fixed z-index overlay.",
+        "universalCanvasRgbaSequence": "Use alphaWebpSequence (frames-alpha-desktop / frames-alpha-mobile) rendered into a fixed full-viewport 2D <canvas> for 100% browser parity including Safari macOS & iOS.",
+        "safariDualVideoLumaMatte": "Pair rgbMp4 + lumaMatteMp4 in WebGL or 2D <canvas> (globalCompositeOperation = 'destination-in') when <video> streaming is preferred over frame sequences on Safari."
+      },
+      "desktop": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-alpha-desktop.webm",
+          "width": 1920,
+          "height": 1080,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 3550210,
+          "size_kb": 3467.0,
+          "size_mb": 3.39
+        },
+        "rgbMp4": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-rgb-desktop.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 2683701,
+          "size_kb": 2620.8,
+          "size_mb": 2.56
+        },
+        "lumaMatteMp4": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-matte-desktop.mp4",
+          "width": 1920,
+          "height": 1080,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 185823,
+          "size_kb": 181.5,
+          "size_mb": 0.18
+        },
+        "alphaWebpSequence": {
+          "rel_dir": "metallic-flags/transition/frames-alpha-desktop",
+          "frame_count": 85,
+          "contiguous": true,
+          "width": 1920,
+          "height": 1080,
+          "channels": 4,
+          "total_bytes": 5474412,
+          "total_mb": 5.22,
+          "avg_kb": 62.9,
+          "min_kb": 4.3,
+          "max_kb": 96.3,
+          "samples": [
+            {
+              "file": "frame_0001.webp",
+              "w": 1920,
+              "h": 1080,
+              "channels": 4,
+              "corner_alpha": 0.0
+            },
+            {
+              "file": "frame_0043.webp",
+              "w": 1920,
+              "h": 1080,
+              "channels": 4,
+              "corner_alpha": 1.0
+            },
+            {
+              "file": "frame_0085.webp",
+              "w": 1920,
+              "h": 1080,
+              "channels": 4,
+              "corner_alpha": 0.0
+            }
+          ]
+        }
+      },
+      "mobile": {
+        "alphaWebm": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-alpha-mobile.webm",
+          "width": 1280,
+          "height": 720,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 1946400,
+          "size_kb": 1900.8,
+          "size_mb": 1.86
+        },
+        "rgbMp4": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-rgb-mobile.mp4",
+          "width": 1280,
+          "height": 720,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 1254981,
+          "size_kb": 1225.6,
+          "size_mb": 1.2
+        },
+        "lumaMatteMp4": {
+          "rel_path": "metallic-flags/transition/apex-flags-transition-matte-mobile.mp4",
+          "width": 1280,
+          "height": 720,
+          "frames": 85,
+          "fps": 24.0,
+          "duration_sec": 3.542,
+          "bytes": 121862,
+          "size_kb": 119.0,
+          "size_mb": 0.12
+        },
+        "alphaWebpSequence": {
+          "rel_dir": "metallic-flags/transition/frames-alpha-mobile",
+          "frame_count": 85,
+          "contiguous": true,
+          "width": 1280,
+          "height": 720,
+          "channels": 4,
+          "total_bytes": 2861598,
+          "total_mb": 2.73,
+          "avg_kb": 32.9,
+          "min_kb": 2.2,
+          "max_kb": 52.3,
+          "samples": [
+            {
+              "file": "frame_0001.webp",
+              "w": 1280,
+              "h": 720,
+              "channels": 4,
+              "corner_alpha": 0.0
+            },
+            {
+              "file": "frame_0043.webp",
+              "w": 1280,
+              "h": 720,
+              "channels": 4,
+              "corner_alpha": 1.0
+            },
+            {
+              "file": "frame_0085.webp",
+              "w": 1280,
+              "h": 720,
+              "channels": 4,
+              "corner_alpha": 0.0
+            }
+          ]
+        }
+      }
+    },
+    "posters": {
+      "restingAlphaDesktopWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-alpha-desktop.webp",
+        "width": 1920,
+        "height": 1080,
+        "channels": 4,
+        "corner_alpha": 0.0,
+        "bytes": 72122,
+        "size_kb": 70.4
+      },
+      "restingAlphaDesktopPng": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-alpha-desktop.png",
+        "width": 1920,
+        "height": 1080,
+        "channels": 4,
+        "corner_alpha": 0.0,
+        "bytes": 684682,
+        "size_kb": 668.6
+      },
+      "restingAlphaMobileWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-alpha-mobile.webp",
+        "width": 1280,
+        "height": 720,
+        "channels": 4,
+        "corner_alpha": 0.0,
+        "bytes": 44552,
+        "size_kb": 43.5
+      },
+      "restingAlphaMobilePng": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-alpha-mobile.png",
+        "width": 1280,
+        "height": 720,
+        "channels": 4,
+        "corner_alpha": 0.0,
+        "bytes": 379646,
+        "size_kb": 370.7
+      },
+      "restingBlackDesktopWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-black-desktop.webp",
+        "width": 1920,
+        "height": 1080,
+        "channels": 4,
+        "corner_alpha": 1.0,
+        "bytes": 51154,
+        "size_kb": 50.0
+      },
+      "restingBlackMobileWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-resting-black-mobile.webp",
+        "width": 1280,
+        "height": 720,
+        "channels": 4,
+        "corner_alpha": 1.0,
+        "bytes": 28140,
+        "size_kb": 27.5
+      },
+      "coveragePeakDesktopWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-coverage-peak-desktop.webp",
+        "width": 1920,
+        "height": 1080,
+        "channels": 4,
+        "corner_alpha": 1.0,
+        "bytes": 42716,
+        "size_kb": 41.7
+      },
+      "coveragePeakMobileWebp": {
+        "rel_path": "metallic-flags/posters/apex-flags-coverage-peak-mobile.webp",
+        "width": 1280,
+        "height": 720,
+        "channels": 4,
+        "corner_alpha": 1.0,
+        "bytes": 18132,
+        "size_kb": 17.7
+      }
+    }
+  },
+  "validationSummary": {
+    "status": "PASSED",
+    "errors": [],
+    "validatedVideoFiles": 20,
+    "validatedPosterFiles": 16,
+    "validatedImageSequences": 4,
+    "validatedSequenceFrames": 478,
+    "totalPackageSizeMB": 69.03
+  }
+}

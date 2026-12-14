@@ -1,0 +1,215 @@
+/*
+ * Replay controls: one row directly on the burgundy, ruled by a hairline. Text buttons with a
+ * hairline border (no filled pills); the slider fill is a hard-edged progress mark. On a narrow
+ * screen the slider takes a row of its own.
+ */
+
+.bar {
+  display: grid;
+  grid-template-columns: auto auto minmax(5rem, 1fr) auto auto auto;
+  grid-template-areas: "play restart slider readout rate zones";
+  align-items: center;
+  gap: var(--sp-2);
+  min-width: 0;
+  padding-top: var(--sp-2);
+  border-top: 1px solid var(--line);
+  font-family: var(--font-din);
+  font-variant-numeric: tabular-nums;
+}
+
+.bar > :nth-child(1) {
+  grid-area: play;
+}
+
+.bar > :nth-child(2) {
+  grid-area: restart;
+}
+
+.bar > :nth-child(3) {
+  grid-area: slider;
+}
+
+.bar > :nth-child(4) {
+  grid-area: readout;
+}
+
+.bar > :nth-child(5) {
+  grid-area: rate;
+}
+
+.bar > :nth-child(6) {
+  grid-area: zones;
+}
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--sp-2);
+  min-height: 2rem;
+  padding: 0 var(--sp-3);
+  font-family: var(--font-din);
+  font-size: 0.75rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--text);
+  background: transparent;
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+  cursor: pointer;
+  transition:
+    border-color var(--dur-1) var(--ease-out),
+    transform var(--dur-1) var(--ease-out);
+}
+
+.button:hover:not(:disabled) {
+  border-color: var(--text);
+}
+
+.button:active:not(:disabled) {
+  transform: scale(0.97);
+}
+
+.button:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+  cursor: default;
+}
+
+.button:focus-visible,
+.slider:focus-visible,
+.rate select:focus-visible {
+  outline-offset: 2px;
+}
+
+.bar > .button:first-child {
+  min-width: 5rem;
+}
+
+.iconButton {
+  width: 2rem;
+  padding: 0;
+}
+
+.zones {
+  display: flex;
+  gap: var(--sp-1);
+}
+
+.zoneButton {
+  gap: var(--sp-1);
+  padding: 0 var(--sp-2);
+}
+
+.slider {
+  --p: 0%;
+  width: 100%;
+  height: 2rem;
+  margin: 0;
+  background: transparent;
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+}
+
+.slider:disabled {
+  cursor: default;
+  opacity: 0.5;
+}
+
+/* At a scrubbed station the slider no longer describes the markers: it dims. */
+.slider[data-station="true"] {
+  opacity: 0.45;
+}
+
+.slider::-webkit-slider-runnable-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--porcelain) var(--p), rgb(245 241 235 / 0.3) var(--p));
+}
+
+.slider::-moz-range-track {
+  height: 2px;
+  background: linear-gradient(to right, var(--porcelain) var(--p), rgb(245 241 235 / 0.3) var(--p));
+}
+
+.slider::-webkit-slider-thumb {
+  width: 12px;
+  height: 20px;
+  margin-top: -9px;
+  background: var(--porcelain);
+  border: 0;
+  border-radius: var(--radius-1);
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+.slider::-moz-range-thumb {
+  width: 12px;
+  height: 20px;
+  background: var(--porcelain);
+  border: 0;
+  border-radius: var(--radius-1);
+}
+
+.readout {
+  min-width: 9.5ch;
+  font-size: 0.8125rem;
+  font-weight: 500;
+  text-align: right;
+  color: var(--text);
+  white-space: nowrap;
+}
+
+.readout[data-kind="station"] {
+  color: var(--text-2);
+}
+
+.rate select {
+  min-height: 2rem;
+  padding: 0 var(--sp-2);
+  font-family: var(--font-din);
+  font-size: 0.8125rem;
+  color: var(--text);
+  background: var(--burgundy);
+  border: 1px solid var(--line-strong);
+  border-radius: var(--radius-1);
+}
+
+.rate select:disabled {
+  color: var(--text-3);
+  border-color: var(--line);
+}
+
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .button,
+  .rate select {
+    min-height: 2.75rem;
+  }
+
+  .iconButton {
+    width: 2.75rem;
+  }
+
+  .slider {
+    height: 2.75rem;
+  }
+}
+
+@media (max-width: 47.99rem) {
+  .bar {
+    grid-template-columns: auto auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      "play restart rate rate"
+      "slider slider slider readout"
+      "zones zones zones zones";
+  }
+
+  .rate {
+    justify-self: end;
+  }
+
+  .readout {
+    min-width: 0;
+  }
+}
