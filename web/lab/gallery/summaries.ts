@@ -28,6 +28,6 @@ export const SUMMARIES: Record<string, string> = {
   m08a: "Every finding qualified by the evidence it depends on: a registry of 41 claims, each with its own eligibility. M08's verdicts are unchanged.",
   // research/m09/README.md: six-phase backend, evidence gate, 6 sessions, 18 battles, H1 and H2 associations, H3 not evaluable.
   m09: "A six-phase corner backend with an evidence gate, run on six sessions and 18 battles. Two pre-registered hypotheses hold as associations; the third is not evaluable.",
-  // lib/milestones.ts (M10) and docs/m10/implementation-roadmap.md.
+  // lib/milestones.ts (M10).
   m10: "This website: Trackside lap comparison and the Research Lab, built so the research can be explored without being overstated.",
 };

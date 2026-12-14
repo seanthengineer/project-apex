@@ -1,33 +1,43 @@
-# APEX web application
+# APEX application
 
-[Project APEX](../README.md) · [Research index](../research/README.md) · [Engineering architecture](../engineering/architecture.md)
+## Run locally
 
-Next.js, React and TypeScript provide the presentation layer. The Research Lab presents the research chapters using recorded results, figures and interactive instruments. Its chapter loaders check recorded values against the research tables at build time.
+Use Python 3.13 and Node.js 22.13 or later within Node 22.
 
-## Development commands
+### Backend
 
-Run from `web/` with Node.js 20 or later and npm.
+From the repository root:
 
-| Command | Purpose |
-| :--- | :--- |
-| `npm ci` | Install the recorded dependencies |
-| `npm run dev` | Development server |
-| `npm run build` | Production build |
-| `npm run start` | Serve the production build |
-| `npm run lint` | ESLint |
-| `npm run typecheck` | Generate route types and check TypeScript |
-| `npm run test:e2e` | Playwright browser tests against a production build |
+```bash
+python -m pip install -e ".[dev,trackside]"
+python -m uvicorn apex.trackside.api:create_app --factory --host 127.0.0.1 --port 8765
+```
 
-The Playwright configuration uses Google Chrome and desktop/mobile viewport profiles. See [configuration](playwright.config.ts) and [tests](tests/).
+For local real-data access, configure the backend environment before startup:
 
-## Source structure
+| Variable | Value |
+| --- | --- |
+| `TRACKSIDE_REAL_DATA` | `1` |
+| `TRACKSIDE_ACCESS_KEY` | Private random secret, shared with the frontend server |
+| `TRACKSIDE_INPUT_CACHE` | Existing telemetry cache directory (default: `data/cache`) |
+| `TRACKSIDE_FIA_DIR` | Local FIA reference directory |
+| `TRACKSIDE_STORAGE` | Writable private runtime storage directory |
+| `TRACKSIDE_ALLOW_ACQUISITION` | `1` to acquire missing sessions, `0` for cached-only operation |
 
-| Path | Responsibility |
-| :--- | :--- |
-| [app/](app/) | Routes, global styles and server-rendered chapter pages |
-| [components/](components/) | Navigation, presentation components and interactive instruments |
-| [lib/](lib/) | Site configuration and shared data |
-| [public/](public/) | Brand and presentation assets |
-| [tests/](tests/) | Browser regression checks |
+Keep credentials outside Git. The backend requires its access key for real-data requests.
 
-The reusable [Python research code](../src/README.md) is separate from the web presentation.
+### Frontend
+
+Set `TRACKSIDE_BACKEND_URL=http://127.0.0.1:8765`, `TRACKSIDE_LOCAL_REAL_DATA=1` and the same private `TRACKSIDE_ACCESS_KEY` in the frontend server environment for local real-data access.
+
+From `web/`:
+
+```bash
+npm ci
+npm run build
+npm run start -- --hostname 127.0.0.1
+```
+
+Open http://127.0.0.1:3000.
+
+[API schema](../contracts/trackside/v1/) · [Python backend](../src/apex/trackside/) · [Frontend source](app/) · [Research](../research/README.md)

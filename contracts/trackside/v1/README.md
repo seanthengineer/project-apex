@@ -1,14 +1,14 @@
-# Trackside v1 coordination checkpoint
+# Trackside v1 API contract
 
-The JSON Schema files define the frontend wire contract. Use `fixtures/workstation.json` for Claude Code development or Playwright request interception. The keys under `responses` are API paths relative to `/api/trackside/v1`, including query strings. Choose the matching response for GET. Simulate POST with HTTP 202 and the job envelope. Use the corresponding comparison envelope as the successful result. The fixture includes Official Battle, free and swapped pairs, unequal durations, a sample gap, missing markers and aero, a withheld observation, a temporary error and the exploratory cases below.
+The JSON Schema files define the frontend wire contract. `fixtures/workstation.json` contains synthetic API responses for testing. The keys under `responses` are API paths relative to `/api/trackside/v1`, including query strings. Choose the matching response for GET. Simulate POST with HTTP 202 and the job envelope. Use the corresponding comparison envelope as the successful result. The fixture includes Official Battle, free and swapped pairs, unequal durations, a sample gap, missing markers and aero, a withheld observation, a temporary error and the exploratory cases below.
 
-Exploratory access (additive, `schema_version` stays 1):
+Exploratory access:
 
 - `Lap.kind` (`timed`, `out_lap`, `in_lap`, `no_time`) and `Lap.validity` (`valid`, `deleted`, `unverified`) describe a lap. `Lap.reasons` are short notes, never gates. `Lap.selectable` is true when the lap has a lap time or car samples. The fixture has a deleted lap, an unverified lap, an out lap and a lap with neither time nor samples (not selectable).
 - `Battle.derivation` is `discovery` or `provider_fallback` (battle C, built from the provider classification). `Battle.status` `rejected` means a deciding lap could not be identified (battle B, ambiguous).
 - `Comparison.durations` gives the replay length per role: the provider `lap_time` or the span the car samples cover (`telemetry_coverage`, see the out lap comparison). `Comparison.alignment` gives `research`, `approximate`, `speed_scaled` or `unavailable` per role (the fallback battle has one approximate role).
 
-Spatial tiers and approximate values (additive, `schema_version` stays 1):
+Spatial tiers and approximate values:
 
 - `Reference.tier` says how the circuit was built: `research` (laps of other teams), `relaxed` (laps of all teams) or `relaxed_any` (any lap with position data). The fallback comparison in the fixture uses a relaxed reference. The reference is available whenever any tier works, whether or not the selected laps align.
 - `Comparison.alignment` is decided per role and independently: one role can be `research` while the other is `approximate` (position-projected), `speed_scaled` (distance scaled from speed only) or `unavailable` (elapsed telemetry only). Only roles with a distance axis appear in the distance series; the other role is `null` there (comparison `synthetic-elapsed-v1`). Each non-research role adds one short note (`alignment_approximate_B`, `alignment_speed_scaled_A`, `alignment_unavailable_B`).
