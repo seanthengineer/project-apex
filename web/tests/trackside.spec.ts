@@ -3,7 +3,7 @@ import type { Page } from "@playwright/test";
 
 import { lapTime, sectorTime, signedMs } from "../lib/trackside/format";
 import { resolveIdentity } from "../lib/trackside/identity/resolve";
-import { battleLabel, timingProvenance } from "../lib/trackside/workstation";
+import { battleLabel, sectorResult } from "../lib/trackside/workstation";
 import {
   LAP_A,
   LAP_B,
@@ -83,14 +83,13 @@ const distanceSeries = (
 ).data;
 const sampledMax = (role: "A" | "B") =>
   Math.max(...distanceSeries.roles[role].points.map((p) => p.values.speed_kmh).filter((v): v is number => typeof v === "number"));
-const captionOf = (v: Parameters<typeof timingProvenance>[0]) => timingProvenance(v)!.caption;
+const RETIRED_COPY = /provider timing|provider reported|provider classification|FIA verified|timing and coverage notes|measurement uncertainty|method version|samples are missing between retained points/i;
 
 test.describe("trackside workstation", () => {
   test("unconnected state when backend disabled", async ({ page }) => {
     await mockTrackside(page, { disabled: true });
     await page.goto("/trackside");
-    await expect(page.getByText("Nothing on this page is sample data.")).toBeVisible();
-    await expect(page.getByText(/private service that runs on the project owner's own computer/)).toBeVisible();
+    await expect(page.locator("main p").getByText("Trackside data is unavailable here.")).toBeVisible();
     for (const label of ["Season", "Grand Prix", "Session", "Battle"]) {
       await expect(page.getByLabel(label, { exact: true })).toBeDisabled();
     }
@@ -103,7 +102,7 @@ test.describe("trackside workstation", () => {
     for (const slot of ["overview", "circuit", "inspector", "telemetry", "takeaway", "detail"]) {
       await expect(page.locator(`[data-slot="${slot}"]`)).toBeVisible();
     }
-    await expect(page.getByTestId("announcer")).toHaveText("The private Trackside data service is not connected.");
+    await expect(page.getByTestId("announcer")).toHaveText("Trackside data is unavailable here.");
   });
 
   test("synthetic label visible with fixture", async ({ page }) => {
@@ -113,7 +112,7 @@ test.describe("trackside workstation", () => {
     // The title block's label is first in the document (the circuit's expanded view has its own).
     const label = page.getByTestId("synthetic-label").first();
     await expect(label).toBeVisible();
-    await expect(label).toHaveText("Synthetic development data");
+    await expect(label).toHaveText("Simulated data");
     await page.getByRole("radio", { name: "Free comparison" }).click();
     await expect(label).toBeVisible();
     await expect(page.getByRole("heading", { level: 1 })).toHaveText("Trackside");
@@ -146,16 +145,16 @@ test.describe("trackside workstation", () => {
     const b = page.locator('section[data-role="B"]');
     await expect(
       a.getByRole("heading", {
-        name: `Role A: ${driverA.name}, ${driverA.team}, number ${driverA.car_number}, lap ${rolesA.lap_number}`,
+        name: `Role A: ${driverA.name}, ${driverA.team}, lap ${rolesA.lap_number}`,
       }),
     ).toBeAttached();
     await expect(
       b.getByRole("heading", {
-        name: `Role B: ${driverB.name}, ${driverB.team}, number ${driverB.car_number}, lap ${rolesB.lap_number}`,
+        name: `Role B: ${driverB.name}, ${driverB.team}, lap ${rolesB.lap_number}`,
       }),
     ).toBeAttached();
-    await expect(a.getByText(driverA.car_number, { exact: true })).toBeVisible();
-    await expect(b.getByText(driverB.car_number, { exact: true })).toBeVisible();
+    await expect(a.getByText(driverA.car_number, { exact: true })).toHaveCount(0);
+    await expect(b.getByText(driverB.car_number, { exact: true })).toHaveCount(0);
     await expect(a.getByText(driverA.code, { exact: true })).toBeVisible();
     await expect(a.getByText(driverA.team!, { exact: true })).toBeVisible();
     await expect(a.locator("img")).toHaveCount(0);
@@ -183,46 +182,45 @@ test.describe("trackside workstation", () => {
       await expect(row.getByRole("cell").nth(0)).toContainText(sectorTime(rolesA.timing.sectors[i].value_ms));
       await expect(row.getByRole("cell").nth(1)).toHaveText(signedMs(delta.sector_ms[i]));
       await expect(row.getByRole("cell").nth(2)).toContainText(sectorTime(rolesB.timing.sectors[i].value_ms));
+      for (const [cellIndex, value, other] of [[0, rolesA, rolesB], [2, rolesB, rolesA]] as const) {
+        const result = sectorResult(value.timing.sectors[i].value_ms, other.timing.sectors[i].value_ms);
+        if (result) await expect(row.getByRole("cell").nth(cellIndex).locator(`[data-result="${result}"]`))
+          .toHaveCSS("color", result === "faster" ? "rgb(130, 228, 162)" : "rgb(242, 212, 109)");
+      }
     }
     const classification = officialA.classification!;
     await expect(table.getByRole("columnheader", { name: new RegExp(driverA.code) })).toContainText(`P${classification.ranks.A}`);
     await expect(table.getByRole("columnheader", { name: new RegExp(driverB.code) })).toContainText(`P${classification.ranks.B}`);
-    await expect(table.getByText("A faster")).toBeVisible();
+    await expect(table.getByText(`${driverA.code} faster`)).toBeVisible();
 
-    // Provenance: one quiet caption per column; no per-value marks when every value shares it; every
-    // value keeps its full description for assistive technology.
-    const values = [rolesA, rolesB].flatMap((r) => [r.timing.lap, ...r.timing.sectors]);
-    const providerValues = values.filter((v) => v.source === "provider_reported").length;
-    expect(providerValues).toBe(values.length);
-    await expect(page.getByTestId("column-source-A")).toHaveText(captionOf(rolesA.timing.lap));
-    await expect(page.getByTestId("column-source-B")).toHaveText(captionOf(rolesB.timing.lap));
-    // The caption says in words that the values are not FIA verified.
-    await expect(page.getByTestId("column-source-A")).toContainText("not FIA verified");
-    await expect(table.locator("[data-source]")).toHaveCount(0);
-    await expect(table.locator('[data-provenance="provider_reported"]')).toHaveCount(providerValues);
-    await expect(lap.getByRole("cell").nth(0)).toContainText("Provider reported, not FIA verified");
-    // The short disclosure retains the precise backend limitation.
-    const notes = page.getByText("Timing and coverage notes", { exact: true });
-    await notes.click();
-    await expect(notes.locator("..").getByText(officialA.reasons[0].message)).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(RETIRED_COPY);
 
     // The browser asked only for relative API paths.
     expect(mock.calls.every((c) => !c.includes("http"))).toBe(true);
     await expect(page.getByTestId("announcer")).toHaveText("Comparison ready.");
   });
 
-  test("a value whose source differs from its column is marked", async ({ page }) => {
-    await mockTrackside(page, { transform: withMixedSources });
+  test("equal and missing sector results stay neutral with mixed timing sources", async ({ page }) => {
+    await mockTrackside(page, { transform: (fixture) => {
+      const mixed = withMixedSources(fixture);
+      const comparison = fixtureComparison(mixed, "official-A");
+      const a = comparison.roles.A!;
+      const b = comparison.roles.B!;
+      a.timing.sectors[0].value_ms = b.timing.sectors[0].value_ms;
+      a.timing.sectors[1].value_ms = null;
+      comparison.timing_delta!.sector_ms[0] = 0;
+      comparison.timing_delta!.sector_ms[1] = null;
+      return mixed;
+    } });
     await page.goto("/trackside");
     await loaded(page);
     const table = timingTable(page);
-    await expect(page.getByTestId("column-source-A")).toHaveText(captionOf(rolesA.timing.lap));
-    const marks = table.locator("[data-source]");
-    await expect(marks).toHaveCount(1);
-    await expect(marks).toHaveText("FIA");
-    await expect(marks).toHaveAttribute("data-source", "fia_verified");
-    await expect(table.getByRole("row", { name: /^S1/ }).getByRole("cell").nth(0)).toContainText("FIA verified");
-    await expect(table.locator('[data-provenance="fia_verified"]')).toHaveCount(1);
+    const tie = table.getByRole("row", { name: /^S1/ });
+    const missing = table.getByRole("row", { name: /^S2/ });
+    await expect(tie.locator("[data-result]")).toHaveCount(0);
+    await expect(missing.locator("[data-result]")).toHaveCount(0);
+    await expect(missing.getByRole("cell").first()).toHaveText("–");
+    await expect(page.locator("main")).not.toContainText(RETIRED_COPY);
   });
 
   test("lap overview, identity colours and logos from the registry", async ({ page }) => {
@@ -240,25 +238,42 @@ test.describe("trackside workstation", () => {
     await expect(a.getByText("Max", { exact: true })).toBeVisible();
     await expect(a.getByText("Verstappen", { exact: true })).toBeVisible();
     await expect(a.getByText("Red Bull Racing", { exact: true })).toBeVisible();
-    await expect(a.getByText("91", { exact: true })).toHaveCSS("color", rgb(idA.identityColour));
-    await expect(b.getByText("92", { exact: true })).toHaveCSS("color", rgb(idB.identityColour));
-
-    // A logo sits on a porcelain plate with the registry's alt text; no plate when there is none.
-    expect(idA.constructor?.logo ?? null).toBeNull();
-    expect(idB.constructor?.logo).toBeTruthy();
-    await expect(a.locator("img")).toHaveCount(0);
-    const logo = b.locator("img");
-    await expect(logo).toHaveCount(1);
-    await expect(logo).toHaveAttribute("alt", idB.constructor!.logo!.alt);
-    await expect(logo).toHaveAttribute("src", idB.constructor!.logo!.src);
+    await expect(a.getByText("91", { exact: true })).toHaveCount(0);
+    await expect(b.getByText("92", { exact: true })).toHaveCount(0);
+    for (const [plate, identity] of [[a, idA], [b, idB]] as const) {
+      expect(identity.artwork).toBeTruthy();
+      const logo = plate.getByRole("img", { name: `${identity.artwork!.displayName} logo` });
+      await expect(logo).toHaveAttribute("src", `/trackside/identity/prepared/${identity.artwork!.id}.svg`);
+      await expect.poll(() => logo.evaluate((image: HTMLImageElement) => image.naturalWidth)).toBeGreaterThan(0);
+      expect(await plate.evaluate((element) => getComputedStyle(element, "::after").backgroundImage)).toContain(rgb(identity.identityColour));
+    }
     await expect(b.getByText("McLaren", { exact: true })).toBeVisible();
+    await page.evaluate(() => document.fonts.ready);
+    await expect(page.getByRole("heading", { level: 1 })).toHaveCSS("font-family", /^"Faster One"/);
+    await expect(a.getByText("Verstappen", { exact: true })).toHaveCSS("font-family", /^"IBM Plex Sans Condensed"/);
+    await expect(a.getByText("Verstappen", { exact: true })).toHaveCSS("font-weight", "700");
+    await expect(a.getByText("Red Bull Racing", { exact: true })).toHaveCSS("font-family", /^"IBM Plex Sans Condensed"/);
+    await expect(a.getByText("Red Bull Racing", { exact: true })).toHaveCSS("font-weight", "500");
+    const lap = timingTable(page).getByRole("row", { name: /^Lap/ });
+    const axes = await timingTable(page).evaluate((table) => {
+      const centre = (element: Element) => { const rect = element.getBoundingClientRect(); return rect.left + rect.width / 2; };
+      return [
+        [...table.querySelectorAll("thead th")].slice(1),
+        [...table.querySelectorAll("tbody tr:first-child td")],
+        [...table.querySelectorAll("tbody tr")].slice(1),
+      ].map((row) => row.map(centre));
+    });
+    for (const row of axes.slice(0, 2)) row.forEach((centre, column) => expect(Math.abs(centre - axes[2][column])).toBeLessThan(1));
+    await expect(timingTable(page).getByText("Δ A − B", { exact: true })).toHaveCount(0);
+    for (const [index, identity] of [[0, idA], [2, idB]] as const) {
+      await expect(lap.getByRole("cell").nth(index).locator("span span").first()).toHaveCSS("color", rgb(identity.identityColour));
+    }
 
-    // Lap overview: battle, classification and lap context. Lap and sector times are not repeated.
+    // Each analytical view shares the same panel, including official lap and sector times.
     const overview = page.locator('[data-slot="overview"]');
-    const facts = overview.getByRole("table", { name: /Battle, classification and lap context/ });
-    await expect(overview.getByRole("row", { name: /^S1/ })).toHaveCount(0);
-    await expect(overview.getByRole("row", { name: /^Lap \d/ })).toHaveCount(0);
-    await expect(overview).not.toContainText(lapTime(rolesA.timing.lap.value_ms));
+    const facts = overview.getByRole("table");
+    await expect(overview.getByRole("row", { name: /^Sector 1/ })).toContainText(sectorTime(rolesA.timing.sectors[0].value_ms));
+    await expect(overview.getByRole("row", { name: /^Lap time/ })).toContainText(lapTime(rolesA.timing.lap.value_ms));
     const battle = session.battles[0];
     const ranks = battle.classification.ranks;
     await expect(facts.getByRole("row", { name: /^Battle/ })).toContainText(
@@ -266,30 +281,79 @@ test.describe("trackside workstation", () => {
     );
     await expect(facts.getByRole("row", { name: /^Classified/ })).toContainText(`P${ranks.A}`);
     await expect(facts.getByRole("row", { name: /^Classified/ })).toContainText(`P${ranks.B}`);
-    expect(battle.classification.verification).toBe("provider_reported");
-    await expect(facts.getByRole("row", { name: /^Battle/ })).toContainText(
-      "Classification: Provider reported, not FIA verified",
-    );
+    await expect(facts.getByRole("row", { name: /^Battle/ })).not.toContainText(RETIRED_COPY);
     await expect(facts.getByRole("row", { name: /Tyre/ })).toContainText("Soft, 3 laps");
     await expect(facts.getByRole("row", { name: /Tyre/ })).toContainText("Medium, 1 lap");
     await expect(facts.getByRole("row", { name: /Lap, segment/ })).toContainText(`${rolesA.lap_number} · ${rolesA.segment}`);
-    // Track status shows the provider code with its name.
-    // (Role B's lap status in the variant is "412": three codes seen during the lap.)
-    await expect(facts.getByRole("row", { name: /Track status/ })).toContainText("1 · Track clear");
+    // Role A's distance coverage spans the whole lap; role B's has gaps.
+    expect(distanceSeries.roles.A.coverage.speed_kmh).toHaveLength(1);
+    expect(distanceSeries.roles.B.coverage.speed_kmh.length).toBeGreaterThan(1);
+    const speed = facts.getByRole("row", { name: /^Top speed/ });
+    await expect(speed).toContainText(`${sampledMax("A")} km/h`);
+    await expect(speed.getByRole("cell").last()).toHaveText("–");
+    await overview.getByRole("tab", { name: "Comparison" }).click();
+    await expect(facts.getByRole("row", { name: /^Mean sampled speed/ })).toBeVisible();
+    await expect(facts).not.toContainText("Available samples only");
+    await overview.getByRole("tab", { name: "Conditions" }).click();
+    const expectWeather = async (label: string, left: string, right: string) => {
+      const row = facts.getByRole("row", { name: new RegExp(`^${label}`) });
+      await expect(row.getByRole("cell").nth(0)).toHaveText(left);
+      await expect(row.getByRole("cell").nth(1)).toHaveText(right);
+    };
+    await expectWeather("Air temperature", "21.4 °C", "20.8 °C");
+    await expectWeather("Track temperature", "31.0 °C", "29.6 °C");
+    await expectWeather("Humidity", "58.0 %", "64.5 %");
+    await expectWeather("Atmospheric pressure", "1012.6 mbar", "–");
+    await expect(
+      facts.getByRole("row", { name: /^Atmospheric pressure/ }).getByRole("cell").nth(1),
+    ).toHaveAttribute("aria-label", "Unavailable");
+    await expectWeather("Wind speed", "2.4 m/s", "3.1 m/s");
+    await expectWeather("Wind direction", "145°", "162°");
+    await expectWeather("Rainfall", "No", "Yes");
+    await expect(facts.getByRole("row", { name: /Track status/ })).toContainText("Track clear");
     await expect(facts.getByRole("row", { name: /Track status/ })).toContainText(
-      "4 · Safety car, 1 · Track clear, 2 · Yellow flag",
+      "Safety car, Track clear, Yellow flag",
     );
     await expect(facts.getByRole("row", { name: /Flag notes/ })).toContainText("None reported");
     await expect(facts.getByRole("row", { name: /Flag notes/ })).toContainText("Yellow flag in sector 2");
-    await expect(facts.getByRole("row", { name: /Conditions/ })).toContainText("Track temperature 31 C");
-    // Role A's speed coverage spans the whole lap; role B's has gaps, so it stays Unavailable.
-    expect(distanceSeries.roles.A.coverage.speed_kmh).toHaveLength(1);
-    expect(distanceSeries.roles.B.coverage.speed_kmh.length).toBeGreaterThan(1);
-    const speed = facts.getByRole("row", { name: /Highest sampled speed \(car feed\)/ });
-    await expect(speed).toContainText(`${sampledMax("A")} km/h`);
-    await expect(speed).toContainText("Unavailable");
-    // The row states its rule in plain words.
-    await expect(facts).toContainText("Shown only with unbroken coverage within 25 m of both lap ends.");
+    await expect(facts.getByRole("row", { name: /^Conditions/ })).toContainText("Track temperature 31 C");
+  });
+
+  test("conditions tab displays dashes when weather data is absent and swaps with free pair roles", async ({ page }) => {
+    await mockTrackside(page, { transform: withLapContext });
+    await page.goto("/trackside");
+    await loaded(page);
+
+    const overview = page.locator('[data-slot="overview"]');
+    const facts = overview.getByRole("table");
+    await page.getByRole("radio", { name: "Free comparison" }).click();
+    await overview.getByRole("tab", { name: "Conditions" }).click();
+    await expect(facts.getByRole("row", { name: /^Air temperature/ }).getByRole("cell").nth(0)).toHaveText("21.4 °C");
+    await expect(facts.getByRole("row", { name: /^Air temperature/ }).getByRole("cell").nth(1)).toHaveText("20.8 °C");
+
+    // Swap roles: weather measurements swap columns with their laps (including the unavailable pressure dash).
+    await page.getByRole("button", { name: /Swap/ }).click();
+    await overview.getByRole("tab", { name: "Conditions" }).click();
+    await expect(facts.getByRole("row", { name: /^Air temperature/ }).getByRole("cell").nth(0)).toHaveText("20.8 °C");
+    await expect(facts.getByRole("row", { name: /^Air temperature/ }).getByRole("cell").nth(1)).toHaveText("21.4 °C");
+    await expect(facts.getByRole("row", { name: /^Atmospheric pressure/ }).getByRole("cell").nth(0)).toHaveText("–");
+    await expect(facts.getByRole("row", { name: /^Atmospheric pressure/ }).getByRole("cell").nth(1)).toHaveText("1012.6 mbar");
+
+    // Select out lap (Lap 7, which has weather: null in the synthetic fixture) vs Lap 8.
+    await page.getByRole("button", { name: /Swap/ }).click();
+    await page.getByLabel("Lap A", { exact: true }).selectOption(`${SESSION}:91:7`);
+    await overview.getByRole("tab", { name: "Conditions" }).click();
+    for (const label of [
+      "Air temperature",
+      "Track temperature",
+      "Humidity",
+      "Atmospheric pressure",
+      "Wind speed",
+      "Wind direction",
+      "Rainfall",
+    ]) {
+      await expect(facts.getByRole("row", { name: new RegExp(`^${label}`) }).getByRole("cell").nth(0)).toHaveText("–");
+    }
   });
 
   test("rejected battle", async ({ page }) => {
@@ -313,9 +377,9 @@ test.describe("trackside workstation", () => {
     await expect(page.locator('section[data-role="A"]')).not.toContainText(reason);
     await expect(page.locator('[data-slot="circuit"] [data-status="unavailable"]')).toBeVisible();
     await expect(page.locator('[data-slot="circuit"] [data-status="unavailable"]')).not.toContainText(reason);
-    await expect(page.getByTestId("status-area")).toContainText(reason);
-    await expect(page.locator("main").getByText(reason, { exact: true })).toHaveCount(1);
-    await expect(page.getByTestId("announcer")).toContainText("This battle cannot be compared.");
+    await expect(page.getByTestId("status-area")).toContainText("This battle could not be identified.");
+    await expect(page.locator("main").getByText(reason, { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("announcer")).toContainText("This battle could not be identified.");
     // Rejected battles stay selectable; going back to A restores the comparison.
     await battle.selectOption("A");
     await loaded(page);
@@ -328,7 +392,7 @@ test.describe("trackside workstation", () => {
     await loaded(page);
     await page.getByLabel("Battle", { exact: true }).selectOption("B");
     const status = page.getByTestId("status-area");
-    await expect(status).toContainText(officialB.reasons[0].message);
+    await expect(status).toContainText("This battle could not be identified.");
     await status.getByRole("button", { name: "Open Free Comparison" }).click();
 
     // Free Comparison is open for the same session, with the drivers to choose from.
@@ -347,15 +411,14 @@ test.describe("trackside workstation", () => {
     await expect(page).toHaveURL(/mode=free/);
   });
 
-  test("a provider-classification battle carries one short label and no warning", async ({ page }) => {
+  test("battles with timing from different sources remain usable without internal labels", async ({ page }) => {
     await mockTrackside(page);
     await page.goto("/trackside");
     await loaded(page);
     await page.getByLabel("Battle", { exact: true }).selectOption("C");
     await loaded(page);
     await expect(page.getByTestId("status-area")).toHaveCount(0);
-    await expect(page.locator("main").getByText("Provider classification", { exact: true })).toHaveCount(1);
-    await expect(page.locator('[data-slot="overview"]')).toContainText("Provider classification");
+    await expect(page.locator("main")).not.toContainText(RETIRED_COPY);
   });
 
   test("free comparison and swap reverse signed deltas", async ({ page }) => {
@@ -415,7 +478,7 @@ test.describe("trackside workstation", () => {
     await expect(driverASelect).toContainText(`${driverB.code} · ${driverB.name}`);
     const s3 = timingTable(page).getByRole("row", { name: /^S3/ });
     await expect(s3.getByRole("cell").nth(1)).toHaveText(signedMs(reversed.sector_ms[2]));
-    await expect(timingTable(page).getByText("B faster")).toBeVisible();
+    await expect(timingTable(page).getByText(`${driverA.code} faster`)).toBeVisible();
 
     // And back to the official battle.
     await page.getByRole("radio", { name: "Official battle" }).click();
@@ -451,9 +514,9 @@ test.describe("trackside workstation", () => {
     // The pane says only its state; the failure sentence is in the status area, once.
     await expect(board).toContainText("Temporarily unavailable");
     await expect(board).not.toContainText("Synthetic temporary provider failure.");
-    await expect(page.getByTestId("status-area")).toContainText("Synthetic temporary provider failure.");
+    await expect(page.getByTestId("status-area")).toContainText("This comparison could not be loaded.");
     // Visible text only: the visually hidden live region is the screen-reader copy of the same status.
-    await expect(page.locator("main p").getByText("Synthetic temporary provider failure.", { exact: true })).toHaveCount(1);
+    await expect(page.locator("main").getByText("Synthetic temporary provider failure.", { exact: true })).toHaveCount(0);
     await expectKept();
     await expect(board.getByRole("button", { name: "Retry" })).toBeVisible();
     await expect(page).toHaveURL(/mode=free/);
@@ -522,8 +585,9 @@ test.describe("trackside workstation", () => {
 
     const board = page.locator('section[data-state="error"]');
     await expect(board).toBeVisible();
-    await expect(page.getByTestId("status-area")).toContainText("Synthetic temporary provider failure.");
-    await expect(page.getByTestId("announcer")).toContainText("Synthetic temporary provider failure.");
+    await expect(page.getByTestId("status-area")).toContainText("This comparison could not be loaded.");
+    await expect(page.locator("main").getByText("Synthetic temporary provider failure.", { exact: true })).toHaveCount(0);
+    await expect(page.getByTestId("announcer")).toHaveText("This comparison could not be loaded.");
     await board.getByRole("button", { name: "Retry" }).click();
     await loaded(page);
     await expect(timingTable(page).getByRole("row", { name: /^Lap/ }).getByRole("cell").nth(1)).toContainText(
@@ -538,13 +602,14 @@ test.describe("trackside workstation", () => {
     await loaded(page);
     await expect(page.getByLabel("Battle", { exact: true })).toBeEnabled();
 
-    const header = await page.getByRole("banner").boundingBox();
     async function focused() {
       return page.evaluate(() => {
         const el = document.activeElement as HTMLElement;
         const r = el.getBoundingClientRect();
         const cs = getComputedStyle(el);
         const at = document.elementFromPoint(r.left + r.width / 2, r.top + r.height / 2);
+        const banner = document.querySelector("body > header, [role='banner']");
+        const headerBottom = banner ? Math.max(0, banner.getBoundingClientRect().bottom) : 0;
         const label =
           el.getAttribute("role") === "radio"
             ? (el.textContent ?? "")
@@ -555,6 +620,7 @@ test.describe("trackside workstation", () => {
           unobscured: at === el || el.contains(at),
           inView: r.top >= 0 && r.bottom <= window.innerHeight && r.left >= 0 && r.right <= window.innerWidth,
           top: r.top,
+          headerBottom,
         };
       });
     }
@@ -566,7 +632,7 @@ test.describe("trackside workstation", () => {
         expect(f.outline).toBe("solid 2px");
         expect(f.unobscured).toBe(true);
         expect(f.inView).toBe(true);
-        expect(f.top).toBeGreaterThanOrEqual((header?.y ?? 0) + (header?.height ?? 0));
+        expect(f.top).toBeGreaterThanOrEqual(f.headerBottom);
       }
     }
 
@@ -606,7 +672,7 @@ test.describe("trackside workstation", () => {
     }
   });
 
-  test("1440x900: the identity and timing band height, the driver number size and the overview table height", async ({ page }, info) => {
+  test("1440x900: compact identity, timing band, and overview heights", async ({ page }, info) => {
     test.skip(info.project.name !== "desktop", "desktop geometry");
     await mockTrackside(page, { transform: (f) => withLapContext(withRealTeams(f)) });
     await page.setViewportSize({ width: 1440, height: 900 });
@@ -624,10 +690,9 @@ test.describe("trackside workstation", () => {
     // (About 316 px with single-code statuses; the variant's three-code status and the speed rule
     // note add the rest.)
     expect(facts.height, "lap overview table height").toBeLessThanOrEqual(400);
-    // The driver number is 112 to 128px.
-    const number = await page.locator('section[data-role="A"]').getByText("91", { exact: true }).evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
-    expect(number).toBeGreaterThanOrEqual(112);
-    expect(number).toBeLessThanOrEqual(128);
+    const logo = (await page.getByRole("img", { name: "Red Bull Racing logo" }).boundingBox())!;
+    expect(logo.height).toBeGreaterThanOrEqual(56);
+    expect(logo.height).toBeLessThanOrEqual(96);
   });
 
   test("phone selectors: Season and Session side by side, Grand Prix and Battle full width", async ({ page }) => {
@@ -647,6 +712,34 @@ test.describe("trackside workstation", () => {
     expect(gp.y).toBeGreaterThan(season.y + season.height);
     expect(battle.y).toBeGreaterThan(gp.y + gp.height);
     expect(season.height).toBeGreaterThanOrEqual(44);
+  });
+
+  test("Trackside header scrolls away and the project disclaimer is centred", async ({ page }) => {
+    await mockTrackside(page);
+    await page.goto("/trackside");
+    await loaded(page);
+    const header = page.locator("body > header");
+    await expect(header).toHaveCSS("position", "relative");
+    await page.evaluate(() => window.scrollTo({ top: 200, behavior: "instant" }));
+    await expect.poll(async () => (await header.boundingBox())!.y + (await header.boundingBox())!.height).toBeLessThan(0);
+    const progress = page.getByTestId("site-scroll-progress");
+    await expect.poll(async () => (await progress.boundingBox())!.y + (await progress.boundingBox())!.height).toBeLessThan(0);
+    const disclaimer = page.getByRole("contentinfo").getByText(/^Project APEX\. Independent engineering research/);
+    const centre = await disclaimer.evaluate((element) => {
+      const rect = element.getBoundingClientRect();
+      return Math.abs(rect.x + rect.width / 2 - innerWidth / 2);
+    });
+    expect(centre).toBeLessThan(1);
+    await expect(disclaimer).toHaveCSS("text-align", "center");
+    await page.evaluate(() => window.scrollTo({ top: 0, behavior: "instant" }));
+    const menu = header.getByRole("button", { name: /menu/i });
+    await menu.click();
+    await expect(page.locator("html")).toHaveCSS("overflow", "hidden");
+    await page.mouse.move(4, 450);
+    await page.mouse.wheel(0, 400);
+    await page.keyboard.press("Escape");
+    await expect(menu).toBeFocused();
+    await expect(menu).toBeInViewport();
   });
 
   test("no em dashes", async ({ page }) => {

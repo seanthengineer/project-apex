@@ -180,6 +180,20 @@ export interface LapContext {
   tyre_compound: string | null;
   tyre_life_laps: number | null;
   condition_notes: string[];
+  weather: LapWeather | null;
+}
+/**
+ * This interface was referenced by `TracksideContractV1`'s JSON-Schema
+ * via the `definition` "LapWeather".
+ */
+export interface LapWeather {
+  air_temp_c: number | null;
+  track_temp_c: number | null;
+  humidity_pct: number | null;
+  pressure_mbar: number | null;
+  wind_speed_ms: number | null;
+  wind_direction_deg: number | null;
+  rainfall: boolean | null;
 }
 /**
  * This interface was referenced by `TracksideContractV1`'s JSON-Schema

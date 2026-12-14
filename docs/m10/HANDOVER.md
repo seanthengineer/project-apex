@@ -308,3 +308,7 @@ From the repository root, for the Python side: `python -m pytest -q` and `python
 ## Trackside satellite imagery freeze
 
 See [the satellite checkpoint](trackside-satellite-checkpoint.md) for the frozen implementation, private registry and browser evidence. [Avalon’s Austin geometry handoff](avalon-austin-2018.md) records the remaining upstream defect.
+
+## Trackside weather integration (13 December 2026)
+
+Committed locally on `feat/trackside-backend` (`8b2f459`), cherry-picked onto `feat/trackside-frontend` (`b7a0d77`), and completed with the frontend Conditions tab and checkpoint commit on `feat/trackside-frontend` (preserving all prior committed and uncommitted work; no push, merge, or deployment). See [Weather integration checkpoint](trackside-exploratory-correction.md#weather-integration-checkpoint-13-december-2026).

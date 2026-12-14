@@ -3,8 +3,18 @@
 //
 // Nothing here computes a difference between laps. Differences come from the backend only.
 
-import type { Battle, Comparison, Duration, Lap, Role, Series, TimingValue } from "./contract";
-import { UNAVAILABLE, lapTime } from "./format";
+import type { Battle, Comparison, Duration, Lap, LapWeather, Role, Series, TimingValue } from "./contract";
+import { MINUS, UNAVAILABLE, lapTime } from "./format";
+
+export type SectorResult = "faster" | "slower" | undefined;
+
+/** Compare the same whole milliseconds shown in the two sector cells. */
+export function sectorResult(value: number | null, opponent: number | null): SectorResult {
+  if (value === null || opponent === null || !Number.isFinite(value) || !Number.isFinite(opponent) || value < 0 || opponent < 0) return undefined;
+  const ms = Math.round(value);
+  const otherMs = Math.round(opponent);
+  return ms < otherMs ? "faster" : ms > otherMs ? "slower" : undefined;
+}
 
 /** Surname particles that stay with the surname ("de Vries", "van der Garde"). */
 const PARTICLES = new Set(["de", "da", "di", "del", "della", "den", "der", "dos", "du", "la", "le", "ten", "ter", "van", "von"]);
@@ -217,7 +227,7 @@ export function timingProvenance(value: TimingValue): Provenance | null {
   return null;
 }
 
-/** Fixed names for the provider's track status codes. Anything else reads "Code N". */
+/** Human-readable flags from the recorded track status. */
 const TRACK_STATUS: Record<string, string> = {
   "1": "Track clear",
   "2": "Yellow flag",
@@ -233,10 +243,11 @@ const TRACK_STATUS: Record<string, string> = {
  * order of first appearance: "1 · Track clear, 2 · Yellow flag". An unknown digit reads
  * "Code N". No code at all is Unavailable.
  */
-export function trackStatusLabel(code: string | null): string {
+export function trackStatusLabel(code: string | null, includeCodes = true): string {
   if (code === null) return UNAVAILABLE;
   const symbols = [...new Set([...code].filter((ch) => !/[\s,;]/.test(ch)))];
   if (symbols.length === 0) return UNAVAILABLE;
+  if (!includeCodes) return symbols.map((symbol) => TRACK_STATUS[symbol]).filter(Boolean).join(", ") || UNAVAILABLE;
   return symbols.map((d) => (TRACK_STATUS[d] ? `${d} · ${TRACK_STATUS[d]}` : `Code ${d}`)).join(", ");
 }
 
@@ -260,15 +271,15 @@ export type StageInput = {
 /** The one sentence a screen reader hears for the current stage of loading. */
 export function stageMessage(s: StageInput): string {
   if (s.connection === "connecting") return "Connecting to Trackside.";
-  if (s.connection === "disabled") return "The private Trackside data service is not connected.";
-  if (s.connection === "error") return s.catalogueMessage ?? "Trackside could not load its catalogue.";
+  if (s.connection === "disabled") return "Trackside data is unavailable here.";
+  if (s.connection === "error") return s.catalogueMessage ?? "Trackside could not load the list of sessions.";
   if (s.sessionStatus === "loading") return s.sessionMessage ?? "Loading the session.";
   if (s.sessionStatus === "error" || s.sessionStatus === "unavailable") {
     return s.sessionMessage ?? "This session could not be loaded.";
   }
   switch (s.comparisonStatus) {
     case "rejected":
-      return `This battle cannot be compared. ${s.comparisonMessage ?? ""}`.trim();
+      return s.comparisonMessage ?? "The comparison could not be loaded.";
     case "error":
     case "unavailable":
       return s.comparisonMessage ?? "The comparison could not be loaded.";
@@ -279,4 +290,49 @@ export function stageMessage(s: StageInput): string {
       if (s.jobMessage) return s.jobMessage;
       return s.comparisonStatus === "loading" ? "Loading the comparison." : "Comparison ready.";
   }
+}
+
+export type WeatherLabel =
+  | "Air temperature"
+  | "Track temperature"
+  | "Humidity"
+  | "Atmospheric pressure"
+  | "Wind speed"
+  | "Wind direction"
+  | "Rainfall";
+
+export type WeatherRow = { label: WeatherLabel; a: string; b: string };
+
+function oneDecimal(value: number | null | undefined, unit: string): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return UNAVAILABLE;
+  const digits = Math.abs(value).toFixed(1);
+  const signed = value < 0 && Number(digits) !== 0 ? `${MINUS}${digits}` : digits;
+  return `${signed} ${unit}`;
+}
+
+function directionDeg(value: number | null | undefined): string {
+  if (value === null || value === undefined || !Number.isFinite(value)) return UNAVAILABLE;
+  const rounded = Math.round(value);
+  return rounded < 0 || rounded > 360 ? UNAVAILABLE : `${rounded}°`;
+}
+
+function rainfallText(value: boolean | null | undefined): string {
+  if (typeof value !== "boolean") return UNAVAILABLE;
+  return value ? "Yes" : "No";
+}
+
+/** The seven FastF1 weather rows for the Conditions tab, in reading order. */
+export function weatherRows(
+  a: LapWeather | null | undefined,
+  b: LapWeather | null | undefined,
+): WeatherRow[] {
+  return [
+    { label: "Air temperature", a: oneDecimal(a?.air_temp_c, "°C"), b: oneDecimal(b?.air_temp_c, "°C") },
+    { label: "Track temperature", a: oneDecimal(a?.track_temp_c, "°C"), b: oneDecimal(b?.track_temp_c, "°C") },
+    { label: "Humidity", a: oneDecimal(a?.humidity_pct, "%"), b: oneDecimal(b?.humidity_pct, "%") },
+    { label: "Atmospheric pressure", a: oneDecimal(a?.pressure_mbar, "mbar"), b: oneDecimal(b?.pressure_mbar, "mbar") },
+    { label: "Wind speed", a: oneDecimal(a?.wind_speed_ms, "m/s"), b: oneDecimal(b?.wind_speed_ms, "m/s") },
+    { label: "Wind direction", a: directionDeg(a?.wind_direction_deg), b: directionDeg(b?.wind_direction_deg) },
+    { label: "Rainfall", a: rainfallText(a?.rainfall), b: rainfallText(b?.rainfall) },
+  ];
 }

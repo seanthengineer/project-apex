@@ -162,10 +162,47 @@ export function withMixedSources(fixture: FixtureFile): FixtureFile {
 /** Tyre, track and condition context on the two laps, plus two extra laps of driver A. */
 export function withLapContext(fixture: FixtureFile): FixtureFile {
   const contexts: Record<string, Json> = {
-    [LAP_A]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: ["Track temperature 31 C"] },
-    [LAP_B]: { track_status: "412", flag_notes: ["Yellow flag in sector 2"], tyre_compound: "MEDIUM", tyre_life_laps: 1, condition_notes: [] },
+    [LAP_A]: {
+      track_status: "1",
+      flag_notes: [],
+      tyre_compound: "SOFT",
+      tyre_life_laps: 3,
+      condition_notes: ["Track temperature 31 C"],
+      weather: {
+        air_temp_c: 21.4,
+        track_temp_c: 31.0,
+        humidity_pct: 58.0,
+        pressure_mbar: 1012.6,
+        wind_speed_ms: 2.4,
+        wind_direction_deg: 145,
+        rainfall: false,
+      },
+    },
+    [LAP_B]: {
+      track_status: "412",
+      flag_notes: ["Yellow flag in sector 2"],
+      tyre_compound: "MEDIUM",
+      tyre_life_laps: 1,
+      condition_notes: [],
+      weather: {
+        air_temp_c: 20.8,
+        track_temp_c: 29.6,
+        humidity_pct: 64.5,
+        pressure_mbar: null,
+        wind_speed_ms: 3.1,
+        wind_direction_deg: 162,
+        rainfall: true,
+      },
+    },
     // The fixture's deleted lap of driver A (kind timed, validity deleted).
-    [LAP_DELETED]: { track_status: "1", flag_notes: [], tyre_compound: "SOFT", tyre_life_laps: 3, condition_notes: [] },
+    [LAP_DELETED]: {
+      track_status: "1",
+      flag_notes: [],
+      tyre_compound: "SOFT",
+      tyre_life_laps: 3,
+      condition_notes: [],
+      weather: null,
+    },
   };
   const patched = rewrite(fixture as unknown as Json, (_key, v) => {
     if (v && typeof v === "object" && !Array.isArray(v) && "lap_id" in v && "context" in v) {
