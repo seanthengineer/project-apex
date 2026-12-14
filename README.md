@@ -1,10 +1,37 @@
-# PROJECT APEX
+<h1 align="center">PROJECT APEX</h1>
 
-**Formula One Telemetry & Performance Intelligence**
+<h3 align="center">Formula One Telemetry &amp; Performance Intelligence</h3>
 
-An independent engineering investigation into the qualifying margins that determine pole position and progression through Q1 and Q2. APEX combines numerical modelling, vehicle dynamics and telemetry analysis to identify where performance differs, which differences persist and what the measurements can establish.
+<p align="center">
+  An independent engineering investigation into the qualifying margins that determine pole position and progression through Q1 and Q2. APEX combines numerical modelling, vehicle dynamics and telemetry analysis to identify where performance differs, which differences persist and what the measurements can establish.
+</p>
 
-[Research](research/README.md) · [Technical contributions](#technical-contributions) · [Selected findings](#selected-findings) · [Architecture](engineering/architecture.md) · [Reproduce](#quick-start)
+<p align="center">
+  <img alt="Python 3.13" src="https://img.shields.io/badge/Python%203.13-202124?style=flat-square&amp;logo=python&amp;logoColor=C6C9CF">
+  <img alt="FastF1" src="https://img.shields.io/badge/FastF1-202124?style=flat-square&amp;logo=f1&amp;logoColor=C6C9CF">
+  <img alt="NumPy" src="https://img.shields.io/badge/NumPy-202124?style=flat-square&amp;logo=numpy&amp;logoColor=C6C9CF">
+  <img alt="pandas" src="https://img.shields.io/badge/pandas-202124?style=flat-square&amp;logo=pandas&amp;logoColor=C6C9CF">
+</p>
+
+<p align="center">
+  <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-202124?style=flat-square&amp;logo=fastapi&amp;logoColor=C6C9CF">
+  <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-202124?style=flat-square&amp;logo=typescript&amp;logoColor=C6C9CF">
+  <img alt="Next.js" src="https://img.shields.io/badge/Next.js-202124?style=flat-square&amp;logo=nextdotjs&amp;logoColor=C6C9CF">
+  <img alt="Apache ECharts" src="https://img.shields.io/badge/Apache%20ECharts-202124?style=flat-square&amp;logo=apacheecharts&amp;logoColor=C6C9CF">
+</p>
+
+<p align="center">
+  <a href="https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml"><img alt="Python quality and numerical tests" src="https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml/badge.svg?branch=main"></a>
+  <a href="https://github.com/seanthengineer/project-apex/actions/workflows/web-ci.yml"><img alt="Web quality and smoke tests" src="https://github.com/seanthengineer/project-apex/actions/workflows/web-ci.yml/badge.svg?branch=main"></a>
+</p>
+
+<p align="center">
+  <a href="research/README.md">Research</a> ·
+  <a href="#technical-contributions">Technical contributions</a> ·
+  <a href="#selected-findings">Selected findings</a> ·
+  <a href="engineering/architecture.md">Architecture</a> ·
+  <a href="#quick-start">Reproduce</a>
+</p>
 
 [![Mugello 2020 qualifying: Hamilton and Bottas corner-phase comparison, including speed, throttle and braking observations with uncertainty brackets.](docs/research/m09/figures/m09_P1_2020_Tuscan_Grand_Prix_C_corner_anatomy_Z1.png)](research/m09/README.md)
 
@@ -59,8 +86,6 @@ flowchart LR
 **Stack:** Python, FastF1, NumPy, pandas, Matplotlib, pytest and Ruff. [Engineering architecture](engineering/architecture.md) · [Application source](web/README.md).
 
 ## Verification
-
-[![Python quality and numerical tests](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml/badge.svg)](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml)
 
 [Reference CI run, 10 December 2026](https://github.com/seanthengineer/project-apex/actions/runs/48599116839): **1,086 passed**, 16 skipped, 3 expected failures, 61 warnings; Ruff passed. Tests verify numerical and software behaviour, not independent scientific validity.
 
