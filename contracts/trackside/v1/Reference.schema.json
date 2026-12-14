@@ -1,0 +1,339 @@
+{
+  "$defs": {
+    "Marker": {
+      "additionalProperties": false,
+      "properties": {
+        "station_m": {
+          "title": "Station M",
+          "type": "number"
+        },
+        "x_m": {
+          "title": "X M",
+          "type": "number"
+        },
+        "y_m": {
+          "title": "Y M",
+          "type": "number"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "offset_m": {
+          "title": "Offset M",
+          "type": "number"
+        },
+        "source_ref": {
+          "title": "Source Ref",
+          "type": "string"
+        }
+      },
+      "required": [
+        "station_m",
+        "x_m",
+        "y_m",
+        "label",
+        "offset_m",
+        "source_ref"
+      ],
+      "title": "Marker",
+      "type": "object"
+    },
+    "Provenance": {
+      "additionalProperties": false,
+      "properties": {
+        "data_kind": {
+          "enum": [
+            "provider",
+            "synthetic"
+          ],
+          "title": "Data Kind",
+          "type": "string"
+        },
+        "source": {
+          "title": "Source",
+          "type": "string"
+        },
+        "source_version": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Source Version"
+        },
+        "method_version": {
+          "title": "Method Version",
+          "type": "string"
+        },
+        "input_fingerprint": {
+          "title": "Input Fingerprint",
+          "type": "string"
+        },
+        "source_refs": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Source Refs",
+          "type": "array"
+        },
+        "evidence_scope": {
+          "default": "development",
+          "enum": [
+            "development",
+            "synthetic"
+          ],
+          "title": "Evidence Scope",
+          "type": "string"
+        }
+      },
+      "required": [
+        "data_kind",
+        "source",
+        "method_version",
+        "input_fingerprint"
+      ],
+      "title": "Provenance",
+      "type": "object"
+    },
+    "Reference": {
+      "additionalProperties": false,
+      "description": "The circuit reference. `tier` records how it was built: research (laps of other teams,\nwith the research calibration), relaxed (laps of all teams) or relaxed_any (any lap with\nposition data). Every tier is checked against the laps' own path length.",
+      "properties": {
+        "reference_id": {
+          "title": "Reference Id",
+          "type": "string"
+        },
+        "session_id": {
+          "title": "Session Id",
+          "type": "string"
+        },
+        "circuit_id": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Circuit Id"
+        },
+        "length_m": {
+          "title": "Length M",
+          "type": "number"
+        },
+        "rotation_deg": {
+          "title": "Rotation Deg",
+          "type": "number"
+        },
+        "line": {
+          "items": {
+            "$ref": "#/$defs/ReferencePoint"
+          },
+          "title": "Line",
+          "type": "array"
+        },
+        "timing_lines": {
+          "items": {
+            "$ref": "#/$defs/TimingLine"
+          },
+          "title": "Timing Lines",
+          "type": "array"
+        },
+        "markers": {
+          "items": {
+            "$ref": "#/$defs/Marker"
+          },
+          "title": "Markers",
+          "type": "array"
+        },
+        "zones": {
+          "items": {
+            "$ref": "#/$defs/Zone"
+          },
+          "title": "Zones",
+          "type": "array"
+        },
+        "provenance": {
+          "$ref": "#/$defs/Provenance"
+        },
+        "tier": {
+          "default": "research",
+          "enum": [
+            "research",
+            "relaxed",
+            "relaxed_any"
+          ],
+          "title": "Tier",
+          "type": "string"
+        }
+      },
+      "required": [
+        "reference_id",
+        "session_id",
+        "circuit_id",
+        "length_m",
+        "rotation_deg",
+        "line",
+        "timing_lines",
+        "markers",
+        "zones",
+        "provenance"
+      ],
+      "title": "Reference",
+      "type": "object"
+    },
+    "ReferencePoint": {
+      "additionalProperties": false,
+      "properties": {
+        "station_m": {
+          "title": "Station M",
+          "type": "number"
+        },
+        "x_m": {
+          "title": "X M",
+          "type": "number"
+        },
+        "y_m": {
+          "title": "Y M",
+          "type": "number"
+        }
+      },
+      "required": [
+        "station_m",
+        "x_m",
+        "y_m"
+      ],
+      "title": "ReferencePoint",
+      "type": "object"
+    },
+    "TimingLine": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "station_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Station M"
+        },
+        "basis": {
+          "enum": [
+            "reference_boundary",
+            "registered_timing_line"
+          ],
+          "title": "Basis",
+          "type": "string"
+        }
+      },
+      "required": [
+        "label",
+        "station_m",
+        "basis"
+      ],
+      "title": "TimingLine",
+      "type": "object"
+    },
+    "Zone": {
+      "additionalProperties": false,
+      "properties": {
+        "zone_id": {
+          "title": "Zone Id",
+          "type": "integer"
+        },
+        "label": {
+          "title": "Label",
+          "type": "string"
+        },
+        "corner_labels": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Corner Labels",
+          "type": "array"
+        },
+        "start_m": {
+          "title": "Start M",
+          "type": "number"
+        },
+        "end_m": {
+          "title": "End M",
+          "type": "number"
+        },
+        "entry_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Entry M"
+        },
+        "min_speed_ref_m": {
+          "title": "Min Speed Ref M",
+          "type": "number"
+        },
+        "exit_m": {
+          "anyOf": [
+            {
+              "type": "number"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "title": "Exit M"
+        }
+      },
+      "required": [
+        "zone_id",
+        "label",
+        "corner_labels",
+        "start_m",
+        "end_m",
+        "entry_m",
+        "min_speed_ref_m",
+        "exit_m"
+      ],
+      "title": "Zone",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": 1,
+      "default": 1,
+      "title": "Schema Version",
+      "type": "integer"
+    },
+    "revision": {
+      "title": "Revision",
+      "type": "string"
+    },
+    "data": {
+      "$ref": "#/$defs/Reference"
+    }
+  },
+  "required": [
+    "revision",
+    "data"
+  ],
+  "title": "Envelope[Reference]",
+  "type": "object"
+}

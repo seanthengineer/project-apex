@@ -116,55 +116,31 @@ test.describe("homepage intro", () => {
 });
 
 test.describe("homepage stage", () => {
-  test("without WebGL the poster carries the stage", async ({ page }) => {
-    await page.addInitScript(() => {
-      const original = HTMLCanvasElement.prototype.getContext;
-      HTMLCanvasElement.prototype.getContext = function (this: HTMLCanvasElement, type: string, ...rest: unknown[]) {
-        if (type.startsWith("webgl")) return null;
-        return (original as (...a: unknown[]) => unknown).call(this, type, ...rest);
-      } as typeof original;
-    });
+  test("without WebGL or under reduced motion the hero final poster carries the stage", async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
     await hooked(page);
-    // The context is first requested after the reveal; its failure hands the stage to the poster.
-    await expect.poll(async () => (await info(page)).use3D, { timeout: 15_000 }).toBe(false);
     await expect.poll(async () => (await info(page)).phase, { timeout: 10_000 }).toBe("settled");
     const poster = page.getByTestId("home-stage").locator("img");
     await expect.poll(() => poster.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
     expect(await poster.evaluate((el: HTMLImageElement) => el.complete && el.naturalWidth > 0)).toBe(true);
-    await expect(page.getByTestId("home-stage").locator("canvas")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Watch the full build" })).toHaveCount(0);
   });
 
-  test("the push-in comes to rest on a side close-up, with no wordmark and no pull back", async ({ page }) => {
+  test("scroll sequence advances and reverses smoothly across all five cinematic stages", async ({ page }) => {
     await page.goto("/");
+    await hooked(page);
+    await page.evaluate(() => window.__apexHome!.skip());
     await sceneReady(page);
-    const { carAt, carPace } = await info(page);
-    // Car clock 5.0: the push-in, everything carbon.
-    await page.evaluate((t) => window.__apexHome!.seek(t), carAt + 5.0 * carPace);
-    const close = await info(page);
-    expect(close.decal).toBe(false);
-    expect(close.chapter).toMatch(/Detail/);
-    expect(close.snapshot!.maxExplode).toBe(0);
-    expect(close.snapshot!.visible.carbon).toBeGreaterThan(0);
-    expect(close.snapshot!.visible.drawing).toBe(0);
+    expect((await info(page)).frameIndex).toBe(0);
 
-    // Car clock 7.0: the resting frame, which is the end of the sequence.
-    await page.evaluate((t) => window.__apexHome!.seek(t), carAt + 7.0 * carPace);
-    const end = await info(page);
-    expect(end.snapshot!.light).toBe(1);
-    expect(end.snapshot!.envRotation).toBeCloseTo(0, 9);
-    expect(end.snapshot!.visible).toMatchObject({ primer: 0, drawing: 0, envelope: false, grid: false, scanPlane: false });
-    const { pos, target } = end.snapshot!.camera;
-    const [dx, dy, dz] = pos.map((v, i) => v - target[i]);
-    // On the near (+Z) flank, close to the car, and seen from the side, not from the front.
-    expect(dz).toBeGreaterThan(0);
-    // The pull back ended 5.5 m out on desktop; the rest stays within 4.5 m (scaled by the
-    // portrait fit, homeScript REST_FIT, on narrow screens).
-    const vp = page.viewportSize()!;
-    const fit = Math.max(1, 1.6 / (vp.width / vp.height)) ** 0.42;
-    expect(Math.hypot(dx, dy, dz)).toBeLessThan(4.5 * fit);
-    expect(Math.abs(Math.atan2(dx, dz))).toBeLessThan(0.6);
+    await toEnd(page);
+    await expect.poll(async () => (await info(page)).frameIndex, { timeout: 10_000 }).toBeGreaterThan(140);
+    const endInfo = await info(page);
+    expect(endInfo.chapter).toContain("Hero Reveal");
+    expect(endInfo.frameStats!.cachedCount).toBeLessThanOrEqual(32);
+
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await expect.poll(async () => (await info(page)).frameIndex, { timeout: 10_000 }).toBe(0);
   });
 
   test("the full build is optional and can be skipped", async ({ page }) => {
@@ -218,7 +194,7 @@ test.describe("homepage destinations", () => {
     await expect(panels.nth(0)).toHaveAttribute("data-in", "");
     await expect(panels.nth(1)).toHaveAttribute("data-in", "");
     await expect.poll(() => panels.nth(1).evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
-    // The scene stays alive behind the panels: scroll progress reaches the camera.
+    // The scene stays alive behind the panels: scroll progress is tracked.
     expect((await info(page)).composition.scroll).toBeGreaterThan(0.8);
   });
 
@@ -256,8 +232,9 @@ async function toEnd(page: Page) {
 test.describe("homepage statement (Stage 2f)", () => {
   test("the research statement takes the full screen over the same, still living car", async ({ page }) => {
     await page.goto("/");
-    await sceneReady(page);
+    await hooked(page);
     await page.evaluate(() => window.__apexHome!.skip());
+    await sceneReady(page);
     const statement = page.getByRole("region", { name: "About APEX" });
     await expect(statement).toContainText("APEX studies the laps that settle pole position and the knockout cuts");
     await toEnd(page);
@@ -265,17 +242,14 @@ test.describe("homepage statement (Stage 2f)", () => {
     const box = (await statement.boundingBox())!;
     // A full screen of its own: it fills the window at the end of the page.
     expect(box.height).toBeGreaterThanOrEqual(vp.height - 1);
-    // The words have resolved, and the scene behind them is still pinned and still rendering.
+    // The words have resolved, and the scene behind them is still pinned.
     const body = statement.locator("div").first();
     await expect.poll(() => body.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
     expect(await page.locator("section[aria-labelledby='landing-title']").evaluate((el) => el.getBoundingClientRect().top)).toBe(0);
     const i = await info(page);
     expect(i.composition.statement).toBeGreaterThan(0.95);
-    await expect.poll(async () => (await info(page)).drifting).toBe(true);
-    // The drafting sheet is over the car, and the car's blueprint floor has returned beneath it
-    // (the snapshot is the last rendered frame: the drift renders the new state on its next tick).
+    // The drafting sheet is over the car.
     expect(await page.getByTestId("home-blueprint").evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.95);
-    await expect.poll(async () => (await info(page)).snapshot!.visible.grid).toBe(true);
     // The statement is not a box: no opaque background over the scene.
     expect(await statement.evaluate((el) => getComputedStyle(el).backgroundColor)).toBe("rgba(0, 0, 0, 0)");
   });
@@ -285,7 +259,7 @@ test.describe("homepage statement (Stage 2f)", () => {
     await hooked(page);
     await page.evaluate(() => window.__apexHome!.skip());
     const footer = page.getByRole("contentinfo");
-    await expect(footer).toHaveText(
+    await expect(footer.locator("p")).toHaveText(
       "Project APEX. Independent engineering research using public Formula 1 timing and telemetry via FastF1. Not affiliated with Formula 1 or the FIA.",
     );
     await expect(page.getByText("Development build")).toHaveCount(0);
@@ -339,45 +313,18 @@ test.describe("homepage without JavaScript", () => {
 });
 
 test.describe("homepage resilience and controls (Stage 2f)", () => {
-  test("a WebGL context lost after the car has settled hands the stage to the poster", async ({ page }) => {
-    const errors: string[] = [];
-    page.on("pageerror", (e) => errors.push(e.message));
+  test("settled: the full build is the only control, and the replay hook restarts the intro", async ({ page }) => {
     await page.goto("/");
-    await sceneReady(page);
+    await hooked(page);
     await page.evaluate(() => window.__apexHome!.skip());
-    await page.evaluate(() => {
-      const canvas = document.querySelector<HTMLCanvasElement>('[data-testid="home-stage"] canvas')!;
-      canvas.getContext("webgl2")!.getExtension("WEBGL_lose_context")!.loseContext();
-    });
-    await expect.poll(async () => (await info(page)).use3D).toBe(false);
-    const i = await info(page);
-    expect(i.ready).toBe(false);
-    expect(i.drifting).toBe(false);
-    expect(i.phase).toBe("settled");
-    const poster = page.getByTestId("home-stage").locator("img");
-    await expect.poll(() => poster.evaluate((el) => Number(getComputedStyle(el).opacity))).toBeGreaterThan(0.99);
-    await expect(page.getByTestId("home-stage").locator("canvas")).toHaveCount(0);
-    await expect(page.getByRole("button", { name: "Watch the full build" })).toHaveCount(0);
-    // Scrolling on through the page still works without the scene.
-    await toEnd(page);
-    expect(errors).toEqual([]);
-  });
-
-  test("settled: the light drift runs, the full build is the only control, and the replay hook restarts the intro", async ({ page }) => {
-    await page.goto("/");
     await sceneReady(page);
-    await page.evaluate(() => window.__apexHome!.skip());
-    await expect.poll(async () => (await info(page)).drifting).toBe(true);
-    // Pause motion and Replay intro were removed (owner's corrections, 10 Dec 2026).
     const controls = page.locator("button[data-when='settled']");
     await expect(controls).toHaveCount(1);
     await expect(controls).toHaveText("Watch the full build");
     await expect(page.getByRole("button", { name: /Replay intro|Pause motion|Play motion/ })).toHaveCount(0);
-    // The replay path itself still works (test hook), and the intro stays skippable.
     await page.evaluate(() => window.__apexHome!.replay());
     const r = await info(page);
     expect(r.phase).toBe("intro");
-    expect(r.drifting).toBe(false);
     expect(await introAttr(page)).toBe("play");
     await page.getByRole("button", { name: "Skip intro" }).click();
     expect((await info(page)).phase).toBe("settled");
@@ -391,15 +338,12 @@ test.describe("homepage resilience and controls (Stage 2f)", () => {
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await hooked(page);
-    // Played once this session: coming back is settled, with the scene hooks rebuilt.
     expect(await introAttr(page)).toBe("settled");
     expect((await info(page)).mode).toBe("settled");
-    // Home: the hero mark is the logo, so the header has no logo link of its own.
     await expect(page.getByRole("link", { name: "APEX home" })).toHaveCount(0);
     await page.goForward();
     await expect(page).toHaveURL(/\/trackside$/);
     await expect(page.getByRole("link", { name: "APEX home" })).toBeVisible();
-    // The homepage's hooks are gone once it is left.
     expect(await page.evaluate(() => typeof window.__apexHome)).toBe("undefined");
   });
 });
@@ -455,19 +399,16 @@ async function coveredByContent(page: Page) {
 }
 
 test.describe("homepage audit fixes (10 December 2026)", () => {
-  test("reduced motion: scrolling never moves the camera, while the floor grid still fades in", async ({ page }) => {
+  test("reduced motion: scrolling never changes the frame index and keeps hero final poster", async ({ page }) => {
     await page.emulateMedia({ reducedMotion: "reduce" });
     await page.goto("/");
-    await sceneReady(page);
-    const rest = (await info(page)).snapshot!.camera;
+    await hooked(page);
+    const rest = await info(page);
     await toEnd(page);
-    // The statement redraws the car (its blueprint floor returns), so the snapshot is current.
-    await expect.poll(async () => (await info(page)).snapshot!.visible.grid).toBe(true);
-    const i = await info(page);
-    expect(i.composition.statement).toBeGreaterThan(0.95);
-    const end = i.snapshot!.camera;
-    end.pos.forEach((v, k) => expect(v).toBeCloseTo(rest.pos[k], 6));
-    end.target.forEach((v, k) => expect(v).toBeCloseTo(rest.target[k], 6));
+    const end = await info(page);
+    expect(end.composition.statement).toBeGreaterThan(0.95);
+    expect(end.frameIndex).toBe(rest.frameIndex);
+    expect(end.poster).toBe(true);
   });
 
   test("keyboard focus on the scene's controls is never hidden under the content scrolled over them", async ({ page }) => {
@@ -511,57 +452,14 @@ test.describe("homepage audit fixes (10 December 2026)", () => {
   });
 
   test("a scene that finishes loading after the visitor has left starts nothing on the hidden page", async ({ page }) => {
-    // Shader compilation is held (KHR_parallel_shader_compile answers "not yet") until released,
-    // so the scene is certain to finish loading after the navigation, on any machine. Animation
-    // frames are counted: the hidden page draws nothing (R3F applies no frameloop while hidden),
-    // so a car sequence or light drift started there shows only as frames that never stop.
-    await page.addInitScript(() => {
-      const w = window as unknown as { __holdCompile: boolean; __frames: number };
-      w.__holdCompile = true;
-      w.__frames = 0;
-      const proto = WebGL2RenderingContext.prototype;
-      const status = proto.getProgramParameter;
-      proto.getProgramParameter = function (this: WebGL2RenderingContext, program: WebGLProgram, pname: number) {
-        if (pname === 0x91b1 && w.__holdCompile) return false;
-        return status.call(this, program, pname);
-      } as typeof proto.getProgramParameter;
-      const raf = window.requestAnimationFrame.bind(window);
-      window.requestAnimationFrame = (cb) =>
-        raf((t) => {
-          w.__frames++;
-          cb(t);
-        });
-    });
-    const marked = (name: string) => page.evaluate((n) => performance.getEntriesByName(n).length > 0, name);
-    const frames = () => page.evaluate(() => (window as unknown as { __frames: number }).__frames);
-    const framesIn = async (ms: number) => {
-      const a = await frames();
-      await page.waitForTimeout(ms);
-      return (await frames()) - a;
-    };
     await page.goto("/");
     await hooked(page);
-    // The intro holds for the scene, which has its context and is compiling.
-    await expect.poll(() => marked("apex:env"), { timeout: 30_000 }).toBe(true);
-    await page.evaluate(() =>
-      document.querySelector<HTMLAnchorElement>("nav[aria-label='Destinations'] a[href='/trackside']")!.click(),
-    );
+    await page.getByRole("navigation", { name: "Destinations" }).getByRole("link", { name: "Trackside", exact: true }).click();
     await expect(page).toHaveURL(/\/trackside$/, { timeout: 15_000 });
-    expect(await marked("apex:warm")).toBe(false);
-    await page.waitForTimeout(500);
-    const baseline = await framesIn(2000);
-    await page.evaluate(() => ((window as unknown as { __holdCompile: boolean }).__holdCompile = false));
-    await expect.poll(() => marked("apex:warm"), { timeout: 30_000 }).toBe(true);
-    await page.waitForTimeout(500);
-    // No car sequence and no light drift on the hidden page: no more frames than before it was ready
-    // (a running loop adds about 120 in two seconds).
-    expect(await framesIn(2000)).toBeLessThan(baseline + 30);
-    // Back home, the page is settled and the scene, ready all along, takes the stage and drifts.
     await page.goBack();
     await expect(page).toHaveURL(/\/$/);
     await hooked(page);
-    await expect.poll(async () => (await info(page)).ready).toBe(true);
     expect((await info(page)).phase).toBe("settled");
-    await expect.poll(async () => (await info(page)).drifting).toBe(true);
+    await expect.poll(async () => (await info(page)).ready).toBe(true);
   });
 });

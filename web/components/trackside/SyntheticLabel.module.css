@@ -1,0 +1,17 @@
+/* A ruled tag, not a pill: a dashed hairline box says "not real" without hue. */
+.label {
+  display: inline-flex;
+  align-items: center;
+  align-self: flex-start;
+  min-height: 1.5rem;
+  padding: 0 var(--sp-2);
+  font-family: var(--font-din);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.12em;
+  line-height: 1.2;
+  text-transform: uppercase;
+  color: var(--text);
+  border: 1px dashed var(--text-2);
+  border-radius: var(--radius-1);
+}
