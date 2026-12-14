@@ -39,6 +39,6 @@ Raw session caches, credentials and regenerable scratch outputs remain local. Pu
 
 ## Verification
 
-The [reference CI run](https://github.com/seanthengineer/project-apex/actions/runs/48599116839) passed on 10 December 2026. Some tests depend on local session data and can skip in CI. The [testing guide](testing.md) distinguishes synthetic correctness, integration behaviour, regression coverage and independent scientific validation.
+The recorded Python 3.13 reference result on 10 December 2026 was successful. Since workflow-run histories can be deleted, consult the [current Python workflow](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml) and [web workflow](https://github.com/seanthengineer/project-apex/actions/workflows/web-ci.yml) for live verification. Some tests depend on local session data and can skip in CI. The [testing guide](testing.md) distinguishes synthetic correctness, integration behaviour, regression coverage and independent scientific validation.
 
 [Data dictionary](data-dictionary.md) · [Testing](testing.md) · [Research limitations](limitations.md)
