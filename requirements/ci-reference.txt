@@ -1,6 +1,6 @@
-# Installed dependency versions from GitHub Actions run 48599116839 (2026-12-10).
-# Python 3.13, Linux. Reference constraints, not a complete environment lock.
-# https://github.com/seanthengineer/project-apex/actions/runs/48599116839
+# Installed dependency versions recorded from the 2026-12-10 CI environment.
+# Python 3.13, Linux. Historical reference constraints, not a complete environment lock.
+# This committed snapshot remains available even when workflow-run logs are deleted.
 annotated-types==0.8.0
 anyio==4.16.0
 argon2-cffi-bindings==26.2.0

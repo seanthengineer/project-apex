@@ -29,7 +29,10 @@ Some real-session checks require locally cached FastF1 data and may skip in host
 
 ## Continuous integration
 
-- [Python quality and numerical tests](../.github/workflows/ci.yml): Python 3.13, Ruff and pytest. [Reference run](https://github.com/seanthengineer/project-apex/actions/runs/48599116839): 1,086 passed, 16 skipped, 3 expected failures and 61 warnings.
+- [Python quality and numerical tests](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml): Python 3.13, Ruff and pytest.
+- [Web quality and smoke tests](https://github.com/seanthengineer/project-apex/actions/workflows/web-ci.yml): frontend quality checks and browser smoke tests.
+
+A historical Python 3.13 reference result on 10 December 2026 recorded 1,086 passed, 16 skipped, 3 expected failures and 61 warnings. This is a dated verification record; consult the current workflow results for the commit being reviewed.
 
 Check the [GitHub Actions results](https://github.com/seanthengineer/project-apex/actions) for the commit under review.
 

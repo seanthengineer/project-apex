@@ -92,7 +92,7 @@ flowchart LR
 
 ## Verification
 
-[Reference CI run, 10 December 2026](https://github.com/seanthengineer/project-apex/actions/runs/48599116839): **1,086 passed**, 16 skipped, 3 expected failures, 61 warnings; Ruff passed. Tests verify numerical and software behaviour, not independent scientific validity.
+[Python CI](https://github.com/seanthengineer/project-apex/actions/workflows/ci.yml) and [web CI](https://github.com/seanthengineer/project-apex/actions/workflows/web-ci.yml) show the current automated checks. A recorded Python 3.13 reference result from 10 December 2026 reported **1,086 passed**, 16 skipped, 3 expected failures, 61 warnings, and a clean Ruff check. This is a historical result, not the current test count. Automated tests verify numerical and software behaviour, not independent scientific validity.
 
 ## Quick start
 
