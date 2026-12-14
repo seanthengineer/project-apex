@@ -1,9 +1,7 @@
 /*
  * M10 visual refinement (Stage 7): the Research Lab's reading plane. Porcelain
- * White, inset in the burgundy environment below the header with slim frames,
- * sharp edges and no shadow. The site tokens are remapped for paper inside it,
- * so the rail and the build note follow: Jet Black type, black hairlines and
- * Mugello Burgundy in place of the dark theme's amber accents.
+ * White below the header, with internal reading margins and no shadow. Site
+ * tokens are remapped for paper with jet black type and black hairlines.
  */
 .layout {
   --text: #000000;
@@ -11,25 +9,24 @@
   --text-3: rgb(0 0 0 / 0.64);
   --line: rgb(0 0 0 / 0.14);
   --line-strong: rgb(0 0 0 / 0.3);
-  --amber: var(--burgundy);
-  --amber-strong: var(--burgundy);
-  --amber-line: rgb(73 10 22 / 0.45);
-  --amber-wash: rgb(73 10 22 / 0.05);
+  --amber: var(--jet);
+  --amber-strong: var(--jet);
+  --amber-line: rgb(0 0 0 / 0.45);
+  --amber-wash: rgb(0 0 0 / 0.05);
   --radius-1: 0;
   --radius-2: 0;
   display: grid;
   grid-template-columns: 15rem minmax(0, 1fr);
   gap: var(--sp-8);
-  min-height: calc(100svh - var(--header-h) - var(--frame));
-  margin: 0 var(--frame) var(--frame);
-  padding: var(--sp-7) max(var(--gutter), calc((100% - var(--content-max)) / 2 + var(--gutter))) var(--sp-9);
+  min-height: calc(100svh - var(--header-h));
+  padding: var(--sp-7) calc(var(--frame) + max(var(--gutter), (100% - var(--content-max)) / 2 + var(--gutter))) var(--sp-9);
   background: var(--porcelain);
   color: var(--text);
   color-scheme: light;
 }
 
 .layout :focus-visible {
-  outline-color: var(--burgundy);
+  outline-color: var(--jet);
 }
 
 .article {

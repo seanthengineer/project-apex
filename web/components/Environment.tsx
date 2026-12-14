@@ -1,0 +1,98 @@
+"use client";
+
+import { usePathname } from "next/navigation";
+import { useEffect, useRef, useSyncExternalStore } from "react";
+import styles from "./Environment.module.css";
+
+const PREF = "apex:background-paused";
+const CHANGE = "apex:background-motion";
+const REDUCED = "(prefers-reduced-motion: reduce)";
+const FORCED = "(forced-colors: active)";
+let sessionPause: boolean | undefined;
+
+function isPaused() {
+  if (sessionPause !== undefined) return sessionPause;
+  try { return localStorage.getItem(PREF) === "true"; }
+  catch { return false; }
+}
+
+function subscribe(listener: () => void) {
+  window.addEventListener(CHANGE, listener);
+  window.addEventListener("storage", listener);
+  return () => {
+    window.removeEventListener(CHANGE, listener);
+    window.removeEventListener("storage", listener);
+  };
+}
+
+export function BackgroundLayer() {
+  const layer = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    const el = layer.current!;
+    const reduced = matchMedia(REDUCED);
+    const forced = matchMedia(FORCED);
+    const update = () => {
+      const active = !document.hidden && !reduced.matches && !forced.matches && !isPaused();
+      el.toggleAttribute("data-animated", active);
+    };
+    const unsubscribe = subscribe(update);
+    document.addEventListener("visibilitychange", update);
+    reduced.addEventListener("change", update);
+    forced.addEventListener("change", update);
+    update();
+    return () => {
+      unsubscribe();
+      document.removeEventListener("visibilitychange", update);
+      reduced.removeEventListener("change", update);
+      forced.removeEventListener("change", update);
+    };
+  }, []);
+
+  return <div className={styles.ground} aria-hidden="true"><div ref={layer} className={styles.grain} data-testid="site-grain" /></div>;
+}
+
+export function BackgroundMotion() {
+  const paused = useSyncExternalStore(subscribe, isPaused, () => false);
+  return <button className={styles.pause} type="button" aria-pressed={paused} onClick={() => {
+    const next = !isPaused();
+    try {
+      localStorage.setItem(PREF, String(next));
+      sessionPause = undefined;
+    } catch { sessionPause = next; }
+    window.dispatchEvent(new Event(CHANGE));
+  }}>Pause background motion</button>;
+}
+
+export function ScrollProgress() {
+  const pathname = usePathname();
+  const track = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const el = track.current!;
+    let frame = 0;
+    const measure = () => {
+      frame = 0;
+      const root = document.scrollingElement;
+      if (!root) return;
+      const max = root.scrollHeight - root.clientHeight;
+      el.hidden = max <= 1;
+      el.style.setProperty("--scroll-progress", String(max > 1 ? Math.max(0, Math.min(1, root.scrollTop / max)) : 0));
+    };
+    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
+    const resize = new ResizeObserver(schedule);
+    resize.observe(document.documentElement);
+    resize.observe(document.body);
+    window.addEventListener("scroll", schedule, { passive: true });
+    window.addEventListener("resize", schedule);
+    window.addEventListener("pageshow", schedule);
+    schedule();
+    return () => {
+      resize.disconnect();
+      window.removeEventListener("scroll", schedule);
+      window.removeEventListener("resize", schedule);
+      window.removeEventListener("pageshow", schedule);
+      cancelAnimationFrame(frame);
+    };
+  }, [pathname]);
+  return <div ref={track} className={styles.progress} aria-hidden="true" data-testid="site-scroll-progress" hidden><span /></div>;
+}

@@ -42,7 +42,7 @@
 
 :global(html[data-research-lab] body ::selection) {
   background: #f5f1eb;
-  color: #490a16;
+  color: var(--jet);
 }
 
 .root {
@@ -59,7 +59,6 @@
   --accent-mark: var(--porcelain);
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-drawer: cubic-bezier(0.32, 0.72, 0, 1);
-  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0.55 0'/%3E%3C/filter%3E%3Crect width='180' height='180' filter='url(%23n)'/%3E%3C/svg%3E");
 
   position: relative;
   color: var(--type);
@@ -91,33 +90,11 @@
   isolation: isolate;
 }
 
-/* The burgundy room: a soft light behind the plates that falls back to the site's burgundy at the edges (no seam under the header). */
-.stage::before {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: radial-gradient(70% 62% at 50% 50%, #57101f 0%, var(--burgundy) 100%);
-  z-index: -3;
-  pointer-events: none;
-}
-
 /* Extremely faint construction: registration crosses and one centre axis. */
 .geometry {
   position: absolute;
   inset: 0;
   z-index: -1;
-  pointer-events: none;
-}
-
-.stage::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  background-size: 180px 180px;
-  opacity: 0.1;
-  mix-blend-mode: soft-light;
-  z-index: -2;
   pointer-events: none;
 }
 
@@ -263,6 +240,7 @@
  */
 .plate[data-material="graphite"] {
   --face: #000000;
+  --grain: url("/research/plate-graphite.png");
   --a-ink: #c6c9cf;
   --a-ink2: rgb(198 201 207 / 0.66);
   --a-hair: rgb(198 201 207 / 0.18);
@@ -270,21 +248,20 @@
   --a-acc-soft: rgb(245 241 235 / 0.16);
   --edge: #1c1c1c;
   --edge-2: #121212;
-  --grain-o: 0.22;
   --ver: #5b8fe0;
   --nor: #ff8a1f;
 }
 
 .plate[data-material="ivory"] {
   --face: #faf8f4;
+  --grain: url("/research/plate-ivory.png");
   --a-ink: #1d1f22;
   --a-ink2: rgb(29 31 34 / 0.62);
   --a-hair: rgb(29 31 34 / 0.13);
-  --a-acc: #490a16;
-  --a-acc-soft: rgb(73 10 22 / 0.1);
+  --a-acc: var(--jet);
+  --a-acc-soft: rgb(0 0 0 / 0.1);
   --edge: #c6c9cf;
   --edge-2: #a7acb4;
-  --grain-o: 0.35;
 }
 
 .face {
@@ -293,7 +270,7 @@
   display: grid;
   grid-template-rows: auto 1fr auto;
   container-type: inline-size;
-  background: var(--face);
+  background: var(--grain) 0 0 / 180px 180px, var(--face);
   color: var(--a-ink);
   border-radius: 2px;
   overflow: hidden;
@@ -303,24 +280,8 @@
     2px 2px 0 var(--edge),
     3px 3px 0 var(--edge-2),
     4px 4px 0 var(--edge-2),
-    0 40px 60px -36px rgb(24 6 10 / 0.42),
-    0 14px 24px -18px rgb(24 6 10 / 0.3);
-}
-
-.face::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background: var(--grain);
-  background-size: 180px 180px;
-  opacity: var(--grain-o);
-  mix-blend-mode: soft-light;
-  pointer-events: none;
-}
-
-.plate[data-material="graphite"] .face::after {
-  mix-blend-mode: screen;
-  opacity: 0.08;
+    0 40px 60px -36px rgb(0 0 0 / 0.42),
+    0 14px 24px -18px rgb(0 0 0 / 0.3);
 }
 
 .plateTop {
@@ -411,7 +372,7 @@
   height: calc(var(--card-w) * 0.16);
   margin-left: calc(var(--card-w) * -0.46);
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(12 2 5 / 0.42), rgb(12 2 5 / 0.16) 55%, transparent);
+  background: radial-gradient(closest-side, rgb(0 0 0 / 0.42), rgb(0 0 0 / 0.16) 55%, transparent);
   pointer-events: none;
   will-change: transform, opacity;
 }
@@ -825,7 +786,7 @@
   width: 2px;
   height: 1.2rem;
   margin-left: -1px;
-  background: var(--accent-mark);
+  background: var(--silver);
 }
 
 /* Top right, opposite the heading: the travelling plates never reach it (the foot was crossed by them). */

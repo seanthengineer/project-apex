@@ -1,0 +1,86 @@
+.control {
+  position: fixed;
+  z-index: 24;
+  inset-inline-end: max(0.25rem, env(safe-area-inset-right));
+  inset-block-end: max(0.75rem, calc(env(safe-area-inset-bottom) + 0.25rem));
+  display: grid;
+  place-items: center;
+  inline-size: 2.75rem;
+  block-size: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: pointer;
+  opacity: 0;
+  visibility: hidden;
+  pointer-events: none;
+  transition: opacity 180ms ease, visibility 0s 180ms;
+  touch-action: manipulation;
+}
+
+.control[data-visible] {
+  opacity: 1;
+  visibility: visible;
+  pointer-events: auto;
+  transition-delay: 0s;
+}
+
+.control:focus-visible {
+  outline: 2px solid #666b73;
+  outline-offset: -2px;
+}
+
+.action,
+.rotor,
+.rotor svg {
+  display: block;
+}
+
+.action {
+  transition: transform 180ms var(--ease-out);
+}
+
+.rotor svg {
+  inline-size: 2rem;
+  block-size: auto;
+}
+
+.gear {
+  stroke: #41454a;
+  stroke-width: 0.7;
+  stroke-linejoin: round;
+}
+
+.bevel {
+  stroke: rgb(255 255 255 / 0.55);
+  stroke-width: 0.5;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .control:hover .action { transform: translateY(-1px) rotate(9deg); }
+}
+
+.control:active .action { transform: scale(0.95); }
+
+@media (max-width: 47.99rem) {
+  .control {
+    inset-inline-end: env(safe-area-inset-right, 0px);
+    justify-items: end;
+    padding-inline-end: 3px;
+  }
+
+  .rotor svg { inline-size: 1.625rem; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .control,
+  .action { transition: none; }
+  .control:hover .action,
+  .control:active .action { transform: none; }
+}
+
+@media (forced-colors: active) {
+  .gear { fill: CanvasText; stroke: Canvas; }
+  .bevel { stroke: Canvas; }
+  .control:focus-visible { outline-color: Highlight; }
+}

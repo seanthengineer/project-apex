@@ -18,7 +18,8 @@ import gsap from "gsap";
 import { ScrollTrigger } from "gsap/ScrollTrigger";
 import Link from "next/link";
 import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
-import type { ChapterSlug } from "./intro";
+import { arrivePaper, hasPaperHandoff } from "@/components/research-lab/PaperHandoff";
+import { introKey, type ChapterSlug } from "./intro";
 import s from "./chapter.module.css";
 
 gsap.registerPlugin(useGSAP, ScrollTrigger);
@@ -39,9 +40,9 @@ export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props
   const themeAttr = `data-${chapter}-chapter`;
   const introData = `${chapter}Intro` as const;
   const root = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const overlay = useRef<HTMLDivElement>(null);
   const frame = useRef<SVGRectElement>(null);
-  const progress = useRef<HTMLSpanElement>(null);
   const [active, setActive] = useState(0);
 
   // Hold the page theme while mounted (Next keeps hidden pages in the DOM after Back).
@@ -60,8 +61,15 @@ export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props
       const el = root.current!;
       const html = document.documentElement;
       const q = gsap.utils.selector(el);
+      const href = `/research/${chapter}`;
+      if (content.current && hasPaperHandoff(href)) {
+        window.scrollTo({ top: 0, behavior: "instant" });
+        html.dataset[introData] = "done";
+        try { sessionStorage.setItem(introKey(chapter), "1"); } catch { /* Storage is optional. */ }
+        arrivePaper(href, el, content.current);
+      }
 
-      // Rail and progress hairline: plain state, no motion.
+      // Scene rail state.
       q("[data-scene]").forEach((sec, i) => {
         ScrollTrigger.create({
           trigger: sec as Element,
@@ -69,12 +77,6 @@ export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props
           end: "bottom 45%",
           onToggle: (st) => st.isActive && setActive(i),
         });
-      });
-      ScrollTrigger.create({
-        trigger: el,
-        start: "top top",
-        end: "bottom bottom",
-        onUpdate: (st) => gsap.set(progress.current, { scaleX: st.progress }),
       });
 
       const mm = gsap.matchMedia();
@@ -210,9 +212,6 @@ export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props
 
   return (
     <div ref={root} className={s.root} {...{ [`data-${chapter}-root`]: "" }}>
-      <span className={s.progress} aria-hidden="true">
-        <span ref={progress} />
-      </span>
 
       <header className={s.top}>
         <Link href={`/research#${chapter}`} className={s.back}>
@@ -236,7 +235,7 @@ export function ChapterShell({ scenes, plate, children, chapter = "m01" }: Props
         </ol>
       </nav>
 
-      <div className={s.main}>{children}</div>
+      <div ref={content} className={s.main}>{children}</div>
 
       <div ref={overlay} className={s.entrance} aria-hidden="true">
         <svg className={s.entranceFrame} width="100%" height="100%">

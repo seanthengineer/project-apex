@@ -1,7 +1,8 @@
 import styles from "./SiteFooter.module.css";
+import { BackgroundMotion } from "./Environment";
 
 /**
- * Site footer: the attribution line alone, small and centred.
+ * Site attribution and the persistent background-motion preference.
  */
 export function SiteFooter() {
   return (
@@ -12,6 +13,7 @@ export function SiteFooter() {
           timing and telemetry via FastF1. Not affiliated with Formula 1 or the
           FIA.
         </p>
+        <BackgroundMotion />
       </div>
     </footer>
   );

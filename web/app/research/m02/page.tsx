@@ -1,7 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { PLATES } from "@/components/research-lab/art/plates";
 import { Chapter } from "@/components/m02/Chapter";
-import { chapterIntroScript } from "@/components/m01/intro";
 import { loadM01 } from "@/components/m01/facts";
 import { loadM02 } from "@/components/m02/facts";
 
@@ -12,7 +11,7 @@ export const metadata: Metadata = {
 };
 
 export const viewport: Viewport = {
-  themeColor: "#490a16",
+  themeColor: "#0D0D0D",
   colorScheme: "light",
 };
 
@@ -29,7 +28,6 @@ export default function M02Chapter() {
   const Plate = PLATES.m02;
   return (
     <>
-      <script dangerouslySetInnerHTML={{ __html: chapterIntroScript("m02") }} />
       <Chapter data={data} m01={m01} plateArt={<Plate />} />
     </>
   );
