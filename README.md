@@ -1,18 +1,17 @@
 <p align="center">
-  <img src="docs/readme/apex-hero.svg" width="100%" alt="Animated Project APEX engineering hero with illustrated telemetry traces, Trackside and Research Lab identity" />
-</p>
-
-<p align="center">
-  <sub><strong>TRACKSIDE</strong> · Telemetry, vehicle dynamics, comparative analysis</sub><br>
-  <sub><strong>RESEARCH LAB</strong> · Methods, findings, validation, reproducibility</sub>
+  <img src="docs/readme/apex-hero.svg" width="100%" alt="Animated Project APEX hero with illustrative telemetry traces and engineering schematics" />
 </p>
 
 <h1 align="center">PROJECT APEX</h1>
-
 <h3 align="center">Formula One Telemetry &amp; Performance Intelligence</h3>
 
 <p align="center">
-  An independent engineering investigation into the qualifying margins that determine pole position and progression through Q1 and Q2. APEX combines numerical modelling, vehicle dynamics and telemetry analysis to identify where performance differs, which differences persist and what the measurements can establish.
+  An independent engineering investigation into qualifying performance. APEX combines telemetry analysis, vehicle dynamics, numerical modelling and measurement-aware research to distinguish observed performance differences from unsupported explanations.
+</p>
+
+<p align="center">
+  <strong>TRACKSIDE</strong> · Interactive telemetry and performance analysis &nbsp; | &nbsp;
+  <strong>RESEARCH LAB</strong> · Methods, findings and reproducibility
 </p>
 
 <p align="center">
@@ -20,9 +19,6 @@
   <img alt="FastF1" src="https://img.shields.io/badge/FastF1-202124?style=flat-square&amp;logo=f1&amp;logoColor=C6C9CF">
   <img alt="NumPy" src="https://img.shields.io/badge/NumPy-202124?style=flat-square&amp;logo=numpy&amp;logoColor=C6C9CF">
   <img alt="pandas" src="https://img.shields.io/badge/pandas-202124?style=flat-square&amp;logo=pandas&amp;logoColor=C6C9CF">
-</p>
-
-<p align="center">
   <img alt="FastAPI" src="https://img.shields.io/badge/FastAPI-202124?style=flat-square&amp;logo=fastapi&amp;logoColor=C6C9CF">
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-202124?style=flat-square&amp;logo=typescript&amp;logoColor=C6C9CF">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-202124?style=flat-square&amp;logo=nextdotjs&amp;logoColor=C6C9CF">
