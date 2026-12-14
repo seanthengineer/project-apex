@@ -15,3 +15,6 @@ scripts/m06_select.py text eol=lf
 docs/research/m09/protocol.md text eol=lf
 docs/research/m09/protocol*.sha256 text eol=lf
 src/apex/corner_analysis/*.py text eol=lf
+
+# Trackside constructor logos are verified by SHA-256 of their exact LF bytes.
+web/public/trackside/identity/logos/*.svg text eol=lf
