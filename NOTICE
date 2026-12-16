@@ -1,0 +1,21 @@
+Project APEX
+Copyright (c) 2026 Sean Nathaniel Mutinda. All rights reserved.
+
+APEX is independent engineering research and software for Formula 1 telemetry
+and performance analysis. It is not affiliated with Formula 1, the FIA, any
+racing team, or any data provider.
+
+Third-party acknowledgments
+---------------------------
+The project uses third-party libraries and tools, including FastF1, NumPy,
+pandas, Matplotlib, FastAPI, Pydantic, Uvicorn, Next.js, React, Three.js, GSAP,
+D3 and Apache ECharts. See pyproject.toml, web/package.json and the associated
+dependency metadata for the declared dependencies and their respective terms.
+
+Formula 1 timing and telemetry, FIA reference materials, OpenF1 historical data,
+third-party imagery and other external material remain subject to their
+respective rights and terms. APEX does not claim ownership of those materials.
+
+This notice is an acknowledgment, not an exhaustive third-party license
+inventory or a grant of rights in external material. Preserve applicable
+third-party copyright, attribution and license notices where required.
