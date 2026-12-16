@@ -1,0 +1,17 @@
+cff-version: 1.2.0
+message: "If you reference Project APEX in your research, please cite it using this metadata. Citation does not grant permission to reuse copyrighted material."
+title: "Project APEX: Formula One Telemetry & Performance Intelligence"
+type: software
+authors:
+  - given-names: Sean Nathaniel
+    family-names: Mutinda
+repository-code: "https://github.com/seanthengineer/project-apex"
+version: "0.1.0"
+license-url: "https://github.com/seanthengineer/project-apex/blob/main/LICENSE"
+keywords:
+  - Formula 1
+  - telemetry
+  - vehicle dynamics
+  - qualifying performance
+  - spatial registration
+  - measurement uncertainty
