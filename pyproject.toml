@@ -1,10 +1,13 @@
 [build-system]
-requires = ["setuptools>=68"]
+requires = ["setuptools>=77.0.3"]
 build-backend = "setuptools.build_meta"
 
 [project]
 name = "project-apex"
 version = "0.1.0"
+authors = [{name = "Sean Nathaniel Mutinda"}]
+license = "LicenseRef-Proprietary"
+license-files = ["LICENSE", "NOTICE"]
 description = "Physics-informed analysis of Formula 1 cornering and downstream lap-time performance"
 readme = "README.md"
 requires-python = ">=3.11"

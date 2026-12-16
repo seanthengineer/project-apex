@@ -23,6 +23,7 @@
   <img alt="TypeScript" src="https://img.shields.io/badge/TypeScript-202124?style=flat-square&amp;logo=typescript&amp;logoColor=C6C9CF">
   <img alt="Next.js" src="https://img.shields.io/badge/Next.js-202124?style=flat-square&amp;logo=nextdotjs&amp;logoColor=C6C9CF">
   <img alt="Apache ECharts" src="https://img.shields.io/badge/Apache%20ECharts-202124?style=flat-square&amp;logo=apacheecharts&amp;logoColor=C6C9CF">
+  <a href="LICENSE"><img alt="License: All Rights Reserved" src="https://img.shields.io/badge/License-All%20Rights%20Reserved-202124?style=flat-square"></a>
 </p>
 
 <p align="center">
@@ -109,3 +110,9 @@ The synthetic study requires no live session download. See [reproducibility](eng
 [Research index](research/README.md) · [Engineering documentation](engineering/README.md) · [Historical research record](docs/research/archive/README.md)
 
 *Independent educational engineering research. Not affiliated with Formula 1, a racing team or a data provider.*
+
+## Authorship, citation and licensing
+
+Copyright © 2026 Sean Nathaniel Mutinda. All rights reserved.
+
+APEX is proprietary. See [LICENSE](LICENSE) for the terms applicable to original copyrighted material, [NOTICE](NOTICE) for third-party acknowledgments, and [CITATION.cff](CITATION.cff) for research citation metadata. Citation does not grant permission to reuse copyrighted material. Third-party software, data and assets retain their respective rights and terms.
