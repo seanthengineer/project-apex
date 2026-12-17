@@ -211,8 +211,8 @@ def test_a_relaxed_reference_is_recorded_noted_and_reused_from_disk(tmp_path, mo
         assert world.service.store.read("reference-inputs", key)
         tried = []
 
-        def only_research(tier, *args):
-            tried.append(tier)                  # a failed research tier is retried, quickly
+        def only_research(tier, *args, **_):
+            tried.append(tier)
             raise ValueError("calibration laps come from 2 team(s)")
 
         monkeypatch.setattr(spatial, "build_tier", only_research)
@@ -221,7 +221,192 @@ def test_a_relaxed_reference_is_recorded_noted_and_reused_from_disk(tmp_path, mo
         fresh._laps = world.store
         again = fresh._geometry({"TA", "TB"})
         assert again.tier == "relaxed" and again.reference == reference
-        assert [n.code for n in again.notes] == ["markers_unplaced"] and tried == ["research"]
+        # The research tier's failure on these inputs is remembered too (until 16 Dec 2026 it
+        # was retried each time), so neither tier is built again.
+        assert [n.code for n in again.notes] == ["markers_unplaced"] and tried == []
+    finally:
+        world.service.close()
+
+
+def test_a_stored_reference_failing_the_length_check_is_rebuilt_not_reused(tmp_path, monkeypatch):
+    # A relaxed reference stored before the length rule (2018 United States: 8.66 km against a
+    # 5.48 km lap path) is never served again; its tier is rebuilt under the rule instead.
+    world = make_world(tmp_path, others=2)
+    try:
+        run(world)
+        key = world.prepared._reference_key("relaxed", ("TA", "TB"))
+        record = world.service.store.read("reference-inputs", key)
+        record["check"] = dict(record["check"], length_ratio=8660.4 / 5477.7)
+        world.service.store.write("reference-inputs", key, record)
+        tried = []
+
+        def failing(tier, *args, **_):
+            tried.append(tier)
+            raise ValueError(f"{tier} unavailable")
+
+        monkeypatch.setattr(spatial, "build_tier", failing)
+        fresh = Prepared(world.prepared.loaded, world.config, lambda *a, **k: None,
+                         world.service.store)
+        fresh._laps = world.store
+        with pytest.raises(spatial.ReferenceUnavailable):
+            fresh._geometry({"TA", "TB"})
+        # research failed on these inputs in the first run and is remembered; relaxed is rebuilt
+        assert tried == ["relaxed", "relaxed_any"]
+    finally:
+        world.service.close()
+
+
+def _no_tier(tried, error=ValueError):
+    def failing(tier, *args, **_):
+        tried.append(tier)
+        raise error(f"{tier} unavailable")
+    return failing
+
+
+def test_a_session_without_any_reference_never_rebuilds_its_tiers(tmp_path, monkeypatch):
+    # 2018 United States Q fails every tier after about 22 minutes (TracingInsights) or 5
+    # (FastF1), past the 600 s job limit. Each later comparison, in this process or after a
+    # restart, must serve its timing without repeating that work.
+    world = make_world(tmp_path, others=3)
+    try:
+        tried = []
+        monkeypatch.setattr(spatial, "build_tier", _no_tier(tried))
+        with pytest.raises(spatial.ReferenceUnavailable) as first:
+            world.prepared._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS)
+        with pytest.raises(spatial.ReferenceUnavailable) as again:
+            world.prepared._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS) and again.value.failures == first.value.failures
+        fresh = Prepared(world.prepared.loaded, world.config, lambda *a, **k: None,
+                         world.service.store)
+        fresh._laps = world.store
+        with pytest.raises(spatial.ReferenceUnavailable) as restarted:
+            fresh._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS) and restarted.value.failures == first.value.failures
+        # the research failure belongs to its frozen teams; other teams build it again
+        with pytest.raises(spatial.ReferenceUnavailable):
+            fresh._geometry({"TA", "TC"})
+        assert tried == list(spatial.TIERS) + ["research"]
+        comp = run(world)
+        assert comp.availability["reference"] == "unavailable"
+        assert comp.availability["elapsed"] == "ready"
+        assert tried == list(spatial.TIERS) + ["research"]
+    finally:
+        world.service.close()
+
+
+def test_a_remembered_failure_under_another_length_tolerance_is_rebuilt(tmp_path, monkeypatch):
+    world = make_world(tmp_path, others=3)
+    try:
+        tried = []
+        monkeypatch.setattr(spatial, "build_tier", _no_tier(tried))
+        with pytest.raises(spatial.ReferenceUnavailable):
+            world.prepared._geometry({"TA", "TB"})
+        key = world.prepared._reference_key("relaxed", ("TA", "TB"))
+        record = world.service.store.read("reference-failure", key)
+        assert record["tier"] == "relaxed" and record["error"] == "ValueError: relaxed unavailable"
+        world.service.store.write("reference-failure", key, dict(record, tolerance=0.05))
+        fresh = Prepared(world.prepared.loaded, world.config, lambda *a, **k: None,
+                         world.service.store)
+        fresh._laps = world.store
+        with pytest.raises(spatial.ReferenceUnavailable):
+            fresh._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS) + ["relaxed"]
+    finally:
+        world.service.close()
+
+
+def test_tier_failures_recorded_before_a_time_limit_survive_it(tmp_path, monkeypatch):
+    # A first request that reaches the job time limit during the search keeps what it learned:
+    # the retry builds only the tiers not yet judged.
+    from apex.trackside.jobs import ServiceError
+    world = make_world(tmp_path, others=3)
+    try:
+        tried = []
+
+        def slow(tier, *args, **_):
+            tried.append(tier)
+            if tier == "relaxed_any" and tried.count(tier) == 1:
+                raise ServiceError(504, "processing_timeout", "Processing exceeded its time limit.",
+                                   retryable=True)
+            raise ValueError(f"{tier} unavailable")
+
+        monkeypatch.setattr(spatial, "build_tier", slow)
+        with pytest.raises(ServiceError):
+            world.prepared._geometry({"TA", "TB"})
+        fresh = Prepared(world.prepared.loaded, world.config, lambda *a, **k: None,
+                         world.service.store)
+        fresh._laps = world.store
+        with pytest.raises(spatial.ReferenceUnavailable):
+            fresh._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS) + ["relaxed_any"]
+    finally:
+        world.service.close()
+
+
+def test_nothing_built_from_an_incompletely_extracted_session_is_stored(tmp_path, monkeypatch):
+    # A lap lost to an unexpected error makes the cleaned session incomplete: its references and
+    # tier failures stay in this process only, so a healthy process builds them again.
+    world = make_world(tmp_path, others=2)          # research fails; relaxed builds
+    try:
+        world.prepared._complete = False
+        comp = run(world)
+        assert comp.availability["reference"] == "ready"
+        for tier in ("research", "relaxed"):
+            key = world.prepared._reference_key(tier, ("TA", "TB"))
+            assert world.service.store.read("reference-inputs", key) is None
+            assert world.service.store.read("reference-failure", key) is None
+    finally:
+        world.service.close()
+
+
+def test_a_failed_lap_extraction_is_not_kept_and_a_healthy_retry_loads(tmp_path, monkeypatch):
+    world = make_world(tmp_path, others=3)
+    try:
+        prepared = world.prepared
+        prepared._laps = None
+        calls = []
+
+        def prepare(session, problems=None):
+            calls.append(1)
+            if len(calls) == 1:
+                raise MemoryError
+            return world.store
+
+        monkeypatch.setattr(spatial, "prepare_session_laps", prepare)
+        with pytest.raises(MemoryError):
+            prepared._load_laps()
+        assert prepared._laps is None
+        assert prepared._load_laps() is world.store and prepared._complete
+    finally:
+        world.service.close()
+
+
+def test_a_merged_telemetry_reference_is_named_by_its_profile_method(tmp_path):
+    # The same calibration laps and length give different zones when the profile laps are
+    # registered by C (merged telemetry) instead of D: the published identity says which.
+    world = make_world(tmp_path, others=2)
+    try:
+        built = spatial.build_tier("relaxed", world.store, {"TA", "TB"}, no_markers())
+        prepared = world.prepared
+        original = prepared._reference(built, ("TA", "TB")).reference_id
+        prepared.interpolated = True
+        assert prepared._reference(built, ("TA", "TB")).reference_id != original
+    finally:
+        world.service.close()
+
+
+def test_a_transient_tier_failure_is_built_again(tmp_path, monkeypatch):
+    world = make_world(tmp_path, others=3)
+    try:
+        tried = []
+        monkeypatch.setattr(spatial, "build_tier", _no_tier(tried, error=MemoryError))
+        for _ in range(2):
+            with pytest.raises(spatial.ReferenceUnavailable):
+                world.prepared._geometry({"TA", "TB"})
+        assert tried == list(spatial.TIERS) * 2
+        key = world.prepared._reference_key("relaxed", ("TA", "TB"))
+        assert world.service.store.read("reference-failure", key) is None
     finally:
         world.service.close()
 
