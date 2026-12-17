@@ -426,6 +426,82 @@ describe("partial availability", () => {
     await store.init();
     expect(statusReport(store.getState())).toBeNull();
   });
+
+  /** The published timing-only result of a comparison whose circuit map hit the time limit. */
+  function stoppedByTimeLimit(): { transport: Transport; posts: () => number } {
+    const inner = fixtureTransport(fixture);
+    let posts = 0;
+    const transport: Transport = async (req) => {
+      if (req.method === "POST") posts += 1;
+      const res = await inner(req);
+      if (posts < 2 && res.status === 200 && req.path.includes("/comparison")) {
+        const body = res.body as { data: Comparison };
+        return {
+          status: 200,
+          body: {
+            ...body,
+            data: {
+              ...body.data,
+              status: "limited",
+              availability: { ...body.data.availability, reference: "unavailable", distance: "unavailable", observations: "unavailable" },
+              reasons: [...body.data.reasons, {
+                code: "spatial_timeout",
+                message: "The circuit map took longer than the time limit. Request the comparison again.",
+              }],
+            },
+          },
+        };
+      }
+      return res;
+    };
+    return { transport, posts: () => posts };
+  }
+
+  it("offers to finish a circuit map stopped by the time limit instead of calling it unavailable", async () => {
+    const stopped = stoppedByTimeLimit();
+    const store = storeFor(stopped.transport);
+    await store.init();
+    const s = store.getState();
+    expect(s.reference.status).toBe("unavailable");
+    expect(statusReport(s)).toEqual({
+      label: "Partially available",
+      tone: "notice",
+      message: "The circuit map took too long to prepare.",
+      action: { kind: "retry", pane: "comparison" },
+    });
+
+    // Retry requests the comparison again, which the backend processes again.
+    await store.retry("comparison");
+    expect(stopped.posts()).toBe(2);
+    expect(store.getState().reference.status).toBe("ready");
+    expect(statusReport(store.getState())).toBeNull();
+  });
+});
+
+describe("an empty catalogue", () => {
+  it("says no sessions are available yet and offers a retry", async () => {
+    const inner = fixtureTransport(fixture);
+    let empty = true;
+    const store = storeFor(async (req) => {
+      const res = await inner(req);
+      if (!empty || req.path !== "catalog" || res.status !== 200) return res;
+      const body = res.body as { data: { sessions: unknown[] } };
+      return { ...res, body: { ...body, data: { ...body.data, sessions: [] } } };
+    });
+    await store.init();
+    expect(store.getState().connection).toBe("connected");
+    expect(statusReport(store.getState())).toEqual({
+      label: "Temporarily unavailable",
+      tone: "notice",
+      message: "No sessions are available yet.",
+      action: { kind: "retry", pane: "catalogue" },
+    });
+
+    empty = false;
+    await store.retry("catalogue");
+    expect(store.getState().session.status).not.toBe("idle");
+    expect(statusReport(store.getState())?.message).not.toBe("No sessions are available yet.");
+  });
 });
 
 describe("the one disclaimer", () => {

@@ -133,7 +133,8 @@ function failureFrom(status: number, body: unknown): TracksideError {
     status,
     "invalid_response",
     `Trackside returned an unreadable response (HTTP ${status}).`,
-    status >= 500 || status === 0,
+    // 429 is the reverse proxy's rate limit: wait and try again.
+    status >= 500 || status === 0 || status === 429,
   );
 }
 
