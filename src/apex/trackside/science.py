@@ -63,22 +63,27 @@ class Prepared:
         self.season = loaded.summary.season
         self.session = loaded.session
         self.historical = isinstance(self.session, Historical)
+        # Merged, interpolated telemetry (TracingInsights): only stages that do not need
+        # original samples run. See apex.trackside.tracinginsights.
+        self.interpolated = bool(getattr(self.session, "interpolated_telemetry", False))
         self.discovery = None
         self.choices = {}
         self._raw_rows = {}
         self._feed = intermediates.Recent(32)
         self._laps = None
+        self._complete = True
         self._research = set()
         self._clock = None
         self._references = intermediates.Recent(8)
         self._tracks = intermediates.Recent(24)
         self._target = None
         self._measurements = intermediates.Recent(24)
-        self.source_ref = self.session.source_ref if self.historical else (
+        self.source_ref = self.session.source_ref if self.historical or self.interpolated else (
             f"https://livetiming.formula1.com{self.session.api_path}")
+        version = (VERSION if self.historical else self.session.source_version
+                   if self.interpolated else self._fastf1_version())
         self.provenance = m.Provenance(
-            data_kind="provider", source=loaded.source,
-            source_version=VERSION if self.historical else self._fastf1_version(),
+            data_kind="provider", source=loaded.source, source_version=version,
             method_version=METHOD, input_fingerprint=self.revision, source_refs=[self.source_ref])
         report("selecting", "Preparing laps.")
         self.details = self._details()
@@ -94,11 +99,12 @@ class Prepared:
             discovery = None
         else:
             inv = inventory.build(self.session, self.sid)
-            discovery = self._discover()
+            # Research discovery belongs to sessions with original measurements.
+            discovery = None if self.interpolated else self._discover()
             self._raw_rows = inv.raw_rows
         self.discovery = discovery
         notes = list(inv.notes)
-        if self.historical:
+        if self.historical or self.interpolated:
             notes += list(self.session.reasons)
         pairs = inventory.lap_models(inv, sid=self.sid, source_ref=self.source_ref,
                                      research_available=discovery is not None, notes=notes)
@@ -175,7 +181,9 @@ class Prepared:
                             for n in lap.reasons if n.code in LAP_NOTE_CODES]
             if self.historical:
                 reasons += self.session.reasons
-        durations = {role: self._duration(lap) if lap else None for role, lap in roles.items()}
+        if self.interpolated:
+            reasons += [r for r in self.session.reasons if r not in reasons]
+        durations ={role: self._duration(lap) if lap else None for role, lap in roles.items()}
         ready = {"timing": "ready" if has_timing(roles) else "unavailable"}
         availability = {key: ready.get(key, "pending") if accepted else "unavailable"
                         for key in ("timing", "elapsed", "distance", "reference", "observations")}
@@ -223,7 +231,13 @@ class Prepared:
         """Clean every lap of the session once (frozen frames removed before registration)."""
         if self._laps is None:
             started = perf_counter()
-            self._laps = spatial.prepare_session_laps(self.session)
+            problems = []
+            self._laps = spatial.prepare_session_laps(self.session, problems=problems)
+            # A lap lost to an unexpected error: references and tier failures built from this
+            # session stay in this process; a healthy process builds them again.
+            self._complete = not problems
+            if problems:
+                LOG.warning("Laps lost to unexpected errors in %s: %s", self.sid, problems[:5])
             el = self._laps.eligibility
             self._research = {(r.driver, int(r.lap_number)) for r in el.itertuples()
                               if r.eligible}
@@ -232,14 +246,26 @@ class Prepared:
 
     def _reference_key(self, tier, frozen):
         """Disk key of a stored reference. The research key is unchanged; relaxed references
-        add their tier. The access policy is never part of it."""
-        return stable_id("geometry", [self.revision, frozen if tier == "research" else tier])
+        add their tier, and merged telemetry its profile registration method. The access policy
+        is never part of it."""
+        parts = [self.revision, frozen if tier == "research" else tier]
+        method = spatial.reference_profile_method(self.interpolated)
+        return stable_id("geometry", parts + [method] if method else parts)
 
     def _remembered(self, tier, frozen):
+        """A stored reference of this tier, a spatial.TierFailure when the tier failed on the
+        same inputs under the current length tolerance, or None (build it)."""
         memory = (tier, frozen) if tier == "research" else (tier,)
         if memory in self._references:
             return self._references[memory]
-        previous = self.store.read("reference-inputs", self._reference_key(tier, frozen))
+        key = self._reference_key(tier, frozen)
+        failure = self.store.read("reference-failure", key)
+        if (isinstance(failure, dict) and failure.get("tier") == tier
+                and failure.get("tolerance") == spatial.REF_LENGTH_TOL
+                and isinstance(failure.get("error"), str)):
+            self._references[memory] = spatial.TierFailure(failure["error"])
+            return self._references[memory]
+        previous = self.store.read("reference-inputs", key)
         if previous is None:
             return None
         try:
@@ -251,6 +277,9 @@ class Prepared:
             LOG.warning("Cached circuit reference needs rebuilding: %s", self.sid)
             return None
         if result.tier != tier:
+            return None
+        if not spatial.length_consistent(check or {}):
+            LOG.warning("Stored %s reference fails the length check; rebuilding: %s", tier, self.sid)
             return None
         self._references[memory] = result
         return result
@@ -265,31 +294,56 @@ class Prepared:
             result = Geometry(self._reference(built, frozen), built.circuit, built.zones,
                               built.calibration, built.check, tier, built.notes)
             try:
-                self.store.write("reference-inputs", self._reference_key(tier, frozen),
-                                 intermediates.geometry_record(built.circuit, built.zones,
-                                                               built.calibration, built.check,
-                                                               result.reference, built.notes))
+                if self._complete:
+                    self.store.write("reference-inputs", self._reference_key(tier, frozen),
+                                     intermediates.geometry_record(
+                                         built.circuit, built.zones, built.calibration,
+                                         built.check, result.reference, built.notes))
             except (OSError, ValueError):
                 LOG.warning("Circuit reference could not be stored: %s", self.sid, exc_info=True)
             self._references[(tier, frozen) if tier == "research" else (tier,)] = result
             LOG.info("reference %s %s %.3fs", self.sid, tier, perf_counter() - started)
             return result
 
+        def failed(tier, message):
+            # A tier the same inputs refuse is not built again, in this process or the next:
+            # a session with no reference (2018 United States Q) otherwise repeats a build
+            # longer than the job time limit for every comparison. The record names the length
+            # tolerance it was judged under; another tolerance builds the tier again.
+            self._references[(tier, frozen) if tier == "research" else (tier,)] = \
+                spatial.TierFailure(message)
+            if not self._complete:
+                return
+            try:
+                self.store.write("reference-failure", self._reference_key(tier, frozen),
+                                 {"tier": tier, "error": message,
+                                  "tolerance": spatial.REF_LENGTH_TOL})
+            except (OSError, ValueError):
+                LOG.warning("Reference tier failure could not be stored: %s", self.sid,
+                            exc_info=True)
+
         return spatial.first_tier(self._load_laps(), set(teams), self.loaded.markers,
-                                  lookup=lambda tier: self._remembered(tier, frozen), keep=keep)
+                                  lookup=lambda tier: self._remembered(tier, frozen), keep=keep,
+                                  failed=failed, tiers=spatial.reference_tiers(self.interpolated),
+                                  profile_method=spatial.reference_profile_method(
+                                      self.interpolated))
 
     def _reference(self, built, frozen):
         model, calibration = built.circuit, built.calibration
-        ident = stable_id("ref", [self.revision, frozen if built.tier == "research" else built.tier,
-                                  calibration["geometry"], calibration["profile"], model.length])
+        parts = [self.revision, frozen if built.tier == "research" else built.tier,
+                 calibration["geometry"], calibration["profile"], model.length]
+        method = spatial.reference_profile_method(self.interpolated)
+        ident = stable_id("ref", parts + [method] if method else parts)   # FastF1 ids unchanged
         points = [m.ReferencePoint(station_m=s, x_m=x, y_m=y) for s, (x, y) in
                   zip(model.ref.s, model.ref.xy, strict=True)]
         points.append(points[0].model_copy(update={"station_m": model.length}))
         timing = [m.TimingLine(label="Start/finish", station_m=0, basis="reference_boundary")]
         timing += [m.TimingLine(label=label, station_m=station, basis="registered_timing_line")
                    for label, station in [("S1", model.lines.s1), ("S2", model.lines.s2)]]
+        marker_source = ("FastF1 CircuitInfo (MultiViewer)" if not self.interpolated
+                         else self.loaded.markers.get("source", "TracingInsights circuit markers"))
         markers = [m.Marker(label=row.label, station_m=row.station_m, x_m=row.x_m, y_m=row.y_m,
-                            offset_m=row.offset_m, source_ref="FastF1 CircuitInfo (MultiViewer)")
+                            offset_m=row.offset_m, source_ref=marker_source)
                    for row in model.corners.itertuples()]
         return m.Reference(
             reference_id=ident, session_id=self.sid, circuit_id=self.details.session.circuit_id,
@@ -339,19 +393,20 @@ class Prepared:
     def _tracks_of(self, bundle, key, tel):
         """Every registration of one lap on this reference, reused from memory or disk."""
         cached = (bundle.reference.reference_id, key)
+        methods = spatial.INTERPOLATED_METHODS if self.interpolated else METHODS
         if cached not in self._tracks:
             disk_key = stable_id("lap", cached)
             previous = self.store.read("lap-tracks", disk_key)
             restored = None
             if previous is not None:
                 try:
-                    restored = intermediates.read_tracks(previous, METHODS)
+                    restored = intermediates.read_tracks(previous, methods)
                 except (KeyError, TypeError, ValueError):
                     LOG.warning("Cached lap registration needs rebuilding: %s", self.sid)
             if restored is None:
                 started = perf_counter()
-                restored = spatial.role_tracks(tel, bundle.circuit)
-                if set(restored) == set(METHODS):
+                restored = spatial.role_tracks(tel, bundle.circuit, methods=methods)
+                if set(restored) == set(methods):
                     try:
                         self.store.write("lap-tracks", disk_key,
                                          intermediates.track_records(restored))
@@ -491,5 +546,6 @@ class Prepared:
                 LOG.warning("Zone time unavailable for role %s of %s", role, comp.comparison_id,
                             exc_info=True)
         yield from observations.build(comp, bundle, records, targets, self._flag_context(bundle, reg),
-                                      zone_times=times, research=research, role_reasons=notes)
+                                      zone_times=times, research=research, role_reasons=notes,
+                                      interpolated=self.interpolated)
         LOG.info("measurement evidence %s %.3fs", self.sid, perf_counter() - started)

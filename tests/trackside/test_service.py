@@ -15,7 +15,7 @@ from apex.trackside.config import Config
 from apex.trackside.jobs import Cancelled, ServiceError
 from apex.trackside.provider import Loaded
 from apex.trackside.science import Prepared
-from apex.trackside.service import Service
+from apex.trackside.service import SPATIAL_TIMEOUT, Service, unfinished
 from apex.trackside.storage import policy_key, stable_id
 
 SID = "2025_Synthetic_Grand_Prix"
@@ -81,6 +81,24 @@ def test_earlier_comparison_keys_are_invalidated_without_moving_session_records(
                stable_id("cmp", ["exploratory-1", "spatial-2", *identity])}
     assert storage.comparison_id("rev-1", SID, selection) not in earlier
     assert policy_key(SID) == "exploratory-2:" + SID
+
+
+def test_products_of_the_earlier_spatial_method_are_never_served(tmp_path):
+    # Before 16 Dec 2026 a relaxed reference was published whatever its length (2018 United
+    # States Q: 8.66 km against a 5.48 km lap path) and merged-telemetry profiles were
+    # registered by D. The method version is part of every revision, so comparisons and
+    # references stored under the earlier one fail the revision check (409 stale_revision) and
+    # are rebuilt under the length rule.
+    assert storage.METHOD != "trackside-v1-m07-m09.1"
+    files = [tmp_path / "input.bin"]
+    files[0].write_bytes(b"session")
+    current = storage.Store(tmp_path / "a").fingerprint(files, "basis")
+    earlier = storage.METHOD
+    try:
+        storage.METHOD = "trackside-v1-m07-m09.1"
+        assert storage.Store(tmp_path / "b").fingerprint(files, "basis") != current
+    finally:
+        storage.METHOD = earlier
 
 
 def test_one_zone_write_failure_keeps_other_observations(service, monkeypatch):
@@ -206,7 +224,12 @@ def test_an_observations_failure_keeps_distance_and_alignment(service, monkeypat
     assert distance.roles["A"].points and distance.roles["B"].points
 
 
-def test_cancellation_and_the_time_limit_are_not_swallowed(service, monkeypatch):
+def _timeout(*args, **kwargs):
+    raise ServiceError(504, "processing_timeout", "Processing exceeded its time limit.",
+                       retryable=True)
+
+
+def test_cancellation_is_never_swallowed(service, monkeypatch):
     prepared = make_prepared(service)
 
     def cancelled(comp, report):
@@ -216,13 +239,66 @@ def test_cancellation_and_the_time_limit_are_not_swallowed(service, monkeypatch)
     with pytest.raises(Cancelled):
         process(service, prepared)
 
-    def timeout(comp, report):
-        raise ServiceError(504, "processing_timeout", "Processing exceeded its time limit.")
 
-    monkeypatch.setattr(prepared, "prepare_spatial", timeout)
+def test_the_time_limit_before_timing_is_published_still_fails_the_job(service, monkeypatch):
+    prepared = make_prepared(service)
+    monkeypatch.setattr(prepared, "basic", _timeout)
     with pytest.raises(ServiceError) as error:
         process(service, prepared)
     assert error.value.detail.code == "processing_timeout"
+
+
+@pytest.mark.parametrize("stage", ["prepare_spatial", "register_pair", "observations"])
+def test_the_time_limit_in_the_spatial_stage_publishes_the_timing(service, monkeypatch, stage):
+    # Owner decision (16 Dec 2026), Codex cycle 3 finding 6: a first request on a cold store
+    # (2018 United States Q on TracingInsights: 575-673 s) used to fail at the 600 s limit
+    # and lose timing that was already published. It now keeps it, says why, and a later
+    # request processes the comparison again.
+    prepared = make_prepared(service)
+    if stage == "prepare_spatial":
+        monkeypatch.setattr(prepared, "prepare_spatial", _timeout)
+    else:
+        def register(bundle, keys, frames, report):
+            return registration(keys, frames, {"A": "research", "B": "approximate"})
+
+        stub_registration(prepared, monkeypatch,
+                          register=_timeout if stage == "register_pair" else register,
+                          observe=_timeout if stage == "observations" else None)
+    comp, _ = process(service, prepared)
+    stored = service.store.read("comparison-final", comp.comparison_id, m.Comparison)
+    assert stored.availability["timing"] == "ready" and stored.availability["elapsed"] == "ready"
+    assert stored.availability["observations"] == "unavailable"
+    assert "pending" not in stored.availability.values()
+    assert stored.status == "limited" and SPATIAL_TIMEOUT in codes(stored)
+    assert unfinished(stored)
+    assert [r.message for r in stored.reasons if r.code == SPATIAL_TIMEOUT] == [
+        "The circuit map took longer than the time limit. Request the comparison again."]
+    assert service.series(comp.comparison_id, "elapsed").roles["A"].points
+
+
+def test_a_comparison_stopped_by_the_time_limit_is_served_and_processed_again(service,
+                                                                            monkeypatch):
+    prepared = make_prepared(service)
+    monkeypatch.setattr(prepared, "prepare_spatial", _timeout)
+    comp, _ = process(service, prepared)
+    monkeypatch.setattr(service.provider, "get", lambda sid: None)
+    monkeypatch.setattr(service.provider, "weather_supplement_pending", lambda sid: False)
+    assert service.comparison(SID, free()).comparison_id == comp.comparison_id     # served
+    submitted = []
+    monkeypatch.setattr(service.jobs, "submit",
+                        lambda key, kind, sid, run, revision=None: submitted.append(run) or "job")
+    assert service.request(SID, free()) == "job"                 # not returned as finished
+    processed = []
+    monkeypatch.setattr(service, "_prepare", lambda sid, report: prepared)
+    monkeypatch.setattr(service, "_process", lambda *args: processed.append(args))
+    submitted[0](lambda *a, **k: None)
+    assert len(processed) == 1                                   # processed again
+    # a finished comparison is still returned without a job
+    stored = service.store.read("comparison-final", comp.comparison_id, m.Comparison)
+    stored.reasons = [r for r in stored.reasons if r.code != SPATIAL_TIMEOUT]
+    service.store.write("comparison-final", comp.comparison_id, stored)
+    submitted.clear()
+    assert service.request(SID, free()).comparison_id == comp.comparison_id and not submitted
 
 
 def test_a_rejected_comparison_is_published_with_its_reason(service):
@@ -297,10 +373,13 @@ def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, 
     monkeypatch.setattr(service.store, "read", spy)
 
     def keys():
+        # Each tier's stored reference and its remembered failure share one key; the failure
+        # record is read first, every time, once the in-memory copy is gone.
         seen.clear()
+        prepared._references.clear()
         with pytest.raises(spatial.ReferenceUnavailable):   # no cleaned laps on this session
             prepared._geometry({"Team 1", "Team 2"})
-        return [k for k in seen if k[0] == "reference-inputs"]
+        return [k for k in seen if k[0] == "reference-failure"]
 
     before = keys()
     assert [key for _, key in before] == [

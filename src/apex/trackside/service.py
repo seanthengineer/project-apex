@@ -15,6 +15,20 @@ from .storage import Store, comparison_id, policy_key, stable_id
 
 LOG = logging.getLogger(__name__)
 ROOT = "/api/trackside/v1"
+# The job time limit reached after the timing was published: the comparison keeps what is
+# ready, says why, and a later request processes it again (owner decision, 16 Dec 2026).
+SPATIAL_TIMEOUT = "spatial_timeout"
+SPATIAL_TIMEOUT_MESSAGE = ("The circuit map took longer than the time limit. "
+                           "Request the comparison again.")
+
+
+def unfinished(comp) -> bool:
+    """A published comparison stopped by the time limit, to be processed again on request."""
+    return any(reason.code == SPATIAL_TIMEOUT for reason in comp.reasons)
+
+
+def _time_limit(error) -> bool:
+    return isinstance(error, ServiceError) and error.detail.code == "processing_timeout"
 
 
 class Service:
@@ -121,7 +135,8 @@ class Service:
         try:
             ready = self.comparison(sid, selection)
             if ready is not None and all(value != "pending" for value in ready.availability.values()):
-                if self.store.read("comparison-final", ready.comparison_id, m.Comparison):
+                final = self.store.read("comparison-final", ready.comparison_id, m.Comparison)
+                if final and not unfinished(final):
                     return ready
         except ServiceError as error:
             if error.detail.code != "comparison_pending":
@@ -137,7 +152,8 @@ class Service:
                 prepared = self._prepare(sid, report)
                 comp = prepared.comparison(selection)
                 final = self.store.read("comparison-final", comp.comparison_id, m.Comparison)
-                if final and not self.store.read("damaged", comp.comparison_id):
+                if (final and not unfinished(final)
+                        and not self.store.read("damaged", comp.comparison_id)):
                     return url
                 try:
                     self._process(prepared, comp, report, url)
@@ -226,8 +242,29 @@ class Service:
         frames, basic_reasons = prepared.basic(comp, report)
         self._merge(comp, basic_reasons)
         self._publish(comp, "elapsed", frames, prepared.season)
-        self._preview(comp, report, "calibrating", "Building circuit reference.", url)
+        try:
+            self._spatial(prepared, comp, frames, report, url)
+        except ServiceError as error:
+            if not _time_limit(error):
+                raise
+            # The timing is published; the time limit stops only the spatial stages. Keep what
+            # is ready, say why, and let a later request process the comparison again.
+            stopped = [key for key, value in comp.availability.items() if value == "pending"]
+            for key in stopped:
+                comp.availability[key] = "unavailable"
+            if stopped:
+                LOG.warning("Time limit reached in the spatial stages of %s; publishing %s",
+                            comp.comparison_id, comp.availability)
+                self._note(comp, SPATIAL_TIMEOUT, SPATIAL_TIMEOUT_MESSAGE)
+                comp.status = "limited"
+            self._current(comp.session_id, comp.provenance.input_fingerprint)
+        self.store.write("comparison-final", comp.comparison_id, comp)
+        self.store.write("damaged", comp.comparison_id, False)
 
+    def _spatial(self, prepared, comp, frames, report, url):
+        """Reference, alignment, distance series and corner measurements, then the final
+        publication report. Each report call may raise the time limit."""
+        self._preview(comp, report, "calibrating", "Building circuit reference.", url)
         bundle = keys = reg = None
         ok, spatial = self._attempt(
             comp, "circuit reference", lambda: prepared.prepare_spatial(comp, report),
@@ -276,8 +313,6 @@ class Service:
         report("publishing", "Publishing comparison.", comparison_id=comp.comparison_id,
                availability=comp.availability.copy(), result_url=url,
                revision=comp.provenance.input_fingerprint)
-        self.store.write("comparison-final", comp.comparison_id, comp)
-        self.store.write("damaged", comp.comparison_id, False)
 
     def _store_reference(self, comp, bundle):
         self.store.write("reference", bundle.reference.reference_id, bundle.reference)

@@ -23,6 +23,7 @@ from apex.corners.registration import METHODS, PRIMARY_METHOD
 
 from .jobs import is_control
 from .models import Measurement, Observations, Reason, Samples
+from .spatial import INTERPOLATED_METHODS
 
 LOG = logging.getLogger(__name__)
 
@@ -33,6 +34,41 @@ APPROXIMATE = "Approximate."
 ELIGIBLE = ("supported", "conditional")
 DERIVED_RESOLUTIONS = {"peak_decel_g": 0.1, "exit_accel_ms2": 0.1}
 MEMBER_METHODS = {"research": PRIMARY_METHOD, "approximate": "C", "speed_scaled": "B"}
+# Quantities that depend on when the car feed was actually sampled: event locations (each
+# bracketed by the samples either side of a state change), the peak deceleration (a
+# sample-to-sample derivative) and the entry maximum speed (the highest sample up to the
+# deceleration-onset sample). Merged, interpolated telemetry puts extra rows between the
+# original samples and fills them in, so these lose their meaning there and are withheld.
+# Controlled Suzuka 2025 Q comparison (development data: 98 laps, 6 zones, one reference,
+# method C, merged rows against the original samples of the same laps): event locations moved
+# by a median of 1.5-4.7 m (p95 up to 13 m, max 296 m) with brackets about half as wide (false
+# precision); peak deceleration by more than 0.1 g in 33% of zones; entry maximum speed by more
+# than 2 km/h in 8.6% (max 28 km/h). Speeds at reference stations and downstream, gears, the
+# minimum speed and the exit acceleration exceeded their resolution in at most 1.2%.
+SAMPLE_TIMED = frozenset({"lift", "brake_on", "decel_onset", "min_speed", "pickup",
+                          "full_throttle", "peak_decel_g", "entry_speed_max_kmh"})
+# Merged rows sit closer together than the original car feed, so the 0.6 s cadence rule cannot
+# see a gap in it: on the same comparison 1.2% of station speeds and 5.9% of approach gears
+# were read where the original samples refuse a value. Such values stay exploratory and say so.
+MERGED_LIMITATION = "Merged telemetry: gaps in the original car feed cannot be seen."
+# Zone times on merged telemetry, same controlled comparison: a zone time differed from the
+# original-sample one by a median of 6.7 ms (p95 23 ms); across 19,716 pairs of laps in a zone,
+# the difference between two laps differed by a median of 9.6 ms (p95 31 ms, max 82.5 ms), and
+# 5.1% of 10-20 ms differences and 3.5% of 20-30 ms ones pointed the other way (under 0.1% from
+# 50 ms). The 10 ms display step is not this resolving power; the values say so.
+MERGED_ZONE_TIME = ("Merged telemetry: can differ from the original samples by about 23 ms "
+                    "(95th percentile, development data).")
+MERGED_ZONE_DIFFERENCE = ("Merged telemetry: a difference between two laps can differ by about "
+                          "31 ms (95th percentile, development data); smaller differences may "
+                          "change size or direction.")
+# Owner decision (16 Dec 2026): on merged telemetry a zone-time difference under 50 ms is not
+# shown. A conservative display rule from the same development comparison (under 0.1% of
+# differences from 50 ms changed sign), not a validated resolving power; original FastF1
+# samples keep the research display step.
+MERGED_PAIR_DISPLAY_MS = 50.0
+MERGED_DISPLAY_RULE = ("Merged telemetry: differences under 50 ms are not shown (a conservative "
+                       "display rule from development data, not a validated threshold).")
+WITHIN_RESOLUTION = "No resolved difference."
 
 
 def _num(value):
@@ -52,10 +88,16 @@ def _snap(value, resolution, direction=0):
 
 
 def serialize(row, scope, provenance, exit_m=None, *, research=True, method=PRIMARY_METHOD,
-              point_delta=True):
+              point_delta=True, interpolated=False):
     """One measurement record. `research` is False when the lap (or either lap of a pair) is
-    not on the research alignment path: its values are then at most exploratory."""
+    not on the research alignment path: its values are then at most exploratory.
+    `interpolated` marks merged telemetry without original samples: SAMPLE_TIMED quantities
+    are then unavailable and only the registrations that ran are reported."""
     quantity = row.get("quantity", "speed_at_station")
+    if interpolated and quantity in SAMPLE_TIMED:
+        row = {k: v for k, v in row.items() if k in ("quantity", "unit", "spatial_step_m",
+                                                     "d_m", "observation")}
+        row["measurement_status"] = "original_samples_required"
     spec = QUANTITY.get(quantity)
     unit = row.get("unit", spec.unit if spec else "km/h")
     derived = row.get("observation") == "derived" and quantity in DERIVED_RESOLUTIONS
@@ -127,6 +169,10 @@ def serialize(row, scope, provenance, exit_m=None, *, research=True, method=PRIM
     if lo is None or hi is None:
         lo = hi = None
         kind = None
+    if interpolated:
+        methods = {k: v for k, v in methods.items() if k in INTERPOLATED_METHODS}
+        if level != "unavailable":
+            notes.append(MERGED_LIMITATION)
     # Plain notes come first; the research gate's own wording follows as detail.
     limitations = [str(v) for k in ("material", "notes", "checks") if
                    (v := row.get(k)) is not None and pd.notna(v) and v]
@@ -239,10 +285,12 @@ def zone_times(tel, stations, zones) -> dict:
     return out
 
 
-def corner_time(comp, values) -> list:
+def corner_time(comp, values, interpolated=False) -> list:
     """Zone-time estimates by role, with a descriptive A - B estimate for a common method.
 
     The numerical display step does not establish resolving power for local time differences.
+    `interpolated`: merged telemetry, where each present estimate carries MERGED_LIMITATION and
+    its measured sensitivity (MERGED_ZONE_TIME, MERGED_ZONE_DIFFERENCE); values are unchanged.
     """
     a, b = values.get("A"), values.get("B")
     mixed = a is not None and b is not None and comp.alignment["A"] != comp.alignment["B"]
@@ -258,7 +306,16 @@ def corner_time(comp, values) -> list:
             limitations = ["Zone times use different alignment methods."]
         elif scope == "pair" and value is not None and abs(value) < ZONE_TIME_RESOLUTION_MS:
             rounded = None
-            limitations += ["No resolved difference.", "Difference is below the display step."]
+            limitations += [WITHIN_RESOLUTION, "Difference is below the display step."]
+        if (interpolated and scope == "pair" and value is not None and not mixed
+                and abs(value) < MERGED_PAIR_DISPLAY_MS):
+            rounded = None
+            if WITHIN_RESOLUTION not in limitations:
+                limitations.append(WITHIN_RESOLUTION)
+            limitations.append(MERGED_DISPLAY_RULE)
+        if interpolated and present:
+            limitations += [MERGED_LIMITATION,
+                            MERGED_ZONE_DIFFERENCE if scope == "pair" else MERGED_ZONE_TIME]
         items.append(Measurement(
             quantity="corner_time", label="Zone time (approximate)", phase="corner",
             scope=scope, unit="ms", value=rounded,
@@ -290,7 +347,8 @@ def _zone_pair(comp, zone, reasons, kind, compute):
         return pd.DataFrame()
 
 
-def _zone_measurements(comp, zone, records, targets, research, exit_m, reasons):
+def _zone_measurements(comp, zone, records, targets, research, exit_m, reasons,
+                       interpolated=False):
     roles = [role for role in ("A", "B") if role in records]
     phase = {role: records[role][0].records for role in roles}
     down = {role: records[role][1] for role in roles}
@@ -319,7 +377,8 @@ def _zone_measurements(comp, zone, records, targets, research, exit_m, reasons):
     def by_zone(tables):
         return [serialize(row, scope, comp.provenance, exit_m, research=flags.get(scope, True),
                           method=selected.get(scope, PRIMARY_METHOD),
-                          point_delta=all(method == PRIMARY_METHOD for method in selected.values()))
+                          point_delta=all(method == PRIMARY_METHOD for method in selected.values()),
+                          interpolated=interpolated)
                 for scope, table in tables.items() if "zone_id" in table
                 for row in table.loc[table.zone_id.eq(zone.zone_id)].to_dict("records")]
 
@@ -327,20 +386,21 @@ def _zone_measurements(comp, zone, records, targets, research, exit_m, reasons):
 
 
 def build(comp, bundle, records, targets, zone_flags, *, zone_times=None, research=None,
-          role_reasons=()):
+          role_reasons=(), interpolated=False):
     """The observation record of every zone. A failure inside one zone leaves that zone with
     only its zone time and one short reason; other zones are untouched.
 
     records     {role: (phases, downstream records, downstream measurements, zone failures)}
     zone_times  {role: {zone_id: ms or None}}; None keeps the zone time withheld
     research    {role: True when the lap is on the research alignment path}
-    role_reasons  notes added to every zone (a role without alignment, for example)"""
+    role_reasons  notes added to every zone (a role without alignment, for example)
+    interpolated  merged telemetry without original samples (see `serialize`)"""
     research = research or {}
     for zone in bundle.zones:
         reasons = list(role_reasons)
         try:
             obs, down = _zone_measurements(comp, zone, records, targets, research,
-                                           _num(zone.exit_ref_m), reasons)
+                                           _num(zone.exit_ref_m), reasons, interpolated)
         except Exception as error:  # noqa: BLE001 - isolate the zone
             if is_control(error):
                 raise
@@ -353,7 +413,7 @@ def build(comp, bundle, records, targets, zone_flags, *, zone_times=None, resear
             obs.append(_withheld_corner_time(comp))
         else:
             obs += corner_time(comp, {role: times.get(zone.zone_id)
-                                      for role, times in zone_times.items()})
+                                      for role, times in zone_times.items()}, interpolated)
         reasons += [Reason(code="flag_context", message=s) for s in zone_flags.get(zone.zone_id, [])]
         yield Observations(comparison_id=comp.comparison_id, reference_id=comp.reference_id,
                            zone_id=zone.zone_id, observations=obs, downstream=down,

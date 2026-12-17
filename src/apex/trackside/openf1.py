@@ -52,6 +52,12 @@ def ms(seconds):
     return int(result)
 
 
+def race_control_times(values):
+    """Parse OpenF1 race-control dates. OpenF1 drops a zero fractional second, so rows mix
+    "...T20:45:07+00:00" with "...T20:25:03.120000+00:00"; one inferred format rejects that."""
+    return pd.to_datetime(values, utc=True, format="ISO8601")
+
+
 @dataclass
 class Historical:
     reader: "OpenF1"
@@ -157,7 +163,7 @@ class OpenF1:
         for col in ("start_utc", "end_utc"):
             laps[col] = pd.to_datetime(laps[col], utc=True)
         rc = pd.DataFrame(data["race_control"]).rename(columns={"date": "time_utc"})
-        rc["time_utc"] = pd.to_datetime(rc["time_utc"], utc=True)
+        rc["time_utc"] = race_control_times(rc["time_utc"])
         starts = {}
         for phase in (1, 2, 3):
             green = rc[(rc["qualifying_phase"] == phase)
