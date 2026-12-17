@@ -96,6 +96,7 @@ export function ScrollProgress() {
       }
     };
 
+    const nativeTimeline = CSS.supports("animation-timeline", "scroll(root block)");
     const scheduleScroll = () => {
       if (max <= 1) return;
       if (!frame) frame = requestAnimationFrame(paint);
@@ -103,13 +104,14 @@ export function ScrollProgress() {
 
     const scheduleLayout = () => {
       updateBounds();
+      if (nativeTimeline) return;
       if (!frame) frame = requestAnimationFrame(paint);
     };
 
     const resize = new ResizeObserver(scheduleLayout);
     resize.observe(document.documentElement);
     resize.observe(document.body);
-    window.addEventListener("scroll", scheduleScroll, { passive: true });
+    if (!nativeTimeline) window.addEventListener("scroll", scheduleScroll, { passive: true });
     window.addEventListener("resize", scheduleLayout, { passive: true });
     window.addEventListener("pageshow", scheduleLayout);
     scheduleLayout();
