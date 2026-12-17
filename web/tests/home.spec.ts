@@ -260,7 +260,7 @@ test.describe("homepage statement (Stage 2f)", () => {
     await page.evaluate(() => window.__apexHome!.skip());
     const footer = page.getByRole("contentinfo");
     await expect(footer.locator("p")).toHaveText(
-      "Project APEX. Independent engineering research using public Formula 1 timing and telemetry via FastF1. Not affiliated with Formula 1 or the FIA.",
+      "Project APEX. Independent engineering research on public F1 data via FastF1, TracingInsights, Jolpica and OpenF1. Not affiliated with Formula 1 or the FIA.",
     );
     await expect(page.getByText("Development build")).toHaveCount(0);
     await toEnd(page);
