@@ -2,9 +2,9 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 
-import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getSatelliteRegistration } from "./satellite-registration";
+import { getSatelliteRegistration, registrationDirectory } from "./satellite-registration";
 
 const referenceId = "ref-0123456789abcdef0123456789abcdef";
 const request = (host = "127.0.0.1:3035", headers?: HeadersInit) =>
@@ -50,4 +50,68 @@ it("requires private mode and loopback same-origin access", async () => {
   }
   vi.stubEnv("TRACKSIDE_LOCAL_REAL_DATA", "0");
   expect((await getSatelliteRegistration(request(), referenceId)).status).toBe(403);
+});
+
+describe("public deployment", () => {
+  const publicEnv = () => {
+    vi.stubEnv("TRACKSIDE_LOCAL_REAL_DATA", "");
+    vi.stubEnv("TRACKSIDE_PUBLIC_ORIGIN", "https://apex.example.com");
+    vi.stubEnv("TRACKSIDE_BACKEND_URL", "http://127.0.0.1:8000");
+    vi.stubEnv("TRACKSIDE_ACCESS_KEY", "k".repeat(40));
+  };
+  const proxied = (headers: Record<string, string> = {}) =>
+    new Request(`http://127.0.0.1:3000/trackside/imagery/${referenceId}`, {
+      headers: { host: "apex.example.com", "x-forwarded-host": "apex.example.com", "x-forwarded-proto": "https", ...headers },
+    });
+
+  it("serves a registration through the trusted reverse proxy", async () => {
+    publicEnv();
+    const registration = [{ referenceId, sessionId: "session-a" }];
+    await writeFile(join(directory, `${referenceId}.json`), JSON.stringify(registration));
+    const response = await getSatelliteRegistration(proxied(), referenceId);
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual(registration);
+  });
+
+  it("refuses other origins and direct access", async () => {
+    publicEnv();
+    for (const incoming of [proxied({ "sec-fetch-site": "cross-site" }), proxied({ origin: "https://evil.example.com" }),
+      proxied({ host: "evil.example.com" }), request()]) {
+      expect((await getSatelliteRegistration(incoming, referenceId)).status).toBe(403);
+    }
+  });
+
+  it("refuses a misconfigured deployment", async () => {
+    publicEnv();
+    vi.stubEnv("TRACKSIDE_ACCESS_KEY", "short");
+    expect((await getSatelliteRegistration(proxied(), referenceId)).status).toBe(403);
+  });
+
+  it("never contacts the backend when no imagery source is configured", async () => {
+    publicEnv();
+    vi.stubEnv("TRACKSIDE_SATELLITE_REGISTRATION_DIR", "");
+    vi.stubEnv("TRACKSIDE_SATELLITE_LAYOUT_REGISTRY", "");
+    const backend = vi.fn(async () => Response.json({ data: { reference_id: referenceId } }));
+    vi.stubGlobal("fetch", backend);
+    try {
+      const response = await getSatelliteRegistration(proxied(), referenceId);
+      expect(response.status).toBe(404);
+      expect(backend).not.toHaveBeenCalled();
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it("uses only explicitly configured registration files", () => {
+    publicEnv();
+    vi.stubEnv("TRACKSIDE_SATELLITE_REGISTRATION_DIR", "");
+    expect(registrationDirectory()).toBeNull();
+    vi.stubEnv("TRACKSIDE_SATELLITE_REGISTRATION_DIR", directory);
+    expect(registrationDirectory()).toBe(directory);
+  });
+});
+
+it("keeps the workstation default directory for the local integration", () => {
+  vi.stubEnv("TRACKSIDE_SATELLITE_REGISTRATION_DIR", "");
+  expect(registrationDirectory()).toMatch(/outputs[\\/]tmp[\\/]trackside-satellite-registrations$/);
 });
