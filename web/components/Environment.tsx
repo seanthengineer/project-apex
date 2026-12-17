@@ -70,27 +70,54 @@ export function ScrollProgress() {
   useEffect(() => {
     const el = track.current!;
     let frame = 0;
-    const measure = () => {
-      frame = 0;
+    let max = 0;
+    let prevHidden: boolean | null = null;
+    let prevStr = "";
+
+    const updateBounds = () => {
       const root = document.scrollingElement;
       if (!root) return;
-      const max = root.scrollHeight - root.clientHeight;
-      el.hidden = max <= 1;
-      el.style.setProperty("--scroll-progress", String(max > 1 ? Math.max(0, Math.min(1, root.scrollTop / max)) : 0));
+      max = root.scrollHeight - root.clientHeight;
+      const shouldHide = max <= 1;
+      if (shouldHide !== prevHidden) {
+        prevHidden = shouldHide;
+        el.hidden = shouldHide;
+      }
     };
-    const schedule = () => { if (!frame) frame = requestAnimationFrame(measure); };
-    const resize = new ResizeObserver(schedule);
+
+    const paint = () => {
+      frame = 0;
+      if (max <= 1) return;
+      const ratio = Math.max(0, Math.min(1, window.scrollY / max));
+      const str = ratio.toFixed(4);
+      if (str !== prevStr) {
+        prevStr = str;
+        el.style.setProperty("--scroll-progress", str);
+      }
+    };
+
+    const scheduleScroll = () => {
+      if (max <= 1) return;
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    const scheduleLayout = () => {
+      updateBounds();
+      if (!frame) frame = requestAnimationFrame(paint);
+    };
+
+    const resize = new ResizeObserver(scheduleLayout);
     resize.observe(document.documentElement);
     resize.observe(document.body);
-    window.addEventListener("scroll", schedule, { passive: true });
-    window.addEventListener("resize", schedule);
-    window.addEventListener("pageshow", schedule);
-    schedule();
+    window.addEventListener("scroll", scheduleScroll, { passive: true });
+    window.addEventListener("resize", scheduleLayout, { passive: true });
+    window.addEventListener("pageshow", scheduleLayout);
+    scheduleLayout();
     return () => {
       resize.disconnect();
-      window.removeEventListener("scroll", schedule);
-      window.removeEventListener("resize", schedule);
-      window.removeEventListener("pageshow", schedule);
+      window.removeEventListener("scroll", scheduleScroll);
+      window.removeEventListener("resize", scheduleLayout);
+      window.removeEventListener("pageshow", scheduleLayout);
       cancelAnimationFrame(frame);
     };
   }, [pathname]);
