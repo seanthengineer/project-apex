@@ -31,6 +31,13 @@ test.describe("routes", () => {
     });
   }
 
+  test("the retired M10 website page is gone", async ({ page }) => {
+    const response = await page.goto("/research/m10");
+    expect(response?.status()).toBe(404);
+    await expect(page.getByRole("heading", { level: 1, name: "Nothing at this address" })).toBeVisible();
+    expect(CHAPTERS.some((c) => c.slug === "m10")).toBe(false);
+  });
+
   test("unknown chapter shows the not-found page", async ({ page }) => {
     await page.goto("/research/m99");
     await expect(
@@ -112,9 +119,9 @@ test.describe("primary navigation", () => {
     page,
   }) => {
     // Since the visual refinement (10 Dec 2026) every route carries the permanent header; its
-    // site links live in the menu sheet (the adopted Research Lab index). The generic chapter
-    // route, M10, still starts the walk.
-    await page.goto("/research/m10");
+    // site links live in the menu sheet (the adopted Research Lab index). The remaining generic
+    // chapter route, M08A, starts the walk.
+    await page.goto("/research/m08a");
     const menu = page.getByRole("button", { name: "Menu" });
     const site = page.getByRole("dialog", { name: "Site index" }).getByRole("navigation", { name: "Site" });
     await menu.click();
@@ -205,7 +212,7 @@ test.describe("research chapters", () => {
     // Detailed gallery behaviour is in research-lab.spec.ts.
     await page.goto("/research");
     const plates = page.locator("[data-slug]");
-    const gallery = CHAPTERS.filter((c) => c.slug !== "m08a" && c.slug !== "m10");
+    const gallery = CHAPTERS.filter((c) => c.slug !== "m08a");
     await expect(plates).toHaveCount(gallery.length);
     for (const [i, c] of gallery.entries()) {
       await expect(plates.nth(i)).toHaveAttribute("href", `/research/${c.slug}`);

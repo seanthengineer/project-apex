@@ -48,7 +48,7 @@ export default function LabIndex() {
           <Link href="/lab/research-gallery">
             Research Lab gallery, prototype 01
             <span>
-              The M01 to M10 milestone cards riding the APEX corner arc, full screen, with a short
+              The M01 to M09 milestone cards riding the APEX corner arc, full screen, with a short
               description beneath each.
             </span>
           </Link>
