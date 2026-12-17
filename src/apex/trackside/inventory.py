@@ -287,7 +287,7 @@ def _samples(session, sid, table):
     for position, (_, lap) in enumerate(rows[:len(table)]):
         try:
             car = car_number(lap["DriverNumber"])
-            window = clock.window(lap)
+            window = clock.window(lap) if series.has_telemetry(session, lap) else None
             samples[position] = clock.count(car, window)
             cover[position] = clock.coverage_ms(car, window)
             number = present(lap["LapNumber"])

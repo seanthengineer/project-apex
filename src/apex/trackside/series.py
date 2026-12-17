@@ -133,9 +133,19 @@ class LapClock:
         return int(round((last - window.start.total_seconds()) * 1000))
 
 
+def has_telemetry(session, lap) -> bool:
+    """False for a lap a provider lists without its own telemetry (TracingInsights
+    `telemetry_laps`). FastF1 sessions do not list them: their laps are always sliced."""
+    listed = getattr(session, "telemetry_laps", None)
+    if listed is None:
+        return True
+    number = lap["LapNumber"]
+    return pd.notna(number) and (car_number(lap["DriverNumber"]), int(number)) in listed
+
+
 def from_fastf1(session, lap, season, clock: LapClock | None = None):
     source = session.car_data.get(str(lap["DriverNumber"]))
-    if source is None:
+    if source is None or not has_telemetry(session, lap):
         return empty_frame()
     window = (clock or LapClock(session)).window(lap)
     if window is None:

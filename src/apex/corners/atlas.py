@@ -75,18 +75,27 @@ def select_calibration(elig: pd.DataFrame, exclude_teams, *, pace_ratio: float =
 def build_circuit(geom_tels: list, profile_tels: list, markers: dict, *,
                   cfg: MethodEConfig = DEFAULT_CONFIG, grid_step_m: float = 5.0,
                   prominence_kmh: float = 15.0,
-                  thr: EventThresholds = EventThresholds(), gaps=None):
+                  thr: EventThresholds = EventThresholds(), gaps=None,
+                  profile_method: str | None = None, reference_check=None):
     """Return (CircuitModel, zones, calibration events table).
 
     gaps (opt-in, M07): an apex.corners.gaps.GapPolicy for laps cleaned before registration;
     the reference profile then never interpolates across removed samples and the calibration
     events (reference entry / exit phases) use the gap-aware descriptor rules. None keeps the
-    published M04 path."""
+    published M04 path.
+    profile_method (opt-in): the registration method of the speed-profile laps. None keeps the
+    research method, PRIMARY_METHOD; Trackside passes a fallback method for merged telemetry.
+    reference_check (opt-in): called with the reference length (m) as soon as the geometry fit
+    gives it, before any marker placement or profile registration; it raises to stop the build.
+    None keeps the published path."""
+    method = profile_method or PRIMARY_METHOD
     ref, lines = build_session_reference([t.raw for t in geom_tels], cfg)
+    if reference_check is not None:
+        reference_check(ref.length)
     corners = locate_markers(ref, markers["corners"])
     ms = locate_markers(ref, markers["marshal_sectors"])
     grid = np.arange(0.0, ref.length, grid_step_m)
-    stations = [car_stations(register(t, ref, lines, PRIMARY_METHOD, cfg), t, cfg.lag)
+    stations = [car_stations(register(t, ref, lines, method, cfg), t, cfg.lag)
                 for t in profile_tels]
     speeds = [np.where(suspect_samples(t), np.nan, t.speed_kmh) for t in profile_tels]
     removed = None
@@ -98,7 +107,7 @@ def build_circuit(geom_tels: list, profile_tels: list, markers: dict, *,
         ref=ref, lines=lines, corners=corners, marshal_sectors=ms, grid=grid,
         profile_kmh=prof, profile_n=n, rotation_deg=float(markers.get("rotation_deg", 0.0)),
         info=dict(n_geometry_laps=len(geom_tels), n_profile_laps=len(profile_tels),
-                  marker_source=markers.get("source", ""), registration=PRIMARY_METHOD,
+                  marker_source=markers.get("source", ""), registration=method,
                   prominence_kmh=prominence_kmh, grid_step_m=grid_step_m))
     zones = define_zones(grid, prof, ref.length, prominence_kmh=prominence_kmh)
     ev = pd.concat([lap_zone_table(t, s, zones, thr, gaps=gaps)

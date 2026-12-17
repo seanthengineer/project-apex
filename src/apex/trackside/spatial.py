@@ -38,7 +38,8 @@ import pandas as pd
 from apex.alignment.quality import alignment_eligibility
 from apex.comparison.analysis import (GAPS, coverage_table, mark_unevaluable,
                                       monotone_within_lap, split_consistency)
-from apex.comparison.calibration import build_battle_circuit, calibration_for, seed_first
+from apex.comparison.calibration import (REF_LENGTH_TOL, ReferenceDivergenceError,
+                                         build_battle_circuit, calibration_for, seed_first)
 from apex.comparison.laps import clean_lap, prepare_laps
 from apex.corner_analysis.evidence_gate import target_check
 from apex.corners.atlas import analyse_pair, build_circuit, consistency_report, select_calibration
@@ -47,6 +48,7 @@ from apex.corners.registration import (DEFAULT_CONFIG, METHODS, PRIMARY_METHOD, 
                                        register)
 
 from . import models as m
+from . import series
 from .jobs import is_control
 
 LOG = logging.getLogger(__name__)
@@ -142,23 +144,49 @@ def _without(markers, labels):
     return out
 
 
-def _fit(tier, store, calibration, markers):
+def _fit(tier, store, calibration, markers, profile_method=None):
     if tier == "research":
         circuit, zones, _, check = build_battle_circuit(store, calibration, markers, gaps=GAPS)
         return circuit, zones, check
+    median = calibration.get("median_path_m")
+    checked = median is not None and np.isfinite(median) and median > 0
+
+    def length_rule(length):
+        # The research tier's rule (M07): a reference whose length departs from the laps' own
+        # measured path is not a map of the circuit. The tier fails; the next one runs. It is
+        # applied as soon as the geometry fit gives the length, so a divergent fit never
+        # registers its profile laps (2018 United States Q, TracingInsights relaxed_any: ~19 of
+        # its ~26 minutes).
+        if checked and not length_consistent({"length_ratio": length / median}):
+            raise ReferenceDivergenceError(
+                f"{tier} reference length {length:.1f} m vs median calibration path "
+                f"{median:.1f} m (ratio {length / median:.3f}, tolerance {REF_LENGTH_TOL:.0%})")
+
     circuit, zones, _ = build_circuit([store.laps[k] for k in calibration["geometry"]],
                                       [store.laps[k] for k in calibration["profile"]],
-                                      markers, gaps=GAPS)
+                                      markers, gaps=GAPS, profile_method=profile_method,
+                                      reference_check=length_rule)
     check = {"reference_length_m": circuit.length}
-    median = calibration.get("median_path_m")
-    if median is not None and np.isfinite(median) and median > 0:
-        check.update(median_path_length_m=median, length_ratio=circuit.length / median)
+    if checked:
+        ratio = circuit.length / median
+        check.update(median_path_length_m=median, length_ratio=ratio, tolerance=REF_LENGTH_TOL,
+                     passed=length_consistent({"length_ratio": ratio}))
         LOG.info("%s reference length %.1f m vs median path %.1f m", tier, circuit.length, median)
+        length_rule(circuit.length)
     return circuit, zones, check
 
 
-def build_tier(tier: Tier, store, teams, markers) -> Built:
-    """Build the circuit reference of one tier. Raises when the tier cannot."""
+def length_consistent(check: dict) -> bool:
+    """False only when a recorded reference length departs from the median calibration path by
+    more than REF_LENGTH_TOL, the research tier's rule. A record without a ratio is unchecked."""
+    ratio = check.get("length_ratio")
+    return ratio is None or bool(abs(float(ratio) - 1.0) <= REF_LENGTH_TOL)
+
+
+def build_tier(tier: Tier, store, teams, markers, *, profile_method: str | None = None) -> Built:
+    """Build the circuit reference of one tier. Raises when the tier cannot. `profile_method`
+    registers the relaxed tiers' speed-profile laps (None: the research method); the research
+    tier always uses its own calibration."""
     if tier == "research":
         calibration = calibration_for(store, teams)
     elif tier == "relaxed":
@@ -171,7 +199,7 @@ def build_tier(tier: Tier, store, teams, markers) -> Built:
     retries = len(_MARKER_GROUPS)
     while True:
         try:
-            circuit, zones, check = _fit(tier, store, calibration, markers)
+            circuit, zones, check = _fit(tier, store, calibration, markers, profile_method)
             break
         except ValueError as error:
             labels = _unplaced_labels(error)
@@ -189,28 +217,66 @@ def build_tier(tier: Tier, store, teams, markers) -> Built:
     return Built(tier, circuit, zones, calibration, check, notes)
 
 
+@dataclass(frozen=True)
+class TierFailure:
+    """A tier that failed on these inputs, as remembered by `first_tier`'s caller."""
+    message: str
+
+
+def inherent_failure(error: BaseException) -> bool:
+    """True for a failure the same inputs always give: the data refusing the tier (ValueError,
+    including the length rule's ReferenceDivergenceError). Memory, disk and worker errors may
+    not recur, so they are never remembered."""
+    return isinstance(error, ValueError)
+
+
 def first_tier(store, teams, markers, *, lookup: Callable | None = None,
-               keep: Callable | None = None, tiers=TIERS):
-    """The first tier that yields a reference. `lookup(tier)` may return a stored result;
-    `keep(tier, built)` receives each newly built one and returns what to use in its place (for
-    example the same reference with its published record). Cancellation and the time limit are
-    never treated as a tier failure."""
+               keep: Callable | None = None, failed: Callable | None = None, tiers=TIERS,
+               profile_method: str | None = None):
+    """The first tier that yields a reference. `lookup(tier)` may return a stored result, or a
+    TierFailure, which skips the tier without building it; `keep(tier, built)` receives each
+    newly built one and returns what to use in its place (for example the same reference with
+    its published record); `failed(tier, message)` receives each new failure that the same
+    inputs would repeat (inherent_failure). Cancellation and the time limit are never treated
+    as a tier failure."""
     failures = {}
     for tier in tiers:
         built = lookup(tier) if lookup is not None else None
+        if isinstance(built, TierFailure):
+            failures[tier] = built.message
+            LOG.info("Reference tier %s failed before on these inputs: %s", tier, built.message)
+            continue
         if built is None:
             try:
-                built = build_tier(tier, store, teams, markers)
+                built = build_tier(tier, store, teams, markers, profile_method=profile_method)
             except Exception as error:  # noqa: BLE001 - the next tier is the fallback
                 if is_control(error):
                     raise
                 failures[tier] = f"{type(error).__name__}: {error}"
                 LOG.warning("Reference tier %s unavailable: %s", tier, error, exc_info=True)
+                if failed is not None and inherent_failure(error):
+                    failed(tier, failures[tier])
                 continue
             if keep is not None:
                 built = keep(tier, built)
         return built
     raise ReferenceUnavailable(failures)
+
+
+def reference_tiers(interpolated: bool) -> tuple[Tier, ...]:
+    """Reference tiers a session may use. The research tier and its calibration need original
+    car-feed and position samples, so merged (interpolated) telemetry starts at `relaxed`; the
+    research alignment, target-lap integrity and research measurements follow the research
+    reference only, so they are withheld with it."""
+    return TIERS[1:] if interpolated else TIERS
+
+
+def reference_profile_method(interpolated: bool) -> str | None:
+    """Registration of the relaxed reference's speed-profile laps: the research method (None)
+    for original samples; C, the approximate fallback, for merged telemetry, where D is not run
+    (INTERPOLATED_METHODS). Controlled Suzuka 2025 Q comparison (development data): the two
+    choices gave the same length and zone bounds within one 5 m grid step."""
+    return "C" if interpolated else None
 
 
 def tier_note(tier: Tier) -> m.Reason | None:
@@ -223,25 +289,36 @@ def tier_note(tier: Tier) -> m.Reason | None:
     return None
 
 
-def lap_telemetry(session) -> dict:
+def lap_telemetry(session, problems: list | None = None) -> dict:
     """Telemetry of every lap that builds, keyed (driver, lap number). One unreadable row or
-    a missing lap number never stops the others; the first of a repeated lap is kept."""
+    a missing lap number never stops the others; the first of a repeated lap is kept.
+
+    Memory and disk errors stop the preparation: a lap dropped under pressure would change the
+    calibration, and a tier failure on these inputs is remembered (first_tier). Errors that
+    are not the lap's own data (ValueError, LookupError) are appended to `problems` as
+    (key, error type), so the caller keeps nothing built from this session beyond the process."""
     tels = {}
     for _, lap in session.laps.iterrows():
+        key = None
         try:
             key = (str(lap["Driver"]), int(lap["LapNumber"]))
-            if key not in tels:
+            if key not in tels and series.has_telemetry(session, lap):
                 tels[key] = lap_telemetry_from_fastf1(lap, allow_missing_position=True)
+        except (MemoryError, OSError):
+            raise
         except Exception as error:  # noqa: BLE001 - this lap simply has no telemetry
             if is_control(error):
                 raise
+            if problems is not None and not isinstance(error, (ValueError, LookupError)):
+                problems.append((key, type(error).__name__))
             LOG.debug("No telemetry for one lap", exc_info=True)
     return tels
 
 
-def prepare_session_laps(session):
-    """Clean all car feeds. Only laps with position observations enter research eligibility."""
-    raw = lap_telemetry(session)
+def prepare_session_laps(session, problems: list | None = None):
+    """Clean all car feeds. Only laps with position observations enter research eligibility.
+    `problems` receives laps lost to unexpected errors (lap_telemetry)."""
+    raw = lap_telemetry(session, problems)
     positioned = {key: tel for key, tel in raw.items() if tel.raw.pos_t.size}
     store = prepare_laps(positioned)
     car_only_audit = []
@@ -270,11 +347,17 @@ def usable(track) -> bool:
                 and np.isfinite(track.sigma).all() and np.isfinite(track.t_start))
 
 
-def role_tracks(tel, circuit, cfg=DEFAULT_CONFIG) -> dict:
-    """Every registration method that works for the lap. Each is tried on its own, so a method
-    that cannot run (a missing anchor, a degenerate fit) removes only itself."""
+# Merged, interpolated telemetry (apex.trackside.tracinginsights) keeps only the registrations
+# its alignment tiers can use: C (approximate) and B (speed-scaled). D, the research method,
+# and E-path are calibrated on original position samples, so they are not run there.
+INTERPOLATED_METHODS = ("B", "C")
+
+
+def role_tracks(tel, circuit, cfg=DEFAULT_CONFIG, methods=METHODS) -> dict:
+    """Every registration method in `methods` that works for the lap. Each is tried on its
+    own, so a method that cannot run (a missing anchor, a degenerate fit) removes only itself."""
     tracks = {}
-    methods = METHODS if tel.raw.pos_t.size else ("B",)
+    methods = methods if tel.raw.pos_t.size else ("B",)
     for method in methods:
         try:
             track = register(tel, circuit.ref, circuit.lines, method, cfg)

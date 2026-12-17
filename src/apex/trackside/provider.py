@@ -16,7 +16,7 @@ from apex.corner_analysis.session import session_id
 
 from . import acquire
 from .config import Config
-from .jobs import ServiceError
+from .jobs import ServiceError, is_control
 from .models import Catalogue, Provenance, Reason, SessionSummary
 from .storage import METHOD, Store, digest, policy_key
 
@@ -43,6 +43,8 @@ class Provider:
         self.source_files: dict[str, tuple[Path, Path]] = {}
         self.summaries = {}
         self.failed = {}
+        # The provider that last loaded each session: its revision is the one in use.
+        self.active: dict[str, str] = {}
         self._weather_checked: set[str] = set()
         self.uncovered = set(range(config.start_year, (config.last_year or date.today().year) + 1))
         self._inventory()
@@ -116,14 +118,27 @@ class Provider:
     def refresh(self, report):
         if not self.config.allow_acquisition:
             raise ServiceError(403, "acquisition_disabled", "Schedule discovery is disabled.")
+        # FastF1's default falls back to the live-timing schedule, which can ask for an F1 TV
+        # sign-in; hosted mode names the two backends that never do (FastF1's own schedule,
+        # then Ergast) and has no further fallback.
+        backends = (None,) if self.config.fastf1_online else ("fastf1", "ergast")
         for year in range(self.config.start_year, (self.config.last_year or date.today().year) + 1):
             report("acquiring", f"Checking the {year} qualifying schedule.")
-            try:
-                with _FASTF1_LOCK, self._write_lock():
-                    self._configure(self.config.acquisition_cache, False)
-                    schedule = fastf1.get_event_schedule(year, include_testing=False)
-            except Exception:
-                LOG.warning("Unable to refresh the %s schedule", year, exc_info=True)
+            schedule = None
+            for backend in backends:
+                try:
+                    with _FASTF1_LOCK, self._write_lock():
+                        self._configure(self.config.acquisition_cache, False)
+                        schedule = (fastf1.get_event_schedule(year, include_testing=False)
+                                    if backend is None else fastf1.get_event_schedule(
+                                        year, include_testing=False, backend=backend))
+                    break
+                except Exception as error:  # noqa: BLE001 - the next backend, or the next year
+                    if is_control(error):
+                        raise
+                    LOG.warning("Unable to refresh the %s schedule (%s)", year,
+                                backend or "default", exc_info=True)
+            if schedule is None:
                 continue
             records = {}
             for _, event in schedule.iterrows():
@@ -170,7 +185,7 @@ class Provider:
 
     def weather_supplement_pending(self, key: str) -> bool:
         """True when an input-cache session lacks weather_data.ff1pkl and online supplementation has not yet run."""
-        if not self.config.allow_acquisition:
+        if not (self.config.allow_acquisition and self.config.fastf1_online):
             return False
         with self.lock:
             if key in self._weather_checked:
@@ -186,23 +201,65 @@ class Provider:
         checked = self.store.read("weather-supplement", policy_key(key))
         return not (isinstance(checked, dict) and checked.get("checked") is True)
 
-    def fingerprint(self, key):
+    def fingerprint(self, key, provider=None):
+        """Revision of the session's inputs from `provider`. By default it is the provider that
+        last loaded the session (remembered across restarts) while its inputs remain, else the
+        first that `load` would try: cached FastF1, a current archive record, OpenF1.
+
+        Each provider has its own revision, so results from one are never served as another's:
+        FastF1 keeps the formula it always had; OpenF1 keeps it too unless FastF1 inputs are
+        also present, when it is marked as OpenF1's; TracingInsights covers only its archive
+        record, and a record from an older reader version supplies no revision."""
         item = self.get(key)
         with self.lock:
             input_ref = self.source_files.get(key)
+            remembered = None if provider else self.active.get(key)
+        if provider is None and remembered is None:
+            record = self.store.read("session-provider", key)
+            remembered = record.get("provider") if isinstance(record, dict) else None
         alternate = self.store.read("alternate-index", key)
-        if input_ref is None and alternate is None:
-            return None
+        archive = self.store.read("tracinginsights-index", key)
+        if archive is not None and not _current_archive(archive):
+            archive = None
         registered = self.registry.get((item.season, item.event))
-        files = [REGISTRY]
-        if input_ref:
-            files.extend(input_ref[1].glob("*.ff1pkl"))
+        fia = [self.config.fia_dir / registered.transcription] if registered else []
+
+        def revision(name):
+            if name == "tracinginsights":
+                return None if archive is None else self.store.fingerprint(
+                    [REGISTRY, *fia], digest([key, fastf1.__version__, "tracinginsights",
+                                              archive]))
+            if name == "openf1":
+                if alternate is None:
+                    return None
+                if input_ref:            # FastF1 inputs too: never FastF1's revision
+                    return self.store.fingerprint([REGISTRY, *fia], digest(
+                        [key, fastf1.__version__, alternate, "openf1"]))
+                return self.store.fingerprint([REGISTRY, *fia],
+                                              digest([key, fastf1.__version__, alternate]))
+            if not input_ref:
+                return None
+            files = [REGISTRY, *input_ref[1].glob("*.ff1pkl")]
             supplement = self._supplement_weather_file(input_ref)
             if supplement is not None:
                 files.append(supplement)
-        if registered:
-            files.append(self.config.fia_dir / registered.transcription)
-        return self.store.fingerprint(files, digest([key, fastf1.__version__, alternate]))
+            return self.store.fingerprint(files + fia,
+                                          digest([key, fastf1.__version__, alternate]))
+
+        if provider is not None:
+            return revision(provider)
+        if remembered is not None and (found := revision(remembered)) is not None:
+            return found
+        return revision("fastf1" if input_ref else "tracinginsights" if archive is not None
+                        else "openf1")
+
+    def _remember(self, key, name):
+        """Record the provider that loaded `key`; its revision is the one in use."""
+        with self.lock:
+            changed = self.active.get(key) != name
+            self.active[key] = name
+        if changed:
+            self.store.write("session-provider", key, {"provider": name})
 
     def _write_lock(self):
         root = self.config.acquisition_cache.parent
@@ -222,8 +279,17 @@ class Provider:
             except (adapter.SessionUnavailableError, OSError):
                 LOG.warning("Cached session could not be loaded: %s", key, exc_info=True)
 
+        if self.store.read("tracinginsights-index", key) is not None:
+            report("loading", "Loading cached session.")
+            try:
+                return self._load_tracinginsights(item, report, offline=True)
+            except (ServiceError, OSError, ValueError, KeyError) as error:
+                if is_control(error):
+                    raise
+                LOG.warning("Cached archive session needs refresh: %s (%s)", key, error)
+
         from .openf1 import OpenF1
-        alternative = OpenF1(self.store, self.config, self.fingerprint)
+        alternative = OpenF1(self.store, self.config, self._openf1_revision)
         if self.store.read("alternate-index", key) is not None:
             report("loading", "Loading cached historical session.")
             try:
@@ -237,15 +303,27 @@ class Provider:
             raise ServiceError(503, "missing_offline_session",
                                "This session needs acquisition. The provider is disabled.",
                                retryable=True)
-        report("acquiring", "Downloading telemetry.")
-        try:
-            with _FASTF1_LOCK, self._write_lock():
-                result = self._load_fastf1(item, self.config.acquisition_cache, offline=False)
-            with self.lock:
-                self.failed.pop(key, None)
-            return result
-        except (adapter.SessionUnavailableError, OSError):
-            LOG.warning("FastF1 acquisition unavailable: %s", key, exc_info=True)
+        if self.config.fastf1_online:
+            report("acquiring", "Downloading telemetry.")
+            try:
+                with _FASTF1_LOCK, self._write_lock():
+                    result = self._load_fastf1(item, self.config.acquisition_cache, offline=False)
+                with self.lock:
+                    self.failed.pop(key, None)
+                return result
+            except (adapter.SessionUnavailableError, OSError):
+                LOG.warning("FastF1 acquisition unavailable: %s", key, exc_info=True)
+
+        if self.config.tracinginsights:
+            try:
+                result = self._load_tracinginsights(item, report, offline=False)
+                with self.lock:
+                    self.failed.pop(key, None)
+                return result
+            except (ServiceError, OSError, ValueError, KeyError) as error:
+                if is_control(error):
+                    raise
+                LOG.warning("TracingInsights acquisition unavailable: %s (%s)", key, error)
 
         if item.season >= 2023:
             try:
@@ -255,6 +333,8 @@ class Provider:
                     self.failed.pop(key, None)
                 return result
             except ServiceError as exc:
+                if is_control(exc):
+                    raise
                 LOG.warning("OpenF1 historical acquisition unavailable: %s (%s)",
                             key, exc.detail.code)
 
@@ -279,10 +359,47 @@ class Provider:
         if (updated / "_extended_timing_data.ff1pkl").is_file():
             with self.lock:
                 self.source_files[item.session_id] = (cache, updated)
-        revision = self.fingerprint(item.session_id)
+        revision = self.fingerprint(item.session_id, "fastf1")
         if revision is None:
             raise adapter.SessionUnavailableError("Required timing cache was not written.")
+        self._remember(item.session_id, "fastf1")
         return Loaded(session, summary, revision, markers, note)
+
+    def _openf1_revision(self, key):
+        revision = self.fingerprint(key, "openf1")
+        if revision is not None:
+            self._remember(key, "openf1")
+        return revision
+
+    def _load_tracinginsights(self, item, report, *, offline):
+        """A descriptive-only session from the TracingInsights archive (merged telemetry)."""
+        from . import tracinginsights as ti
+
+        manifest = self.store.read("tracinginsights-index", item.session_id) if offline else None
+        session = ti.load(item, ti.Archive(self.config.tracinginsights_cache, online=not offline),
+                          report, manifest=manifest, workers=self.config.tracinginsights_workers)
+        if not session.manifest["laps"]:
+            raise ServiceError(503, "tracinginsights_session_missing",
+                               "The telemetry archive has no lap telemetry for this session.")
+        circuit = adapter.circuit_identity(session)
+        markers, note = _markers(session, circuit)
+        layout = getattr(session._circuit, "layout", None) or (None, None)
+        if note is None:
+            markers = dict(markers, source="TracingInsights circuit markers (MultiViewer layout "
+                                           f"{layout[0] or 'unknown'})")
+        if not offline:
+            self.store.write("tracinginsights-index", item.session_id, session.manifest)
+        summary = item.model_copy(update={
+            "round": session.round or item.round,
+            "circuit_label": str(session.event["Location"]) or item.circuit_label,
+            "circuit_id": str(circuit["circuit_key"]) if circuit.get("circuit_key") else None,
+            "availability": "ready"})
+        revision = self.fingerprint(item.session_id, "tracinginsights")
+        if revision is None:
+            raise ServiceError(503, "tracinginsights_session_missing",
+                               "The telemetry archive record was not written.")
+        self._remember(item.session_id, "tracinginsights")
+        return Loaded(session, summary, revision, markers, note, ti.SOURCE)
 
     def _ensure_weather(self, loaded: Loaded, cache: Path, report) -> Loaded:
         session = loaded.session
@@ -294,7 +411,7 @@ class Provider:
         if supplement.is_file():
             acquire.supplement_weather(session, cache_dir=self.config.acquisition_cache,
                                        offline=True)
-        elif self.config.allow_acquisition:
+        elif self.config.allow_acquisition and self.config.fastf1_online:
             sid = loaded.summary.session_id
             with self.lock:
                 self._weather_checked.add(sid)
@@ -311,6 +428,11 @@ class Provider:
             return loaded
         return Loaded(session, loaded.summary, revision, loaded.markers, loaded.marker_note,
                       loaded.source)
+
+
+def _current_archive(record) -> bool:
+    from .tracinginsights import VERSION
+    return isinstance(record, dict) and record.get("version") == VERSION
 
 
 # FastF1 has process-global cache state; switch it only while holding this lock.

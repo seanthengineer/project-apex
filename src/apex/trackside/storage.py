@@ -9,7 +9,10 @@ from time import time_ns
 
 from pydantic import ValidationError
 
-METHOD = "trackside-v1-m07-m09.1"
+# .2 (16 Dec 2026): the reference length rule on every tier, the merged-telemetry reference
+# profile by C, and withheld sample-timed quantities. Every revision derives from METHOD, so
+# comparisons, references and intermediates of .1 fail the revision check and are rebuilt.
+METHOD = "trackside-v1-m07-m09.2"
 # Access and presentation policy. It is part of every key that holds a decision (session
 # details, the current session summary, comparison ids), so records written under an earlier
 # policy, such as a rejected or restricted session, are never reused. It is deliberately NOT

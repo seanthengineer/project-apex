@@ -18,6 +18,17 @@ class Config:
     start_year: int = 2018
     last_year: int | None = None
     session_limit: int = 2
+    # Online FastF1 acquisition. Hosts that cannot reach the F1 archive (or must never wait
+    # on an interactive F1 TV sign-in) set TRACKSIDE_FASTF1_ONLINE=0: cached FastF1 sessions
+    # are still read offline, and TracingInsights then OpenF1 supply new sessions.
+    fastf1_online: bool = True
+    tracinginsights: bool = True
+    tracinginsights_workers: int = 6
+    tracinginsights_dir: Path | None = None
+
+    @property
+    def tracinginsights_cache(self) -> Path:
+        return self.tracinginsights_dir or self.storage / "tracinginsights"
 
     @classmethod
     def from_env(cls):
@@ -33,4 +44,10 @@ class Config:
                    allow_acquisition=os.getenv("TRACKSIDE_ALLOW_ACQUISITION", "1") == "1",
                    workers=max(1, int(os.getenv("TRACKSIDE_WORKERS", "2"))),
                    max_pending=max(1, int(os.getenv("TRACKSIDE_MAX_PENDING", "16"))),
-                   timeout=max(1, float(os.getenv("TRACKSIDE_JOB_TIMEOUT", "600"))))
+                   timeout=max(1, float(os.getenv("TRACKSIDE_JOB_TIMEOUT", "600"))),
+                   fastf1_online=os.getenv("TRACKSIDE_FASTF1_ONLINE", "1") == "1",
+                   tracinginsights=os.getenv("TRACKSIDE_TRACINGINSIGHTS", "1") == "1",
+                   tracinginsights_workers=max(1, int(os.getenv(
+                       "TRACKSIDE_TRACINGINSIGHTS_WORKERS", "6"))),
+                   tracinginsights_dir=Path(os.environ["TRACKSIDE_TRACINGINSIGHTS_CACHE"])
+                   if os.getenv("TRACKSIDE_TRACINGINSIGHTS_CACHE") else None)
