@@ -162,6 +162,17 @@ export const STATE_LABEL: Record<ChapterState, string> = {
   "in-progress": "In progress",
 };
 
+/**
+ * True for the Research Lab gallery and its chapter pages only. A missing
+ * address under /research serves the prerendered not-found page, which
+ * carries no research chrome, so it must not be read as research.
+ */
+export function isResearchPage(pathname: string): boolean {
+  if (pathname === "/research") return true;
+  const slug = pathname.startsWith("/research/") ? pathname.slice("/research/".length) : null;
+  return slug !== null && CHAPTERS.some((chapter) => chapter.slug === slug);
+}
+
 export function getChapter(slug: string): Chapter | undefined {
   return CHAPTERS.find((c) => c.slug === slug.toLowerCase());
 }

@@ -38,6 +38,22 @@ test.describe("routes", () => {
     expect(CHAPTERS.some((c) => c.slug === "m10")).toBe(false);
   });
 
+  test("not-found addresses under /research hydrate cleanly, without research chrome", async ({ page }) => {
+    const errors: string[] = [];
+    page.on("pageerror", (error) => errors.push(String(error)));
+    page.on("console", (message) => {
+      if (message.type() === "error" && !message.text().startsWith("Failed to load resource")) errors.push(message.text());
+    });
+    for (const path of ["/research/m10", "/research/m01/nope"]) {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(404);
+      await expect(page.getByRole("heading", { level: 1, name: "Nothing at this address" })).toBeVisible();
+      await page.waitForLoadState("networkidle");
+      await expect(page.locator("body > header")).not.toHaveAttribute("data-research");
+    }
+    expect(errors).toEqual([]);
+  });
+
   test("unknown chapter shows the not-found page", async ({ page }) => {
     await page.goto("/research/m99");
     await expect(
