@@ -73,6 +73,19 @@ def codes(comp):
     return [r.code for r in comp.reasons]
 
 
+def test_interrupted_retry_never_exposes_previous_manifest(service):
+    comp = make_prepared(service).comparison(free())
+    ident = comp.comparison_id
+    service.store.write("comparison-final", ident, comp)
+    service.store.write("damaged", ident, True)
+    service.partial[ident] = comp
+    assert service._published(ident) is comp
+    assert service.comparison(SID, free()) is comp
+    del service.partial[ident]
+    with pytest.raises(ServiceError, match="processing again"):
+        service._published(ident)
+
+
 def test_earlier_comparison_keys_are_invalidated_without_moving_session_records():
     selection = free()
     identity = ["rev-1", SID, selection.model_dump(mode="json")]
@@ -293,10 +306,17 @@ def test_a_comparison_stopped_by_the_time_limit_is_served_and_processed_again(se
     monkeypatch.setattr(service, "_process", lambda *args: processed.append(args))
     submitted[0](lambda *a, **k: None)
     assert len(processed) == 1                                   # processed again
-    # a finished comparison is still returned without a job
+    # The stub never publishes, so the previous manifest must stay damaged until
+    # a successful retry has replaced the complete package.
+    assert service.store.read("damaged", comp.comparison_id) is True
+    with pytest.raises(ServiceError, match="prepare it"):
+        service.comparison(SID, free())
+    # Simulate successful atomic publication by the worker, including its
+    # damage marker reset. A finished comparison is returned without a job.
     stored = service.store.read("comparison-final", comp.comparison_id, m.Comparison)
     stored.reasons = [r for r in stored.reasons if r.code != SPATIAL_TIMEOUT]
     service.store.write("comparison-final", comp.comparison_id, stored)
+    service.store.write("damaged", comp.comparison_id, False)
     submitted.clear()
     assert service.request(SID, free()).comparison_id == comp.comparison_id and not submitted
 
@@ -384,8 +404,8 @@ def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, 
     before = keys()
     assert [key for _, key in before] == [
         stable_id("geometry", ["rev-1", ("Team 1", "Team 2")]),     # research: unchanged key
-        stable_id("geometry", ["rev-1", "relaxed"]),                # relaxed tiers add their tier
-        stable_id("geometry", ["rev-1", "relaxed_any"])]
+        stable_id("geometry", ["rev-1", "relaxed", "combined-position-screen-v1"]),
+        stable_id("geometry", ["rev-1", "relaxed_any", "combined-position-screen-v1"])]
     monkeypatch.setattr(storage, "POLICY", "exploratory-next")
     assert keys() == before
     source = tmp_path / "input"

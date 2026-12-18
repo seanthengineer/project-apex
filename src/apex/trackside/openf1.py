@@ -2,6 +2,7 @@
 import json
 from dataclasses import dataclass
 from decimal import Decimal
+from http.client import HTTPException
 from urllib.error import HTTPError, URLError
 from urllib.parse import urlencode
 from urllib.request import Request, urlopen
@@ -36,7 +37,7 @@ def request(endpoint: str, params: dict):
         data = json.loads(body)
         if not isinstance(data, list) or any(not isinstance(item, dict) for item in data):
             raise ValueError("Historical provider response was not a record array.")
-    except (HTTPError, URLError, TimeoutError, ValueError) as exc:
+    except (HTTPError, URLError, OSError, ValueError, HTTPException) as exc:
         raise ServiceError(503, "historical_feed_unavailable",
                            "The public historical feed did not return this dataset.",
                            retryable=True) from exc
@@ -84,8 +85,12 @@ class OpenF1:
     def load(self, item, report, *, offline):
         source = self.store.read("alternate-index", item.session_id)
         data = None
-        if source:
+        if isinstance(source, dict) and "session_key" in source:
             data = self.store.read("alternate-timing", str(source["session_key"]))
+            if not isinstance(data, dict) or digest(data) != source.get("snapshot_sha256"):
+                data = None
+            elif source != {**data["session"], "snapshot_sha256": digest(data)}:
+                data = None
         if data is None and not offline:
             data = self._fetch_timing(item, report)
             source = data["session"]
@@ -229,7 +234,8 @@ class OpenF1:
         if data is not None:
             return data
         if not self.config.allow_acquisition:
-            return []
+            raise ServiceError(503, "historical_car_missing",
+                               "Car samples are not cached.", retryable=True)
         lock_dir = self.store.root / "locks"
         lock_dir.mkdir(parents=True, exist_ok=True)
         with FileLock(lock_dir / f"{digest(key)}.lock", timeout=60):
@@ -239,4 +245,7 @@ class OpenF1:
                 data = request("car_data", {"session_key": session_key, "driver_number": driver})
                 if data:
                     self.store.write("alternate-car", key, data)
+                else:
+                    raise ServiceError(503, "historical_car_missing",
+                                       "Car samples are unavailable.", retryable=True)
         return data

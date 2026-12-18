@@ -207,7 +207,9 @@ def test_a_relaxed_reference_is_recorded_noted_and_reused_from_disk(tmp_path, mo
         assert comp.availability["reference"] == "ready" and not reference.markers
         # stored under its tier, never under the access policy; a new process reuses it
         key = world.prepared._reference_key("relaxed", ("TA", "TB"))
-        assert key == stable_id("geometry", ["rev-1", "relaxed"])
+        assert key == stable_id("geometry", ["rev-1", "relaxed", "combined-position-screen-v1"])
+        assert world.service.store.read(
+            "reference-inputs", stable_id("geometry", ["rev-1", "relaxed"])) is None
         assert world.service.store.read("reference-inputs", key)
         tried = []
 

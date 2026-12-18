@@ -11,14 +11,29 @@ permissions:
 jobs:
   quality-and-tests:
     runs-on: ubuntu-latest
+    env:
+      OPENBLAS_NUM_THREADS: "1"
+      OMP_NUM_THREADS: "1"
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
         with:
           python-version: "3.13"
           cache: pip
+          cache-dependency-path: |
+            pyproject.toml
+            requirements/production-linux-py313.txt
+      - name: Install hash-locked production dependencies
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/production-linux-py313.txt
       - name: Install project and development tools
-        run: python -m pip install -e ".[dev]"
+        run: |
+          awk '/^[[:alnum:]][[:alnum:]_.-]*==/ {print $1}' requirements/production-linux-py313.txt > "$RUNNER_TEMP/apex-production-constraints.txt"
+          python -m pip install --no-build-isolation -c "$RUNNER_TEMP/apex-production-constraints.txt" -e ".[dev,trackside]"
+      - name: Verify required Trackside imports before collecting tests
+        run: |
+          python -m pip check
+          python -c "import fastapi, httpx, uvicorn, filelock, apex.trackside.api"
       - name: Lint Python source
         run: python -m ruff check .
       - name: Execute numerical tests

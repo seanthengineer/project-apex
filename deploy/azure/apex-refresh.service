@@ -1,0 +1,16 @@
+[Unit]
+Description=APEX Trackside refresh
+After=apex-api.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=65min
+User=apex-api
+WorkingDirectory=/opt/apex/current
+EnvironmentFile=/etc/apex/shared.env
+EnvironmentFile=/etc/apex/api.env
+ExecStart=/opt/apex/current/.venv/bin/python scripts/trackside_operator.py refresh
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
