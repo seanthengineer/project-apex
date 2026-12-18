@@ -1,0 +1,28 @@
+[Unit]
+Description=APEX Trackside API
+Wants=network-online.target
+After=network-online.target
+RequiresMountsFor=/var/lib/apex
+
+[Service]
+User=apex-api
+Group=apex-api
+WorkingDirectory=/opt/apex/current
+EnvironmentFile=/etc/apex/shared.env
+EnvironmentFile=/etc/apex/api.env
+ExecStartPre=/usr/bin/test -f /var/lib/apex/.persistent
+ExecStartPre=/usr/bin/mountpoint -q /var/lib/apex
+ExecStart=/opt/apex/current/.venv/bin/python -m uvicorn apex.trackside.api:production_app --factory --host 127.0.0.1 --port 8000 --workers 1 --no-proxy-headers --limit-concurrency 48 --timeout-keep-alive 5 --timeout-graceful-shutdown 20
+Restart=always
+RestartSec=5
+TimeoutStopSec=40
+RuntimeMaxSec=24h
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/apex/state
+
+[Install]
+WantedBy=multi-user.target

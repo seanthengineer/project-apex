@@ -2,6 +2,7 @@
 import hashlib
 import json
 import os
+import zlib
 from pathlib import Path
 from tempfile import NamedTemporaryFile
 from threading import RLock
@@ -19,7 +20,7 @@ METHOD = "trackside-v1-m07-m09.2"
 # part of METHOD: the session fingerprint, reference-inputs and lap-tracks keys derive from
 # METHOD and the input files, so the expensive registration intermediates stay valid.
 POLICY = "exploratory-2"
-COMPARISON_POLICY = "spatial-2"
+COMPARISON_POLICY = "spatial-3"  # Before this, transient failures could be cached as final.
 # Recent same-size writes can share a filesystem timestamp, particularly on Windows.
 _FINGERPRINT_STAMP_SETTLE_NS = 1_000_000_000
 
@@ -53,6 +54,24 @@ class Store:
         self.root = root
         self._lock = RLock()
         self._fingerprints = {}
+        self._archive_hashes = {}
+
+    def matches_archive(self, files):
+        """Validate the gzip members behind a manifest before reusing derived products."""
+        from .tracinginsights import read_body
+
+        try:
+            for path, expected in files:
+                stamp = _stat_stamp(path.stat())
+                if self._archive_hashes.get(path) == (stamp, expected):
+                    continue
+                if (hashlib.sha256(read_body(path)).hexdigest() != expected
+                        or _stat_stamp(path.stat()) != stamp):
+                    return False
+                self._archive_hashes[path] = (stamp, expected)
+        except (OSError, ValueError, TypeError, EOFError, AttributeError, zlib.error):
+            return False
+        return True
 
     def _path(self, namespace: str, key: str) -> Path:
         return self.root / namespace / f"{digest(key)}.json"

@@ -72,6 +72,7 @@ class Prepared:
         self._feed = intermediates.Recent(32)
         self._laps = None
         self._complete = True
+        self.retry_processing = False
         self._research = set()
         self._clock = None
         self._references = intermediates.Recent(8)
@@ -227,6 +228,9 @@ class Prepared:
         return frames, reasons
 
     # ---------------------------------------------------------------- spatial tiers
+    def _retry(self):
+        self.retry_processing = True
+
     def _load_laps(self):
         """Clean every lap of the session once (frozen frames removed before registration)."""
         if self._laps is None:
@@ -237,6 +241,7 @@ class Prepared:
             # session stay in this process; a healthy process builds them again.
             self._complete = not problems
             if problems:
+                self._retry()
                 LOG.warning("Laps lost to unexpected errors in %s: %s", self.sid, problems[:5])
             el = self._laps.eligibility
             self._research = {(r.driver, int(r.lap_number)) for r in el.itertuples()
@@ -246,9 +251,11 @@ class Prepared:
 
     def _reference_key(self, tier, frozen):
         """Disk key of a stored reference. The research key is unchanged; relaxed references
-        add their tier, and merged telemetry its profile registration method. The access policy
-        is never part of it."""
+        add their tier and position screen version. Merged telemetry adds its profile
+        registration method. The access policy is never part of it."""
         parts = [self.revision, frozen if tier == "research" else tier]
+        if tier != "research":
+            parts.append("combined-position-screen-v1")
         method = spatial.reference_profile_method(self.interpolated)
         return stable_id("geometry", parts + [method] if method else parts)
 
@@ -324,7 +331,8 @@ class Prepared:
 
         return spatial.first_tier(self._load_laps(), set(teams), self.loaded.markers,
                                   lookup=lambda tier: self._remembered(tier, frozen), keep=keep,
-                                  failed=failed, tiers=spatial.reference_tiers(self.interpolated),
+                                  failed=failed, transient=self._retry,
+                                  tiers=spatial.reference_tiers(self.interpolated),
                                   profile_method=spatial.reference_profile_method(
                                       self.interpolated))
 
@@ -405,7 +413,8 @@ class Prepared:
                     LOG.warning("Cached lap registration needs rebuilding: %s", self.sid)
             if restored is None:
                 started = perf_counter()
-                restored = spatial.role_tracks(tel, bundle.circuit, methods=methods)
+                restored = spatial.role_tracks(tel, bundle.circuit, methods=methods,
+                                                transient=self._retry)
                 if set(restored) == set(methods):
                     try:
                         self.store.write("lap-tracks", disk_key,
@@ -424,6 +433,7 @@ class Prepared:
         for role, key in keys.items():
             tel = self._laps.laps.get(key) if key is not None else None
             tracks = self._tracks_of(bundle, key, tel) if tel is not None else {}
+            tracks = spatial.screened_tracks(bundle.calibration, key, tracks)
             inputs[role] = spatial.RoleInput(tel, tracks, key in self._research)
         decided = spatial.assign(inputs, bundle, lambda role: self.target(keys[role]))
         result = frames.copy()
@@ -439,6 +449,7 @@ class Prepared:
                 except Exception as error:  # noqa: BLE001 - this role keeps elapsed time only
                     if is_control(error):
                         raise
+                    self._retry()
                     LOG.warning("Stations could not be mapped for role %s", role, exc_info=True)
                     tier, track = "unavailable", None
                     reasons.append(m.Reason(code=f"alignment_unavailable_{role}", message=(
@@ -466,6 +477,7 @@ class Prepared:
             except Exception as error:  # noqa: BLE001 - integrity is then not assessed
                 if is_control(error):
                     raise
+                self._retry()
                 LOG.warning("Position integrity unavailable for %s", self.sid, exc_info=True)
                 panel, records = [], []
             self._target = dict(zip(panel, records))
@@ -477,6 +489,7 @@ class Prepared:
             except Exception as error:  # noqa: BLE001 - integrity is then not assessed
                 if is_control(error):
                     raise
+                self._retry()
                 LOG.warning("Position integrity unavailable for lap %s", key, exc_info=True)
                 self._target[key] = None
         return self._target[key]
@@ -532,6 +545,7 @@ class Prepared:
             except Exception as error:  # noqa: BLE001 - one role never removes the other
                 if is_control(error):
                     raise
+                self._retry()
                 LOG.warning("Measurements unavailable for role %s of %s", role, comp.comparison_id,
                             exc_info=True)
                 notes.append(m.Reason(code=f"measurements_unavailable_{role}", message=(
@@ -543,6 +557,7 @@ class Prepared:
             except Exception as error:  # noqa: BLE001 - zone time is optional
                 if is_control(error):
                     raise
+                self._retry()
                 LOG.warning("Zone time unavailable for role %s of %s", role, comp.comparison_id,
                             exc_info=True)
         yield from observations.build(comp, bundle, records, targets, self._flag_context(bundle, reg),

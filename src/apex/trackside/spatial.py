@@ -10,7 +10,7 @@ Circuit reference (`first_tier`)
   relaxed      the alignment-eligible cleaned laps of ALL teams.
   relaxed_any  every cleaned lap with finite start and end anchors and position samples near
                them, whatever its eligibility.
-  The relaxed tiers use the atlas builder and record length disagreement as a diagnostic.
+  Relaxed tiers screen multi-team calibration panels and reject divergent lengths.
   Markers that cannot be placed on the reference are dropped with a note.
 
 Distance alignment per lap (`assign`), independent for each role
@@ -38,8 +38,9 @@ import pandas as pd
 from apex.alignment.quality import alignment_eligibility
 from apex.comparison.analysis import (GAPS, coverage_table, mark_unevaluable,
                                       monotone_within_lap, split_consistency)
-from apex.comparison.calibration import (REF_LENGTH_TOL, ReferenceDivergenceError,
-                                         build_battle_circuit, calibration_for, seed_first)
+from apex.comparison.calibration import (MIN_CALIBRATION_TEAMS, REF_LENGTH_TOL,
+                                         ReferenceDivergenceError, build_battle_circuit,
+                                         calibration_for, screen_calibration, seed_first)
 from apex.comparison.laps import clean_lap, prepare_laps
 from apex.corner_analysis.evidence_gate import target_check
 from apex.corners.atlas import analyse_pair, build_circuit, consistency_report, select_calibration
@@ -183,6 +184,14 @@ def length_consistent(check: dict) -> bool:
     return ratio is None or bool(abs(float(ratio) - 1.0) <= REF_LENGTH_TOL)
 
 
+def screened_tracks(calibration, key, tracks):
+    """A screened-out lap cannot use its suspect positions even on a recovered map."""
+    excluded = calibration.get("position_screen", {}).get("excluded", [])
+    if any((row["driver"], row["lap_number"]) == key for row in excluded):
+        return {"B": tracks["B"]} if "B" in tracks else {}
+    return tracks
+
+
 def build_tier(tier: Tier, store, teams, markers, *, profile_method: str | None = None) -> Built:
     """Build the circuit reference of one tier. Raises when the tier cannot. `profile_method`
     registers the relaxed tiers' speed-profile laps (None: the research method); the research
@@ -196,6 +205,16 @@ def build_tier(tier: Tier, store, teams, markers, *, profile_method: str | None 
     else:
         raise ValueError(f"unknown reference tier {tier!r}")
     notes = []
+    if tier != "research" and len(calibration.get("teams", [])) >= MIN_CALIBRATION_TEAMS:
+        screened = screen_calibration(store, calibration)
+        count = len(screened["position_screen"]["excluded"])
+        if count:
+            calibration = screened
+            if not calibration["profile"]:
+                raise ValueError("No speed profile laps remain after position screening.")
+            notes.append(m.Reason(code="position_screen", message=(
+                f"Excluded {count} calibration laps with suspect positions. "
+                "The circuit is approximate. Local positions remain unverified.")))
     retries = len(_MARKER_GROUPS)
     while True:
         try:
@@ -232,6 +251,7 @@ def inherent_failure(error: BaseException) -> bool:
 
 def first_tier(store, teams, markers, *, lookup: Callable | None = None,
                keep: Callable | None = None, failed: Callable | None = None, tiers=TIERS,
+               transient: Callable | None = None,
                profile_method: str | None = None):
     """The first tier that yields a reference. `lookup(tier)` may return a stored result, or a
     TierFailure, which skips the tier without building it; `keep(tier, built)` receives each
@@ -256,6 +276,8 @@ def first_tier(store, teams, markers, *, lookup: Callable | None = None,
                 LOG.warning("Reference tier %s unavailable: %s", tier, error, exc_info=True)
                 if failed is not None and inherent_failure(error):
                     failed(tier, failures[tier])
+                elif transient is not None and not inherent_failure(error):
+                    transient()
                 continue
             if keep is not None:
                 built = keep(tier, built)
@@ -353,7 +375,7 @@ def usable(track) -> bool:
 INTERPOLATED_METHODS = ("B", "C")
 
 
-def role_tracks(tel, circuit, cfg=DEFAULT_CONFIG, methods=METHODS) -> dict:
+def role_tracks(tel, circuit, cfg=DEFAULT_CONFIG, methods=METHODS, *, transient=None) -> dict:
     """Every registration method in `methods` that works for the lap. Each is tried on its
     own, so a method that cannot run (a missing anchor, a degenerate fit) removes only itself."""
     tracks = {}
@@ -364,6 +386,8 @@ def role_tracks(tel, circuit, cfg=DEFAULT_CONFIG, methods=METHODS) -> dict:
         except Exception as error:  # noqa: BLE001 - the other methods may still work
             if is_control(error):
                 raise
+            if transient is not None and not isinstance(error, (ValueError, LookupError)):
+                transient()
             LOG.info("Registration %s unavailable for %s: %s", method, tel.label, error)
             continue
         if usable(track):

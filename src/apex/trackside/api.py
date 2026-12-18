@@ -11,6 +11,7 @@ from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from . import models as m
+from . import operations
 from .config import Config
 from .jobs import ServiceError
 from .service import ROOT, Service
@@ -43,20 +44,41 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
     access_key = access_key or os.getenv("TRACKSIDE_ACCESS_KEY")
     if config.real_data and not access_key:
         raise ValueError("TRACKSIDE_ACCESS_KEY is required when serving real data.")
+    admin = os.getenv("TRACKSIDE_ADMIN_KEY", "")
+    if config.production:
+        for key in (access_key, admin):
+            if not key or len(key) < 32 or not key.isascii() or not key.isprintable() or " " in key:
+                raise ValueError("Production requires two independent server keys of 32+ characters.")
+        if compare_digest(admin, access_key):
+            raise ValueError("Use a distinct TRACKSIDE_ADMIN_KEY.")
     svc = service or Service(config)
 
     @asynccontextmanager
     async def lifespan(_):
         svc.start()
+        stop = None
         try:
+            if config.production:
+                operations.prune(config.storage)
+                stop = operations.supervise(svc.jobs)
             yield
         finally:
             svc.close()
+            if stop:
+                stop.set()
 
     app = FastAPI(title="Project APEX Trackside", version="1", lifespan=lifespan,
                   docs_url=None, redoc_url=None, openapi_url=None)
     app.state.trackside = svc
     app.add_middleware(GZipMiddleware, minimum_size=1000)
+    app.add_middleware(operations.RequestLimit)
+
+    @app.get("/readyz")
+    def ready():
+        ready = bool(config.real_data and svc.provider.summaries
+                     and operations.has_space(config.storage) and not svc.jobs.stalled())
+        return JSONResponse({"ready": ready}, status_code=200 if ready else 503,
+                            headers={"Cache-Control": "no-store"})
 
     def failure(status, error):
         body = m.Failure(error=error)
@@ -65,12 +87,22 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
 
     @app.middleware("http")
     async def private_boundary(request, forward):
-        if request.url.path.startswith(f"{ROOT}/"):
+        if request.scope["path"].startswith(f"{ROOT}/"):
             supplied = request.headers.get("x-trackside-key", "")
             valid = access_key and compare_digest(supplied.encode(), access_key.encode())
             if not config.real_data or not valid:
                 return failure(403, m.ErrorDetail(code="real_data_disabled",
                                                 message="Private Trackside data access is disabled."))
+            if config.production:
+                privileged = (request.method == "DELETE"
+                              or request.scope["path"].rstrip("/") == f"{ROOT}/catalog/refresh")
+                token = request.headers.get("x-trackside-admin", "")
+                if privileged and not compare_digest(token.encode(), admin.encode()):
+                    return failure(403, m.ErrorDetail(code="admin_required",
+                                                      message="Operator access required."))
+                if request.method == "POST" and not operations.has_space(config.storage):
+                    return failure(503, m.ErrorDetail(code="storage_full", retryable=True,
+                                                      message="Storage temporarily unavailable."))
         return await forward(request)
 
     @app.exception_handler(ServiceError)
@@ -150,3 +182,10 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
         return wrap(value, revision=revision)
 
     return app
+
+
+def production_app():
+    """Dedicated VM entry point. Never silently fall back to the disabled local app."""
+    if os.getenv("TRACKSIDE_ENV") != "production":
+        raise ValueError("TRACKSIDE_ENV=production is required by the production launcher.")
+    return create_app()

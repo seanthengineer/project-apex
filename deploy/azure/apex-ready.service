@@ -1,0 +1,14 @@
+[Unit]
+Description=APEX Trackside ready
+After=apex-api.service
+
+[Service]
+Type=oneshot
+User=apex-api
+WorkingDirectory=/opt/apex/current
+
+ExecStart=/opt/apex/current/.venv/bin/python scripts/trackside_operator.py ready
+PrivateTmp=true
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
