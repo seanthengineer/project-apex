@@ -13,7 +13,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type MouseEvent } from "react";
 import { RESEARCH_DEPARTURE, rememberPaper } from "@/components/research-lab/PaperHandoff";
-import { startTracksideTransition } from "@/components/trackside/TracksideTransition";
+import {
+  prefetchTracksideTransitionBlobs,
+  startTracksideTransition,
+} from "@/components/trackside/TracksideTransition";
 import { MetallicFlagsObject, type FlagObjectState } from "./MetallicFlagsObject";
 import { ResearchSheets } from "./ResearchSheets";
 import s from "./destinations.module.css";
@@ -29,6 +32,10 @@ export function Destinations() {
 
   useEffect(() => {
     router.prefetch(HREF.trackside);
+    router.prefetch(HREF.research);
+    if (!window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      prefetchTracksideTransitionBlobs();
+    }
     const reset = () => {
       setGoing(null);
       setWake(null);

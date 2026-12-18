@@ -69,8 +69,8 @@ const R_W = 4.2;
 const DZ_W = 0.28;
 /** Lift of the centred plate, in plate widths. */
 const LIFT_W = 0.035;
-const SMOOTH_TIME = 0.3; // s, spring settle scale
-const MAX_SPEED = 16; // chapters per second
+const SMOOTH_TIME = 0.23; // s, spring settle scale
+const MAX_SPEED = 18; // chapters per second
 
 const clamp = (v: number, a: number, b: number) => Math.min(b, Math.max(a, v));
 const smoothstep = (a: number, b: number, u: number) => {
@@ -241,16 +241,30 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
         S.dirty = true;
       };
 
+      const hiddenCards = new Array<boolean>(n).fill(false);
+      const hiddenCaps = new Array<boolean>(n).fill(false);
+
       const render = (shown: number, sway: number) => {
         const W = S.w;
         for (let i = 0; i < n; i++) {
           const el = cards.current[i];
           if (!el) continue;
           const q = pose(i - shown, S.step, sway, S.intro);
+          const cardOff = q.opacity < 0.001;
+          if (cardOff && hiddenCards[i]) {
+            const cap = captions.current[i];
+            if (cap && !hiddenCaps[i]) {
+              hiddenCaps[i] = true;
+              cap.style.opacity = "0";
+              cap.style.visibility = "hidden";
+            }
+            continue;
+          }
+          hiddenCards[i] = cardOff;
           el.style.transform =
             `translate3d(${(q.x * W).toFixed(2)}px, ${(q.y * W).toFixed(2)}px, ${(q.z * W).toFixed(2)}px)` +
             ` rotateZ(${q.rz.toFixed(4)}rad) rotateY(${q.ry.toFixed(4)}rad) scale(${q.scale.toFixed(4)})`;
-          el.style.opacity = q.opacity.toFixed(3);
+          el.style.opacity = cardOff ? "0" : q.opacity.toFixed(3);
           // Faded plates stay focusable (keyboard users can reach every chapter); only the pointer skips them.
           el.style.pointerEvents = q.opacity < 0.01 ? "none" : "";
           const sh = shadows.current[i];
@@ -264,9 +278,12 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
             const d = i - shown;
             // Sequential crossfade: the outgoing caption is gone before the next arrives (no overlapping text).
             const o = (1 - smoothstep(0.08, 0.45, Math.abs(d))) * (1 - smoothstep(0, 0.6, S.intro));
-            cap.style.opacity = o.toFixed(3);
+            const capOff = o < 0.01;
+            if (capOff && hiddenCaps[i]) continue;
+            hiddenCaps[i] = capOff;
+            cap.style.opacity = capOff ? "0" : o.toFixed(3);
             cap.style.transform = `translateY(${(clamp(d, -1, 1) * 10).toFixed(2)}px)`;
-            cap.style.visibility = o < 0.01 ? "hidden" : "";
+            cap.style.visibility = capOff ? "hidden" : "";
           }
         }
         if (marker.current) {
@@ -315,21 +332,27 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
           }
           return;
         }
-        const resting =
-          Math.abs(S.p - S.target) < 1e-4 && Math.abs(S.v) < 1e-4 && S.intro === 0 && Math.abs(S.sway) < 1e-4;
-        if (resting && !S.dirty) return;
+        const wasResting =
+          Math.abs(S.p - S.target) < 5e-4 && Math.abs(S.v) < 5e-3 && S.intro === 0 && Math.abs(S.sway) < 5e-4;
+        if (wasResting && !S.dirty) return;
         [S.p, S.v] = smoothDamp(S.p, S.target, S.v, dt);
-        if (resting) {
+        const nowResting =
+          Math.abs(S.p - S.target) < 5e-4 && Math.abs(S.v) < 5e-3 && S.intro === 0;
+        let shown: number;
+        if (nowResting && Math.abs(S.sway) < 5e-4) {
           S.p = S.target;
           S.v = 0;
           S.sway = 0;
+          shown = S.p;
+          S.shown = shown;
           if (!S.resizing) S.settled = clamp(Math.round(S.target), 0, n - 1);
+        } else {
+          shown = S.p - 2.4 * S.intro;
+          const vel = (shown - S.shown) / dt;
+          S.shown = shown;
+          // Sway follows the measured velocity, low-passed so it reads as inertia.
+          S.sway += (clamp(vel, -5, 5) * 0.03 - S.sway) * Math.min(1, dt * 10);
         }
-        const shown = S.p - 2.4 * S.intro;
-        const vel = (shown - S.shown) / dt;
-        S.shown = shown;
-        // Sway follows the measured velocity, low-passed so it reads as inertia.
-        S.sway += (clamp(vel, -5, 5) * 0.03 - S.sway) * Math.min(1, dt * 10);
         S.dirty = false;
         render(shown, S.sway);
         onActive(clamp(Math.round(shown), 0, n - 1));
@@ -388,8 +411,8 @@ export function ResearchGallery({ exhibits, plates, labNote }: Props) {
         snap: {
           snapTo: 1 / (n - 1),
           // Reduced motion: the page still settles (a zero duration disables snapping); the plates never travel.
-          duration: S.rm ? 0.1 : { min: 0.3, max: 0.75 },
-          delay: 0.07,
+          duration: S.rm ? 0.1 : { min: 0.22, max: 0.48 },
+          delay: 0.06,
           ease: "power2.inOut",
           directional: true,
         },

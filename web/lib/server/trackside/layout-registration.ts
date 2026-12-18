@@ -5,6 +5,8 @@ import type { Reference } from "@/lib/trackside/contract";
 import { stationToXY } from "@/lib/trackside/geometry";
 import { hasVisualAgreement } from "@/lib/trackside/satellite";
 
+import { imageryMode } from "./access";
+
 const R = 6378137;
 const N = 192;
 type Point = { x: number; y: number };
@@ -162,9 +164,15 @@ export function matchSatelliteLayout(reference: Reference, layout: Layout) {
 let registry: { stamp: string; data: Promise<Registry> } | undefined;
 const automatic = new Map<string, ReturnType<typeof matchSatelliteLayout>>();
 
+/** The reviewed layout registry. A public deployment uses only an explicitly configured one. */
+export function layoutRegistryPath(): string | null {
+  return process.env.TRACKSIDE_SATELLITE_LAYOUT_REGISTRY ||
+    (imageryMode() === "public" ? null : join(process.cwd(), "..", "outputs", "tmp", "trackside-satellite-layouts.json"));
+}
+
 export async function automaticSatelliteRegistration(reference: Reference) {
-  const path = process.env.TRACKSIDE_SATELLITE_LAYOUT_REGISTRY ??
-    join(process.cwd(), "..", "outputs", "tmp", "trackside-satellite-layouts.json");
+  const path = layoutRegistryPath();
+  if (!path) return null;
   const info = await stat(/* turbopackIgnore: true */ path);
   if (!info.isFile() || info.size > 4_194_304) return null;
   const stamp = `${path}:${info.mtimeMs}:${info.size}`;

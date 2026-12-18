@@ -1,7 +1,10 @@
+import { admit, readAccessConfig } from "./access";
+
 const pathPattern = /^(?:catalog(?:\/refresh)?|sessions\/[^/]+(?:\/(?:prepare|comparison))?|references\/[^/]+|comparisons\/[^/]+\/(?:series|zones\/[1-9][0-9]*)|jobs\/[^/]+)$/;
-const loopback = new Set(["localhost", "127.0.0.1", "[::1]"]);
-const loopbackAuthority = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::([0-9]{1,5}))?$/i;
 const prefix = "/api/trackside/v1/";
+
+/** The backend's selection limit, enforced on the bytes received. */
+export const MAX_BODY_BYTES = 16_384;
 
 function failure(status: number, code: string, message: string, retryable = false) {
   return Response.json(
@@ -17,6 +20,66 @@ function permittedMethod(method: string, path: string) {
   return method === "DELETE" && path.startsWith("jobs/");
 }
 
+/** Shared state: refreshing the catalogue or cancelling a job affects every visitor. */
+function operatorOnly(method: string, path: string) {
+  return method === "DELETE" || path === "catalog/refresh";
+}
+
+const tooLarge = () => failure(413, "request_too_large", "The Trackside selection is too large.");
+const invalid = () => failure(400, "invalid_request", "The Trackside selection could not be read.");
+
+/**
+ * The request body as text, read as a stream and abandoned as soon as it exceeds the limit, so
+ * an undeclared or understated length never buffers more than one chunk past it.
+ */
+async function readSelection(request: Request): Promise<{ body: Uint8Array | undefined } | Response> {
+  const declared = request.headers.get("content-length");
+  if (declared !== null && !/^[0-9]{1,10}$/.test(declared)) return invalid();
+  if (declared !== null && Number(declared) > MAX_BODY_BYTES) return tooLarge();
+  if (!request.body) return { body: undefined };
+
+  const reader = request.body.getReader();
+  const chunks: Uint8Array[] = [];
+  let size = 0;
+  for (;;) {
+    let next: ReadableStreamReadResult<Uint8Array>;
+    try {
+      next = await reader.read();
+    } catch {
+      // The client aborted or the stream failed: there is no complete selection to forward.
+      return invalid();
+    }
+    if (next.done) break;
+    const value = next.value;
+    if (value.byteLength === 0) continue;
+    size += value.byteLength;
+    if (size > MAX_BODY_BYTES) {
+      await reader.cancel().catch(() => undefined);
+      return tooLarge();
+    }
+    chunks.push(value);
+  }
+  if (size === 0) return { body: undefined };
+
+  const type = request.headers.get("content-type")?.split(";")[0]?.trim().toLowerCase();
+  if (type !== "application/json") {
+    return failure(415, "unsupported_media_type", "Send the Trackside selection as JSON.");
+  }
+  const body = new Uint8Array(size);
+  let offset = 0;
+  for (const chunk of chunks) {
+    body.set(chunk, offset);
+    offset += chunk.byteLength;
+  }
+  try {
+    const parsed: unknown = JSON.parse(new TextDecoder("utf-8", { fatal: true }).decode(body));
+    if (typeof parsed !== "object" || parsed === null || Array.isArray(parsed)) return invalid();
+  } catch {
+    return invalid();
+  }
+  return { body };
+}
+
 export async function proxyTrackside(request: Request, route: string[]) {
   if (
     route.some((segment) => segment.length > 120 || !segment || segment === "." ||
@@ -29,49 +92,38 @@ export async function proxyTrackside(request: Request, route: string[]) {
     return failure(404, "path_not_found", "Unknown Trackside endpoint.");
   }
 
-  // Provider data stays behind the explicitly enabled local integration.
-  const configured = process.env.TRACKSIDE_BACKEND_URL;
-  const secret = process.env.TRACKSIDE_ACCESS_KEY;
-  const incoming = new URL(request.url);
-  // NextURL normalises loopback hostnames. Origin must still match the authority the browser used.
-  const host = request.headers.get("host") ?? incoming.host;
-  const authority = loopbackAuthority.exec(host);
-  if (process.env.TRACKSIDE_LOCAL_REAL_DATA !== "1" || !configured || !secret ||
-      !loopback.has(incoming.hostname) || !authority || Number(authority[1]) > 65535) {
+  const config = readAccessConfig();
+  const admission = admit(request, config);
+  if (!admission.ok) {
+    return failure(admission.status, admission.code, admission.message, admission.retryable);
+  }
+  if (config.mode !== "local" && config.mode !== "public") {
     return failure(403, "real_data_disabled", "Private Trackside data access is disabled.");
   }
-  const originHeader = request.headers.get("origin");
-  const browserOrigin = new URL(`${incoming.protocol}//${host}`);
-  if (browserOrigin.port !== incoming.port || (originHeader && originHeader !== browserOrigin.origin)) {
-    return failure(403, "origin_not_allowed", "Use the local Trackside application.");
+  // The operator uses the backend directly on the host; this server never holds that credential.
+  if (config.mode === "public" && operatorOnly(request.method, path)) {
+    return failure(403, "admin_required", "Operator access required.");
+  }
+
+  let body: Uint8Array | undefined;
+  if (request.method === "POST") {
+    const read = await readSelection(request);
+    if (read instanceof Response) return read;
+    body = read.body;
   }
 
   try {
-    const base = new URL(configured);
-    if (base.protocol !== "http:" || !loopback.has(base.hostname) || base.username ||
-        base.password || base.pathname !== "/" || base.search || base.hash) {
-      return failure(503, "backend_unavailable", "The local Trackside backend needs configuration.");
-    }
-    const url = new URL(prefix + path + incoming.search, base);
-    const headers = new Headers({ "X-Trackside-Key": secret });
+    const incoming = new URL(request.url);
+    const url = new URL(prefix + path + incoming.search, config.backend);
+    const headers = new Headers({ "X-Trackside-Key": config.key });
     for (const name of ["if-none-match", "if-match"]) {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
     }
-    let body: string | undefined;
-    if (request.method === "POST") {
-      if (Number(request.headers.get("content-length")) > 16_384) {
-        return failure(413, "request_too_large", "The Trackside selection is too large.");
-      }
-      body = await request.text();
-      if (body.length > 16_384) {
-        return failure(413, "request_too_large", "The Trackside selection is too large.");
-      }
-      if (body) headers.set("Content-Type", "application/json");
-    }
+    if (body) headers.set("Content-Type", "application/json");
     const upstream = await fetch(url, {
       method: request.method,
-      body,
+      body: body as BodyInit | undefined,
       headers,
       cache: "no-store",
       redirect: "error",
@@ -84,6 +136,6 @@ export async function proxyTrackside(request: Request, route: string[]) {
     }
     return new Response(upstream.body, { status: upstream.status, headers: outgoing });
   } catch {
-    return failure(503, "backend_unavailable", "The local Trackside backend is unavailable.", true);
+    return failure(503, "backend_unavailable", "The Trackside backend is unavailable.", true);
   }
 }

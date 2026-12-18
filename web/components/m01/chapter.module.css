@@ -1091,7 +1091,8 @@
   color: var(--type);
 }
 
-@media (max-width: 760px) {
+/* The ruler stacks below 1000px: its end label ("123.4 m CALCULATED") is wider than the side column at tablet widths. */
+@media (max-width: 1000px) {
   .ruler {
     grid-template-columns: minmax(0, 1fr) auto;
     gap: 0.35rem 1rem;
@@ -1101,7 +1102,9 @@
     grid-column: 1 / -1;
     grid-row: 2;
   }
+}
 
+@media (max-width: 760px) {
   .insets,
   .twoCol {
     grid-template-columns: minmax(0, 1fr);

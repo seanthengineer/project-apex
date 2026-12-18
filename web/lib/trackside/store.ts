@@ -253,6 +253,25 @@ function jobError(job: Job): TracksideError {
   return new TracksideError(0, "job_failed", "Processing did not complete.", true);
 }
 
+/** The backend no longer knows the job, as after a restart: the request must be made again. */
+function lostJob(error: unknown): boolean {
+  return error instanceof TracksideError && error.code === "job_not_found";
+}
+
+/**
+ * A lost job that could not be recovered automatically is still worth one more manual try.
+ * It is a transient server failure (503), not a missing resource: a 404 would read as
+ * "unavailable" and offer no retry.
+ */
+function lostJobError(error: TracksideError): TracksideError {
+  return new TracksideError(503, error.code, error.message, true, error.details);
+}
+
+/** This deployment serves no Trackside data: real data is off, or the server is misconfigured. */
+function disabledError(error: TracksideError): boolean {
+  return (error.status === 403 && error.code === "real_data_disabled") || error.code === "trackside_misconfigured";
+}
+
 /** 422 known-but-ineligible selection: rejected. 403 and 404: unavailable. Anything else: error. */
 function statusForRequest(error: TracksideError): PaneStatus {
   if (error.status === 422) return "rejected";
@@ -400,6 +419,8 @@ type Run = Token & {
   inflight: Map<string, Promise<void>>;
   /** `${part}|${key}` of fetches that failed. Only retry() or an explicit zone pick clears them. */
   failedKeys: Set<string>;
+  /** Set once the request was submitted again after the backend lost its job. */
+  resubmitted: boolean;
 };
 
 export function createTracksideStore(
@@ -491,7 +512,7 @@ export function createTracksideStore(
     } catch (error) {
       if (!live(token) || isAbortError(error)) return;
       const err = asTracksideError(error);
-      const disabled = err.status === 403 && err.code === "real_data_disabled";
+      const disabled = disabledError(err);
       set({
         connection: disabled ? "disabled" : "error",
         catalogue: failed(err, disabled ? "unavailable" : "error"),
@@ -524,17 +545,27 @@ export function createTracksideStore(
         throw error;
       }
     }
-    const outcome = await client.prepareSession(sessionId, token.signal);
-    // A client that ignores abort may resolve after the selection changed.
-    if (!live(token)) throw abortError(token.signal);
-    if (outcome.kind === "ready") return outcome.envelope;
-    set({ job: outcome.job, session: loading(jobLabel(outcome.job)) });
-    const final = await pollResilient(client, outcome.job, token.signal, (j) => {
-      if (!live(token) || j.job_id !== outcome.job.job_id) return;
-      set({ job: j, session: loading(jobLabel(j)) });
-    });
-    if (final.state !== "succeeded") throw jobError(final);
-    return client.session(sessionId, token.signal);
+    for (let attempt = 0; ; attempt += 1) {
+      const outcome = await client.prepareSession(sessionId, token.signal);
+      // A client that ignores abort may resolve after the selection changed.
+      if (!live(token)) throw abortError(token.signal);
+      if (outcome.kind === "ready") return outcome.envelope;
+      set({ job: outcome.job, session: loading(jobLabel(outcome.job)) });
+      let final: Job;
+      try {
+        final = await pollResilient(client, outcome.job, token.signal, (j) => {
+          if (!live(token) || j.job_id !== outcome.job.job_id) return;
+          set({ job: j, session: loading(jobLabel(j)) });
+        });
+      } catch (error) {
+        // A backend restart forgets pending jobs: prepare once more, then let the visitor retry.
+        if (!lostJob(error) || !live(token)) throw error;
+        if (attempt === 0) continue;
+        throw lostJobError(error as TracksideError);
+      }
+      if (final.state !== "succeeded") throw jobError(final);
+      return client.session(sessionId, token.signal);
+    }
   }
 
   async function openSession(
@@ -599,7 +630,7 @@ export function createTracksideStore(
   }
 
   function noteDisabled(err: TracksideError) {
-    if (err.status === 403 && err.code === "real_data_disabled") set({ connection: "disabled" });
+    if (disabledError(err)) set({ connection: "disabled" });
   }
 
   // ----- comparison
@@ -654,6 +685,7 @@ export function createTracksideStore(
       zoneData: null,
       inflight: new Map(),
       failedKeys: new Set(),
+      resubmitted: false,
     };
     active = run;
     revs.comparison = null;
@@ -832,6 +864,14 @@ export function createTracksideStore(
     } catch (error) {
       if (!live(run) || isAbortError(error)) return;
       run.jobActive = false;
+      if (lostJob(error)) {
+        if (!run.resubmitted) {
+          await resubmit(run);
+          return;
+        }
+        failRun(run, lostJobError(error as TracksideError), "job");
+        return;
+      }
       failRun(run, asTracksideError(error), "job");
       return;
     }
@@ -858,6 +898,35 @@ export function createTracksideStore(
         run,
         new TracksideError(200, "response_mismatch", "The comparison changed while it was loading. Retry to load it again.", true),
         "job",
+      );
+    }
+  }
+
+  /** Make the same request again after the backend lost its job; the backend shares one job per request. */
+  async function resubmit(run: Run): Promise<void> {
+    run.resubmitted = true;
+    // A fresh request: the backend may answer under a new comparison id (a new revision).
+    run.comparisonId = null;
+    run.jobId = null;
+    let outcome: Outcome<Comparison>;
+    try {
+      outcome = await client.submitComparison(run.sessionId, run.selection, run.signal);
+    } catch (error) {
+      if (!live(run) || isAbortError(error)) return;
+      failRun(run, asTracksideError(error), "request");
+      return;
+    }
+    if (!live(run) || active !== run) return;
+    if (outcome.kind === "job") {
+      await followJob(run, outcome.job);
+      return;
+    }
+    applySummary(run, outcome.envelope);
+    if (!run.summary) {
+      failRun(
+        run,
+        new TracksideError(200, "response_mismatch", "The comparison changed while it was loading. Retry to load it again.", true),
+        "request",
       );
     }
   }

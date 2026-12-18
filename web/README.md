@@ -34,6 +34,17 @@ Keep credentials outside Git. The backend requires its access key for real-data 
 
 Set `TRACKSIDE_BACKEND_URL=http://127.0.0.1:8765`, `TRACKSIDE_LOCAL_REAL_DATA=1` and the same private `TRACKSIDE_ACCESS_KEY` in the frontend server environment for local real-data access.
 
+For a public deployment behind a reverse proxy on the same host, set these in the frontend server environment instead. Never set `TRACKSIDE_LOCAL_REAL_DATA` there; the server refuses to start with both.
+
+| Variable | Value |
+| --- | --- |
+| `TRACKSIDE_PUBLIC_ORIGIN` | The exact public https origin, such as `https://apex.example.com` (no path or trailing slash) |
+| `TRACKSIDE_BACKEND_URL` | The loopback backend root, such as `http://127.0.0.1:8000` |
+| `TRACKSIDE_ACCESS_KEY` | The backend's key: 32 or more printable ASCII characters, no spaces. Server-only |
+| `TRACKSIDE_SATELLITE_REGISTRATION_DIR`, `TRACKSIDE_SATELLITE_LAYOUT_REGISTRY` | Optional reviewed imagery registrations. Without them the map stays on graphite |
+
+The proxy must forward `Host` and `X-Forwarded-Host` as the public host and `X-Forwarded-Proto: https`, and strip any client `X-Trackside-*` headers. Trackside then refuses any request with a foreign `Host`, `Origin` or cross-site `Sec-Fetch-Site`, requires a matching `Origin` on every POST, never forwards catalogue refreshes or job cancellation (operator actions use the backend directly), and limits request bodies to 16 KiB. Reads (GET) carry only public data and need no `Origin`, which browsers omit on same-origin reads; rate limiting belongs to the reverse proxy. The server also refuses to start if the build included the prototype lab (`APEX_LAB=1`) or the synthetic fixture (`NEXT_PUBLIC_TRACKSIDE_FIXTURE=1`), so build without either.
+
 From `web/`:
 
 ```bash

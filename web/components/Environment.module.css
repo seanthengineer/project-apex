@@ -72,3 +72,14 @@
   .ground, .pause { display: none; }
   .progress span { forced-color-adjust: none; background: CanvasText; }
 }
+
+@supports (animation-timeline: scroll(root block)) {
+  .progress span {
+    animation: readingProgress 1s linear both;
+    animation-timeline: scroll(root block);
+  }
+}
+@keyframes readingProgress {
+  from { transform: scaleX(0); }
+  to { transform: scaleX(1); }
+}

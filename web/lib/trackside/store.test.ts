@@ -297,6 +297,31 @@ describe("store: connection and failures", () => {
     expect(paths()).toEqual(["GET catalog"]);
   });
 
+  it("a misconfigured server reads like a disabled one and loads nothing", async () => {
+    const { transport, paths } = spy(fixtureTransport(fixture), (req) =>
+      req.path === "catalog"
+        ? Promise.resolve(failure(503, "trackside_misconfigured", "Trackside is not configured on this server."))
+        : undefined,
+    );
+    const store = storeFor(transport);
+    await store.init();
+    expect(store.getState().connection).toBe("disabled");
+    expect(paths()).toEqual(["GET catalog"]);
+  });
+
+  it("an HTML rate-limit page from the reverse proxy is a temporary failure", async () => {
+    const { transport } = spy(fixtureTransport(fixture), (req, n) =>
+      req.path === "catalog" && n === 1 ? Promise.resolve({ status: 429, body: null }) : undefined,
+    );
+    const store = storeFor(transport);
+    await store.init();
+    expect(store.getState().connection).toBe("error");
+    expect(store.getState().catalogue.error?.retryable).toBe(true);
+    expect(statusReport(store.getState())?.action).toEqual({ kind: "retry", pane: "catalogue" });
+    await store.retry("catalogue");
+    expect(store.getState().connection).toBe("connected");
+  });
+
   it("a catalogue failure sets connection error and retry(catalogue) recovers", async () => {
     const { store } = fixtureStore({ failOnce: ["catalog"] });
     await store.init();
@@ -453,6 +478,72 @@ describe("store: connection and failures", () => {
     expect(store.getState().comparison.data?.comparison_id).toBe("synthetic-comparison-v1");
     expect(paths().filter((p) => p === `GET ${sessionPath}`)).toHaveLength(2);
     expect(paths().some((p) => p.startsWith("DELETE"))).toBe(false);
+  });
+
+  it("prepares a session again, once, when a backend restart lost its job", async () => {
+    const sessionPath = `sessions/${SESSION}`;
+    let prepared = 0;
+    let sessionGets = 0;
+    const job = (id: string, state: Job["state"]): Job => ({
+      job_id: id, kind: "session", session_id: SESSION, comparison_id: null, state,
+      stage: state === "succeeded" ? "complete" : "loading", message: "m", result_url: null,
+      availability: {}, error: null, retry_after_ms: 500,
+    });
+    const { transport, paths } = spy(fixtureTransport(fixture), (req) => {
+      if (req.method === "GET" && req.path === sessionPath) {
+        sessionGets += 1;
+        return sessionGets === 1 ? Promise.resolve(failure(409, "session_pending", "Prepare it.", true)) : undefined;
+      }
+      if (req.method === "POST" && req.path === `${sessionPath}/prepare`) {
+        prepared += 1;
+        return Promise.resolve({ status: 202, body: { schema_version: 1, revision: "r", data: job(`job-${prepared}`, "queued") } });
+      }
+      if (req.method === "GET" && req.path === "jobs/job-1") {
+        return Promise.resolve(failure(404, "job_not_found", "This processing job is unavailable."));
+      }
+      if (req.method === "GET" && req.path === "jobs/job-2") {
+        return Promise.resolve({ status: 200, body: { schema_version: 1, revision: "r", data: job("job-2", "succeeded") } });
+      }
+      return undefined;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await done;
+    expect(prepared).toBe(2);
+    expect(store.getState().session.status).toBe("ready");
+    expect(paths().some((p) => p.startsWith("DELETE"))).toBe(false);
+  });
+
+  it("offers a retry when session preparation is lost twice", async () => {
+    const sessionPath = `sessions/${SESSION}`;
+    let prepared = 0;
+    const job = (id: string): Job => ({
+      job_id: id, kind: "session", session_id: SESSION, comparison_id: null, state: "queued",
+      stage: "loading", message: "m", result_url: null, availability: {}, error: null, retry_after_ms: 500,
+    });
+    const { transport } = spy(fixtureTransport(fixture), (req) => {
+      if (req.method === "GET" && req.path === sessionPath) {
+        return Promise.resolve(failure(409, "session_pending", "Prepare it.", true));
+      }
+      if (req.method === "POST" && req.path === `${sessionPath}/prepare`) {
+        prepared += 1;
+        return Promise.resolve({ status: 202, body: { schema_version: 1, revision: "r", data: job(`job-${prepared}`) } });
+      }
+      if (req.method === "GET" && req.path.startsWith("jobs/")) {
+        return Promise.resolve(failure(404, "job_not_found", "This processing job is unavailable."));
+      }
+      return undefined;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(10_000);
+    await done;
+    expect(prepared).toBe(2);
+    const s = store.getState();
+    expect(s.session.status).toBe("error");
+    expect(s.session.error?.retryable).toBe(true);
+    expect(statusReport(s)?.action).toEqual({ kind: "retry", pane: "session" });
   });
 });
 
@@ -772,7 +863,7 @@ describe("store: progressive loading and jobs", () => {
   it("a non-retryable poll failure goes straight to error", async () => {
     const { transport, paths } = spy(fixtureTransport(fixture, { asJobs: true }), (req) =>
       req.method === "GET" && req.path.startsWith("jobs/")
-        ? Promise.resolve(failure(404, "job_not_found", "Unknown job."))
+        ? Promise.resolve(failure(403, "origin_not_allowed", "Not permitted."))
         : undefined,
     );
     const store = storeFor(transport);
@@ -780,8 +871,75 @@ describe("store: progressive loading and jobs", () => {
     await vi.advanceTimersByTimeAsync(10_000);
     await done;
     expect(paths().filter((p) => p.startsWith("GET jobs/"))).toHaveLength(1);
+    expect(paths("POST")).toHaveLength(1);
     expect(store.getState().reference.status).toBe("error");
-    expect(store.getState().reference.error?.status).toBe(404);
+    expect(store.getState().reference.error?.status).toBe(403);
+  });
+
+  it("requests a comparison again, once, when a backend restart lost its job", async () => {
+    let lost = 1;
+    const { transport, paths } = spy(fixtureTransport(fixture, { asJobs: true }), (req) => {
+      if (req.method === "GET" && req.path.startsWith("jobs/") && lost > 0) {
+        lost -= 1;
+        return Promise.resolve(failure(404, "job_not_found", "This processing job is unavailable."));
+      }
+      return undefined;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(paths("POST")).toHaveLength(2);
+    expect(store.getState().job?.state).toBe("succeeded");
+    expect(store.getState().reference.status).toBe("ready");
+    expect(paths().some((p) => p.startsWith("DELETE"))).toBe(false);
+  });
+
+  it("shows a ready comparison the automatic request returns under a new comparison id", async () => {
+    const key = `/sessions/${SESSION}/comparison?mode=official&battle=A`;
+    const original = fixture.responses[key] as { data: { comparison_id: string } };
+    const replacement = structuredClone(original);
+    replacement.data.comparison_id = "synthetic-comparison-reissued";
+    let posts = 0;
+    let lost = 1;
+    const { transport } = spy(fixtureTransport(fixture, { asJobs: true }), (req) => {
+      if (req.method === "POST" && req.path === `sessions/${SESSION}/comparison`) {
+        posts += 1;
+        return posts === 2 ? Promise.resolve({ status: 200, body: replacement }) : undefined;
+      }
+      if (req.method === "GET" && req.path.startsWith("jobs/") && lost > 0) {
+        lost -= 1;
+        return Promise.resolve(failure(404, "job_not_found", "This processing job is unavailable."));
+      }
+      return undefined;
+    });
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(posts).toBe(2);
+    const s = store.getState();
+    // Battle A is limited in the fixture; what matters is that the reissued comparison is shown.
+    expect(s.comparison.status).toBe("limited");
+    expect(s.comparison.data?.comparison_id).toBe("synthetic-comparison-reissued");
+    expect(s.reference.status).toBe("ready");
+  });
+
+  it("offers a retry when the job is lost again after the automatic request", async () => {
+    const { transport, paths } = spy(fixtureTransport(fixture, { asJobs: true }), (req) =>
+      req.method === "GET" && req.path.startsWith("jobs/")
+        ? Promise.resolve(failure(404, "job_not_found", "This processing job is unavailable."))
+        : undefined,
+    );
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(30_000);
+    await done;
+    expect(paths("POST")).toHaveLength(2);
+    const s = store.getState();
+    expect(s.reference.status).toBe("error");
+    expect(s.reference.error?.retryable).toBe(true);
+    expect(statusReport(s)?.action).toEqual({ kind: "retry", pane: "reference" });
   });
 
   it("dispose stops polling and further updates", async () => {

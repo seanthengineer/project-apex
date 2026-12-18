@@ -14,6 +14,7 @@
  */
 import Link from "next/link";
 import { usePathname } from "next/navigation";
+import { isResearchPage } from "@/lib/milestones";
 import { useSyncExternalStore } from "react";
 import { ApexMarkStatic } from "@/lab/mark/ApexMarkStatic";
 import { GITHUB_URL, LINKEDIN_URL } from "@/lib/site";
@@ -39,7 +40,7 @@ export function SiteHeader() {
   const pathname = usePathname();
   const home = pathname === "/";
   const trackside = pathname === "/trackside";
-  const research = pathname === "/research" || pathname.startsWith("/research/");
+  const research = isResearchPage(pathname);
   const scrolled = useSyncExternalStore(subscribePosition, paperReachesControls, () => false);
   const onPaper = /^\/research\/m\d+[a-z]?$/.test(pathname) && scrolled;
 

@@ -53,6 +53,9 @@
 }
 
 :global(html[data-home-page]) .inner {
+  /* Stacked, so the motion control never pushes the line off centre. */
+  flex-direction: column;
+  align-items: center;
   justify-content: center;
   width: 100%;
   padding-block: var(--sp-2);
