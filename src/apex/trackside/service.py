@@ -8,7 +8,7 @@ from filelock import FileLock
 
 from . import models as m
 from . import series
-from .jobs import Jobs, ServiceError, is_control
+from .jobs import Jobs, PartialResult, ServiceError, is_control
 from .provider import Provider
 from .science import Prepared
 from .storage import Store, comparison_id, policy_key, stable_id
@@ -22,9 +22,17 @@ SPATIAL_TIMEOUT_MESSAGE = ("The circuit map took longer than the time limit. "
                            "Request the comparison again.")
 
 
+RETRYABLE = {
+    SPATIAL_TIMEOUT, "processing_incomplete", "car_samples_unavailable",
+    "reference_processing_failed", "registration_incomplete", "observations_unavailable",
+    "zone_publication_incomplete", "elapsed_unavailable", "distance_unavailable",
+    *(f"{axis}_role_{role}_unavailable" for axis in ("elapsed", "distance") for role in "AB"),
+}
+
+
 def unfinished(comp) -> bool:
-    """A published comparison stopped by the time limit, to be processed again on request."""
-    return any(reason.code == SPATIAL_TIMEOUT for reason in comp.reasons)
+    """Transient processing failures are retried. Evidence limitations remain final."""
+    return any(reason.code in RETRYABLE for reason in comp.reasons)
 
 
 def _time_limit(error) -> bool:
@@ -57,7 +65,8 @@ class Service:
 
     def refresh(self):
         def run(report):
-            self.provider.refresh(report)
+            with self.jobs.acquisition(report):
+                self.provider.refresh(report)
             return f"{ROOT}/catalog"
         return self.jobs.submit("catalogue", "catalogue", None, run)
 
@@ -74,14 +83,16 @@ class Service:
     def _prepare(self, sid, report):
         with self._session_lock(sid):
             report()
-            if not self.provider.weather_supplement_pending(sid):
+            if (not self.provider.weather_supplement_pending(sid)
+                    and not self.provider.recovery_due(sid)):
                 revision = self.provider.fingerprint(sid)
                 with self.guard:
                     existing = self.sessions.get(sid)
                     if existing is not None and existing.revision == revision:
                         self.sessions.move_to_end(sid)
                         return existing
-            loaded = self.provider.load(sid, report)
+            with self.jobs.acquisition(report):
+                loaded = self.provider.load(sid, report)
             prepared = Prepared(loaded, self.config, report, self.store)
             report()
             self.store.write("session-details", policy_key(prepared.revision), prepared.details)
@@ -98,7 +109,8 @@ class Service:
     def prepare(self, sid):
         self.provider.get(sid)
         try:
-            return self.details(sid)
+            if not self.provider.recovery_due(sid):
+                return self.details(sid)
         except ServiceError as error:
             if error.detail.code != "session_pending":
                 raise
@@ -120,13 +132,17 @@ class Service:
             revision = self.provider.fingerprint(sid)
             if revision is not None:
                 key = self._id(sid, revision, selection)
-                final = self.store.read("comparison-final", key, m.Comparison)
-                if final is not None and not self.store.read("damaged", key):
-                    return final
                 with self.guard:
                     preview = self.partial.get(key)
                 if preview is not None:
                     return preview
+                final = self.store.read("comparison-final", key, m.Comparison)
+                if final is not None and not self.store.read("damaged", key):
+                    if (final.reference_id and self.store.read(
+                            "reference", final.reference_id, m.Reference) is None):
+                        self.store.write("damaged", key, True)
+                    else:
+                        return final
         raise ServiceError(409, "comparison_pending", "Request this comparison to prepare it.",
                            retryable=True)
 
@@ -136,7 +152,7 @@ class Service:
             ready = self.comparison(sid, selection)
             if ready is not None and all(value != "pending" for value in ready.availability.values()):
                 final = self.store.read("comparison-final", ready.comparison_id, m.Comparison)
-                if final and not unfinished(final):
+                if final and not unfinished(final) and not self.provider.recovery_due(sid):
                     return ready
         except ServiceError as error:
             if error.detail.code != "comparison_pending":
@@ -156,10 +172,15 @@ class Service:
                         and not self.store.read("damaged", comp.comparison_id)):
                     return url
                 try:
+                    if final is not None:
+                        # A cancelled retry must never expose the old manifest over new parts.
+                        self.store.write("damaged", comp.comparison_id, True)
                     self._process(prepared, comp, report, url)
                 finally:
                     with self.guard:
                         self.partial.pop(comp.comparison_id, None)
+                if any(reason.code == SPATIAL_TIMEOUT for reason in comp.reasons):
+                    return PartialResult(url)
             return url
         return self.jobs.submit(key, "comparison", sid, run,
                                 revision=self.provider.fingerprint(sid))
@@ -239,7 +260,11 @@ class Service:
             self.store.write("damaged", comp.comparison_id, False)
             return
         self._preview(comp, report, "selecting", "Processing comparison.", url)
-        frames, basic_reasons = prepared.basic(comp, report)
+        if prepared.historical:
+            with self.jobs.acquisition(report):
+                frames, basic_reasons = prepared.basic(comp, report)
+        else:
+            frames, basic_reasons = prepared.basic(comp, report)
         self._merge(comp, basic_reasons)
         self._publish(comp, "elapsed", frames, prepared.season)
         try:
@@ -258,6 +283,12 @@ class Service:
                 self._note(comp, SPATIAL_TIMEOUT, SPATIAL_TIMEOUT_MESSAGE)
                 comp.status = "limited"
             self._current(comp.session_id, comp.provenance.input_fingerprint)
+        if prepared.retry_processing:
+            self._note(comp, "processing_incomplete",
+                       "Some data could not be processed. Request the comparison again.")
+            comp.status = "limited"
+            with self.guard:
+                self.sessions.pop(comp.session_id, None)
         self.store.write("comparison-final", comp.comparison_id, comp)
         self.store.write("damaged", comp.comparison_id, False)
 
@@ -268,14 +299,14 @@ class Service:
         bundle = keys = reg = None
         ok, spatial = self._attempt(
             comp, "circuit reference", lambda: prepared.prepare_spatial(comp, report),
-            "reference_unavailable", "The circuit reference is unavailable.")
+            "reference_processing_failed", "The circuit reference could not be processed.")
         if ok:
             bundle, keys, reasons = spatial
             self._merge(comp, reasons)
         if bundle is not None:
             ok, _ = self._attempt(
                 comp, "circuit reference", lambda: self._store_reference(comp, bundle),
-                "reference_unavailable", "The circuit reference is unavailable.")
+                "reference_processing_failed", "The circuit reference could not be saved.")
             if not ok:
                 bundle = None
         if bundle is not None:
@@ -348,11 +379,18 @@ class Service:
         self._current(reference.session_id, reference.provenance.input_fingerprint)
         return reference
 
+    def _published(self, ident):
+        with self.guard:
+            preview = self.partial.get(ident)
+        if preview is not None:
+            return preview
+        if self.store.read("damaged", ident):
+            raise ServiceError(503, "package_incomplete",
+                               "This comparison needs processing again.", retryable=True)
+        return self.store.read("comparison-final", ident, m.Comparison)
+
     def _part(self, ident, part, namespace, key, schema):
-        comp = self.store.read("comparison-final", ident, m.Comparison)
-        if comp is None:
-            with self.guard:
-                comp = self.partial.get(ident)
+        comp = self._published(ident)
         if comp is None:
             raise ServiceError(404, "comparison_not_found", "The comparison is unavailable.")
         self._current(comp.session_id, comp.provenance.input_fingerprint)
@@ -374,7 +412,7 @@ class Service:
         return self._part(ident, axis, "series", f"{ident}:{axis}", m.Series)
 
     def observations(self, ident, zone):
-        comp = self.store.read("comparison-final", ident, m.Comparison)
+        comp = self._published(ident)
         if comp is not None and comp.reference_id:
             reference = self.reference(comp.reference_id)
             if not any(z.zone_id == zone for z in reference.zones):

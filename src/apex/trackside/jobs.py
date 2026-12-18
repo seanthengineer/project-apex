@@ -1,8 +1,9 @@
 """Bounded local jobs with cooperative cancellation and stage progress."""
 import logging
 from concurrent.futures import ThreadPoolExecutor
-from dataclasses import dataclass, field
-from threading import Event, RLock
+from contextlib import contextmanager
+from dataclasses import dataclass
+from threading import Lock, RLock
 from time import monotonic
 from uuid import uuid4
 
@@ -30,47 +31,136 @@ def is_control(error: BaseException) -> bool:
         isinstance(error, ServiceError) and error.detail.code == "processing_timeout")
 
 
+class PartialResult(str):
+    """URL of timing already published after the spatial deadline was handled."""
+
+
+def _timeout():
+    return ServiceError(504, "processing_timeout",
+                        "Processing exceeded its time limit. Try again.", retryable=True)
+
+
+def _failure(error):
+    return {"state": "failed", "message": error.detail.message, "error": error.detail}
+
+
+_CANCELLED = {"state": "cancelled", "message": "Processing cancelled."}
+
+
 @dataclass
 class Entry:
     view: Job
-    limit: float
+    deadline: float
     revision: str | None = None
-    cancelled: Event = field(default_factory=Event)
-    finished: float | None = None
+    cancelled: float | None = None
+
+    def finish(self, update):
+        self.view = self.view.model_copy(update=update | {"retry_after_ms": None})
 
 
 class Jobs:
+    """Keep waiting callbacks here so cancelled work cannot pile up in the executor.
+
+    The deadline includes queue time. A blocked thread keeps its physical slot and
+    deduplication key until it exits. The process supervisor handles hard stalls.
+    """
+
     def __init__(self, workers: int, max_pending: int, timeout: float, retention=1800):
         self.pool = ThreadPoolExecutor(max_workers=workers, thread_name_prefix="trackside")
+        self.workers = workers
         self.max_pending = max_pending
         self.timeout = timeout
         self.retention = retention
         self.entries: dict[str, Entry] = {}
         self.active: dict[str, str] = {}
+        self.pending = {}
+        self.finished: dict[str, float] = {}
         self.lock = RLock()
+        self.ingress = Lock()
+        self.closed = False
+
+    @contextmanager
+    def acquisition(self, report):
+        """Only one provider operation, including its bounded fan-out, at once."""
+        while not self.ingress.acquire(timeout=0.1):
+            report()
+        try:
+            report()
+            yield
+        finally:
+            self.ingress.release()
+
+    def _release(self, key, update):
+        ident = self.active.pop(key)
+        entry = self.entries[ident]
+        if entry.view.state in ACTIVE:
+            entry.finish(update)
+        self.finished[ident] = monotonic()
+
+    def _expire(self, now):
+        for key, ident in list(self.active.items()):
+            entry = self.entries[ident]
+            if key in self.pending and now >= entry.deadline:
+                del self.pending[key]
+                self._release(key, _failure(_timeout()))
+            elif entry.view.state in ACTIVE:
+                # Allow a cooperative worker to finish publishing an explicitly
+                # limited comparison before exposing the timeout to pollers.
+                if entry.cancelled is not None and now >= entry.cancelled + 0.25:
+                    entry.finish(_CANCELLED)
+                elif now >= entry.deadline + 0.25:
+                    entry.finish(_failure(_timeout()))
+        while self.finished:
+            ident = next(iter(self.finished))
+            if len(self.finished) <= 1024 and now - self.finished[ident] <= self.retention:
+                break
+            del self.finished[ident], self.entries[ident]
+
+    def stalled(self, grace=30.0):
+        """Called by the production watchdog even when there is no polling traffic."""
+        with self.lock:
+            now = monotonic()
+            self._expire(now)
+            for ident in self.active.values():
+                entry = self.entries[ident]
+                stop = entry.deadline
+                if entry.cancelled is not None:
+                    stop = min(stop, entry.cancelled)
+                if now >= stop + grace:
+                    return True
+            return False
+
+    def _dispatch(self):
+        self._expire(monotonic())
+        while self.pending and len(self.active) - len(self.pending) < self.workers:
+            key = next(iter(self.pending))
+            run = self.pending.pop(key)
+            self.pool.submit(self._run, key, self.entries[self.active[key]], run)
 
     def submit(self, key, kind, session_id, run, *, revision=None):
         with self.lock:
             now = monotonic()
-            for ident, entry in list(self.entries.items()):
-                if entry.finished is not None and now - entry.finished > self.retention:
-                    del self.entries[ident]
-            if key in self.active:
-                return self.entries[self.active[key]].view.model_copy(deep=True)
-            if len(self.active) >= self.max_pending:
+            self._expire(now)
+            if not self.closed and key in self.active:
+                view = self.entries[self.active[key]].view
+                if view.state in ("queued", "running"):
+                    return view.model_copy(deep=True)
+            if self.closed or key in self.active or len(self.active) >= self.max_pending:
                 raise ServiceError(503, "queue_full", "Trackside is busy. Try again shortly.",
                                    retryable=True)
             ident = uuid4().hex
             entry = Entry(Job(job_id=ident, kind=kind, session_id=session_id, state="queued",
                               stage="queued", message="Waiting for a processing slot.",
-                              retry_after_ms=750), self.timeout, revision)
+                              retry_after_ms=750), now + self.timeout, revision)
             self.active[key] = ident
             self.entries[ident] = entry
-            self.pool.submit(self._run, key, entry, run)
+            self.pending[key] = run
+            self._dispatch()
             return entry.view.model_copy(deep=True)
 
     def get(self, ident):
         with self.lock:
+            self._expire(monotonic())
             entry = self.entries.get(ident)
             if entry is None:
                 raise ServiceError(404, "job_not_found", "This processing job is unavailable.")
@@ -79,12 +169,17 @@ class Jobs:
     def cancel(self, ident):
         with self.lock:
             view = self.get(ident)
-            if view.state in ACTIVE:
+            if view.state in ("queued", "running"):
                 entry = self.entries[ident]
-                entry.cancelled.set()
-                entry.view = view.model_copy(update={"state": "cancelling",
-                                                     "message": "Cancellation requested."})
-            return self.get(ident)
+                entry.cancelled = monotonic()
+                key = next(k for k, value in self.active.items() if value == ident)
+                if key in self.pending:
+                    del self.pending[key]
+                    self._release(key, _CANCELLED)
+                else:
+                    entry.view = view.model_copy(update={"state": "cancelling",
+                                                         "message": "Cancellation requested."})
+            return self.entries[ident].view.model_copy(deep=True)
 
     def revision(self, ident):
         with self.lock:
@@ -92,44 +187,45 @@ class Jobs:
             return self.entries[ident].revision
 
     def _run(self, key, entry, run):
-        deadline = monotonic() + entry.limit
-
         def report(stage=None, message=None, **changes):
-            if entry.cancelled.is_set():
-                raise Cancelled
-            if monotonic() >= deadline:
-                raise ServiceError(504, "processing_timeout",
-                                   "Processing exceeded its time limit. Try again.",
-                                   retryable=True)
-            if stage is not None:
-                with self.lock:
+            with self.lock:
+                if entry.cancelled is not None:
+                    raise Cancelled
+                if monotonic() >= entry.deadline:
+                    raise _timeout()
+                if stage is not None:
                     if revision := changes.pop("revision", None):
                         entry.revision = revision
                     entry.view = entry.view.model_copy(update={
                         "state": "running", "stage": stage, "message": message, **changes})
 
+        partial = False
         try:
             report()
             result_url = run(report)
+            partial = isinstance(result_url, PartialResult)
         except Cancelled:
-            update = {"state": "cancelled", "message": "Processing cancelled."}
+            update = _CANCELLED
         except ServiceError as error:
-            update = {"state": "failed", "message": error.detail.message, "error": error.detail}
+            update = _failure(error)
         except Exception:
             LOG.exception("Trackside job %s failed", entry.view.job_id)
-            update = {"state": "failed", "message": "Trackside processing failed.",
-                      "error": ErrorDetail(code="processing_failed",
-                                           message="Trackside processing failed.", retryable=True)}
+            update = _failure(ServiceError(500, "processing_failed",
+                                           "Trackside processing failed.", retryable=True))
         else:
             update = {"state": "succeeded", "stage": "complete", "message": "Ready.",
                       "result_url": result_url}
         with self.lock:
-            entry.finished = monotonic()
-            entry.view = entry.view.model_copy(update=update | {"retry_after_ms": None})
-            self.active.pop(key, None)
+            if entry.cancelled is not None:
+                update = _CANCELLED
+            elif not partial and monotonic() >= entry.deadline:
+                update = _failure(_timeout())
+            self._release(key, update)
+            self._dispatch()
 
     def shutdown(self):
         with self.lock:
-            for ident in self.active.values():
-                self.entries[ident].cancelled.set()
+            self.closed = True
+            for ident in list(self.active.values()):
+                self.cancel(ident)
         self.pool.shutdown(wait=True)

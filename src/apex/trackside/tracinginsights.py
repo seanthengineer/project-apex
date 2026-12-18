@@ -66,7 +66,7 @@ import numpy as np
 import pandas as pd
 from filelock import FileLock
 
-from .jobs import ServiceError
+from .jobs import ServiceError, is_control
 from .models import Reason
 
 LOG = logging.getLogger(__name__)
@@ -130,10 +130,14 @@ def _get(url, timeout):
 class Archive:
     """Gzip copies of archive files under `root`, fetched on first use when `online`."""
 
-    def __init__(self, root: Path, *, online: bool, timeout: float = 20):
+    def __init__(self, root: Path, *, online: bool, timeout: float = 20,
+                 trusted_manifest: dict | None = None):
         self.root = Path(root)
         self.online = online
         self.timeout = timeout
+        # During provider recovery, only indexed bytes are reusable. In particular,
+        # valid JSON on disk is not evidence that a changed file came from a mirror.
+        self.trusted_manifest = trusted_manifest
 
     def folder(self, year, event) -> Path:
         return self.root / str(int(year)) / _relative(event) / "Qualifying"
@@ -144,14 +148,15 @@ class Archive:
             raise _invalid("The telemetry archive named an unsafe path.")
         return path
 
-    def _cached(self, path: Path, urls, error_code):
+    def _cached(self, path: Path, urls, error_code, expected=None):
         """(body bytes, parsed JSON). A cached copy that is empty or does not decode to JSON is
         damaged: it is fetched again online and Missing offline."""
         path = self._inside(path)
-        if path.is_file():
+        if path.is_file() and (self.trusted_manifest is None or expected):
             try:
-                body = gzip.decompress(path.read_bytes())
-                return body, json.loads(body)
+                body = read_body(path)
+                if not expected or hashlib.sha256(body).hexdigest() == expected:
+                    return body, json.loads(body)
             except (OSError, EOFError, zlib.error, ValueError) as exc:  # damaged: read it again
                 if not self.online:
                     raise Missing(str(path)) from exc
@@ -170,10 +175,13 @@ class Archive:
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
             partial = path.with_name(f"{path.name}.{os.getpid()}.part")
-            partial.write_bytes(gzip.compress(body, compresslevel=6))
-            partial.replace(path)
+            try:
+                partial.write_bytes(gzip.compress(body, compresslevel=6))
+                partial.replace(path)
+            finally:
+                partial.unlink(missing_ok=True)
             return body, parsed
-        if unavailable:
+        if unavailable or expected:
             raise ServiceError(503, error_code, "The telemetry archive did not respond.",
                                retryable=True)
         raise Missing(urls[0])
@@ -181,17 +189,46 @@ class Archive:
     def read(self, year, event, name):
         """(parsed JSON, sha256 of the stored bytes). Raises Missing or ServiceError."""
         name = _relative(name)
+        key = name.removesuffix("_tel.json") if "/" in name else name
+        expected = (self.trusted_manifest or {}).get("files", {}).get(key)
         rel = quote(f"{_relative(event)}/Qualifying/{name}")
         body, parsed = self._cached(self.folder(year, event) / f"{name}.gz",
                                     [m.format(year=int(year)) + rel for m in MIRRORS],
-                                    "tracinginsights_unavailable")
+                                    "tracinginsights_unavailable", expected)
         return parsed, hashlib.sha256(body).hexdigest()
 
     def classification(self, year, round_number):
         path = self.root / str(int(year)) / f"jolpica-qualifying-{int(round_number)}.json.gz"
         body, parsed = self._cached(path, [JOLPICA.format(year=int(year), round=int(round_number))],
-                                    "classification_unavailable")
+                                    "classification_unavailable",
+                                    (self.trusted_manifest or {}).get("classification"))
         return parsed, hashlib.sha256(body).hexdigest()
+
+
+def read_body(path):
+    with gzip.open(path, "rb") as stream:
+        body = stream.read(LIMIT + 1)
+    if len(body) > LIMIT:
+        raise ValueError("Cached telemetry exceeds its size limit.")
+    return body
+
+
+def indexed_files(root, item, manifest):
+    """Canonical paths and expected hashes, without trusting index strings as paths."""
+    archive = Archive(root, online=False)
+    folder = archive.folder(item.season, item.event)
+    for name, sha in manifest["files"].items():
+        if name in SESSION_FILES:
+            filename = name
+        elif re.fullmatch(r"[A-Za-z0-9]{1,8}/[0-9]+", name):
+            filename = f"{name}_tel.json"
+        else:
+            raise ValueError("Unknown archive file.")
+        yield folder / f"{filename}.gz", sha
+    if manifest.get("classification"):
+        number = item.round or manifest.get("round")
+        path = root / str(item.season) / f"jolpica-qualifying-{int(number)}.json.gz"
+        yield path, manifest["classification"]
 
 
 # ------------------------------------------------------------------ decoding
@@ -435,7 +472,12 @@ def _classification(archive, year, event, round_number):
     try:
         data, sha = archive.classification(year, round_number)
         race = data["MRData"]["RaceTable"]["Races"][0]
-    except (Missing, ServiceError, KeyError, IndexError, TypeError, ValueError):
+    except ServiceError as error:
+        if is_control(error) or (archive.trusted_manifest or {}).get("classification"):
+            raise
+        LOG.warning("Qualifying classification unavailable: %s %s (%s)", year, event, error)
+        return None, None
+    except (Missing, KeyError, IndexError, TypeError, ValueError):
         LOG.warning("Qualifying classification unavailable: %s %s", year, event, exc_info=True)
         return None, None
     if (int(race.get("season", 0)) != int(year)
@@ -480,6 +522,7 @@ def load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> 
         files, shas = {}, {}
         try:
             for name in SESSION_FILES:
+                report()
                 try:
                     files[name], shas[name] = archive.read(year, event, name)
                 except Missing:
@@ -523,6 +566,7 @@ def _decode(item, archive, report, files, shas, manifest, workers):
     report("acquiring", f"Reading telemetry for {len(wanted)} laps.")
 
     def one(entry):
+        report()
         driver, number, start = entry
         try:
             tel, sha = archive.read(year, event, f"{driver}/{number}_tel.json")
@@ -546,8 +590,8 @@ def _decode(item, archive, report, files, shas, manifest, workers):
                 continue
             frames.setdefault(driver, []).append((number, frame))
             read.append([driver, number])
-    finally:                               # never wait for downloads nobody will use
-        pool.shutdown(wait=False, cancel_futures=True)
+    finally:  # Drain in-flight reads before releasing the archive and acquisition locks.
+        pool.shutdown(wait=True, cancel_futures=True)
     results = results_table(files["drivers.json"]["drivers"], race)
     classified = race is not None and bool(results["Position"].notna().any())
     number_of = dict(zip(laps["Driver"], laps["DriverNumber"]))
@@ -562,6 +606,8 @@ def _decode(item, archive, report, files, shas, manifest, workers):
     record = {"year": year, "event": event, "laps": sorted(read), "incomplete": sorted(incomplete),
               "files": shas, "classification": class_sha if classified else None,
               "version": VERSION}
+    if not item.round:
+        record["round"] = round_number
     reasons = [INTERPOLATED] + ([] if classified else [NO_CLASSIFICATION])
     source_ref = MIRRORS[0].format(year=year) + quote(f"{_relative(event)}/Qualifying/")
     return Session(year, event, round_number, info, tables, source_ref, record, reasons,
