@@ -1,0 +1,23 @@
+[Unit]
+Description=APEX Next.js
+After=apex-api.service
+Wants=apex-api.service
+
+[Service]
+User=apex-web
+WorkingDirectory=/opt/apex/current/web
+EnvironmentFile=/etc/apex/shared.env
+EnvironmentFile=/etc/apex/web.env
+Environment=NODE_ENV=production
+ExecStart=/usr/bin/node node_modules/next/dist/bin/next start --hostname 127.0.0.1 --port 3000
+Restart=always
+RestartSec=5
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/opt/apex/current/web/.next/cache
+
+[Install]
+WantedBy=multi-user.target

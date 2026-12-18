@@ -1,0 +1,3 @@
+# Used with pyproject.toml and --extra trackside when generating the production lock.
+# The pinned backend also allows installing the checkout without build isolation.
+setuptools>=77.0.3
