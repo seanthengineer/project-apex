@@ -32,11 +32,18 @@ function getSharedLoader(variant: AssetVariant): FrameSequenceLoader {
   return loader;
 }
 
+export function prefetchTracksideTransitionBlobs(variant?: AssetVariant): void {
+  if (typeof window === "undefined") return;
+  const v = variant ?? getAssetVariant();
+  const loader = getSharedLoader(v);
+  loader.startBackgroundBlobPrefetch(450);
+}
+
 export function warmTracksideTransitionFrames(variant?: AssetVariant): void {
   if (typeof window === "undefined") return;
   const v = variant ?? getAssetVariant();
   const loader = getSharedLoader(v);
-  loader.preloadRange(0, 23);
+  loader.preloadRange(0, 35);
 }
 
 export function startTracksideTransition(navigate: () => void): boolean {
@@ -110,14 +117,30 @@ export function TracksideTransition() {
       let stopped = false;
       let navigated = false;
       let routeWaitStart: number | null = null;
+      let mountedAt: number | null = null;
+      let surfaceSettledFrames = 0;
       let lastTime = performance.now();
       let elapsedSec = 0;
+      let lastDrawnIdx = -1;
+      let cachedCtx: CanvasRenderingContext2D | null = null;
+      let cachedLogoRect: { left: number; top: number; width: number; height: number } | null = null;
+      let logoSized = false;
 
       const totalFrames = FLAGS_ASSETS.transitionFrameCount;
       const frameDur = 1 / FLAGS_ASSETS.fps;
-      const swapFrame0 = FLAGS_ASSETS.recommendedRouteSwapFrame - 1; // 63
       const covStart0 = FLAGS_ASSETS.fullCoverageFrames[0] - 1; // 55
       const covEnd0 = FLAGS_ASSETS.fullCoverageFrames[1] - 1; // 70
+
+      const srcSpec = FLAGS_ASSETS.transition[variant];
+      let cw = 0;
+      let ch = 0;
+      const syncViewport = () => {
+        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        cw = Math.min(srcSpec.width, Math.round(window.innerWidth * dpr));
+        ch = Math.min(srcSpec.height, Math.round(window.innerHeight * dpr));
+        cachedLogoRect = null;
+      };
+      syncViewport();
 
       const cleanup = () => {
         if (stopped) return;
@@ -127,6 +150,7 @@ export function TracksideTransition() {
         setActive(false);
         window.removeEventListener("popstate", cleanup);
         window.removeEventListener("keydown", onKey);
+        window.removeEventListener("resize", syncViewport);
       };
 
       const onKey = (e: KeyboardEvent) => {
@@ -134,10 +158,12 @@ export function TracksideTransition() {
       };
       window.addEventListener("popstate", cleanup);
       window.addEventListener("keydown", onKey);
+      window.addEventListener("resize", syncViewport, { passive: true });
       cancelRef.current = cleanup;
 
       const srcRect = req.sourceRect;
       const srcAspect = srcRect && srcRect.width > 0 ? srcRect.height / srcRect.width : 108 / 500;
+      let prevStateAttr = "";
 
       const step = (now: number) => {
         if (stopped) return;
@@ -147,51 +173,80 @@ export function TracksideTransition() {
         const provisionalIdx = Math.floor(elapsedSec / frameDur);
         const onTrackside = pathnameRef.current === "/trackside";
 
-        // Hold inside the verified 100% full-coverage window until /trackside mounts
-        if (navigated && !onTrackside && provisionalIdx >= covEnd0 - 2) {
-          routeWaitStart ??= now;
-          if (now - routeWaitStart < 4000) {
-            elapsedSec = (covEnd0 - 2) * frameDur;
-          } else {
-            elapsedSec += dt;
+        if (onTrackside) {
+          mountedAt ??= now;
+        }
+
+        // Hold inside the verified 100% full-coverage window until /trackside mounts and completes initial chart/surface layout
+        let holdCoverage = false;
+        if (navigated && provisionalIdx >= covEnd0 - 1) {
+          if (!onTrackside) {
+            routeWaitStart ??= now;
+            if (now - routeWaitStart < 4000) holdCoverage = true;
+          } else if (mountedAt !== null && surfaceSettledFrames < 2 && now - mountedAt < 850) {
+            const surfaceReady = Boolean(
+              document.querySelector(
+                '[data-testid="telemetry-chart"][data-ready="true"], [data-testid="telemetry-empty"], [data-testid="pane-error"], [data-kind="notice"]',
+              ),
+            );
+            if (surfaceReady) {
+              surfaceSettledFrames++;
+            }
+            if (surfaceSettledFrames < 2) {
+              holdCoverage = true;
+            }
           }
+        }
+
+        if (holdCoverage) {
+          elapsedSec = (covEnd0 - 1) * frameDur;
         } else {
           elapsedSec += dt;
         }
 
         const frameIdx0 = Math.min(totalFrames - 1, Math.floor(elapsedSec / frameDur));
 
-        // Trigger route swap at recommended Local Frame 64 (inside 56..71 coverage window)
-        if (!navigated && frameIdx0 >= swapFrame0) {
+        // Trigger route swap as soon as 100% full coverage begins (Local Frame 56, inside 56..71 coverage window)
+        // so /trackside hydrates and initializes ECharts completely behind the opaque flag curtain.
+        if (!navigated && frameIdx0 >= covStart0) {
           navigated = true;
           req.navigate();
         }
 
-        if (frameIdx0 >= covStart0 && frameIdx0 <= covEnd0) {
-          html.dataset.tracksideTransition = "covering";
-        } else {
-          html.dataset.tracksideTransition = "running";
+        const nextStateAttr = frameIdx0 >= covStart0 && frameIdx0 <= covEnd0 ? "covering" : "running";
+        if (nextStateAttr !== prevStateAttr) {
+          prevStateAttr = nextStateAttr;
+          html.dataset.tracksideTransition = nextStateAttr;
         }
 
-        // Draw current metallic flag frame onto full-viewport canvas
+        // Draw current metallic flag frame onto full-viewport canvas only when size or 24fps frame changes
         const canvas = canvasRef.current;
         if (canvas) {
-          const srcSpec = FLAGS_ASSETS.transition[variant];
-          const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
-          const cw = Math.min(srcSpec.width, Math.round(window.innerWidth * dpr));
-          const ch = Math.min(srcSpec.height, Math.round(window.innerHeight * dpr));
+          let resized = false;
           if (canvas.width !== cw || canvas.height !== ch) {
             canvas.width = cw;
             canvas.height = ch;
+            lastDrawnIdx = -1;
+            resized = true;
           }
-          const ctx = canvas.getContext("2d", { alpha: true, desynchronized: true }) ?? canvas.getContext("2d");
-          if (ctx) {
+          cachedCtx ??= canvas.getContext("2d", { alpha: true }) ?? canvas.getContext("2d");
+          if (cachedCtx) {
             loader.setTarget(frameIdx0);
             const best = loader.getBestFrame(frameIdx0);
             if (best) {
-              drawCoverFrame(ctx, cw, ch, best.frame, true);
-            } else if (frameIdx0 >= covStart0 && frameIdx0 <= covEnd0 && peakImg.complete && peakImg.naturalWidth > 0) {
-              drawCoverFrame(ctx, cw, ch, peakImg, true);
+              if (resized || best.index !== lastDrawnIdx) {
+                drawCoverFrame(cachedCtx, cw, ch, best.frame, true);
+                lastDrawnIdx = best.index;
+              }
+            } else if (
+              frameIdx0 >= covStart0 &&
+              frameIdx0 <= covEnd0 &&
+              peakImg.complete &&
+              peakImg.naturalWidth > 0 &&
+              (resized || lastDrawnIdx !== -2)
+            ) {
+              drawCoverFrame(cachedCtx, cw, ch, peakImg, true);
+              lastDrawnIdx = -2;
             }
           }
         }
@@ -199,12 +254,23 @@ export function TracksideTransition() {
         // Synchronise APEX logo movement from central landing slot to left-aligned Trackside slot
         const logoEl = logoRef.current;
         if (logoEl && srcRect && srcRect.width > 0) {
-          const realTracksideLogo = onTrackside
-            ? document.querySelector<HTMLElement>('header[data-trackside] a[aria-label="APEX home"]')
-            : null;
-          const targetRect = realTracksideLogo
-            ? realTracksideLogo.getBoundingClientRect()
-            : estimateTracksideLogoRect(window.innerWidth, srcAspect);
+          if (!logoSized) {
+            logoSized = true;
+            logoEl.style.width = `${srcRect.width}px`;
+            logoEl.style.opacity = "1";
+          }
+          if (onTrackside && !cachedLogoRect) {
+            const realTracksideLogo = document.querySelector<HTMLElement>(
+              'header[data-trackside] a[aria-label="APEX home"]',
+            );
+            if (realTracksideLogo) {
+              const r = realTracksideLogo.getBoundingClientRect();
+              if (r.width > 0) {
+                cachedLogoRect = { left: r.left, top: r.top, width: r.width, height: r.height };
+              }
+            }
+          }
+          const targetRect = cachedLogoRect ?? estimateTracksideLogoRect(window.innerWidth, srcAspect);
 
           const moveStartSec = 0.85;
           const moveEndSec = FLAGS_ASSETS.recommendedRouteSwapFrame * frameDur; // 2.625s
@@ -214,9 +280,7 @@ export function TracksideTransition() {
           const curY = srcRect.top + (targetRect.top - srcRect.top) * tMove;
           const curScale = 1 + (targetRect.width / srcRect.width - 1) * tMove;
 
-          logoEl.style.width = `${srcRect.width}px`;
           logoEl.style.transform = `translate3d(${curX}px, ${curY}px, 0) scale(${curScale})`;
-          logoEl.style.opacity = "1";
         }
 
         if (frameIdx0 >= totalFrames - 1 && elapsedSec >= FLAGS_ASSETS.transitionDurationSec) {

@@ -133,7 +133,8 @@ function failureFrom(status: number, body: unknown): TracksideError {
     status,
     "invalid_response",
     `Trackside returned an unreadable response (HTTP ${status}).`,
-    status >= 500 || status === 0,
+    // 429 is the reverse proxy's rate limit: wait and try again.
+    status >= 500 || status === 0 || status === 429,
   );
 }
 
@@ -308,8 +309,8 @@ export const httpTransport: Transport = async ({ method, path, body, signal }) =
 /** Fixture transport when NEXT_PUBLIC_TRACKSIDE_FIXTURE is "1", otherwise the HTTP transport. */
 export function defaultTransport(): Transport {
   if (process.env.NEXT_PUBLIC_TRACKSIDE_FIXTURE !== "1") return httpTransport;
-  // The vendored fixture (public/trackside/fixtures, synced by `npm run trackside:fixture`) is
-  // fetched at runtime on first use, so it never reaches a bundle.
+  // The contract fixture is fetched at runtime on first use, so it never reaches a bundle. Its
+  // route (app/trackside/fixtures) answers 404 in every build made without fixture mode.
   let ready: Promise<Transport> | null = null;
   return async (req) => {
     ready ??= (async () => {

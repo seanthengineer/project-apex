@@ -9,9 +9,9 @@ export function SiteFooter() {
     <footer className={styles.footer}>
       <div className={styles.inner}>
         <p>
-          Project APEX. Independent engineering research using public Formula 1
-          timing and telemetry via FastF1. Not affiliated with Formula 1 or the
-          FIA.
+          Project APEX. Independent engineering research on public F1 data via
+          FastF1, TracingInsights, Jolpica and OpenF1. Not affiliated with
+          Formula 1 or the FIA.
         </p>
         <BackgroundMotion />
       </div>

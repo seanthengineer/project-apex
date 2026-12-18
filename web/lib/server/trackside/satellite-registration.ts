@@ -2,34 +2,33 @@ import { open } from "node:fs/promises";
 import { join } from "node:path";
 
 import type { Reference } from "@/lib/trackside/contract";
-import { automaticSatelliteRegistration } from "./layout-registration";
+import { admitImagery, imageryMode } from "./access";
+import { automaticSatelliteRegistration, layoutRegistryPath } from "./layout-registration";
 import { proxyTrackside } from "./proxy";
 
 const MAX_BYTES = 64 * 1024;
 const REF_ID = /^ref-[a-f\d]{32}$/;
-const LOCAL_AUTHORITY = /^(?:localhost|127\.0\.0\.1|\[::1\])(?::(\d{1,5}))?$/;
+
+/** Reviewed registration files. A public deployment reads only an explicitly configured directory. */
+export function registrationDirectory(): string | null {
+  const configured = process.env.TRACKSIDE_SATELLITE_REGISTRATION_DIR;
+  if (configured) return configured;
+  return imageryMode() === "public"
+    ? null
+    : join(process.cwd(), "..", "outputs", "tmp", "trackside-satellite-registrations");
+}
 
 export async function getSatelliteRegistration(request: Request, referenceId: string) {
-  const incoming = new URL(request.url);
-  const host = request.headers.get("host") ?? incoming.host;
-  const localHost = LOCAL_AUTHORITY.exec(host);
-  const origin = request.headers.get("origin");
   const responseHeaders = { "Cache-Control": "private, max-age=60" };
 
-  if (process.env.TRACKSIDE_LOCAL_REAL_DATA !== "1" || !localHost || Number(localHost[1]) > 65535 ||
-      !LOCAL_AUTHORITY.test(incoming.host) || request.headers.get("sec-fetch-site") === "cross-site") {
-    return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
-  }
-  // Next.js can normalize the URL's loopback hostname. The browser uses the Host authority.
-  const authority = new URL(`${incoming.protocol}//${host}`);
-  if (authority.port !== incoming.port || (origin && origin !== authority.origin)) {
+  if (!admitImagery(request).ok) {
     return new Response(null, { status: 403, headers: { "Cache-Control": "no-store" } });
   }
   if (!REF_ID.test(referenceId)) return new Response(null, { status: 404, headers: responseHeaders });
 
-  const directory = process.env.TRACKSIDE_SATELLITE_REGISTRATION_DIR ??
-    join(process.cwd(), "..", "outputs", "tmp", "trackside-satellite-registrations");
+  const directory = registrationDirectory();
   try {
+    if (!directory) throw new Error("No reviewed registration files are configured.");
     const file = await open(join(directory, `${referenceId}.json`), "r");
     try {
       const stat = await file.stat();
@@ -50,6 +49,8 @@ export async function getSatelliteRegistration(request: Request, referenceId: st
   } catch {
     // A missing or unusable local file leaves the map on graphite.
   }
+  // Without a layout registry no automatic match is possible: do not read the backend.
+  if (!layoutRegistryPath()) return new Response(null, { status: 404, headers: responseHeaders });
   try {
     // The comparison job already prepared the reference. Use the same authenticated,
     // revision-checked provider endpoint as the analytical map.

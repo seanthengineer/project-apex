@@ -216,8 +216,8 @@ export function SiteMenu() {
         </div>
         <div className={`${s.menuFoot} ${s.menuItem}`} style={step()}>
           <p>
-            Project APEX. Independent engineering research using public Formula 1 timing and telemetry via FastF1. Not
-            affiliated with Formula 1 or the FIA.
+            Project APEX. Independent engineering research on public F1 data via FastF1, TracingInsights, Jolpica and
+            OpenF1. Not affiliated with Formula 1 or the FIA.
           </p>
           <p className={s.menuProfiles}>
             <a href={GITHUB_URL} tabIndex={tab} target="_blank" rel="noopener noreferrer">

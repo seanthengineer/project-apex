@@ -27,21 +27,56 @@ export function MetallicFlagsObject({ state }: { state: FlagObjectState }) {
     if (reduced) return;
     const el = rootRef.current;
     if (!el) return;
+    let playTimer = 0;
+
+    const clearPlayTimer = () => {
+      if (playTimer) {
+        window.clearTimeout(playTimer);
+        playTimer = 0;
+      }
+    };
+
+    const scheduleIdlePlay = () => {
+      clearPlayTimer();
+      playTimer = window.setTimeout(() => {
+        playTimer = 0;
+        const idleEl = idleVideoRef.current;
+        if (idleEl && inViewRef.current && state === "rest" && idleEl.paused) {
+          idleEl.play().catch(() => {});
+        }
+      }, 140);
+    };
+
+    const onScroll = () => {
+      if (!inViewRef.current || state !== "rest") return;
+      const idleEl = idleVideoRef.current;
+      // Delay spinning up the VP9-alpha decoder until rapid scroll velocity settles
+      if (idleEl && idleEl.paused) {
+        scheduleIdlePlay();
+      }
+    };
+
     const io = new IntersectionObserver(
       ([entry]) => {
         inViewRef.current = entry.isIntersecting;
         const idleEl = idleVideoRef.current;
         if (!idleEl) return;
         if (entry.isIntersecting && state === "rest") {
-          idleEl.play().catch(() => {});
+          scheduleIdlePlay();
         } else if (!entry.isIntersecting) {
-          idleEl.pause();
+          clearPlayTimer();
+          if (!idleEl.paused) idleEl.pause();
         }
       },
       { threshold: 0.05 },
     );
     io.observe(el);
-    return () => io.disconnect();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => {
+      clearPlayTimer();
+      io.disconnect();
+      window.removeEventListener("scroll", onScroll);
+    };
   }, [reduced, state]);
 
   useEffect(() => {
@@ -56,6 +91,9 @@ export function MetallicFlagsObject({ state }: { state: FlagObjectState }) {
         hoverEl.currentTime = 0;
         hoverEl.play().catch(() => {});
       }
+    } else if (state === "go") {
+      if (idleEl && !idleEl.paused) idleEl.pause();
+      if (hoverEl && !hoverEl.paused) hoverEl.pause();
     } else if (state === "rest") {
       if (hoverEl && !hoverEl.paused) {
         hoverEl.pause();

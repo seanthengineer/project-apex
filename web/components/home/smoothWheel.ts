@@ -21,23 +21,30 @@
 
 /** Pixels per line when a wheel reports lines (deltaMode 1). */
 const LINE = 100 / 6;
-/**
- * How fast the page closes on its target, per second: the remaining distance
- * falls to 1/e in 1/RATE s (about 0.19 s), and under 1 % in about 0.85 s. Slower
- * and softer than the browser's own wheel animation, without feeling detached.
- */
-const RATE = 5.4;
-/** Distance per wheel unit: slightly less than the browser's, for a calmer page. */
-const GAIN = 0.9;
+/** Base convergence rate for discrete mouse-wheel notches (1/s). */
+const RATE_WHEEL = 10.5;
+/** Convergence rate for precision-touchpad / OS-inertial pixel streams (avoids double-inertia). */
+const RATE_DIRECT = 28;
+/** Convergence rate for programmatic anchor/focus glides. */
+const RATE_GLIDE = 8.8;
+/** Minimum terminal glide speed (px/s) so residual deceleration lands cleanly without sub-pixel crawl. */
+const MIN_SPEED_WHEEL = 56;
+const MIN_SPEED_GLIDE = 42;
+/** Snap threshold (px) aligned with device-pixel scroll rounding. */
+const SNAP = 0.5;
+/** Distance per discrete wheel unit. */
+const GAIN_WHEEL = 0.92;
 /** Pixels between the last written position and the real one that mean another input moved the page. */
-const DRIFT = 2;
+const DRIFT = 3;
 
 export type SmoothWheel = {
-  /** Glide to a document position (clamped), with the same damping as the wheel. */
+  /** Glide to a document position (clamped), with controlled damping. */
   glideTo: (y: number) => void;
   /** Remove every listener and stop any glide where it is. */
   destroy: () => void;
 };
+
+type GlideMode = "wheel" | "direct" | "glide";
 
 const SCROLL_KEYS = new Set(["ArrowUp", "ArrowDown", "PageUp", "PageDown", "Home", "End", " "]);
 
@@ -52,24 +59,52 @@ function innerScroller(from: EventTarget | null, dy: number): boolean {
   return false;
 }
 
-export function attachSmoothWheel(): SmoothWheel {
+export function attachSmoothWheel(onStep?: (y: number) => void): SmoothWheel {
   const doc = document.scrollingElement ?? document.documentElement;
   let target = window.scrollY;
   let current = target;
   let written = target;
+  let maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+  let mode: GlideMode = "wheel";
   let raf = 0;
   let last = 0;
+  let lastWheelAt = 0;
+  let lastAbsPx = 0;
 
-  const limit = (y: number) => Math.min(Math.max(0, doc.scrollHeight - window.innerHeight), Math.max(0, y));
+  const updateMaxScroll = () => {
+    maxScroll = Math.max(0, doc.scrollHeight - window.innerHeight);
+    if (target > maxScroll) target = maxScroll;
+  };
+
+  const limit = (y: number) => Math.min(maxScroll, Math.max(0, y));
 
   const frame = (now: number) => {
     // Time based, with a ceiling so a stalled frame does not turn into a jump.
     const dt = last ? Math.min(0.05, (now - last) / 1000) : 1 / 60;
     last = now;
-    current += (target - current) * (1 - Math.exp(-RATE * dt));
-    if (Math.abs(target - current) < 0.25) current = target;
-    window.scrollTo(0, current);
-    written = window.scrollY;
+
+    const rem = target - current;
+    const absRem = Math.abs(rem);
+    if (absRem <= SNAP) {
+      current = target;
+    } else {
+      const rate =
+        mode === "direct"
+          ? RATE_DIRECT
+          : mode === "glide"
+            ? RATE_GLIDE
+            : RATE_WHEEL + Math.min(7.5, absRem * 0.007);
+      const minSpeed = mode === "glide" ? MIN_SPEED_GLIDE : MIN_SPEED_WHEEL;
+      const expStep = absRem * (1 - Math.exp(-rate * dt));
+      const step = Math.min(absRem, Math.max(expStep, minSpeed * dt));
+      current += Math.sign(rem) * step;
+      if (Math.abs(target - current) <= SNAP) current = target;
+    }
+
+    written = limit(current);
+    window.scrollTo(0, written);
+    onStep?.(written);
+
     if (current === target) {
       raf = 0;
       last = 0;
@@ -84,6 +119,7 @@ export function attachSmoothWheel(): SmoothWheel {
    * compared with an old position and taken for another input, cancelling the glide at once.
    */
   const startFromHere = () => {
+    updateMaxScroll();
     target = current = written = window.scrollY;
   };
 
@@ -106,10 +142,33 @@ export function attachSmoothWheel(): SmoothWheel {
     if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) return;
     if (document.documentElement.hasAttribute("data-site-menu")) return;
     if (innerScroller(e.target, e.deltaY)) return;
+
     const unit = e.deltaMode === 1 ? LINE : e.deltaMode === 2 ? window.innerHeight : 1;
+    const rawPx = e.deltaY * unit;
+    if (rawPx === 0) return;
+
     e.preventDefault();
     if (!raf) startFromHere();
-    target = limit(target + e.deltaY * unit * GAIN);
+
+    // Detect precision-touchpad / OS-inertial pixel streams so we don't double-damp OS momentum.
+    const now = performance.now();
+    const absPx = Math.abs(rawPx);
+    const dtWheel = now - lastWheelAt;
+    const isFinePixel = e.deltaMode === 0 && (!Number.isInteger(e.deltaY) || absPx < 50);
+    const isDecayingStream = e.deltaMode === 0 && dtWheel < 32 && lastAbsPx > 0 && absPx < lastAbsPx * 0.96;
+    lastWheelAt = now;
+    lastAbsPx = absPx;
+
+    const direct = isFinePixel || isDecayingStream;
+    mode = direct ? "direct" : "wheel";
+    const delta = rawPx * (direct ? 1 : GAIN_WHEEL);
+
+    // Direction reversal: immediately cancel unconsumed opposing lead so reverse input responds on frame 1.
+    if ((delta > 0 && target < current) || (delta < 0 && target > current)) {
+      target = current;
+    }
+
+    target = limit(target + delta);
     run();
   };
 
@@ -124,8 +183,13 @@ export function attachSmoothWheel(): SmoothWheel {
     if (raf && SCROLL_KEYS.has(e.key)) release();
   };
 
+  const ro = typeof ResizeObserver !== "undefined" ? new ResizeObserver(updateMaxScroll) : null;
+  ro?.observe(document.documentElement);
+  if (document.body) ro?.observe(document.body);
+
   window.addEventListener("wheel", onWheel, { passive: false });
   window.addEventListener("scroll", onScroll, { passive: true });
+  window.addEventListener("resize", updateMaxScroll, { passive: true });
   window.addEventListener("pointerdown", onPointer, { passive: true });
   window.addEventListener("touchstart", onPointer, { passive: true });
   window.addEventListener("keydown", onKey);
@@ -133,14 +197,18 @@ export function attachSmoothWheel(): SmoothWheel {
   return {
     glideTo: (y) => {
       if (!raf) startFromHere();
+      else updateMaxScroll();
+      mode = "glide";
       target = limit(y);
       run();
     },
     destroy: () => {
       if (raf) cancelAnimationFrame(raf);
       raf = 0;
+      ro?.disconnect();
       window.removeEventListener("wheel", onWheel);
       window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", updateMaxScroll);
       window.removeEventListener("pointerdown", onPointer);
       window.removeEventListener("touchstart", onPointer);
       window.removeEventListener("keydown", onKey);
