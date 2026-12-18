@@ -47,6 +47,9 @@ export function jobLabel(job: JobLike | null | undefined): StatusLabel | null {
   return job.kind === "comparison" ? STATUS.processing : STATUS.loading;
 }
 
+/** Reason on a comparison whose circuit map was stopped by the backend's time limit. */
+export const SPATIAL_TIMEOUT = "spatial_timeout";
+
 /**
  * Error and reason codes that mean the source itself has no usable data. Only these read
  * "Source data unavailable". Every other failure, retryable or not, reads "Temporarily
@@ -122,6 +125,15 @@ export function statusReport(s: TracksideState): StatusReport | null {
     };
   }
   if (s.connection !== "connected") return null;
+  if (s.catalogue.data && s.catalogue.data.sessions.length === 0) {
+    // A new deployment before its first catalogue refresh, or one whose refresh found nothing.
+    return {
+      label: STATUS.temporary,
+      tone: "notice",
+      message: "No sessions are available yet.",
+      action: { kind: "retry", pane: "catalogue" },
+    };
+  }
 
   const session = s.session;
   if (session.status === "loading") {
@@ -179,6 +191,16 @@ export function statusReport(s: TracksideState): StatusReport | null {
         tone: hasElapsed ? "notice" : "problem",
         message: `Could not load ${hasElapsed ? "replay positions" : PART_NAMES[failedPart]}.`,
         action: err?.retryable ? { kind: "retry", pane: failedPart } : null,
+      };
+    }
+    // The backend published the timing when the circuit map ran out of time; a new request
+    // continues the map. It is not missing for this pair, so it is not called unavailable.
+    if (comparison.data?.reasons.some((reason) => reason.code === SPATIAL_TIMEOUT)) {
+      return {
+        label: STATUS.partial,
+        tone: "notice",
+        message: "The circuit map took too long to prepare.",
+        action: { kind: "retry", pane: "comparison" },
       };
     }
     const missing = PARTS.filter((part) => {

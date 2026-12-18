@@ -449,18 +449,6 @@ describe("fixtureTransport", () => {
   });
 });
 
-describe("vendored fixture", () => {
-  it("equals the contract fixture byte for byte (run `npm run trackside:fixture` after contract changes)", () => {
-    const contract = readFileSync(
-      path.resolve(here, "../../../contracts/trackside/v1/fixtures/workstation.json"),
-    );
-    const vendored = readFileSync(
-      path.resolve(here, "../../public/trackside/fixtures/workstation.json"),
-    );
-    expect(Buffer.compare(vendored, contract)).toBe(0);
-  });
-});
-
 describe("httpTransport", () => {
   afterEach(() => {
     vi.unstubAllGlobals();

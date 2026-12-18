@@ -154,18 +154,6 @@ export const CHAPTERS: readonly Chapter[] = [
       "Engineering release. Development panel, not independently validated. H1 and H2 pass as associations; H3 not evaluable.",
     source: "research/m09/README.md",
   },
-  {
-    slug: "m10",
-    code: "M10",
-    title: "The APEX website",
-    question:
-      "How can the research be explored and inspected without overstating it?",
-    contribution:
-      "This website: Trackside lap comparison and the Research Lab. A product engineering milestone, not a scientific experiment.",
-    state: "in-progress",
-    status: "In progress.",
-    source: "web/README.md",
-  },
 ] as const;
 
 export const STATE_LABEL: Record<ChapterState, string> = {
@@ -173,6 +161,17 @@ export const STATE_LABEL: Record<ChapterState, string> = {
   "complete-with-open-limits": "Complete, open limits",
   "in-progress": "In progress",
 };
+
+/**
+ * True for the Research Lab gallery and its chapter pages only. A missing
+ * address under /research serves the prerendered not-found page, which
+ * carries no research chrome, so it must not be read as research.
+ */
+export function isResearchPage(pathname: string): boolean {
+  if (pathname === "/research") return true;
+  const slug = pathname.startsWith("/research/") ? pathname.slice("/research/".length) : null;
+  return slug !== null && CHAPTERS.some((chapter) => chapter.slug === slug);
+}
 
 export function getChapter(slug: string): Chapter | undefined {
   return CHAPTERS.find((c) => c.slug === slug.toLowerCase());

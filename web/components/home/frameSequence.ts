@@ -31,6 +31,10 @@ export interface FrameSequenceOptions {
   urlForIndex: (index0: number) => string;
   maxCached?: number;
   concurrency?: number;
+  /** Number of evenly spaced anchor keyframes kept decoded across the sequence (0 disables). */
+  anchorCount?: number;
+  /** Prefetch compressed frame blobs in the background without exceeding maxCached decoded bitmaps. */
+  prefetchBlobs?: boolean;
   onFrameReady?: (index0: number) => void;
 }
 
@@ -40,21 +44,25 @@ function releaseFrame(frame: DecodedFrame): void {
   }
 }
 
-async function decodeUrl(url: string, signal: AbortSignal): Promise<{ frame: DecodedFrame; width: number; height: number }> {
-  if (typeof createImageBitmap === "function") {
-    const res = await fetch(url, { signal, cache: "force-cache" });
-    if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
-    const blob = await res.blob();
-    if (signal.aborted) throw new DOMException("Aborted", "AbortError");
-    const bitmap = await createImageBitmap(blob);
-    if (signal.aborted) {
-      bitmap.close();
-      throw new DOMException("Aborted", "AbortError");
-    }
-    return { frame: bitmap, width: bitmap.width, height: bitmap.height };
-  }
+async function fetchBlob(url: string, signal: AbortSignal): Promise<Blob> {
+  const res = await fetch(url, { signal, cache: "force-cache" });
+  if (!res.ok) throw new Error(`HTTP ${res.status} for ${url}`);
+  const blob = await res.blob();
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  return blob;
+}
 
-  // Fallback for browsers without createImageBitmap
+async function decodeFromBlob(blob: Blob, signal: AbortSignal): Promise<{ frame: DecodedFrame; width: number; height: number }> {
+  if (signal.aborted) throw new DOMException("Aborted", "AbortError");
+  const bitmap = await createImageBitmap(blob);
+  if (signal.aborted) {
+    bitmap.close();
+    throw new DOMException("Aborted", "AbortError");
+  }
+  return { frame: bitmap, width: bitmap.width, height: bitmap.height };
+}
+
+async function decodeFallbackImage(url: string, signal: AbortSignal): Promise<{ frame: DecodedFrame; width: number; height: number }> {
   return new Promise((resolve, reject) => {
     const img = new Image();
     img.decoding = "async";
@@ -85,15 +93,27 @@ export class FrameSequenceLoader {
   private readonly maxCached: number;
   private readonly concurrency: number;
   private readonly onFrameReady?: (index0: number) => void;
+  private readonly anchors = new Set<number>();
+  private readonly wantBlobPrefetch: boolean;
 
   private readonly cache = new Map<number, CacheEntry>();
+  /** Compressed WebP blobs (~25 MB for all 154 desktop frames) survive bitmap eviction. */
+  private readonly blobs = new Map<number, Blob>();
   private readonly inFlight = new Map<number, AbortController>();
+  private readonly activeDecodes = new Set<number>();
+  private readonly preloadPending = new Set<number>();
+  private readonly blobPrefetchInFlight = new Map<number, AbortController>();
   private readonly failed = new Set<number>();
   private readonly loadedOnce = new Set<number>();
 
   private targetIndex = 0;
   private direction = 1;
+  private lastTargetChangeAt = 0;
+  private rapidScrub = false;
   private tick = 0;
+  private blobCursor = 0;
+  private prefetchTimer: ReturnType<typeof setTimeout> | null = null;
+  private settleDecodeTimer: ReturnType<typeof setTimeout> | null = null;
   private disposed = false;
 
   constructor(options: FrameSequenceOptions) {
@@ -101,14 +121,40 @@ export class FrameSequenceLoader {
     this.urlForIndex = options.urlForIndex;
     this.maxCached = options.maxCached ?? 32;
     this.concurrency = options.concurrency ?? 4;
+    this.wantBlobPrefetch = options.prefetchBlobs ?? false;
     this.onFrameReady = options.onFrameReady;
+
+    const anchorCount = Math.min(
+      Math.floor(this.maxCached * 0.35),
+      Math.max(0, options.anchorCount ?? 0),
+    );
+    if (anchorCount >= 2 && this.frameCount > 1) {
+      for (let k = 0; k < anchorCount; k++) {
+        const idx = Math.round((k * (this.frameCount - 1)) / (anchorCount - 1));
+        this.anchors.add(idx);
+      }
+    }
   }
 
   setTarget(index0: number): void {
     const clamped = Math.min(this.frameCount - 1, Math.max(0, Math.round(index0)));
     if (clamped !== this.targetIndex) {
+      const now = typeof performance !== "undefined" ? performance.now() : Date.now();
+      const jump = Math.abs(clamped - this.targetIndex);
+      const elapsed = now - this.lastTargetChangeAt;
       this.direction = clamped >= this.targetIndex ? 1 : -1;
       this.targetIndex = clamped;
+      this.lastTargetChangeAt = now;
+      this.rapidScrub = jump >= 3 || (jump >= 2 && elapsed < 28);
+
+      if (this.rapidScrub) {
+        if (this.settleDecodeTimer !== null) clearTimeout(this.settleDecodeTimer);
+        this.settleDecodeTimer = setTimeout(() => {
+          this.settleDecodeTimer = null;
+          this.rapidScrub = false;
+          this.pumpQueue();
+        }, 72);
+      }
     }
     this.pumpQueue();
   }
@@ -116,12 +162,23 @@ export class FrameSequenceLoader {
   preloadRange(start0: number, end0: number, step = 1): void {
     const lo = Math.max(0, start0);
     const hi = Math.min(this.frameCount - 1, end0);
-    for (let i = lo; i <= hi; i += step) {
-      if (this.inFlight.size >= this.concurrency) break;
+    const stride = Math.max(1, step);
+    for (let i = lo; i <= hi; i += stride) {
       if (!this.cache.has(i) && !this.inFlight.has(i) && !this.failed.has(i)) {
-        this.startFetch(i);
+        this.preloadPending.add(i);
       }
     }
+    this.pumpQueue();
+  }
+
+  /** Warm compressed blobs in background batches without allocating GPU ImageBitmaps. */
+  startBackgroundBlobPrefetch(delayMs = 180): void {
+    if (this.disposed || typeof createImageBitmap !== "function") return;
+    if (this.prefetchTimer !== null) return;
+    this.prefetchTimer = setTimeout(() => {
+      this.prefetchTimer = null;
+      this.pumpBlobPrefetch();
+    }, delayMs);
   }
 
   getExact(index0: number): DecodedFrame | null {
@@ -175,55 +232,115 @@ export class FrameSequenceLoader {
 
   dispose(): void {
     this.disposed = true;
+    if (this.prefetchTimer !== null) {
+      clearTimeout(this.prefetchTimer);
+      this.prefetchTimer = null;
+    }
+    if (this.settleDecodeTimer !== null) {
+      clearTimeout(this.settleDecodeTimer);
+      this.settleDecodeTimer = null;
+    }
     for (const ctrl of this.inFlight.values()) {
       ctrl.abort();
     }
     this.inFlight.clear();
+    this.activeDecodes.clear();
+    this.preloadPending.clear();
+    for (const ctrl of this.blobPrefetchInFlight.values()) {
+      ctrl.abort();
+    }
+    this.blobPrefetchInFlight.clear();
     for (const entry of this.cache.values()) {
       releaseFrame(entry.frame);
     }
     this.cache.clear();
+    this.blobs.clear();
+  }
+
+  private isStillRelevantForDecode(index0: number): boolean {
+    if (index0 === this.targetIndex || this.anchors.has(index0)) return true;
+    if (this.maxCached >= this.frameCount) return true;
+    const dist = Math.abs(index0 - this.targetIndex);
+    if (this.rapidScrub) {
+      // During rapid scrubbing, skip decoding intermediate frames we already scrolled past
+      const signed = (index0 - this.targetIndex) * this.direction;
+      if (signed < -2) return false;
+      return dist <= 16;
+    }
+    const slidingBudget = Math.max(12, this.maxCached - this.anchors.size);
+    return dist <= slidingBudget;
   }
 
   private pumpQueue(): void {
     if (this.disposed) return;
 
-    // Abort far-away in-flight requests if queue is saturated
+    // Abort stale network fetches that are not yet decoding into ImageBitmaps
+    const abortRadius = this.rapidScrub ? 14 : Math.max(18, this.maxCached - this.anchors.size);
     for (const [idx, ctrl] of this.inFlight.entries()) {
-      if (Math.abs(idx - this.targetIndex) > Math.max(24, this.maxCached)) {
+      if (this.activeDecodes.has(idx) || this.anchors.has(idx) || this.maxCached >= this.frameCount) continue;
+      const signed = (idx - this.targetIndex) * this.direction;
+      if (Math.abs(idx - this.targetIndex) > abortRadius || (this.rapidScrub && signed < -2)) {
         ctrl.abort();
         this.inFlight.delete(idx);
       }
     }
 
-    if (this.inFlight.size >= this.concurrency) return;
+    // Keep worker threads available for compositor tile rasterization during rapid scroll
+    const decodeCap = this.rapidScrub ? Math.min(2, this.concurrency) : this.concurrency;
+    if (this.inFlight.size >= decodeCap) return;
 
-    // Build priority order around targetIndex with lookahead in scroll direction
     const candidates: number[] = [];
-    const windowRadius = Math.min(this.frameCount, Math.max(16, Math.floor(this.maxCached * 0.75)));
-    if (!this.cache.has(this.targetIndex) && !this.inFlight.has(this.targetIndex)) {
-      candidates.push(this.targetIndex);
-    }
-    for (let offset = 1; offset <= windowRadius; offset++) {
-      const ahead = this.targetIndex + offset * this.direction;
-      const behind = this.targetIndex - offset * this.direction;
-      if (ahead >= 0 && ahead < this.frameCount && !this.cache.has(ahead) && !this.inFlight.has(ahead)) {
-        candidates.push(ahead);
+    const seen = new Set<number>();
+    const pushCandidate = (idx: number) => {
+      if (idx < 0 || idx >= this.frameCount || seen.has(idx)) return;
+      seen.add(idx);
+      if (!this.cache.has(idx) && !this.inFlight.has(idx) && !this.failed.has(idx)) {
+        candidates.push(idx);
       }
-      if (offset <= 8 && behind >= 0 && behind < this.frameCount && !this.cache.has(behind) && !this.inFlight.has(behind)) {
-        candidates.push(behind);
-      }
-    }
+    };
 
-    // Also keep frame 0 (handoff) warm if near start
-    if (this.targetIndex <= 12 && !this.cache.has(0) && !this.inFlight.has(0) && !candidates.includes(0)) {
-      candidates.unshift(0);
+    pushCandidate(this.targetIndex);
+
+    const slidingBudget = Math.max(12, this.maxCached - this.anchors.size);
+    const windowRadius = Math.min(this.frameCount - 1, Math.max(12, Math.floor(slidingBudget * 0.75)));
+
+    if (this.rapidScrub) {
+      // Coarse-to-fine lookahead in scroll direction so fast flicks always have nearby frames
+      for (const step of [4, 8, 12, 2, 6, 1]) {
+        if (step <= windowRadius) pushCandidate(this.targetIndex + step * this.direction);
+      }
+      pushCandidate(this.targetIndex - 2 * this.direction);
+    } else {
+      // Settling / fine motion: fill immediate neighbours first, then lookahead
+      for (let offset = 1; offset <= windowRadius; offset++) {
+        pushCandidate(this.targetIndex + offset * this.direction);
+        if (offset <= 6) {
+          pushCandidate(this.targetIndex - offset * this.direction);
+        }
+      }
+      if (this.targetIndex <= 12) {
+        pushCandidate(0);
+      }
+      // Drain explicit preload requests (anchors & full-sequence transitions) when idle/settling
+      for (const idx of this.preloadPending) {
+        if (this.cache.has(idx)) {
+          this.preloadPending.delete(idx);
+          continue;
+        }
+        // Only decode preloads that won't immediately thrash the bounded cache
+        if (this.maxCached >= this.frameCount || this.anchors.has(idx) || this.cache.size < this.maxCached) {
+          pushCandidate(idx);
+        }
+      }
     }
 
     for (const idx of candidates) {
-      if (this.inFlight.size >= this.concurrency) break;
-      if (this.failed.has(idx)) continue;
+      if (this.inFlight.size >= decodeCap) break;
       this.startFetch(idx);
+    }
+
+    if (this.wantBlobPrefetch && this.inFlight.size === 0 && !this.rapidScrub) {
+      this.startBackgroundBlobPrefetch(60);
     }
   }
 
@@ -233,40 +350,127 @@ export class FrameSequenceLoader {
     this.inFlight.set(index0, ctrl);
     const url = this.urlForIndex(index0);
 
-    decodeUrl(url, ctrl.signal)
-      .then(({ frame, width, height }) => {
-        this.inFlight.delete(index0);
-        if (this.disposed || ctrl.signal.aborted) {
-          releaseFrame(frame);
-          return;
-        }
-        this.loadedOnce.add(index0);
-        this.cache.set(index0, { frame, width, height, lastUsed: ++this.tick });
-        this.evictIfNeeded();
-        this.onFrameReady?.(index0);
+    const finishDecode = ({ frame, width, height }: { frame: DecodedFrame; width: number; height: number }) => {
+      this.activeDecodes.delete(index0);
+      this.inFlight.delete(index0);
+      this.preloadPending.delete(index0);
+      if (this.disposed || ctrl.signal.aborted) {
+        releaseFrame(frame);
         this.pumpQueue();
-      })
-      .catch((err) => {
-        this.inFlight.delete(index0);
-        if (err instanceof DOMException && err.name === "AbortError") return;
-        this.failed.add(index0);
+        return;
+      }
+      this.loadedOnce.add(index0);
+      this.cache.set(index0, { frame, width, height, lastUsed: ++this.tick });
+      this.evictIfNeeded();
+      this.onFrameReady?.(index0);
+      this.pumpQueue();
+    };
+
+    const handleErr = (err: unknown) => {
+      this.activeDecodes.delete(index0);
+      this.inFlight.delete(index0);
+      if (err instanceof DOMException && err.name === "AbortError") {
         this.pumpQueue();
-      });
+        return;
+      }
+      this.preloadPending.delete(index0);
+      this.failed.add(index0);
+      this.pumpQueue();
+    };
+
+    if (typeof createImageBitmap === "function") {
+      const existingBlob = this.blobs.get(index0);
+      if (existingBlob) {
+        this.activeDecodes.add(index0);
+        decodeFromBlob(existingBlob, ctrl.signal).then(finishDecode, handleErr);
+        return;
+      }
+
+      // Cancel duplicate background blob prefetch if we need this frame right now
+      const bgCtrl = this.blobPrefetchInFlight.get(index0);
+      if (bgCtrl) {
+        bgCtrl.abort();
+        this.blobPrefetchInFlight.delete(index0);
+      }
+
+      fetchBlob(url, ctrl.signal)
+        .then((blob) => {
+          if (this.disposed) return;
+          this.blobs.set(index0, blob);
+          // Re-check relevance before spending ~30ms decoding into an ImageBitmap
+          if (ctrl.signal.aborted || !this.isStillRelevantForDecode(index0)) {
+            this.inFlight.delete(index0);
+            this.pumpQueue();
+            return;
+          }
+          this.activeDecodes.add(index0);
+          return decodeFromBlob(blob, ctrl.signal).then(finishDecode);
+        })
+        .catch(handleErr);
+      return;
+    }
+
+    this.activeDecodes.add(index0);
+    decodeFallbackImage(url, ctrl.signal).then(finishDecode, handleErr);
+  }
+
+  private pumpBlobPrefetch(): void {
+    if (this.disposed || typeof createImageBitmap !== "function") return;
+    // Yield completely whenever active frame decodes or rapid scrolling are running
+    if (this.rapidScrub || this.inFlight.size > 0) {
+      this.startBackgroundBlobPrefetch(140);
+      return;
+    }
+
+    const maxBg = 2;
+    while (this.blobPrefetchInFlight.size < maxBg && this.blobCursor < this.frameCount) {
+      const idx = this.blobCursor++;
+      if (this.blobs.has(idx) || this.cache.has(idx) || this.inFlight.has(idx) || this.blobPrefetchInFlight.has(idx) || this.failed.has(idx)) {
+        continue;
+      }
+      const ctrl = new AbortController();
+      this.blobPrefetchInFlight.set(idx, ctrl);
+      fetchBlob(this.urlForIndex(idx), ctrl.signal)
+        .then((blob) => {
+          this.blobPrefetchInFlight.delete(idx);
+          if (!this.disposed) {
+            this.blobs.set(idx, blob);
+          }
+          this.pumpBlobPrefetch();
+        })
+        .catch(() => {
+          this.blobPrefetchInFlight.delete(idx);
+          if (!this.disposed) {
+            this.startBackgroundBlobPrefetch(120);
+          }
+        });
+    }
   }
 
   private evictIfNeeded(): void {
     while (this.cache.size > this.maxCached) {
-      // Evict the frame furthest from targetIndex (never evict targetIndex itself)
+      // Evict non-anchor frames furthest from targetIndex (never evict targetIndex itself)
       let evictIdx = -1;
       let maxScore = -1;
       for (const [idx, entry] of this.cache.entries()) {
-        if (idx === this.targetIndex) continue;
+        if (idx === this.targetIndex || this.anchors.has(idx)) continue;
         const dist = Math.abs(idx - this.targetIndex);
-        // Protect frame 0 slightly if near start
         const score = dist * 1000 - entry.lastUsed * 0.001;
         if (score > maxScore) {
           maxScore = score;
           evictIdx = idx;
+        }
+      }
+      // Safety fallback if anchors ever exceeded maxCached
+      if (evictIdx === -1) {
+        for (const [idx, entry] of this.cache.entries()) {
+          if (idx === this.targetIndex) continue;
+          const dist = Math.abs(idx - this.targetIndex);
+          const score = dist * 1000 - entry.lastUsed * 0.001;
+          if (score > maxScore) {
+            maxScore = score;
+            evictIdx = idx;
+          }
         }
       }
       if (evictIdx === -1) break;

@@ -6,7 +6,7 @@ import { expect, test, type Page } from "@playwright/test";
  */
 
 const URL = "/lab/research-gallery";
-const CODES = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M08A", "M09", "M10"];
+const CODES = ["M01", "M02", "M03", "M04", "M05", "M06", "M07", "M08", "M08A", "M09"];
 
 async function ready(page: Page) {
   await page.waitForFunction(() => Boolean(window.__apexGallery));
@@ -57,7 +57,7 @@ test.describe("Research Lab gallery prototype", () => {
   test("renders every chapter in order, each with a description, M01 at the apex", async ({ page }) => {
     await page.goto(URL);
     await ready(page);
-    const cards = page.getByRole("list", { name: "Research chapters, M01 to M10" }).getByRole("link");
+    const cards = page.getByRole("list", { name: "Research chapters, M01 to M09" }).getByRole("link");
     await expect(cards).toHaveCount(CODES.length);
     for (const [i, code] of CODES.entries()) {
       const card = cards.nth(i);

@@ -85,8 +85,8 @@ export function arrivePaper(to: string, target: HTMLElement, chapterContent?: HT
   running = { to, finish };
   motion.addEventListener("change", finish);
 
-  // Wait for the positioned copy and receiving surface to have paint
-  // opportunities before moving. Do not spend animation time on a cold raster.
+  // Wait one paint opportunity so the positioned copy and receiving surface are
+  // promoted before motion begins, without adding a multi-frame dead pause.
   let lastPaint: number | undefined;
   let stablePaints = 0;
   let seenPaints = 0;
@@ -94,7 +94,7 @@ export function arrivePaper(to: string, target: HTMLElement, chapterContent?: HT
     seenPaints += 1;
     stablePaints = lastPaint !== undefined && start - lastPaint < 42 ? stablePaints + 1 : 0;
     lastPaint = start;
-    if (stablePaints < 2 && seenPaints < 7) {
+    if (stablePaints < 1 && seenPaints < 3) {
       startFrame = requestAnimationFrame(prepare);
       return;
     }
