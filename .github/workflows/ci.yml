@@ -24,7 +24,8 @@ jobs:
             pyproject.toml
             requirements/production-linux-py313.txt
       - name: Install hash-locked production dependencies
-        run: python -m pip install --require-hashes --only-binary=:all: -r requirements/production-linux-py313.txt
+        run: |
+          python -m pip install --require-hashes --only-binary=:all: -r requirements/production-linux-py313.txt
       - name: Install project and development tools
         run: |
           awk '/^[[:alnum:]][[:alnum:]_.-]*==/ {print $1}' requirements/production-linux-py313.txt > "$RUNNER_TEMP/apex-production-constraints.txt"
