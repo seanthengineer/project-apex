@@ -221,6 +221,15 @@ test.describe("M01 research chapter", () => {
     await expect(page.locator("svg[class*='resWide']")).toBeHidden();
   });
 
+  test("tablet widths: no horizontal overflow", async ({ page }) => {
+    for (const width of [768, 820, 900, 1024]) {
+      await page.setViewportSize({ width, height: 1180 });
+      await openSettled(page);
+      const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
+      expect(overflow, `overflow at ${width}px`).toBeLessThanOrEqual(0);
+    }
+  });
+
   // M02 is now a full chapter on the same paper theme, so leaving for it hands the page to
   // the M02 chapter's own theme attribute instead of the site theme. The site theme's return
   // is checked on Back to the gallery (first test) and when leaving M02 (research-m02.spec.ts).

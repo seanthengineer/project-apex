@@ -127,6 +127,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
   const compRef = useRef({ shiftY: 0, scroll: 0, statement: 0 });
   const wheel = useRef<SmoothWheel | null>(null);
   const redrawRaf = useRef(0);
+  const ctxRef = useRef<{ canvas: HTMLCanvasElement; ctx: CanvasRenderingContext2D } | null>(null);
 
   const setIntroAttr = (v: "play" | "settled") => {
     document.documentElement.dataset.intro = v;
@@ -166,8 +167,14 @@ export function HomeHero({ children }: { children: ReactNode }) {
       if (canvas.width === 0 || canvas.height === 0) {
         if (!syncCanvasSize()) return;
       }
-      const ctx = canvas.getContext("2d", { alpha: false, desynchronized: true }) ?? canvas.getContext("2d");
-      if (!ctx) return;
+      let cachedCtx = ctxRef.current;
+      if (!cachedCtx || cachedCtx.canvas !== canvas) {
+        const created = canvas.getContext("2d", { alpha: false }) ?? canvas.getContext("2d");
+        if (!created) return;
+        cachedCtx = { canvas, ctx: created };
+        ctxRef.current = cachedCtx;
+      }
+      const ctx = cachedCtx.ctx;
 
       const clamped = Math.min(CAR_ASSETS.scrollFrameCount - 1, Math.max(0, Math.round(index0)));
       const best = st.loader?.getBestFrame(clamped);
@@ -317,6 +324,10 @@ export function HomeHero({ children }: { children: ReactNode }) {
     gsap.set(poster.current, { opacity: 0 });
     if (introVideo.current) {
       introVideo.current.pause();
+      if (introVideo.current.preload !== "auto") {
+        introVideo.current.preload = "auto";
+        introVideo.current.load();
+      }
       gsap.set(introVideo.current, { opacity: 0 });
     }
     gsap.set(stage.current, { "--inset": 1 });
@@ -428,10 +439,13 @@ export function HomeHero({ children }: { children: ReactNode }) {
       frameCount: CAR_ASSETS.scrollFrameCount,
       urlForIndex: (idx) => CAR_ASSETS.scrollFrameUrl(st.variant, idx),
       maxCached: activeVariant === "mobile" ? 22 : 32,
-      concurrency: 4,
+      concurrency: 3,
+      anchorCount: activeVariant === "mobile" ? 8 : 10,
+      prefetchBlobs: !st.reduced,
       onFrameReady: (readyIdx) => {
         if (st.phase === "settled" || st.phase === "build") {
-          if (Math.abs(readyIdx - st.frameIndex) <= 2) {
+          const curDist = st.lastDrawnIndex < 0 ? Infinity : Math.abs(st.lastDrawnIndex - st.frameIndex);
+          if (Math.abs(readyIdx - st.frameIndex) < curDist) {
             scheduleDraw(st.frameIndex);
           }
         }
@@ -445,7 +459,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
       loader.setTarget(idx);
       if (st.mode === "settled") {
         loader.preloadRange(0, 12);
-        loader.preloadRange(24, CAR_ASSETS.scrollFrameCount - 1, 10);
+        loader.preloadRange(0, CAR_ASSETS.scrollFrameCount - 1, 17);
         drawFrameIndex(idx, true);
       }
     }
@@ -512,54 +526,106 @@ export function HomeHero({ children }: { children: ReactNode }) {
     const st = s.current;
     const root = home.current;
     if (!root) return;
+    st.visible = true;
     const statement = root.querySelector<HTMLElement>("[data-statement]");
 
+    // Cache layout geometry outside the scroll hot path to avoid layout thrashing per frame.
+    let vh = Math.max(1, window.innerHeight);
+    let maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+    let statementDocTop = 0;
+    let statementSpan = vh;
+    let prevScrollStr = "";
+    let prevQStr = "";
+    let prevScrolled: boolean | null = null;
+    let lastAppliedY = -1;
+
+    const measureLayout = () => {
+      vh = Math.max(1, window.innerHeight);
+      maxScroll = Math.max(1, document.documentElement.scrollHeight - vh);
+      if (statement) {
+        const r = statement.getBoundingClientRect();
+        statementDocTop = r.top + window.scrollY;
+        statementSpan = Math.max(1, Math.min(vh, r.height));
+      }
+    };
+
+    const applyScrollAt = (scrollY: number, force = false) => {
+      if (!st.visible) return;
+      if (!force && Math.abs(scrollY - lastAppliedY) < 0.05) return;
+      lastAppliedY = scrollY;
+
+      const heroP = Math.min(1, Math.max(0, scrollY / vh));
+      let q = 0;
+      if (statement) {
+        const statementViewportTop = statementDocTop - scrollY;
+        q = Math.min(1, Math.max(0, (vh - statementViewportTop) / statementSpan));
+      }
+      const fullP = Math.min(1, Math.max(0, scrollY / maxScroll));
+
+      // All DOM writes happen together with zero interleaved layout reads, and only when changed.
+      const scrollStr = heroP.toFixed(4);
+      if (scrollStr !== prevScrollStr) {
+        prevScrollStr = scrollStr;
+        root.style.setProperty("--scroll", scrollStr);
+      }
+      const scrolled = heroP > 0.15;
+      if (scrolled !== prevScrolled) {
+        prevScrolled = scrolled;
+        root.toggleAttribute("data-scrolled", scrolled);
+      }
+      const qStr = q.toFixed(4);
+      if (qStr !== prevQStr) {
+        prevQStr = qStr;
+        root.style.setProperty("--q", qStr);
+      }
+
+      compRef.current.scroll = heroP;
+      compRef.current.statement = q;
+
+      if (!st.reduced && st.phase === "settled") {
+        const idx = Math.min(153, Math.max(0, Math.round(fullP * 153)));
+        st.frameIndex = idx;
+        st.chapter = carStageForProgress(fullP);
+        st.loader?.setTarget(idx);
+        drawFrameIndex(idx);
+      }
+    };
+
     let raf = 0;
+    let syncHandledY = -1;
     const onScroll = () => {
+      // If smoothWheel already applied this exact position synchronously in this frame, skip scheduling a duplicate rAF.
+      if (Math.abs(window.scrollY - syncHandledY) < 0.5) return;
       if (raf) return;
       raf = requestAnimationFrame(() => {
         raf = 0;
-        if (root.offsetParent === null && getComputedStyle(root).display === "none") return;
-
-        const vh = Math.max(1, window.innerHeight);
-        const heroP = Math.min(1, Math.max(0, window.scrollY / vh));
-        root.style.setProperty("--scroll", heroP.toFixed(4));
-        root.toggleAttribute("data-scrolled", heroP > 0.15);
-
-        let q = 0;
-        if (statement) {
-          const r = statement.getBoundingClientRect();
-          q = Math.min(1, Math.max(0, (vh - r.top) / Math.max(1, Math.min(vh, r.height))));
-        }
-        root.style.setProperty("--q", q.toFixed(4));
-
-        const fullP = currentScrollProgress();
-        compRef.current.scroll = heroP;
-        compRef.current.statement = q;
-
-        if (!st.reduced && st.phase === "settled") {
-          const idx = Math.min(153, Math.max(0, Math.round(fullP * 153)));
-          st.frameIndex = idx;
-          st.chapter = carStageForProgress(fullP);
-          st.loader?.setTarget(idx);
-          drawFrameIndex(idx);
-        }
+        applyScrollAt(window.scrollY);
       });
     };
 
-    const ro = new ResizeObserver(() => {
+    const onResize = () => {
+      measureLayout();
       syncCanvasSize();
       if (!st.reduced && st.phase === "settled") {
         drawFrameIndex(st.frameIndex, true);
       }
-      onScroll();
-    });
-    if (hero.current) ro.observe(hero.current);
+      applyScrollAt(window.scrollY, true);
+    };
 
-    onScroll();
+    const ro = new ResizeObserver(onResize);
+    if (hero.current) ro.observe(hero.current);
+    if (after.current) ro.observe(after.current);
+
+    measureLayout();
+    applyScrollAt(window.scrollY, true);
     window.addEventListener("scroll", onScroll, { passive: true });
-    if (!st.reduced) wheel.current = attachSmoothWheel();
-    window.addEventListener("resize", onScroll, { passive: true });
+    if (!st.reduced) {
+      wheel.current = attachSmoothWheel((y) => {
+        syncHandledY = y;
+        applyScrollAt(y);
+      });
+    }
+    window.addEventListener("resize", onResize, { passive: true });
 
     const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
     const io = new IntersectionObserver(
@@ -576,15 +642,16 @@ export function HomeHero({ children }: { children: ReactNode }) {
     panels.forEach((p) => io.observe(p));
 
     return () => {
+      st.visible = false;
       ro.disconnect();
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
-      window.removeEventListener("resize", onScroll);
+      window.removeEventListener("resize", onResize);
       wheel.current?.destroy();
       wheel.current = null;
       if (raf) cancelAnimationFrame(raf);
     };
-  }, [currentScrollProgress, drawFrameIndex, syncCanvasSize]);
+  }, [drawFrameIndex, syncCanvasSize]);
 
   // Keep keyboard focus visible over pinned stage (WCAG 2.4.11)
   useEffect(() => {
@@ -713,7 +780,7 @@ export function HomeHero({ children }: { children: ReactNode }) {
             className={styles.introVideo}
             muted
             playsInline
-            preload="auto"
+            preload="none"
             poster={introAssets.startPoster}
             onEnded={() => {
               if (s.current.phase === "intro") settle();

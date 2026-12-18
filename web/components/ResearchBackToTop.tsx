@@ -3,6 +3,7 @@
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import { usePathname } from "next/navigation";
+import { isResearchPage } from "@/lib/milestones";
 import { useId, useRef } from "react";
 import styles from "./ResearchBackToTop.module.css";
 
@@ -162,5 +163,5 @@ function GearButton() {
 
 export function ResearchBackToTop() {
   const path = usePathname();
-  return path === "/research" || path.startsWith("/research/") ? <GearButton key={path} /> : null;
+  return isResearchPage(path) ? <GearButton key={path} /> : null;
 }

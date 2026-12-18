@@ -114,7 +114,7 @@ test.describe("site integration", () => {
     await expect(card).not.toContainText("M01 is open");
   });
 
-  test("M08A is read inside M08, and M10 says it is the website; neither claims a chapter in preparation", async ({
+  test("M08A is read inside M08 and claims no chapter in preparation; the M10 page is retired", async ({
     page,
   }) => {
     await page.addInitScript(() => sessionStorage.setItem("apex-lab-m08-intro", "1"));
@@ -127,9 +127,8 @@ test.describe("site integration", () => {
     await expect(page).toHaveURL(/\/research\/m08$/, { timeout: 15_000 });
     await expect(page.getByRole("heading", { level: 1 })).toHaveAccessibleName(heading("m08"));
 
-    await page.goto("/research/m10");
-    await expect(page.locator("body")).toContainText("This is the website you are using.");
-    await expect(page.locator("body")).not.toContainText(/in preparation/i);
-    await expect(page.locator("body")).not.toContainText("—");
+    const retired = await page.goto("/research/m10");
+    expect(retired?.status()).toBe(404);
+    await expect(page.locator("body")).not.toContainText("This is the website you are using.");
   });
 });

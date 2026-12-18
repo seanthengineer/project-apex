@@ -308,7 +308,7 @@ export function ResearchGallery({ items }: { items: GalleryItem[] }) {
             <ArcDrawing preset={NARROW} stations={stations} className={styles.arcNarrow} />
             <span className={styles.apexMark} aria-hidden="true" />
 
-            <ol className={styles.cards} aria-label="Research chapters, M01 to M10">
+            <ol className={styles.cards} aria-label="Research chapters, M01 to M09">
               {items.map((item, i) => {
                 const isActive = i === active;
                 const f = fractions[i];
