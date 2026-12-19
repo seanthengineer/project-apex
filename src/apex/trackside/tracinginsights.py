@@ -313,9 +313,48 @@ def _missing(value) -> bool:
     return value is None or value == "None" or (isinstance(value, float) and np.isnan(value))
 
 
+_EXACT = 2.0 ** 53       # every int below this magnitude converts to binary64 exactly
+_NUMERIC = frozenset((int, float))
+_FAST_PATH_CALLS = 0     # how often _floats took the vectorised path (inspected by tests)
+
+
+def _floats(items):
+    """`items` as a float array exactly as `_values(items)` would give it, or None when the
+    per-element rules are needed. Only lists of exact `int` and `float` values qualify: bools,
+    strings ("None", numeric text), None and containers keep the reference path. Integers
+    beyond 2**53 (or any value that magnitude, including infinities) also take the reference
+    path, so no value is ever rounded differently. NaNs become `np.nan`, as `_missing` does."""
+    global _FAST_PATH_CALLS
+    if not set(map(type, items)) <= _NUMERIC:
+        return None
+    try:
+        array = np.array(items, dtype=float)
+    except (OverflowError, TypeError, ValueError):
+        return None
+    # An int beyond 2**53 rounds to at least 2**53 (rounding is monotonic), so `>=` catches
+    # every inexact conversion. Infinities can only come from float inputs (an int too large
+    # for binary64 raises OverflowError above) and are kept, as float() keeps them.
+    if array.ndim != 1 or (np.abs(array[np.isfinite(array)]) >= _EXACT).any():
+        return None
+    nan = np.isnan(array)
+    if nan.any():
+        array[nan] = np.nan
+    _FAST_PATH_CALLS += 1
+    return array
+
+
 def _values(items, kind: type = float) -> list:
     """Archive arrays use the string "None" for a missing value."""
+    if kind is float:
+        array = _floats(items)
+        if array is not None:
+            return array.tolist()
     return [(np.nan if kind is float else None) if _missing(v) else kind(v) for v in items]
+
+
+def _float_array(items) -> np.ndarray:
+    array = _floats(items)
+    return array if array is not None else np.asarray(_values(items), dtype=float)
 
 
 def _seconds(items):
@@ -369,8 +408,14 @@ def complete(tel) -> bool:
     if not all(isinstance(values, list) for values in channels):
         return False
     n = len(tel["time"])
-    return n > 0 and all(len(values) == n and all(_finite(v) for v in values)
-                         for values in channels)
+    return n > 0 and all(len(values) == n and _all_finite(values) for values in channels)
+
+
+def _all_finite(values) -> bool:
+    array = _floats(values)
+    if array is not None:
+        return bool(np.isfinite(array).all())
+    return all(_finite(v) for v in values)
 
 
 def lap_samples(tel: dict, lap_start: pd.Timedelta, t0: pd.Timestamp) -> pd.DataFrame:
@@ -378,7 +423,7 @@ def lap_samples(tel: dict, lap_start: pd.Timedelta, t0: pd.Timestamp) -> pd.Data
     session_time = lap_start + pd.to_timedelta(np.asarray(tel["time"], dtype=float), unit="s")
 
     def channel(key):
-        return np.asarray(_values(tel[key]), dtype=float)
+        return _float_array(tel[key])
 
     return pd.DataFrame({
         "Date": t0 + session_time, "SessionTime": session_time,
