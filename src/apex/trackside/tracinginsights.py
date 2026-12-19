@@ -36,7 +36,10 @@ comparison, development data; merged against original samples of the same laps):
 
 The qualifying classification is not in the archive (tif1 derives it from lap times). It is
 read from Jolpica-Ergast, the origin FastF1 itself uses, and checked against the event and
-season; without matched rows the classification is unavailable rather than derived.
+season; without matched rows the classification is unavailable rather than derived. When only
+the event name differs, the rows are accepted solely by apex.trackside.classification's
+verified-round checks, against the season schedule (stored content-addressed and pinned by
+its checksum in the record) and the session's own lap timing.
 
 Reading uses the standard library only (no tif1, polars or pyarrow) so it fits a small host:
 JSON is fetched from the public CDN mirrors, kept gzip-compressed on disk, and decoded lap by
@@ -53,6 +56,7 @@ import logging
 import os
 import math
 import re
+import uuid
 import zlib
 from concurrent.futures import ThreadPoolExecutor
 from http.client import HTTPException
@@ -66,6 +70,10 @@ import numpy as np
 import pandas as pd
 from filelock import FileLock
 
+from apex.qualifying.numbers import car_number
+
+from .classification import (MATCHED_BY_ROUND, ArchiveFacts, CatalogueFacts, LapEvidence,
+                             verify_round)
 from .jobs import ServiceError, is_control
 from .models import Reason
 
@@ -76,6 +84,8 @@ SOURCE = "TracingInsights archive (FastF1-derived; merged, interpolated lap tele
 MIRRORS = ("https://cdn.jsdelivr.net/gh/TracingInsights/{year}@main/",
            "https://cdn.staticdelivr.com/gh/TracingInsights/{year}/main/")
 JOLPICA = "https://api.jolpi.ca/ergast/f1/{year}/{round}/qualifying.json?limit=100"
+JOLPICA_SCHEDULE = "https://api.jolpi.ca/ergast/f1/{year}.json?limit=100"
+SHA256 = re.compile(r"[0-9a-f]{64}")
 SESSION_FILES = ("session_info.json", "session_laptimes.json", "drivers.json", "rcm.json",
                  "weather.json", "corners.json")
 REQUIRED = {"session_info.json", "session_laptimes.json", "drivers.json"}
@@ -204,6 +214,65 @@ class Archive:
                                     (self.trusted_manifest or {}).get("classification"))
         return parsed, hashlib.sha256(body).hexdigest()
 
+    def schedule_path(self, year, sha) -> Path:
+        if not (isinstance(sha, str) and SHA256.fullmatch(sha)):
+            raise ValueError("Unknown schedule checksum.")
+        return self.root / str(int(year)) / f"jolpica-schedule.{sha}.json.gz"
+
+    def schedule(self, year, expected_sha=None):
+        """(parsed JSON, sha256) of the Jolpica season schedule.
+
+        Copies are content-addressed, one file per distinct response, so a later refresh never
+        replaces the copy another session's record pins. With `expected_sha` the pinned copy
+        is used when it is intact, whatever `trusted_manifest` says; offline, an unpinned or
+        damaged copy is Missing (a copy is never chosen by guess). Online, the schedule is
+        fetched and stored under its own checksum, which the caller records."""
+        if expected_sha:
+            path = self._inside(self.schedule_path(year, expected_sha))
+            try:
+                body = read_body(path)
+                if hashlib.sha256(body).hexdigest() == expected_sha:
+                    return json.loads(body), expected_sha
+            except (OSError, EOFError, zlib.error, ValueError):
+                pass
+        url = JOLPICA_SCHEDULE.format(year=int(year))
+        if not self.online:
+            raise Missing(url)
+        try:
+            body = _get(url, self.timeout)
+            parsed = json.loads(body)
+        except HTTPError as exc:
+            if exc.code == 404:
+                raise Missing(url) from exc
+            raise _schedule_unavailable() from exc
+        except (URLError, TimeoutError, OSError, ValueError, HTTPException) as exc:
+            raise _schedule_unavailable() from exc
+        sha = hashlib.sha256(body).hexdigest()
+        path = self._inside(self.schedule_path(year, sha))
+        try:
+            stored = hashlib.sha256(read_body(path)).hexdigest() == sha
+        except (OSError, EOFError, zlib.error, ValueError):
+            stored = False
+        if not stored:
+            _write_once(path, body)
+        return parsed, sha
+
+
+def _schedule_unavailable():
+    return ServiceError(503, "classification_unavailable",
+                        "The season schedule did not respond.", retryable=True)
+
+
+def _write_once(path: Path, body: bytes):
+    """Atomic gzip write under a temporary name unique to this writer."""
+    path.parent.mkdir(parents=True, exist_ok=True)
+    partial = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.part")
+    try:
+        partial.write_bytes(gzip.compress(body, compresslevel=6))
+        partial.replace(path)
+    finally:
+        partial.unlink(missing_ok=True)
+
 
 def read_body(path):
     with gzip.open(path, "rb") as stream:
@@ -211,6 +280,12 @@ def read_body(path):
     if len(body) > LIMIT:
         raise ValueError("Cached telemetry exceeds its size limit.")
     return body
+
+
+def record_current(item, manifest) -> bool:
+    """Whether the catalogue still states what a round-route record was verified against."""
+    return (not isinstance(manifest, dict) or manifest.get("classification_basis") != "round"
+            or manifest.get("catalogue_qualifying_utc") == getattr(item, "date", None))
 
 
 def indexed_files(root, item, manifest):
@@ -229,6 +304,8 @@ def indexed_files(root, item, manifest):
         number = item.round or manifest.get("round")
         path = root / str(item.season) / f"jolpica-qualifying-{int(number)}.json.gz"
         yield path, manifest["classification"]
+    if manifest.get("schedule"):
+        yield archive.schedule_path(item.season, manifest["schedule"]), manifest["schedule"]
 
 
 # ------------------------------------------------------------------ decoding
@@ -403,6 +480,9 @@ class Session:
     _QUALI_LIKE_SESSIONS = ("Qualifying", "Sprint Qualifying", "Sprint Shootout")
     interpolated_telemetry = True
     name = "Qualifying"
+    # How the classification was matched: "name", "round" (classification.verify_round), or
+    # None when it is unavailable.
+    classification_basis = None
 
     def __init__(self, year, event, round_number, info, tables, source_ref, manifest, reasons,
                  classified):
@@ -455,6 +535,147 @@ class Session:
         return self._circuit
 
 
+def archive_facts(info: dict):
+    """The raw session_info values the verified-round route compares."""
+    si = info.get("session_info", {})
+    meeting = si.get("Meeting", {})
+    return ArchiveFacts(meeting_number=meeting.get("Number"), start_date=si.get("StartDate"),
+                        gmt_offset=si.get("GmtOffset"), location=meeting.get("Location"))
+
+
+def roster(drivers: dict) -> dict:
+    """drivers.json -> {car number: driver code}, as results_table reads it."""
+    return {str(d["dn"]): str(d["driver"]) for d in drivers["drivers"]}
+
+
+def lap_evidence(year, event, round_number, info, laps, files):
+    """The website's lap inventory for this session (segments, validity), built from the
+    session status, race control and lap table only: the session has no classification and
+    no car samples, so nothing here can depend on the rows being verified."""
+    from . import inventory
+
+    tables = {"laps": laps, "results": results_table(files["drivers.json"]["drivers"], None),
+              "car": {}, "rcm": race_control(files["rcm.json"]) if files.get("rcm.json")
+              else _empty_rcm(), "weather": weather(files["weather.json"])
+              if files.get("weather.json") else None, "circuit": None, "telemetry_laps": set()}
+    session = Session(year, event, round_number, info, tables, "", {}, [], False)
+    inv = inventory.build(session, f"{int(year)}_{event}")
+    columns = ["driver_number", "lap_number", "segment", "lap_time_ms", "validity", "kind"]
+    # Membership and duplicate records are read from the provider's lap table itself: the
+    # inventory keeps only the first record of a repeated (car, lap), so the records must agree
+    # on every field (a copy differing only in PitOutTime turns a flying lap into an out lap).
+    timed, records = set(), {}
+    fields = list(laps.columns)
+    for row in laps.itertuples(index=False, name=None):
+        values = dict(zip(fields, row))
+        car, lap, time = values["DriverNumber"], values["LapNumber"], values["LapTime"]
+        if _missing(car) or str(car).strip() == "":
+            continue
+        car = car_number(car)
+        ms = None if pd.isna(time) else round(pd.Timedelta(time).total_seconds() * 1000)
+        if ms is not None and ms > 0:
+            timed.add(car)
+        if not pd.isna(lap):
+            records.setdefault((car, float(lap)), []).append(tuple(_field(v) for v in row))
+    conflicting = sorted({car for (car, _), rows in records.items() if len(set(rows)) > 1},
+                         key=lambda c: (len(c), c))
+    ends = {(str(car), int(lap)): pd.Timestamp(end) for car, lap, end in
+            zip(inv.laps["driver_number"], inv.laps["lap_number"], inv.laps["end_utc"])
+            if pd.notna(lap) and pd.notna(end)}
+    return LapEvidence(laps=inv.laps[columns].reset_index(drop=True),
+                       segments_from=inv.segments_from, timed_cars=frozenset(timed),
+                       conflicting=tuple(conflicting),
+                       duplicates=sum(len(rows) - 1 for rows in records.values()),
+                       unpinned_deletions=_unpinned_deletions(session, inv), lap_ends=ends,
+                       contradicted_pins=_contradicted_pins(inv))
+
+
+# How the validity audit pins a deletion to one lap (apex.qualifying.laps.match_deletions).
+PINNED = ("incident_time", "incident_time_tol", "stated_time")
+
+
+def _field(value):
+    """A lap-table value comparable across duplicate records (every kind of null is None)."""
+    return None if pd.api.types.is_scalar(value) and pd.isna(value) else value
+
+
+def _unpinned_deletions(session, inv):
+    """Race-control deletions whose lap the validity audit did not establish, as
+    (car, stated time ms | None, race-control lap | None, published UTC | None); None when race
+    control cannot be read without the audit.
+
+    Open are: every deletion when the audit could not run; deletions it left unmatched or
+    ambiguous, or pinned to a lap whose time contradicts the stated time; and a deletion it
+    pinned but whose lap it then restored on weak evidence. The audit applies any reinstatement
+    pinned to that lap, in publication order; a restoration is accepted only from a
+    reinstatement that is itself pinned without contradiction and verifiably published after
+    the deletion. An open deletion is withdrawn only by a reinstatement of the same car stating
+    the same time, verifiably published after it; others withdraw nothing, which can only
+    refuse."""
+    from apex.qualifying import fastf1_adapter as qualifying
+    from apex.qualifying.laps import parse_deletion_messages
+
+    if inv.audited:
+        found = inv.deletions
+        if found is None or not len(found):
+            return ()
+        established = found["match_method"].isin(PINNED) & ~found["stated_time_agrees"].map(
+            lambda v: v is False)
+    else:
+        try:
+            found = parse_deletion_messages(qualifying.race_control_frame(session),
+                                            qualifying.gmt_offset(session))
+        except Exception:  # noqa: BLE001 - the verifier refuses when race control is unknown
+            LOG.warning("Race control unreadable for %s %s", session.event, session.year,
+                        exc_info=True)
+            return None
+        established = pd.Series(False, index=found.index)
+    reinstated = [(index, r) for index, r in found.iterrows() if r["action"] != "deleted"]
+
+    def after(r, d):
+        return (pd.notna(d["message_utc"]) and pd.notna(r["message_utc"])
+                and r["message_utc"] > d["message_utc"])
+
+    out = []
+    for index, d in found.sort_values("message_utc", kind="stable").iterrows():
+        if d["action"] != "deleted":
+            continue
+        car = car_number(d["driver_number"])
+        stated = None if pd.isna(d["stated_time_ms"]) else int(d["stated_time_ms"])
+        mine = [(i, r) for i, r in reinstated if car_number(r["driver_number"]) == car]
+        if established.loc[index]:
+            # Reinstatements the audit may have applied to this lap after the deletion: all but
+            # those verifiably published before it (an unknown publication time sorts last, and
+            # the audit's order of messages published at the same instant is not defined).
+            lap = d.get("lap_number")
+            applied = [(i, r) for i, r in mine if pd.notna(r.get("lap_number")) and pd.notna(lap)
+                       and int(r["lap_number"]) == int(lap) and not (
+                           pd.notna(r["message_utc"]) and pd.notna(d["message_utc"])
+                           and r["message_utc"] < d["message_utc"])]
+            if all(established.loc[i] and after(r, d) for i, r in applied):
+                continue                                  # deleted, or restored on firm evidence
+        elif stated is not None and any(
+                pd.notna(r["stated_time_ms"]) and int(r["stated_time_ms"]) == stated
+                and after(r, d) for _, r in mine):
+            continue                                      # withdrawn by a later reinstatement
+        out.append((car, stated, None if pd.isna(d["rc_lap"]) else int(d["rc_lap"]),
+                    None if pd.isna(d["message_utc"]) else pd.Timestamp(d["message_utc"])))
+    return tuple(out)
+
+
+def _contradicted_pins(inv):
+    """(car, stated time ms, lap number), in publication order, of the race-control deletions
+    and reinstatements the validity audit pinned to a lap whose time is not the time the message
+    states. Read only for the verifier: the audit's validity marks are left as they are."""
+    found = inv.deletions if inv.audited else None
+    if found is None or not len(found):
+        return ()
+    bad = found[found["match_method"].isin(PINNED)
+                & found["stated_time_agrees"].map(lambda v: v is False)]
+    return tuple((car_number(d["driver_number"]), int(d["stated_time_ms"]), int(d["lap_number"]))
+                 for _, d in bad.sort_values("message_utc", kind="stable").iterrows())
+
+
 def _identity(info, year, event):
     si = info.get("session_info", {})
     meeting = si.get("Meeting", {})
@@ -465,26 +686,71 @@ def _identity(info, year, event):
                            "The telemetry archive did not identify this qualifying session.")
 
 
-def _classification(archive, year, event, round_number):
-    """Jolpica-Ergast qualifying rows when they name the same season and event, else None."""
+def _classification(archive, item, round_number, pinned, facts):
+    """(race, sha, extra). Jolpica-Ergast qualifying rows when they name the same season and
+    event (extra None), or, when only the name differs, when classification.verify_round
+    accepts them (extra: the record fields of that route); else (None, None, None).
+
+    `pinned` is the schedule checksum a previous record holds. `facts` is called only on the
+    round route: () -> (ArchiveFacts, roster, LapEvidence)."""
+    year, event = int(item.season), item.event
     if not round_number:
-        return None, None
+        return None, None, None
     try:
         data, sha = archive.classification(year, round_number)
         race = data["MRData"]["RaceTable"]["Races"][0]
+        season = int(race.get("season", 0))      # a race that is not a record, or no season
     except ServiceError as error:
         if is_control(error) or (archive.trusted_manifest or {}).get("classification"):
             raise
         LOG.warning("Qualifying classification unavailable: %s %s (%s)", year, event, error)
-        return None, None
-    except (Missing, KeyError, IndexError, TypeError, ValueError):
+        return None, None, None
+    except (Missing, KeyError, IndexError, TypeError, ValueError, AttributeError, OverflowError):
         LOG.warning("Qualifying classification unavailable: %s %s", year, event, exc_info=True)
-        return None, None
-    if (int(race.get("season", 0)) != int(year)
-            or str(race.get("raceName", "")).casefold() != str(event).casefold()):
+        return None, None, None
+    if season != int(year):
         LOG.warning("Qualifying classification names another event: %s", race.get("raceName"))
-        return None, None
-    return race, sha
+        return None, None, None
+    if str(race.get("raceName", "")).casefold() == str(event).casefold():
+        return race, sha, None
+    named = race.get("raceName")
+    if not (isinstance(named, str) and named.strip()):   # no name: not a differently named event
+        LOG.warning("Qualifying classification names another event: %s", named)
+        return None, None, None
+    return _by_round(archive, item, round_number, data, sha, pinned, facts)
+
+
+def _by_round(archive, item, round_number, data, sha, pinned, facts):
+    year, event = int(item.season), item.event
+    named = data["MRData"]["RaceTable"]["Races"][0].get("raceName")
+    try:
+        schedule, schedule_sha = archive.schedule(year, pinned)
+    except ServiceError as error:
+        if is_control(error) or pinned:
+            raise
+        LOG.warning("Season schedule unavailable: %s %s (%s)", year, event, error)
+        return None, None, None
+    except (Missing, ValueError):
+        LOG.warning("Season schedule unavailable: %s %s", year, event, exc_info=True)
+        return None, None, None
+    catalogue = CatalogueFacts(season=year, round=getattr(item, "round", None) or 0,
+                               qualifying_utc=getattr(item, "date", None))
+    try:
+        archive_rec, drivers, evidence = facts()
+        verdict = verify_round(data, schedule, round_number, catalogue, archive_rec, drivers,
+                               evidence)
+    except MALFORMED:
+        LOG.warning("Qualifying classification could not be verified: %s %s", year, event,
+                    exc_info=True)
+        return None, None, None
+    if verdict.failed:
+        LOG.warning("Qualifying classification names another event (%s) and failed %s: %s %s",
+                    named, verdict.failed, year, event)
+        return None, None, None
+    LOG.info("Qualifying classification matched by round: %s %s (%s)", year, event, named)
+    return verdict.race, sha, {"classification_basis": "round", "schedule": schedule_sha,
+                               "catalogue_qualifying_utc": catalogue.qualifying_utc,
+                               "classification_check": verdict.check}
 
 
 def _driver_frames(frames, numbers):
@@ -554,7 +820,20 @@ def _decode(item, archive, report, files, shas, manifest, workers):
         raise _invalid("The telemetry archive named an unknown driver code.")
     meeting = info["session_info"].get("Meeting", {})
     round_number = item.round or int(meeting.get("Number") or 0)
-    race, class_sha = _classification(archive, year, event, round_number)
+
+    def pin(record):
+        # A record verified against another catalogue time pins a schedule that may be stale:
+        # re-verification reads the current one.
+        return (record.get("schedule") if isinstance(record, dict)
+                and record_current(item, record) else None)
+
+    pinned = pin(manifest) or pin(archive.trusted_manifest)
+
+    def facts():
+        return (archive_facts(info), roster(files["drivers.json"]),
+                lap_evidence(year, event, round_number, info, laps, files))
+
+    race, class_sha, by_round = _classification(archive, item, round_number, pinned, facts)
     t0 = pd.Timestamp(info["t0_date"])
     wanted = [(str(d), int(n), s) for d, n, s in
               zip(laps["Driver"], laps["LapNumber"], laps["LapStartTime"])
@@ -608,10 +887,16 @@ def _decode(item, archive, report, files, shas, manifest, workers):
               "version": VERSION}
     if not item.round:
         record["round"] = round_number
-    reasons = [INTERPOLATED] + ([] if classified else [NO_CLASSIFICATION])
+    basis = None if not classified else "round" if by_round else "name"
+    if basis == "round":                 # name-route records keep exactly their old fields
+        record.update(by_round)
+    reasons = ([INTERPOLATED] + ([] if classified else [NO_CLASSIFICATION])
+               + ([MATCHED_BY_ROUND] if basis == "round" else []))
     source_ref = MIRRORS[0].format(year=year) + quote(f"{_relative(event)}/Qualifying/")
-    return Session(year, event, round_number, info, tables, source_ref, record, reasons,
-                   classified), record
+    session = Session(year, event, round_number, info, tables, source_ref, record, reasons,
+                      classified)
+    session.classification_basis = basis
+    return session, record
 
 
 def _empty_rcm():

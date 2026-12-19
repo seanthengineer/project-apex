@@ -673,3 +673,547 @@ def test_hosted_schedule_refresh_never_uses_the_signed_in_backend(tmp_path, monk
                              fastf1_online=False)
     provider.refresh(lambda *a: None)
     assert backends == ["fastf1", "ergast"]
+
+
+# ------------------------------------------------------------------ verified-round route
+# A consistent synthetic round-route session: Jolpica names the event differently; two cars,
+# every official time a lap of that car in its segment; explicit round, schedule, catalogue UTC.
+ROUND_NAME = "Japanese Grand Prix at Suzuka"
+ROUND_ITEM = SimpleNamespace(season=YEAR, event=EVENT, round=3, date="2025-04-05T06:00:00+00:00")
+ROUND_ROWS = [{"number": "1", "position": "1", "Driver": {"code": "VER"}, "Q1": "1:26.983"},
+              {"number": "4", "position": "2", "Driver": {"code": "NOR"}, "Q1": "1:27.500"}]
+SCHEDULE = {"MRData": {"RaceTable": {"season": str(YEAR), "Races": [
+    {"season": str(YEAR), "round": "3", "raceName": ROUND_NAME,
+     "Circuit": {"Location": {"locality": "Suzuka"}}, "date": "2025-04-06",
+     "Qualifying": {"date": "2025-04-05", "time": "06:00:00Z"}}]}}}
+# The name-route record the reader wrote at 54e1399, before the round route existed.
+NAME_ROUTE_RECORD = (
+    '{"classification":"1da98d697b1e907fe75ad87c57732a5154b49584e6198dd3b1a07344bd8e37c9",'
+    '"event":"Japanese Grand Prix","files":{'
+    '"VER/1":"8f755385960c69aec616e051ac4a26920bc7b285ffe4b46bcfbaff73de2f4876",'
+    '"VER/2":"15aed66ac362b3ed5383bff5c6a1f48001e4c6008997a739b8e7657064e2a464",'
+    '"drivers.json":"ec389b4df56157caffd111659a992faf000068fd3d41e09fca2244d9f19fcc47",'
+    '"rcm.json":"801702dbea8eaa557b7f16b26e2bb7a0c35f01e1c682a0b29f82b90d3726e625",'
+    '"session_info.json":"33010cc5eac957887357f90606e0f5a7caa76ca393b71f8e743dd2e4ca87291d",'
+    '"session_laptimes.json":"e897a5c91a751952dfd63de146ce067592bce75ee0cc2f0bc7d0abae86bd68d6"},'
+    '"incomplete":[],"laps":[["VER",1],["VER",2]],"version":"tracinginsights-v2","year":2025}')
+ROUND_KEYS = {"classification_basis", "schedule", "catalogue_qualifying_utc",
+              "classification_check"}
+
+
+def two_car_laps():
+    laps = lap_rows()
+    laps["del"] = [False, False]
+    laps["delR"] = ["None", "None"]
+    for key in list(laps):
+        laps[key] = laps[key] * 2
+    laps["drv"] = ["VER", "VER", "NOR", "NOR"]
+    laps["dNum"] = ["1", "1", "4", "4"]
+    laps["time"] = ["None", 86.983, "None", 87.5]
+    laps["lST"] = [900.0, 1000.0, 905.0, 1005.0]
+    laps["sesT"] = [1000.0, 1086.983, 1005.0, 1092.5]
+    laps["s3T"] = laps["sesT"]
+    return laps
+
+
+def write_round_archive(root, *, rows=ROUND_ROWS, race_name=ROUND_NAME, meeting_number=3,
+                        season=str(YEAR), laps=None, extra_drivers=(), rcm=None):
+    info = {"t0_date": "2025-04-05T05:46:21.880000", "session_start_time": 818.282,
+            "track_status": {"Time": [0.0], "Status": ["1"], "Message": ["AllClear"]},
+            "session_status": {"Time": [818.282, 2000.0], "Status": ["Started", "Finished"]},
+            "session_info": {"Meeting": {"Name": EVENT, "Location": "Suzuka",
+                                         "Number": meeting_number, "Country": {"Name": "Japan"},
+                                         "Circuit": {"Key": 46, "ShortName": "Suzuka"}},
+                             "Type": "Qualifying", "StartDate": "2025-04-05T15:00:00",
+                             "GmtOffset": "09:00:00"}}
+    drivers = {"drivers": [
+        {"driver": "VER", "team": "Red Bull Racing", "dn": "1", "fn": "Max", "ln": "Verstappen"},
+        {"driver": "NOR", "team": "McLaren", "dn": "4", "fn": "Lando", "ln": "Norris"},
+        *extra_drivers]}
+    write_archive(root, classification=False, overrides={
+        "session_info.json": info, "session_laptimes.json": laps or two_car_laps(),
+        "drivers.json": drivers, "NOR/1_tel.json": tel([0.0, 50.0, 100.0], 100.0),
+        "NOR/2_tel.json": tel([0.0, 0.1, 40.0, 87.5], 200.0), **({"rcm.json": rcm} if rcm else {})})
+    race = {"MRData": {"RaceTable": {"season": season, "round": "3", "Races": [{
+        "season": season, "round": "3", "raceName": race_name, "QualifyingResults": rows}]}}}
+    (root / str(YEAR) / "jolpica-qualifying-3.json.gz").write_bytes(
+        gzip.compress(json.dumps(race).encode()))
+
+
+def serve(monkeypatch, schedule=SCHEDULE, calls=None, extra=None):
+    """Mirrors answer 404 except for the season schedule (and any `extra` URL fragments)."""
+    body = json.dumps(schedule).encode()
+
+    def fetch(url, timeout):
+        if calls is not None:
+            calls.append(url)
+        if url == ti.JOLPICA_SCHEDULE.format(year=YEAR):
+            return body
+        for fragment, payload in (extra or {}).items():
+            if fragment in url:
+                return payload
+        raise HTTPError(url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(ti, "_get", fetch)
+    return body
+
+
+def round_loaded(root, *, online=True, item=ROUND_ITEM, **kwargs):
+    return ti.load(item, ti.Archive(root, online=online), lambda *a: None, **kwargs)
+
+
+def schedule_path(root, sha):
+    return root / str(YEAR) / f"jolpica-schedule.{sha}.json.gz"
+
+
+def never(*args, **kwargs):
+    pytest.fail("the round route ran")
+
+
+def test_name_route_record_bytes_are_unchanged(tmp_path):
+    import fastf1
+
+    from apex.trackside.provider import REGISTRY
+    from apex.trackside.storage import digest
+
+    provider, item = hosted(tmp_path)
+    root = provider.config.tracinginsights_cache
+    write_archive(root)
+    record = loaded(root).manifest
+    assert json.dumps(record, sort_keys=True, separators=(",", ":")) == NAME_ROUTE_RECORD
+    provider.store.write("tracinginsights-index", item.session_id, record)
+    registered = provider.registry.get((item.season, item.event))
+    fia = [provider.config.fia_dir / registered.transcription] if registered else []
+    assert provider.fingerprint(item.session_id) == provider.store.fingerprint(
+        [REGISTRY, *fia], digest([item.session_id, fastf1.__version__, "tracinginsights",
+                                  json.loads(NAME_ROUTE_RECORD)]))
+
+
+def test_name_route_never_builds_lap_evidence(tmp_path, monkeypatch):
+    write_archive(tmp_path)
+    monkeypatch.setattr(ti, "lap_evidence", never)
+    monkeypatch.setattr(ti.Archive, "schedule", never)
+    s = loaded(tmp_path)
+    assert s.results["Position"].iloc[0] == 1 and s.manifest["classification"]
+    assert "classification_matched_by_round" not in {r.code for r in s.reasons}
+    assert getattr(s, "classification_basis", None) == "name"
+
+
+@pytest.mark.parametrize("race_name", [None, "", "   ", {}, True, ["Japanese Grand Prix"]])
+def test_a_missing_or_malformed_race_name_is_never_round_routed(tmp_path, monkeypatch,
+                                                                 race_name):
+    write_round_archive(tmp_path, race_name=race_name)
+    monkeypatch.setattr(ti, "lap_evidence", never)
+    monkeypatch.setattr(ti.Archive, "schedule", never)
+    s = round_loaded(tmp_path, online=False)
+    assert s.manifest["classification"] is None and not ROUND_KEYS & set(s.manifest)
+
+
+def test_a_timed_car_hidden_by_a_duplicate_record_refuses(tmp_path, monkeypatch, caplog):
+    """Codex implementation review: car 99, rostered and unclassified, has two records of lap
+    1; the inventory keeps the first (no time), which hid its 88.000 s lap from membership."""
+    laps = two_car_laps()
+    for key in list(laps):
+        laps[key] = laps[key] + laps[key][:1] * 2
+    laps["drv"][-2:] = ["XXX", "XXX"]
+    laps["dNum"][-2:] = ["99", "99"]
+    laps["lap"][-2:] = [1, 1]
+    laps["time"][-2:] = ["None", 88.0]
+    write_round_archive(tmp_path, laps=laps, extra_drivers=[
+        {"driver": "XXX", "team": "Other", "dn": "99", "fn": "X", "ln": "X"}])
+    serve(monkeypatch)
+    with caplog.at_level("WARNING", logger=ti.LOG.name):
+        s = round_loaded(tmp_path)
+    assert s.manifest["classification"] is None and "failed membership" in caplog.text
+
+
+def round_evidence(root, laps=None):
+    """lap_evidence for the round archive, read the way the reader reads it."""
+    archive = ti.Archive(root, online=False)
+    files = {name: archive.read(YEAR, EVENT, name)[0]
+             for name in ("session_info.json", "session_laptimes.json", "drivers.json",
+                          "rcm.json")}
+    files["weather.json"] = None
+    table = ti.lap_table(files["session_laptimes.json"]) if laps is None else laps
+    return ti.lap_evidence(YEAR, EVENT, 3, files["session_info.json"], table, files)
+
+
+@pytest.mark.parametrize("record, conflicting", [("identical", ()), ("pit out differs", ("1",))])
+def test_duplicate_lap_records_conflict_unless_identical(tmp_path, record, conflicting):
+    """Codex confirmation review: a same-time copy of a lap that differs in PitOutTime turns the
+    kept record into an out lap; duplicates must agree on every field, not just the time."""
+    laps = two_car_laps()
+    for key in list(laps):
+        laps[key] = laps[key][1:2] + laps[key]                   # VER lap 2, recorded twice
+    if record == "pit out differs":
+        laps["pout"][0] = 1000.0
+    write_round_archive(tmp_path, laps=laps)
+    evidence = round_evidence(tmp_path)
+    assert evidence.duplicates == 1 and evidence.conflicting == conflicting
+
+
+DELETION_RCM = {
+    "time": ["2025-04-05T06:00:00.000000000", "2025-04-05T06:06:00.000000000"],
+    "cat": ["Flag", "Other"],
+    "msg": ["GREEN LIGHT - PIT EXIT OPEN",
+            "CAR 1 (VER) TIME 1:26.983 DELETED - TRACK LIMITS AT TURN 1 LAP 3 15:04:20"],
+    "status": ["None", "None"], "flag": ["GREEN", "None"], "scope": ["Track", "None"],
+    "sector": ["None", "None"], "dNum": ["None", "1"], "lap": ["None", "3"]}
+
+
+def test_a_deletion_the_audit_could_not_check_still_refuses_the_round_route(
+        tmp_path, monkeypatch, caplog):
+    """Codex confirmation review: when the validity audit cannot run, race control's deletion
+    of VER's 1:26.983 left that lap eligible. This archive has too few clock anchors, so its
+    laps are read without the session clock and the audit meets the deferred direct_laps
+    timezone defect, as on 2026 São Paulo. (A deletion the audit pins is covered on 2026
+    Bahrain, test_classification_recovery.test_recorded_unpinned_deletions.)"""
+    write_round_archive(tmp_path, rcm=DELETION_RCM)
+    evidence = round_evidence(tmp_path)
+    assert set(evidence.laps["validity"]) == {"unverified"} and evidence.lap_ends == {}
+    assert [d[:3] for d in evidence.unpinned_deletions] == [("1", 86983, 3)]
+    serve(monkeypatch)
+    with caplog.at_level("WARNING", logger=ti.LOG.name):
+        s = round_loaded(tmp_path)
+    assert s.manifest["classification"] is None and "failed segment_times" in caplog.text
+
+
+def test_unpinned_deletions_are_those_the_audit_did_not_establish():
+    """Audited: open are the unmatched and ambiguous deletions and a pin that contradicts the
+    stated time; a later reinstatement of the same car and time withdraws one."""
+    def at(minute):
+        return pd.Timestamp(f"2025-04-05T06:{minute:02d}:00Z")
+
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    rows = [(at(1), "1", "deleted", 90000, 3, "incident_time", True, 2),     # established
+            (at(2), "1", "deleted", 91000, 4, "incident_time", False, 3),    # contradicted
+            (at(3), "4", "deleted", None, None, "unmatched", None, None),    # open, undated
+            (at(4), "4", "deleted", None, 6, "incident_time_tol", None, 5),  # established
+            (at(5), "16", "deleted", 92000, 7, "ambiguous", None, None),     # reinstated below
+            (at(6), "16", "reinstated", 92000, 7, "ambiguous", None, None),
+            (at(7), "16", "deleted", 93000, None, "stated_time", True, 8),   # established
+            (at(8), "44", "deleted", 94000, 9, "unmatched", None, None)]     # open
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    assert ti._unpinned_deletions(None, inv) == (
+        ("1", 91000, 4, at(2)), ("4", None, None, at(3)), ("44", 94000, 9, at(8)))
+
+
+def test_contradicted_pins_are_audit_matches_that_disagree_with_the_stated_time():
+    """Owner ruling, 19 Dec 2026: a deletion or reinstatement the audit pinned to a lap whose
+    time is not the time it states is passed to the verifier as (car, stated ms, lap)."""
+    def at(minute):
+        return pd.Timestamp(f"2025-04-05T06:{minute:02d}:00Z")
+
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    rows = [(at(5), "3", "reinstated", 115123, 12, "incident_time_tol", False, 11),
+            (at(1), "1", "deleted", 90000, 3, "incident_time", True, 2),       # agrees
+            (at(2), "1", "deleted", 91000, 4, "incident_time", False, 3),      # contradicted
+            (at(3), "4", "deleted", None, 6, "incident_time_tol", None, 5),    # states no time
+            (at(4), "16", "deleted", 92000, 7, "ambiguous", None, None)]       # not pinned
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    assert ti._contradicted_pins(inv) == (("1", 91000, 3), ("3", 115123, 11))
+    assert ti._contradicted_pins(SimpleNamespace(audited=True, deletions=None)) == ()
+    assert ti._contradicted_pins(SimpleNamespace(audited=False, deletions=None)) == ()
+
+
+def _deletion_frame(rows, columns):
+    frame = pd.DataFrame(rows, columns=columns)
+    for name in ("stated_time_ms", "rc_lap", "lap_number"):
+        if name in frame:
+            frame[name] = pd.array(frame[name], dtype="Int64")
+    return frame
+
+
+@pytest.mark.parametrize("reinstatement, open_", [
+    (("2025-04-05T06:02:00Z", 95130, "incident_time", True), False),     # established
+    (("2025-04-05T06:02:00Z", 115123, "incident_time", False), True),    # contradicts its pin
+    ((None, 95130, "incident_time", True), True),                        # unknown order
+    (("2025-04-05T06:00:30Z", 95130, "incident_time", True), False),     # earlier: no effect
+    (("2025-04-05T06:01:00Z", 95130, "incident_time", True), True),      # tied: order unknown
+])
+def test_a_pinned_deletion_reopens_when_the_audit_restored_it_on_weak_evidence(
+        reinstatement, open_):
+    """Codex review cycle 3: the audit applies any reinstatement pinned to the lap, even one
+    whose stated time contradicts the pin or whose publication time is unknown."""
+    when, stated, method, agrees = reinstatement
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    deleted = pd.Timestamp("2025-04-05T06:01:00Z")
+    rows = [(deleted, "3", "deleted", 95130, 12, "incident_time", True, 11),
+            (pd.Timestamp(when) if when else pd.NaT, "3", "reinstated", stated, 12, method,
+             agrees, 11)]
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    expected = (("3", 95130, 12, deleted),) if open_ else ()
+    assert ti._unpinned_deletions(None, inv) == expected
+
+
+def test_one_firm_restoration_does_not_outweigh_a_weak_one():
+    """Codex review 4: the audit also applied a second reinstatement of unknown publication
+    time, so the lap's restoration rests partly on weak evidence."""
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    deleted = pd.Timestamp("2025-04-05T06:01:00Z")
+    rows = [(deleted, "3", "deleted", 95130, 12, "incident_time", True, 11),
+            (pd.Timestamp("2025-04-05T06:02:00Z"), "3", "reinstated", 95130, 12,
+             "incident_time", True, 11),
+            (pd.NaT, "3", "reinstated", 95130, 12, "incident_time", True, 11)]
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    assert ti._unpinned_deletions(None, inv) == (("3", 95130, 12, deleted),)
+
+
+@pytest.mark.parametrize("when, car, stated, withdrawn", [
+    ("2025-04-05T06:02:00", "3", 95130, True),
+    (None, "3", 95130, False),
+    ("2025-04-05T06:00:30", "3", 95130, False),
+    ("2025-04-05T06:01:00", "3", 95130, False),         # tied (Codex review 4)
+    ("2025-04-05T06:02:00", "3", 95131, False),         # another time (Codex review 4)
+    ("2025-04-05T06:02:00", "4", 95130, False)])        # another car (Codex review 4)
+def test_an_open_deletion_is_withdrawn_only_by_a_later_matching_reinstatement(
+        monkeypatch, when, car, stated, withdrawn):
+    """Unaudited: a reinstatement with no publication time, or an earlier one, withdraws
+    nothing (Codex review cycle 3)."""
+    from apex.qualifying import fastf1_adapter, laps
+
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap"]
+    deleted = pd.Timestamp("2025-04-05T06:01:00Z")
+    rows = [(deleted, "3", "deleted", 95130, 12),
+            (pd.Timestamp(when, tz="UTC") if when else pd.NaT, car, "reinstated", stated, 12)]
+    monkeypatch.setattr(laps, "parse_deletion_messages",
+                        lambda *a: _deletion_frame(rows, columns))
+    monkeypatch.setattr(fastf1_adapter, "race_control_frame", lambda s: None)
+    monkeypatch.setattr(fastf1_adapter, "gmt_offset", lambda s: None)
+    inv = SimpleNamespace(audited=False, deletions=None)
+    expected = () if withdrawn else (("3", 95130, 12, deleted),)
+    assert ti._unpinned_deletions(None, inv) == expected
+
+
+def test_an_overflowing_season_is_unavailable_not_an_error(tmp_path, monkeypatch):
+    """Codex review cycle 3: JSON 1e309 decodes to infinity and int() overflowed."""
+    write_round_archive(tmp_path)
+    body = ('{"MRData": {"RaceTable": {"season": "2025", "round": "3", "Races": '
+            '[{"season": 1e309, "raceName": "' + ROUND_NAME + '"}]}}}')
+    (tmp_path / str(YEAR) / "jolpica-qualifying-3.json.gz").write_bytes(
+        gzip.compress(body.encode()))
+    serve(monkeypatch)
+    s = round_loaded(tmp_path)
+    assert s.manifest["classification"] is None
+    assert "classification_unavailable" in {r.code for r in s.reasons}
+
+
+@pytest.mark.parametrize("races", [[[]], [None], [{"season": None, "raceName": ROUND_NAME}],
+                                   [{"season": "twenty", "raceName": ROUND_NAME}]])
+def test_a_malformed_round_response_is_unavailable_not_an_error(tmp_path, monkeypatch, races):
+    """Codex confirmation review: these shapes raised before the verifier could refuse them,
+    failing the whole session as tracinginsights_invalid."""
+    write_round_archive(tmp_path)
+    body = {"MRData": {"RaceTable": {"season": str(YEAR), "round": "3", "Races": races}}}
+    (tmp_path / str(YEAR) / "jolpica-qualifying-3.json.gz").write_bytes(
+        gzip.compress(json.dumps(body).encode()))
+    serve(monkeypatch)
+    s = round_loaded(tmp_path)
+    assert s.manifest["classification"] is None and not ROUND_KEYS & set(s.manifest)
+    assert "classification_unavailable" in {r.code for r in s.reasons}
+
+
+@pytest.mark.parametrize("race_name", [EVENT, ROUND_NAME])
+def test_wrong_season_is_never_round_routed(tmp_path, monkeypatch, race_name):
+    write_round_archive(tmp_path, season=str(YEAR - 1), race_name=race_name)
+    monkeypatch.setattr(ti, "lap_evidence", never)
+    monkeypatch.setattr(ti.Archive, "schedule", never)
+    s = round_loaded(tmp_path, online=False)
+    assert s.manifest["classification"] is None and not ROUND_KEYS & set(s.manifest)
+    assert "classification_unavailable" in {r.code for r in s.reasons}
+
+
+def test_round_route_accepts_and_records(tmp_path, monkeypatch):
+    import hashlib
+
+    write_round_archive(tmp_path)
+    body = serve(monkeypatch)
+    s = round_loaded(tmp_path)
+    assert list(s.results["DriverNumber"]) == ["1", "4"]
+    assert list(s.results["Position"]) == [1, 2]
+    assert s.results["Q1"].iloc[1] == pd.Timedelta("0 days 00:01:27.500")
+    codes = {r.code for r in s.reasons}
+    assert "classification_matched_by_round" in codes and "classification_unavailable" not in codes
+    assert s._apex_results_derived is False and s.classification_basis == "round"
+    manifest = s.manifest
+    sha = hashlib.sha256(body).hexdigest()
+    assert manifest["classification_basis"] == "round" and manifest["schedule"] == sha
+    assert manifest["catalogue_qualifying_utc"] == ROUND_ITEM.date
+    check = manifest["classification_check"]
+    assert check["official_times"] == 2 and check["segments_from"] in ("clock", "provider")
+    assert json.loads(json.dumps(manifest)) == manifest          # stored as JSON, unchanged
+    assert gzip.decompress(schedule_path(tmp_path, sha).read_bytes()) == body
+
+
+@pytest.mark.parametrize("change, check", [
+    (dict(meeting_number=4), "round"),
+    (dict(rows=[ROUND_ROWS[0] | {"Q1": "1:26.984"}, ROUND_ROWS[1]]), "segment_times"),
+    (dict(rows=ROUND_ROWS[:1]), "membership"),
+])
+def test_round_route_refusal_is_unavailable_and_logged(tmp_path, monkeypatch, caplog, change,
+                                                       check):
+    write_round_archive(tmp_path, **change)
+    serve(monkeypatch)
+    with caplog.at_level("WARNING", logger=ti.LOG.name):
+        s = round_loaded(tmp_path)
+    assert s.manifest["classification"] is None and not ROUND_KEYS & set(s.manifest)
+    assert s.results["Position"].isna().all() and s._apex_results_derived is None
+    assert "classification_unavailable" in {r.code for r in s.reasons}
+    assert f"failed {check}" in caplog.text
+
+
+def _battles(s):
+    from apex.trackside import battles, inventory
+
+    sid = f"{YEAR}_{EVENT}"
+    inv = inventory.build(s, sid)
+    pairs = inventory.lap_models(inv, sid=sid, source_ref="ref", research_available=False)
+    laps = {lap.lap_id: lap for lap, _ in pairs}
+    return battles.build(sid, s, laps, None, "ref", season=YEAR, round_number=3)[0]
+
+
+def test_round_route_battles_are_limited(tmp_path, monkeypatch):
+    from apex.trackside import battles
+
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    s = round_loaded(tmp_path)
+    official = _battles(s)
+    assert official and all("classification_matched_by_round" in {r.code for r in b.reasons}
+                            for b in official)
+    # Even a battle that would otherwise be complete is limited on this route.
+    complete = battles._battle("sid", "A", "Q3", "complete", "provider_fallback",
+                               {"A": None, "B": None}, [],
+                               m.Classification(source_ref="ref",
+                                                verification="provider_reported",
+                                                ranks={"A": 1, "B": 2}))
+    monkeypatch.setattr(battles, "_tier2", lambda *a: [complete])
+    limited = _battles(s)
+    assert [b.status for b in limited] == ["limited"]
+    assert [r.code for r in limited[0].reasons] == ["classification_matched_by_round"]
+    write_archive(tmp_path / "name")                              # the name route: unchanged
+    assert _battles(loaded(tmp_path / "name"))[0].status == "complete"
+
+
+def test_offline_reload_reproduces_round_route_record(tmp_path, monkeypatch):
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    manifest = json.loads(json.dumps(round_loaded(tmp_path).manifest))
+    monkeypatch.setattr(ti, "_get", never)
+    again = round_loaded(tmp_path, online=False, manifest=manifest)
+    assert again.manifest == manifest and again.classification_basis == "round"
+    assert list(again.results["Position"]) == [1, 2]
+
+
+@pytest.mark.parametrize("damage", ["other bytes", "deleted"])
+def test_schedule_wrong_hash_is_mismatch(tmp_path, monkeypatch, damage):
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    manifest = round_loaded(tmp_path).manifest
+    path = schedule_path(tmp_path, manifest["schedule"])
+    if damage == "deleted":
+        path.unlink()
+    else:
+        path.write_bytes(gzip.compress(json.dumps(SCHEDULE, indent=1).encode()))   # valid JSON
+    with pytest.raises(ServiceError) as error:
+        round_loaded(tmp_path, online=False, manifest=manifest)
+    assert error.value.detail.code == "tracinginsights_cache_mismatch"
+
+
+def test_schedule_refresh_does_not_invalidate_other_manifest(tmp_path, monkeypatch):
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    manifest = round_loaded(tmp_path).manifest
+    refreshed = json.loads(json.dumps(SCHEDULE))
+    refreshed["MRData"]["total"] = "1"
+    serve(monkeypatch, refreshed)
+    _, sha = ti.Archive(tmp_path, online=True).schedule(YEAR)
+    assert sha != manifest["schedule"]
+    assert schedule_path(tmp_path, sha).is_file()
+    assert schedule_path(tmp_path, manifest["schedule"]).is_file()
+    monkeypatch.setattr(ti, "_get", never)
+    assert round_loaded(tmp_path, online=False, manifest=manifest).manifest == manifest
+
+
+def test_offline_reload_never_guesses_an_unpinned_schedule(tmp_path, monkeypatch):
+    """A record without a pinned schedule (any record written before the round route) is
+    reproduced offline even when a schedule copy is on disk: offline never picks one."""
+    write_round_archive(tmp_path)
+    legacy = round_loaded(tmp_path, online=False).manifest       # no schedule: unclassified
+    assert legacy["classification"] is None and not ROUND_KEYS & set(legacy)
+    serve(monkeypatch)
+    ti.Archive(tmp_path, online=True).schedule(YEAR)             # a copy is now on disk
+    monkeypatch.setattr(ti, "_get", never)
+    again = round_loaded(tmp_path, online=False, manifest=legacy)
+    assert again.manifest == legacy
+
+
+def test_lap_evidence_is_built_without_the_classification(tmp_path, monkeypatch):
+    """The segment and validity evidence must exist independently of the rows it verifies."""
+    from apex.trackside import inventory
+
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    seen = []
+    build = inventory.build
+
+    def spy(session, sid):
+        seen.append(session)
+        return build(session, sid)
+
+    monkeypatch.setattr(inventory, "build", spy)
+    s = round_loaded(tmp_path)
+    (evidence_session,) = seen
+    assert evidence_session.results["Position"].isna().all()
+    assert evidence_session.results["Q1"].isna().all() and evidence_session.car_data == {}
+    monkeypatch.setattr(inventory, "build", build)
+    shown = inventory.build(s, "site").laps                       # what the website shows
+    evidence = ti.lap_evidence(YEAR, EVENT, 3, ti.Archive(tmp_path, online=False).read(
+        YEAR, EVENT, "session_info.json")[0], s.laps, {
+        "drivers.json": {"drivers": [{"dn": "1", "driver": "VER"}]}, "rcm.json": None})
+    pd.testing.assert_series_equal(evidence.laps["segment"], shown["segment"].reset_index(
+        drop=True), check_names=False)
+
+
+def test_schedule_copies_are_named_by_their_full_checksum(tmp_path):
+    archive = ti.Archive(tmp_path, online=False)
+    a, b = "a" * 64, "a" * 20 + "b" * 44             # one 20-character prefix
+    assert archive.schedule_path(YEAR, a) != archive.schedule_path(YEAR, b)
+    assert archive.schedule_path(YEAR, a).name == f"jolpica-schedule.{a}.json.gz"
+
+
+def test_the_verifier_sees_exactly_the_website_inventory(tmp_path, monkeypatch):
+    """The evidence passed to verify_round equals, column for column, the inventory the
+    website builds for the accepted session (whose results now hold the classification)."""
+    from apex.trackside import inventory
+
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    seen = []
+    verify = ti.verify_round
+
+    def spy(*args):
+        seen.append(args[-1])
+        return verify(*args)
+
+    monkeypatch.setattr(ti, "verify_round", spy)
+    s = round_loaded(tmp_path)
+    (evidence,) = seen
+    assert s.classification_basis == "round"
+    shown = inventory.build(s, "site").laps[list(evidence.laps.columns)].reset_index(drop=True)
+    pd.testing.assert_frame_equal(evidence.laps, shown)
+    assert evidence.timed_cars == {"1", "4"} and evidence.duplicates == 0
+
+
+def test_indexed_files_cover_the_pinned_schedule(tmp_path, monkeypatch):
+    write_round_archive(tmp_path)
+    serve(monkeypatch)
+    manifest = round_loaded(tmp_path).manifest
+    files = dict(ti.indexed_files(tmp_path, ROUND_ITEM, manifest))
+    assert files[schedule_path(tmp_path, manifest["schedule"])] == manifest["schedule"]
+    with pytest.raises(ValueError):
+        list(ti.indexed_files(tmp_path, ROUND_ITEM, manifest | {"schedule": "../../x"}))

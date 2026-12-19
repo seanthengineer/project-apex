@@ -34,6 +34,7 @@ from apex.qualifying import fastf1_adapter as qualifying
 from apex.qualifying.rules import UnsupportedFormatError, knockout_format
 
 from . import models as m
+from .classification import MATCHED_BY_ROUND
 
 LOG = logging.getLogger(__name__)
 
@@ -318,7 +319,22 @@ def build(sid, session, laps, discovery, source_ref, *, season, round_number, hi
     """(battles, session notes). `laps` maps lap id to the inventory's m.Lap.
 
     historical: (analysis, notes) for an OpenF1 session, which brings its own battle analysis.
+
+    A classification matched by round (classification.verify_round) shows that each official
+    time is a lap, not that it decided the classification: every battle of such a session
+    carries that reason and none is complete.
     """
+    battles, notes = _build(sid, session, laps, discovery, source_ref, season=season,
+                            round_number=round_number, historical=historical)
+    if getattr(session, "classification_basis", None) == "round":
+        battles = [battle.model_copy(update={
+            "reasons": [*battle.reasons, MATCHED_BY_ROUND],
+            "status": "limited" if battle.status == "complete" else battle.status})
+            for battle in battles]
+    return battles, notes
+
+
+def _build(sid, session, laps, discovery, source_ref, *, season, round_number, historical):
     if historical is not None:
         analysis, notes = historical
         return (_historical(sid, analysis, laps, notes, source_ref) if analysis else []), []

@@ -240,10 +240,12 @@ class Provider:
 
         def revision(name):
             if name == "tracinginsights":
-                from .tracinginsights import indexed_files
+                from .tracinginsights import indexed_files, record_current
 
                 if archive and "files" in archive and not self.store.matches_archive(
                         indexed_files(self.config.tracinginsights_cache, item, archive)):
+                    return None
+                if archive and not record_current(item, archive):
                     return None
                 return None if archive is None else self.store.fingerprint(
                     [REGISTRY, *fia], digest([key, fastf1.__version__, "tracinginsights",
