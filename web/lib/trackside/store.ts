@@ -559,7 +559,11 @@ export function createTracksideStore(
 
   async function fetchSession(token: Token, sessionId: string): Promise<Fetched> {
     try {
-      return { env: await client.session(sessionId, token.signal), rest: null, ctl: null };
+      const env = await client.session(sessionId, token.signal);
+      if (!telemetryPending(env.data)) return { env, rest: null, ctl: null };
+      // Early details of a load someone else started: join that load, so its end
+      // replaces them (or reports its failure).
+      return await joinSession(token, sessionId, env);
     } catch (error) {
       if (!(error instanceof TracksideError && error.status === 409 && error.code === "session_pending")) {
         throw error;
@@ -632,6 +636,16 @@ export function createTracksideStore(
     }
   }
 
+  /** Early details already in hand: the running load behind them, followed from here. */
+  async function joinSession(token: Token, sessionId: string, early: Envelope<SessionDetails>): Promise<Fetched> {
+    const outcome = await client.prepareSession(sessionId, token.signal);
+    if (!live(token)) throw abortError(token.signal);
+    if (outcome.kind === "ready") return { env: outcome.envelope, rest: null, ctl: null };
+    const own = new AbortController();
+    bindGeneration(own.signal, token.gen);
+    return { env: early, rest: pollResilient(client, outcome.job, own.signal, () => {}), ctl: own };
+  }
+
   function showSession(env: Envelope<SessionDetails>) {
     revs.session = env.revision;
     const data = env.data;
@@ -702,7 +716,10 @@ export function createTracksideStore(
       });
       return;
     }
-    if (!live(token)) return;
+    if (!live(token)) {
+      fetched.ctl?.abort(); // a load followed for a selection that is no longer current
+      return;
+    }
     const env = fetched.env;
     set({ job: null });
     showSession(env);

@@ -243,3 +243,113 @@ def test_batched_track_projection_follows_a_reversing_or_jumping_prediction():
     want = _full_project_track(ref, x, y, u, s0, 100.0)
     _same(got[0], want[0])
     _same(got[1], want[1])
+
+
+def _outcome(call):
+    """(result arrays, None) or (None, exception type) for a projection call."""
+    try:
+        return call(), None
+    except Exception as error:  # noqa: BLE001 - the type is what is compared
+        return None, type(error)
+
+
+def _same_outcome(got, want):
+    assert got[1] is want[1]
+    if want[1] is None:
+        _same(got[0][0], want[0][0])
+        _same(got[0][1], want[0][1])
+
+
+def test_column_predictions_and_per_segment_windows_are_still_accepted():
+    # Codex release review: shapes the old search broadcast must keep working.
+    rng = np.random.default_rng(31)
+    ref = _circuit(rng, n=300)
+    x, y, u, s0 = _drive(ref, rng, laps=0.5, step=9.0)
+    pred = (np.arange(len(x)) * 9.0)[:, None]
+    per_segment = np.full(len(ref.s), 60.0)
+    per_segment[::7] = 5.0
+    for window in (60.0, per_segment):
+        _same_outcome(_outcome(lambda: ref.project_window(x, y, pred, window)),
+                      _outcome(lambda: _full_project_window(ref, x, y, pred, window)))
+    _same_outcome(_outcome(lambda: project_track(ref, x, y, u, s0, per_segment)),
+                  _outcome(lambda: _full_project_track(ref, x, y, u, s0, per_segment)))
+
+
+@pytest.mark.parametrize("bad", [np.inf, -np.inf, np.nan, 1e200])
+def test_extreme_coordinates_raise_and_warn_like_the_full_search(bad):
+    # Segments the window excludes must not be evaluated: under strict floating-point
+    # error handling that would raise where the full search does not.
+    rng = np.random.default_rng(41)
+    ref = _circuit(rng, n=300)
+    x, y, u, s0 = _drive(ref, rng, laps=0.4, step=9.0)
+    x, y = x.copy(), y.copy()
+    x[-1] = bad
+    with np.errstate(all="raise"):
+        _same_outcome(_outcome(lambda: project_track(ref, x, y, u, s0, 100.0)),
+                      _outcome(lambda: _full_project_track(ref, x, y, u, s0, 100.0)))
+    y[-1] = bad
+    with np.errstate(all="raise"):
+        _same_outcome(_outcome(lambda: project_track(ref, x, y, u, s0, 100.0)),
+                      _outcome(lambda: _full_project_track(ref, x, y, u, s0, 100.0)))
+
+
+def test_a_reference_with_a_subnormal_segment_beyond_every_window_matches_full_search():
+    # A segment so short that its squared length is subnormal, just past the last sample's
+    # window: the full search never evaluates it, so strict error handling must not raise.
+    rng = np.random.default_rng(43)
+    base = _circuit(rng, n=300)
+    x, y, u, s0 = _drive(base, rng, laps=0.3, step=9.0)
+    k = int(np.searchsorted(base.s, s0 + 9.0 * (len(x) - 1) + 100.0 + 5.0))
+    xy = np.column_stack([base.xy[:, 0], base.xy[:, 1]])
+    origin = xy[k].copy()
+    xy = xy - origin
+    ref = ReferenceLine(np.vstack([xy[:k + 1], [[1.2e-154, 0.0]], xy[k + 1:]]))
+    x, y = x - origin[0], y - origin[1]
+    with np.errstate(all="raise"):
+        _same_outcome(_outcome(lambda: project_track(ref, x, y, u, s0, 100.0)),
+                      _outcome(lambda: _full_project_track(ref, x, y, u, s0, 100.0)))
+
+
+def _chamfered_diamond(half=300.0, step=10.0, flat=20.0):
+    """A diamond of diagonal sides whose corners are cut by short horizontal and vertical
+    segments (exactly zero dy or dx)."""
+    corners = [(half, 0.0), (0.0, half), (-half, 0.0), (0.0, -half)]
+    pts = []
+    for i, (cx, cy) in enumerate(corners):
+        nx, ny = corners[(i + 1) % 4]
+        # the cut at this corner: horizontal at the left/right corners, vertical at top/bottom
+        if cy == 0.0:
+            a, b = (cx, cy - flat / 2), (cx, cy + flat / 2)
+        else:
+            a, b = (cx + flat / 2, cy), (cx - flat / 2, cy)
+        pts += [a, b]
+        # the diagonal side to the next corner's cut
+        na = (nx, ny - flat / 2) if ny == 0.0 else (nx + flat / 2, ny)
+        n = int(np.hypot(na[0] - b[0], na[1] - b[1]) // step)
+        pts += [(b[0] + (na[0] - b[0]) * k / n, b[1] + (na[1] - b[1]) * k / n)
+                for k in range(1, n)]
+    return ReferenceLine(np.array(pts))
+
+
+@pytest.mark.parametrize("bad", [np.inf, -np.inf])
+@pytest.mark.parametrize("axis", ["x", "y"])
+def test_a_non_finite_sample_beside_axis_aligned_segments_matches_full_search(bad, axis):
+    # Codex release review: on a diagonal side an infinite coordinate is projected without
+    # floating-point error, but an excluded corner segment's zero dx or dy times infinity is
+    # invalid. The full search never evaluates excluded segments, so neither may we.
+    ref = _chamfered_diamond()
+    assert np.any(ref._dx == 0) and np.any(ref._dy == 0)
+    stations = np.arange(0.0, 1.5 * ref.length, 9.0)
+    xy = ref.point_at(stations)
+    mismatches = []
+    for j in range(len(stations) // 2, len(stations), 3):
+        x, y, u = xy[:j + 1, 0].copy(), xy[:j + 1, 1].copy(), stations[:j + 1] - stations[0]
+        (x if axis == "x" else y)[j] = bad
+        with np.errstate(all="raise"):
+            got = _outcome(lambda: project_track(ref, x, y, u, 0.0, 100.0))
+            want = _outcome(lambda: _full_project_track(ref, x, y, u, 0.0, 100.0))
+        if got[1] is not want[1] or (want[1] is None and not (
+                np.array_equal(got[0][0], want[0][0], equal_nan=True)
+                and np.array_equal(got[0][1], want[0][1], equal_nan=True))):
+            mismatches.append((j, got[1], want[1]))
+    assert not mismatches

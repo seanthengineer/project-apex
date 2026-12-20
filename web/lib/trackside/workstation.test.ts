@@ -84,11 +84,15 @@ describe("battleLabel", () => {
   it("marks a battle that could not be identified, and no other", () => {
     const rejected = session.battles.find((b) => b.status === "rejected")!;
     expect(battleOptionLabel(rejected)).toBe(`${battleLabel(rejected)} · Not identified`);
-    const fallback = session.battles.find((b) => b.derivation === "provider_fallback")!;
-    expect(fallback.status).not.toBe("rejected");
+    const fallback: Battle = { ...session.battles.find((b) => b.derivation === "provider_fallback")!, status: "complete" };
     // the one short label lives in the lap overview, not in the selector
     expect(battleOptionLabel(fallback)).toBe(battleLabel(fallback));
-    expect(battleOptionLabel(session.battles[0])).toBe(battleLabel(session.battles[0]));
+    const complete: Battle = { ...session.battles[0], status: "complete" };
+    expect(battleOptionLabel(complete)).toBe(battleLabel(complete));
+  });
+  it("tells a limited battle from a complete one before it is chosen", () => {
+    const limited: Battle = { ...session.battles[0], status: "limited" };
+    expect(battleOptionLabel(limited)).toBe(`${battleLabel(limited)} · Partially available`);
   });
 });
 

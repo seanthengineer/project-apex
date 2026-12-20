@@ -40,7 +40,8 @@ export function battleLabel(b: Battle): string {
  * one short label "Provider classification" is not repeated here: the lap overview carries it.
  */
 export function battleOptionLabel(b: Battle): string {
-  return b.status === "rejected" ? `${battleLabel(b)} · Not identified` : battleLabel(b);
+  if (b.status === "rejected") return `${battleLabel(b)} · Not identified`;
+  return b.status === "limited" ? `${battleLabel(b)} · Partially available` : battleLabel(b);
 }
 
 function capitalise(text: string): string {

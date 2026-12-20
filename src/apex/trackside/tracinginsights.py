@@ -800,8 +800,9 @@ def _field(value):
 
 def _unpinned_deletions(session, inv):
     """Race-control deletions whose lap the validity audit did not establish, as
-    (car, stated time ms | None, race-control lap | None, published UTC | None); None when race
-    control cannot be read without the audit.
+    (car, stated time ms | None, race-control lap | None, published UTC | None, pinned lap |
+    None); None when race control cannot be read without the audit. The pinned lap is the
+    audit's for a deletion it pinned but left open (the verifier holds it to concern that lap).
 
     Open are: every deletion when the audit could not run; deletions it left unmatched or
     ambiguous, or pinned to a lap whose time contradicts the stated time; and a deletion it
@@ -809,8 +810,9 @@ def _unpinned_deletions(session, inv):
     pinned to that lap, in publication order; a restoration is accepted only from a
     reinstatement that is itself pinned without contradiction and verifiably published after
     the deletion. An open deletion is withdrawn only by a reinstatement of the same car stating
-    the same time, verifiably published after it; others withdraw nothing, which can only
-    refuse."""
+    the same time, verifiably published after it, and one the audit pinned to a lap only when
+    no other lap of the car has that time (otherwise it speaks for its lap alone); others
+    withdraw nothing, which can only refuse."""
     from apex.qualifying import fastf1_adapter as qualifying
     from apex.qualifying.laps import parse_deletion_messages
 
@@ -830,6 +832,15 @@ def _unpinned_deletions(session, inv):
             return None
         established = pd.Series(False, index=found.index)
     reinstated = [(index, r) for index, r in found.iterrows() if r["action"] != "deleted"]
+    laps = getattr(inv, "laps", None)
+
+    def only_lap(car, time, lap):
+        """Whether `lap` is the car's only lap of `time` ms (False when laps are unknown)."""
+        if laps is None or pd.isna(lap):
+            return False
+        same = laps[(laps["driver_number"].map(car_number) == car)
+                    & (laps["lap_time_ms"] == time)]["lap_number"]
+        return len(same) > 0 and all(pd.notna(n) and int(n) == int(lap) for n in same)
 
     def after(r, d):
         return (pd.notna(d["message_utc"]) and pd.notna(r["message_utc"])
@@ -855,10 +866,14 @@ def _unpinned_deletions(session, inv):
                 continue                                  # deleted, or restored on firm evidence
         elif stated is not None and any(
                 pd.notna(r["stated_time_ms"]) and int(r["stated_time_ms"]) == stated
-                and after(r, d) for _, r in mine):
+                and after(r, d) and (not established.loc[i]
+                                     or only_lap(car, stated, r.get("lap_number")))
+                for i, r in mine):
             continue                                      # withdrawn by a later reinstatement
+        pinned = d.get("lap_number") if established.loc[index] else None
         out.append((car, stated, None if pd.isna(d["rc_lap"]) else int(d["rc_lap"]),
-                    None if pd.isna(d["message_utc"]) else pd.Timestamp(d["message_utc"])))
+                    None if pd.isna(d["message_utc"]) else pd.Timestamp(d["message_utc"]),
+                    None if pinned is None or pd.isna(pinned) else int(pinned)))
     return tuple(out)
 
 

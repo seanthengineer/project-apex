@@ -128,7 +128,7 @@ def direct_laps(session) -> pd.DataFrame:
         "sector1_ms": pd.array([_ms(v) for v in _column(raw, "Sector1Time")], dtype="Int64"),
         "sector2_ms": pd.array([_ms(v) for v in _column(raw, "Sector2Time")], dtype="Int64"),
         "sector3_ms": pd.array([_ms(v) for v in _column(raw, "Sector3Time")], dtype="Int64"),
-        "start_utc": never.to_numpy(), "end_utc": never.to_numpy(),
+        "start_utc": never.array, "end_utc": never.array,        # null, but on the UTC scale
         "provider_deleted": _column(raw, "Deleted", False).fillna(False).astype(bool).to_numpy(),
         "is_accurate": _column(raw, "IsAccurate", False).fillna(False).astype(bool).to_numpy(),
         "track_status": _column(raw, "TrackStatus", "").fillna("").astype(str).to_numpy(),

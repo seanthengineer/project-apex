@@ -5,7 +5,7 @@ from collections import OrderedDict
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass, field
-from threading import Lock, RLock
+from threading import Lock, RLock, local
 from time import monotonic
 from uuid import uuid4
 
@@ -139,6 +139,7 @@ class Jobs:
         self.lease_seconds = lease_seconds
         self.grace = grace
         self.lock = RLock()
+        self._worker = local()              # the job the calling worker thread runs
         self.ingress = Lock()
         self.closed = False
 
@@ -320,15 +321,21 @@ class Jobs:
             return entry.view.model_copy(deep=True)
 
     def get(self, ident, holder=ANONYMOUS):
-        """The job's state. A poll from the tab that holds a lease on it renews that lease."""
+        """The job's state. A poll from a tab's current selection is that selection wanting
+        the job: it takes or renews the tab's lease on it while the job is active, and renews
+        the selection's other leases (a comparison's poll keeps the load it waits for)."""
         with self.lock:
             now = monotonic()
             fresh = self._advance(holder, now)
             entry = self.entries.get(ident)
             if fresh and holder.named and entry is not None:
-                lease = entry.leases.get(holder.visitor)
-                if lease is not None and lease[0] == holder.generation:
-                    lease[1] = now
+                if (entry.view.state in ("queued", "running")
+                        and self.active.get(entry.key) == ident):
+                    self._attach(entry, holder, now)
+                for each in self.active.values():
+                    lease = self.entries[each].leases.get(holder.visitor)
+                    if lease is not None and lease[0] == holder.generation:
+                        lease[1] = now
             self._expire(now)
             entry = self.entries.get(ident)    # history may have just expired
             if entry is None:
@@ -358,6 +365,20 @@ class Jobs:
             self._cancel(ident, monotonic())
             return self.entries[ident].view.model_copy(deep=True)
 
+    def current(self):
+        """The ID of the job the calling thread is running, or None outside a job."""
+        return getattr(self._worker, "ident", None)
+
+    def live(self, ident):
+        """Whether the job still runs for its viewers: queued or running, not cancelled and
+        within its time limit (False once it has ended, even while its worker unwinds)."""
+        with self.lock:
+            now = monotonic()
+            self._expire(now)
+            entry = self.entries.get(ident)
+            return (entry is not None and entry.view.state in ("queued", "running")
+                    and entry.cancelled is None and now < entry.deadline)
+
     def revision(self, ident):
         with self.lock:
             self.get(ident)
@@ -379,6 +400,7 @@ class Jobs:
                         "state": "running", "stage": stage, "message": message, **changes})
 
         partial = False
+        self._worker.ident = entry.view.job_id
         try:
             report()
             result_url = run(report)
@@ -397,6 +419,8 @@ class Jobs:
         else:
             update = {"state": "succeeded", "stage": "complete", "message": "Ready.",
                       "result_url": result_url}
+        finally:
+            self._worker.ident = None
         with self.lock:
             if entry.cancelled is not None:
                 update = _CANCELLED

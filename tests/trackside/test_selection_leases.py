@@ -505,3 +505,58 @@ def test_attach_needs_a_fresh_holder_and_an_active_job(clock, pool):
     jobs_.attach("session:A", tab(7, OTHER))
     assert set(jobs_.entries[job.job_id].leases) == {TAB, OTHER}
     assert all("c" * 64 not in entry.leases for entry in jobs_.entries.values())
+
+
+def test_polling_a_comparison_keeps_the_session_load_it_waits_for(clock, pool):
+    # Codex release review: the original viewer leaves; a second viewer's comparison holds
+    # the load through `attach`, but polls only the comparison. The load must stay wanted.
+    jobs_ = pool()
+    started = Event()
+    load = jobs_.submit("session:A", "session", "A", spinning(started), holder=tab(1))
+    assert started.wait(2)
+    comparison = jobs_.submit("cmp:A", "comparison", "A", spinning(), holder=tab(1, OTHER))
+    jobs_.attach("session:A", tab(1, OTHER))
+    jobs_.release(tab(1))                         # the original viewer closes its tab
+    for _ in range(5):
+        clock[0] += 200
+        assert jobs_.get(comparison.job_id, holder=tab(1, OTHER)).state == "running"
+    sleep(0.05)
+    assert jobs_.get(load.job_id).state == "running"
+    clock[0] += 300.5                             # then nobody polls: both lapse,
+    jobs_.get(load.job_id)
+    clock[0] += 3.1                               # and are cancelled after the grace
+    assert settled(jobs_, load.job_id).state == "cancelled"
+    assert settled(jobs_, comparison.job_id).state == "cancelled"
+
+
+def test_the_current_selection_polling_a_load_keeps_it(clock, pool):
+    # Codex release review: a selection change on the same session supersedes the load's
+    # lease before the new comparison attaches; the store's watcher, now polling under the
+    # new generation, still wants the load.
+    jobs_ = pool()
+    started = Event()
+    load = jobs_.submit("session:A", "session", "A", spinning(started), holder=tab(1))
+    assert started.wait(2)
+    jobs_.intent(tab(2))
+    for _ in range(4):
+        clock[0] += 2.5
+        assert jobs_.get(load.job_id, holder=tab(2)).state == "running"
+    assert jobs_.entries[load.job_id].leases[TAB][0] == 2
+    jobs_.get(load.job_id, holder=tab(1))         # the old generation never restores it
+    assert jobs_.entries[load.job_id].leases[TAB][0] == 2
+    jobs_.intent(tab(3))                          # superseded again, and no longer polled
+    clock[0] += 3.1
+    assert settled(jobs_, load.job_id).state == "cancelled"
+
+
+def test_polling_never_adopts_a_finished_or_cancelling_job(clock, pool):
+    jobs_ = pool()
+    started = Event()
+    job = jobs_.submit("A", "comparison", "s", spinning(started), holder=tab(1))
+    assert started.wait(2)
+    jobs_.intent(tab(2))
+    clock[0] += 3.1
+    jobs_.get(job.job_id)                         # the grace runs out: cancelling
+    assert jobs_.get(job.job_id, holder=tab(2)).state in ("cancelling", "cancelled")
+    assert TAB not in jobs_.entries[job.job_id].leases
+    assert settled(jobs_, job.job_id).state == "cancelled"

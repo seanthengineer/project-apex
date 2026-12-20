@@ -327,6 +327,53 @@ def test_no_details_are_previewed_without_a_selectable_lap(cold, monkeypatch):
     release.set()
 
 
+
+def test_a_timed_out_load_stops_serving_its_details_while_it_unwinds(cold):
+    # Codex release review: the job reads failed / processing_timeout while its worker is
+    # still inside the load; the provisional details must not outlive the job.
+    service, sid, release = cold
+    job = service.prepare(sid)
+    assert eventually(lambda: sid in service.previews)
+    assert pending(service.details(sid))
+    service.jobs.entries[job.job_id].deadline = time.monotonic() - 1   # the limit passes
+    assert eventually(lambda: service.jobs.get(job.job_id).state == "failed")
+    assert sid in service.previews                     # the worker has not unwound yet
+    with pytest.raises(ServiceError, match="Prepare this session"):
+        service.details(sid)
+    release.set()
+    assert eventually(lambda: sid not in service.previews)
+
+
+def test_details_stop_at_the_time_limit_before_the_job_reports_it(cold):
+    # For a quarter second past its limit the job still reads running (a cooperative worker
+    # may finish publishing); its provisional details end at the limit itself.
+    service, sid, release = cold
+    job = service.prepare(sid)
+    assert eventually(lambda: sid in service.previews)
+    service.jobs.entries[job.job_id].deadline = time.monotonic() - 0.05
+    assert service.jobs.get(job.job_id).state == "running"
+    with pytest.raises(ServiceError, match="Prepare this session"):
+        service.details(sid)
+    release.set()
+    assert eventually(lambda: sid not in service.previews)
+
+
+def test_a_replaced_catalogue_entry_stops_serving_the_old_details(cold):
+    # Codex release review: a catalogue refresh replaces the entry after its preview was
+    # offered; the old provisional details must not be served for the new entry.
+    service, sid, release = cold
+    job = service.prepare(sid)
+    assert eventually(lambda: sid in service.previews)
+    assert pending(service.details(sid))
+    old = service.provider.summaries[sid]
+    service.provider.summaries[sid] = old.model_copy(update={"round": old.round + 1})
+    with pytest.raises(ServiceError, match="Prepare this session"):
+        service.details(sid)
+    service.provider.summaries[sid] = old             # restored: the same entry again
+    assert pending(service.details(sid))
+    release.set()
+    assert eventually(lambda: service.jobs.get(job.job_id).state in ("succeeded", "failed"))
+
 # ------------------------------------------------------- the archive's own path containment
 
 

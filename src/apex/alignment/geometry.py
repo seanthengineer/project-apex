@@ -11,6 +11,10 @@ import numpy as np
 
 from apex.alignment.smoothing import penalized_fit
 
+# Coordinates (m) below this magnitude, and segments longer than its inverse, cannot overflow
+# or divide by zero in the nearest-point arithmetic (squares stay below 1e301).
+_TAME = 1e150
+
 
 class ReferenceLine:
     """Closed polyline. The first vertex is not repeated at the end."""
@@ -36,6 +40,12 @@ class ReferenceLine:
         self._maxseg = float(self._seg.max())
         self._ax, self._ay = xy[:, 0].copy(), xy[:, 1].copy()
         self._dx, self._dy = self._d[:, 0].copy(), self._d[:, 1].copy()
+        # Batched projection also evaluates segments the window then excludes. That is
+        # harmless only when no such evaluation can overflow, underflow to a zero divisor or
+        # meet infinity (which strict NumPy error handling would raise on, and the full search
+        # would never meet); other lines and samples use the full search.
+        self._tame = bool(np.all(np.isfinite(xy)) and np.abs(xy).max() < _TAME
+                          and self._seg.min() > 1 / _TAME)
 
     def point_at(self, sigma: np.ndarray) -> np.ndarray:
         sigma = np.mod(np.asarray(sigma, dtype=float), self.length)
@@ -92,7 +102,10 @@ class ReferenceLine:
 
         The same test as a search over every segment, applied only to the neighbourhood
         `_window_superset` returns, so the selected segments are identical."""
-        idx = self._window_superset(pred, window)
+        # Only a scalar prediction and window have a neighbourhood; any other shape the
+        # arithmetic broadcasts is searched over the whole lap, as before.
+        idx = (self._window_superset(pred, window)
+               if np.ndim(pred) == 0 and np.ndim(window) == 0 else None)
         mid, seg = (self._mid, self._seg) if idx is None else (self._mid[idx], self._seg[idx])
         ds = np.abs(np.mod(mid - pred + self.length / 2, self.length) - self.length / 2)
         keep = np.nonzero(ds <= window + seg)[0]
@@ -157,10 +170,11 @@ def project_track(ref: ReferenceLine, x, y, u, sigma_start: float, window: float
     lat = np.empty(len(x))
     pred = float(sigma_start)
     block = None
+    batched = ref._tame and np.ndim(window) == 0
     for k in range(len(x)):
         if k > 0:
             pred = sig[k - 1] + (u[k] - u[k - 1])
-        if block is None or not block.covers(k, pred):
+        if batched and (block is None or not block.covers(k, pred)):
             block = _TrackBlock.around(ref, x, y, u, k, pred, window)
             if block is not None and not block.covers(k, pred):
                 block = None
@@ -207,6 +221,9 @@ class _TrackBlock:
         """A block from `start`, sized from the predicted advance, or None when its
         neighbourhood would not be finite or would cover half the lap."""
         stop = min(start + _BLOCK, len(x))
+        px, py = x[start:stop], y[start:stop]
+        if not (np.all(np.abs(px) < _TAME) and np.all(np.abs(py) < _TAME)):   # NaN too
+            return None
         du = u[start:stop] - u[start]
         lo, hi = min(float(du.min()), 0.0), max(float(du.max()), 0.0)
         reach = ref._reach(abs(pred) + (hi - lo), window)

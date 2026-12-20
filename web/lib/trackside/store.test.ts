@@ -1641,6 +1641,61 @@ describe("store: details before lap telemetry", () => {
     expect(store.getState().sessionId).toBe(other);
   });
 
+  /** Another viewer's load is already running: the first details request gets the early
+   * details, and the load ends as `end` on poll `last`. */
+  function joined(end: Job, last = 4) {
+    let polls = 0;
+    let finished = false;
+    const s = spy(fixtureTransport(fixture), (req) => {
+      if (req.method === "GET" && req.path === sessionPath) {
+        if (finished && end.state === "succeeded") return undefined;
+        if (finished) {
+          return Promise.resolve(failure(409, "session_pending", "Prepare this session to see its laps.", true));
+        }
+        return Promise.resolve({ status: 200, body: preview });
+      }
+      if (req.method === "POST" && req.path === `${sessionPath}/prepare`) {
+        return Promise.resolve({ status: 202, body: { schema_version: 1, revision: "r", data: job("running", { result_url: url }) } });
+      }
+      if (req.method === "GET" && req.path === "jobs/session-job") {
+        polls += 1;
+        if (polls >= last) finished = true;
+        const data = finished ? end : job("running", { result_url: url });
+        return Promise.resolve({ status: 200, body: { schema_version: 1, revision: "r", data } });
+      }
+      return undefined;
+    });
+    return { ...s, polls: () => polls };
+  }
+
+  it("follows another viewer's load to its final details when the details came early", async () => {
+    // Codex release review: details from the first request are provisional; without a load
+    // to follow, they stayed on screen with telemetry pending for good.
+    const { transport, paths } = joined(job("succeeded", { result_url: url, retry_after_ms: null }));
+    const store = storeFor(transport);
+    const done = store.init();
+    await flush();
+    await vi.advanceTimersByTimeAsync(50);
+    expect(store.getState().session.data?.session.reasons.map((r) => r.code)).toEqual(["telemetry_pending"]);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await done;
+    const s = store.getState();
+    expect(s.session.status).toBe("ready");
+    expect(s.session.data?.session.reasons).toEqual([]);
+    expect(paths("POST").filter((p) => p === `POST ${sessionPath}/prepare`)).toHaveLength(1);
+  });
+
+  it("says the session failed when the joined load fails", async () => {
+    const error = { code: "provider_unavailable", message: "Historical timing is temporarily unavailable.", retryable: true, details: null };
+    const { transport } = joined(job("failed", { error, retry_after_ms: null }));
+    const store = storeFor(transport);
+    void store.init();
+    await vi.advanceTimersByTimeAsync(10_000);
+    const s = store.getState();
+    expect(s.session.status).toBe("error");
+    expect(s.session.error?.code).toBe("provider_unavailable");
+  });
+
   it("keeps the load wanted, under the newest selection, while the battle changes", async () => {
     const { transport, calls } = cold(job("succeeded", { result_url: url, retry_after_ms: null }), 12);
     const store = storeFor(transport);

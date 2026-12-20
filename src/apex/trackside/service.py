@@ -62,6 +62,7 @@ class Service:
         # Provisional details of a load still reading lap telemetry, by session; in memory
         # only and removed when that load ends, whatever its outcome.
         self.previews: dict[str, m.SessionDetails] = {}
+        self.preview_source: dict[str, tuple] = {}    # sid: (offering job, catalogue entry)
         self.file_lock = FileLock(config.storage / "service.lock", timeout=0)
 
     def start(self):
@@ -156,20 +157,29 @@ class Service:
         if current is not None:
             return current
         with self.guard:
-            early = self.previews.get(sid)
-        if early is not None:
+            early, source = self.previews.get(sid), self.preview_source.get(sid)
+        if early is not None and self._preview_current(sid, *source):
             return early
         raise ServiceError(409, "session_pending", "Prepare this session to see its laps.",
                            retryable=True)
+
+    def _preview_current(self, sid, owner, entry):
+        """Provisional details stand only while the job that offered them is live and the
+        catalogue entry they were built from is still the session's."""
+        return ((owner is None or self.jobs.live(owner))
+                and self.provider.summaries.get(sid) == entry)
 
     def _staged(self, sid, report, staged):
         """The provider's preview callback for one load of `sid`: provisional details from
         the provisional session, or (None) their withdrawal. `staged(details | None)` tells
         the job. A session with no selectable lap yet is not previewed."""
+        owner = self.jobs.current()          # the loading job's thread builds the callback
+
         def offer(loaded):
             if loaded is None:
                 with self.guard:
                     withdrawn = self.previews.pop(sid, None) is not None
+                    self.preview_source.pop(sid, None)
                 if withdrawn and staged is not None:
                     staged(None)
                 return
@@ -188,8 +198,10 @@ class Service:
                 return
             summary = details.session.model_copy(
                 update={"reasons": [*details.session.reasons, TELEMETRY_PENDING]})
+            entry = self.provider.summaries.get(sid)
             with self.guard:
                 self.previews[sid] = details.model_copy(update={"session": summary})
+                self.preview_source[sid] = (owner, entry)
             if staged is not None:
                 staged(self.previews[sid])
         return offer
@@ -220,6 +232,7 @@ class Service:
             finally:
                 with self.guard:                 # the final details, or none, from here
                     self.previews.pop(sid, None)
+                    self.preview_source.pop(sid, None)
 
     def _load(self, sid, report, staged):
         """`_prepare`'s load, with `sid`'s session lock held."""

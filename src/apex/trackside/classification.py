@@ -90,7 +90,8 @@ class LapEvidence:
 
     `unpinned_deletions` are the race-control deletions whose lap the validity audit did not
     establish (all of them when the audit could not run), as (car, stated time ms | None,
-    race-control lap | None, published UTC | None); None when race control was unreadable.
+    race-control lap | None, published UTC | None, pinned lap | None), the last being the lap
+    the audit pinned a deletion it then left open to; None when race control was unreadable.
     `lap_ends` maps (car, lap number) to the lap's end on the session clock, where known.
     `contradicted_pins` are the race-control deletions and reinstatements the audit pinned to
     a lap whose time is not the time the message states, as (car, stated time ms, lap number);
@@ -290,8 +291,14 @@ def _may_concern(car, lap, deletion, lap_ends) -> bool:
     timing's lap number or level with it (661 and 1 of the 662 deletions the audit pinned by
     incident time, 2018-2026), so a lap with either of those two numbers may be the one; lap
     numbers never establish that a lap was deleted, they only rule it in. With neither, any
-    lap could be the one."""
-    _, _, rc_lap, published = deletion
+    lap could be the one.
+
+    A deletion the audit pinned to a lap (by its incident clock or stated time) concerns that
+    lap whatever its publication time: the pin is direct evidence, the clock rule an inference
+    that inconsistent timestamps can mislead."""
+    _, _, rc_lap, published, *rest = deletion
+    if rest and rest[0] is not None and lap == rest[0]:
+        return True
     end = lap_ends.get((car, lap)) if lap is not None else None
     if end is not None and published is not None:
         return end <= published

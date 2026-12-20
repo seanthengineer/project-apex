@@ -864,10 +864,14 @@ DELETION_RCM = {
 def test_a_deletion_the_audit_could_not_check_still_refuses_the_round_route(
         tmp_path, monkeypatch, caplog):
     """Codex confirmation review: when the validity audit cannot run, race control's deletion
-    of VER's 1:26.983 left that lap eligible. This archive has too few clock anchors, so its
-    laps are read without the session clock and the audit meets the deferred direct_laps
-    timezone defect, as on 2026 São Paulo. (A deletion the audit pins is covered on 2026
+    of VER's 1:26.983 left that lap eligible. (A deletion the audit pins is covered on 2026
     Bahrain, test_classification_recovery.test_recorded_unpinned_deletions.)"""
+    from apex.trackside import inventory
+
+    def unreadable(*args, **kwargs):
+        raise TypeError("audit unavailable")
+
+    monkeypatch.setattr(inventory, "match_deletions", unreadable)
     write_round_archive(tmp_path, rcm=DELETION_RCM)
     evidence = round_evidence(tmp_path)
     assert set(evidence.laps["validity"]) == {"unverified"} and evidence.lap_ends == {}
@@ -876,6 +880,17 @@ def test_a_deletion_the_audit_could_not_check_still_refuses_the_round_route(
     with caplog.at_level("WARNING", logger=ti.LOG.name):
         s = round_loaded(tmp_path)
     assert s.manifest["classification"] is None and "failed segment_times" in caplog.text
+
+
+def test_laps_read_without_the_clock_pin_a_deletion_by_its_stated_time(tmp_path):
+    """This archive has too few clock anchors, so its laps are read without the session clock
+    (as 2026 São Paulo's). The audit still runs: the deletion states VER's 1:26.983, which
+    names the lap, so that lap is deleted and nothing is left open."""
+    write_round_archive(tmp_path, rcm=DELETION_RCM)
+    evidence = round_evidence(tmp_path)
+    assert evidence.lap_ends == {} and evidence.unpinned_deletions == ()
+    deleted = evidence.laps[evidence.laps["validity"] == "deleted"]
+    assert list(zip(deleted["driver_number"], deleted["lap_time_ms"])) == [("1", 86983)]
 
 
 def test_unpinned_deletions_are_those_the_audit_did_not_establish():
@@ -896,8 +911,43 @@ def test_unpinned_deletions_are_those_the_audit_did_not_establish():
             (at(8), "44", "deleted", 94000, 9, "unmatched", None, None)]     # open
     inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
     assert ti._unpinned_deletions(None, inv) == (
-        ("1", 91000, 4, at(2)), ("4", None, None, at(3)), ("44", 94000, 9, at(8)))
+        ("1", 91000, 4, at(2), None), ("4", None, None, at(3), None),
+        ("44", 94000, 9, at(8), None))
 
+
+
+@pytest.mark.parametrize("other_lap_time, open_", [(92000, True), (92500, False)])
+def test_a_reinstatement_pinned_to_one_lap_withdraws_an_unpinned_deletion_only_there(
+        other_lap_time, open_):
+    """Codex release review: car 16 set 92000 ms in Q1 (lap 3) and, here, in Q2 (lap 8). A
+    deletion stating that time without an incident clock could be either lap; a later
+    reinstatement pinned to lap 8 says nothing about lap 3. With only one such lap it is the
+    one the deletion meant, and the reinstatement withdraws it."""
+    def at(minute):
+        return pd.Timestamp(f"2025-04-05T06:{minute:02d}:00Z")
+
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    rows = [(at(5), "16", "deleted", 92000, None, "ambiguous", None, None),
+            (at(6), "16", "reinstated", 92000, 9, "incident_time", True, 8)]
+    laps = pd.DataFrame({"driver_number": ["16", "16", "16"], "lap_number": [3, 8, 9],
+                         "lap_time_ms": [other_lap_time, 92000, 95000]})
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns), laps=laps)
+    expected = (("16", 92000, None, at(5), None),) if open_ else ()
+    assert ti._unpinned_deletions(None, inv) == expected
+    # Without the car's laps nothing establishes that lap 8 was the only one: it stays open.
+    bare = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    assert ti._unpinned_deletions(None, bare) == (("16", 92000, None, at(5), None),)
+
+
+def test_a_pinned_deletion_left_open_carries_its_lap():
+    deleted = pd.Timestamp("2025-04-05T06:01:00Z")
+    columns = ["message_utc", "driver_number", "action", "stated_time_ms", "rc_lap",
+               "match_method", "stated_time_agrees", "lap_number"]
+    rows = [(deleted, "3", "deleted", None, 12, "incident_time", None, 11),
+            (deleted, "3", "reinstated", None, 12, "incident_time", None, 11)]   # tied
+    inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
+    assert ti._unpinned_deletions(None, inv) == (("3", None, 12, deleted, 11),)
 
 def test_contradicted_pins_are_audit_matches_that_disagree_with_the_stated_time():
     """Owner ruling, 19 Dec 2026: a deletion or reinstatement the audit pinned to a lap whose
@@ -945,7 +995,7 @@ def test_a_pinned_deletion_reopens_when_the_audit_restored_it_on_weak_evidence(
             (pd.Timestamp(when) if when else pd.NaT, "3", "reinstated", stated, 12, method,
              agrees, 11)]
     inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
-    expected = (("3", 95130, 12, deleted),) if open_ else ()
+    expected = (("3", 95130, 12, deleted, 11),) if open_ else ()
     assert ti._unpinned_deletions(None, inv) == expected
 
 
@@ -960,7 +1010,7 @@ def test_one_firm_restoration_does_not_outweigh_a_weak_one():
              "incident_time", True, 11),
             (pd.NaT, "3", "reinstated", 95130, 12, "incident_time", True, 11)]
     inv = SimpleNamespace(audited=True, deletions=_deletion_frame(rows, columns))
-    assert ti._unpinned_deletions(None, inv) == (("3", 95130, 12, deleted),)
+    assert ti._unpinned_deletions(None, inv) == (("3", 95130, 12, deleted, 11),)
 
 
 @pytest.mark.parametrize("when, car, stated, withdrawn", [
@@ -985,7 +1035,7 @@ def test_an_open_deletion_is_withdrawn_only_by_a_later_matching_reinstatement(
     monkeypatch.setattr(fastf1_adapter, "race_control_frame", lambda s: None)
     monkeypatch.setattr(fastf1_adapter, "gmt_offset", lambda s: None)
     inv = SimpleNamespace(audited=False, deletions=None)
-    expected = () if withdrawn else (("3", 95130, 12, deleted),)
+    expected = () if withdrawn else (("3", 95130, 12, deleted, None),)
     assert ti._unpinned_deletions(None, inv) == expected
 
 

@@ -24,7 +24,7 @@ from pathlib import Path
 import pandas as pd
 import pytest
 
-from apex.trackside import tracinginsights as ti
+from apex.trackside import classification, tracinginsights as ti
 from apex.trackside.classification import (ArchiveFacts, CatalogueFacts, LapEvidence,
                                            verify_round)
 
@@ -860,6 +860,41 @@ def test_r16_only_an_established_reinstatement_restores_a_deleted_pole_lap(reins
         assert (verdict.failed, verdict.check.get("detail")) == ("segment_times", expected)
 
 
+
+def test_r16_a_pinned_deletion_left_open_by_a_tie_concerns_its_lap_whatever_its_clock():
+    """Codex release review: the deletion is pinned to P1's official Q3 lap by its incident
+    clock and states no time; a reinstatement published at the same instant leaves it open.
+    Both were published before the lap's recorded end, which the publication-time rule reads
+    as 'another lap', and the official time was accepted. The audit's pin names the lap."""
+    c = case("2026-r16")
+    car, lap = _official_lap(c, 1, "Q3")
+    end = c.evidence.lap_ends[(car, lap)]
+    clock = (end - pd.Timedelta(seconds=20) + pd.Timedelta(c.archive.gmt_offset)).strftime(
+        "%H:%M:%S")
+    code = c.roster[car]
+    published = end - pd.Timedelta(seconds=10)
+    c.evidence = _with_messages("2026-r16", [
+        (published, f"CAR {car} ({code}) LAP DELETED - TRACK LIMITS AT TURN 4 LAP {lap + 1} "
+                    f"{clock}"),
+        (published, f"CAR {car} ({code}) LAP REINSTATED - TRACK LIMITS AT TURN 4 LAP {lap + 1} "
+                    f"{clock}")])
+    verdict = c.verify()
+    assert (verdict.failed, verdict.check.get("detail")) == ("segment_times",
+                                                             "deletion_unresolved")
+
+
+def test_a_pinned_deletion_concerns_its_lap_even_when_published_before_the_lap_ended():
+    """The pin outranks the publication-time inference, for the pinned lap alone."""
+    end = pd.Timestamp("2026-10-03T09:00:14Z")
+    early = end - pd.Timedelta(seconds=10)
+    lap_ends = {("3", 11): end, ("3", 12): end + pd.Timedelta(seconds=90)}
+    pinned = ("3", None, 12, early, 11)
+    assert classification._may_concern("3", 11, pinned, lap_ends)
+    assert not classification._may_concern("3", 12, pinned, lap_ends)
+    assert not classification._may_concern("3", 11, pinned[:4], lap_ends)
+    assert not classification._may_concern("3", 11, (*pinned[:4], None), lap_ends)
+
+
 def test_an_unpinned_deletion_names_its_detail():
     c = case("synthetic")
     _deletion_states_pole_time(c)
@@ -903,13 +938,14 @@ def test_r16_contradicted_pin_refuses_and_keeps_the_website_validity():
 
 def test_recorded_unpinned_deletions():
     """R16 was audited: one undated deletion (car 87) is unpinned, and the clock shows car 87's
-    official lap ended after it was published. R20 was not audited: all nine are unpinned."""
+    official lap ended after it was published. R20's laps were read without the clock: the
+    audit pins the five deletions stating a time by it, and the four stating none stay open."""
     r16, r20 = case("2026-r16").evidence, case("2026-r20").evidence
     assert [d[:3] for d in r16.unpinned_deletions] == [("87", None, None)]
     assert r16.unpinned_deletions[0][3] == pd.Timestamp("2026-10-03 08:14:29+00:00")
     assert r16.lap_ends[("87", 8)] > r16.unpinned_deletions[0][3]
-    assert len(r20.unpinned_deletions) == 9 and not r20.lap_ends
-    assert sum(d[1] is None for d in r20.unpinned_deletions) == 4
+    assert len(r20.unpinned_deletions) == 4 and not r20.lap_ends
+    assert all(d[1] is None for d in r20.unpinned_deletions)
     assert all(d[2] is not None for d in r20.unpinned_deletions)
     assert r16.contradicted_pins == () and r20.contradicted_pins == ()
 
