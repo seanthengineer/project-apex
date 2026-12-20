@@ -236,7 +236,17 @@ test.describe("homepage statement (Stage 2f)", () => {
     await page.evaluate(() => window.__apexHome!.skip());
     await sceneReady(page);
     const statement = page.getByRole("region", { name: "About APEX" });
-    await expect(statement).toContainText("APEX studies the laps that settle pole position and the knockout cuts");
+    await expect(statement).toContainText(
+      "APEX is an independent Formula 1 engineering project exploring driver performance, one corner at a time. " +
+        "From braking and corner entry to throttle application and acceleration onto the next straight, " +
+        "APEX examines the finer details that separate one driver from another.",
+    );
+    await expect(statement).toContainText(
+      "Original APEX concept artwork inspired by the 2026 Formula 1 regulations. Illustrative only.",
+    );
+    await expect(statement).not.toContainText("OpenStreetMap");
+    await expect(statement).not.toContainText("Hungaroring");
+    await expect(statement.getByRole("link")).toHaveCount(0);
     await toEnd(page);
     const vp = page.viewportSize()!;
     const box = (await statement.boundingBox())!;
