@@ -27,6 +27,15 @@ class ReferenceLine:
             raise ValueError("Consecutive reference vertices must differ")
         self.s = np.concatenate([[0.0], np.cumsum(self._seg)[:-1]])
         self.length = float(self._seg.sum())
+        # Windowed projection binary-searches the segment midpoints. They never decrease:
+        # s is a running sum, and rounding is monotone, so
+        # fl(s[i] + seg[i]/2) <= fl(s[i] + seg[i]) = s[i+1] <= fl(s[i+1] + seg[i+1]/2).
+        # Ties (vertex spacing below the resolution of the stations) are kept by the search.
+        self._mid = self.s + 0.5 * self._seg
+        self._all = np.arange(len(self.s))
+        self._maxseg = float(self._seg.max())
+        self._ax, self._ay = xy[:, 0].copy(), xy[:, 1].copy()
+        self._dx, self._dy = self._d[:, 0].copy(), self._d[:, 1].copy()
 
     def point_at(self, sigma: np.ndarray) -> np.ndarray:
         sigma = np.mod(np.asarray(sigma, dtype=float), self.length)
@@ -43,26 +52,66 @@ class ReferenceLine:
         """
         px, py = np.atleast_1d(px).astype(float), np.atleast_1d(py).astype(float)
         out_s, out_n = np.empty(len(px)), np.empty(len(px))
-        mid = self.s + 0.5 * self._seg
         for k in range(len(px)):
-            if sigma_pred is None:
-                cand = np.arange(len(self.s))
-            else:
-                ds = np.abs(np.mod(mid - sigma_pred[k] + self.length / 2, self.length)
-                            - self.length / 2)
-                cand = np.nonzero(ds <= window + self._seg)[0]
-                if len(cand) == 0:
-                    raise ValueError("Projection window contains no reference segments")
-            a, d = self.xy[cand], self._d[cand]
-            u = np.clip(((px[k] - a[:, 0]) * d[:, 0] + (py[k] - a[:, 1]) * d[:, 1])
-                        / (self._seg[cand] ** 2), 0.0, 1.0)
-            qx, qy = a[:, 0] + u * d[:, 0], a[:, 1] + u * d[:, 1]
-            r2 = (px[k] - qx) ** 2 + (py[k] - qy) ** 2
-            j = int(np.argmin(r2))
-            out_s[k] = self.s[cand[j]] + u[j] * self._seg[cand[j]]
-            cross = d[j, 0] * (py[k] - a[j, 1]) - d[j, 1] * (px[k] - a[j, 0])
-            out_n[k] = np.sign(cross) * np.sqrt(r2[j])
+            cand = (self._all if sigma_pred is None
+                    else self._window_candidates(sigma_pred[k], window))
+            out_s[k], out_n[k] = self._nearest(px[k], py[k], cand)
         return np.mod(out_s, self.length), out_n
+
+    def _reach(self, pred, window):
+        """Half-width of a midpoint arc around `pred` holding every segment within the
+        window: the window, the longest segment, and a rounding margin many orders above
+        the error of the circular-distance arithmetic."""
+        return window + self._maxseg + 1e-6 * (self.length + abs(pred)) + 1e-6
+
+    def _window_superset(self, pred, window):
+        """Ascending indices of every segment whose midpoint could lie within the window of
+        `pred`, or None when the whole lap must be searched. No segment the exact test in
+        `_window_candidates` accepts is ever left out."""
+        p = float(pred)
+        return self._arc(p, self._reach(p, window))
+
+    def _arc(self, center, half):
+        """Ascending indices of the segments whose midpoints lie within `half` (circular)
+        of `center`, or None when that arc is not finite or covers half the lap."""
+        length = self.length
+        if not np.isfinite(center + half) or 2 * half >= length:   # NaN or inf, too
+            return None
+        c = float(np.mod(center, length))
+        lo, hi = c - half, c + half
+        mid, n = self._mid, len(self._mid)
+        idx = np.arange(np.searchsorted(mid, lo, "left"), np.searchsorted(mid, hi, "right"))
+        if lo < 0:
+            idx = np.concatenate([idx, np.arange(np.searchsorted(mid, lo + length, "left"), n)])
+        elif hi > length:
+            idx = np.concatenate([np.arange(np.searchsorted(mid, hi - length, "right")), idx])
+        return idx
+
+    def _window_candidates(self, pred, window):
+        """Indices, ascending, of the segments within +/- window (circular) of `pred`.
+
+        The same test as a search over every segment, applied only to the neighbourhood
+        `_window_superset` returns, so the selected segments are identical."""
+        idx = self._window_superset(pred, window)
+        mid, seg = (self._mid, self._seg) if idx is None else (self._mid[idx], self._seg[idx])
+        ds = np.abs(np.mod(mid - pred + self.length / 2, self.length) - self.length / 2)
+        keep = np.nonzero(ds <= window + seg)[0]
+        if len(keep) == 0:
+            raise ValueError("Projection window contains no reference segments")
+        return keep if idx is None else idx[keep]
+
+    def _nearest(self, px, py, cand):
+        """(unwrapped station, signed lateral offset) of the nearest point on the
+        candidate segments to (px, py)."""
+        a, d = self.xy[cand], self._d[cand]
+        u = np.clip(((px - a[:, 0]) * d[:, 0] + (py - a[:, 1]) * d[:, 1])
+                    / (self._seg[cand] ** 2), 0.0, 1.0)
+        qx, qy = a[:, 0] + u * d[:, 0], a[:, 1] + u * d[:, 1]
+        r2 = (px - qx) ** 2 + (py - qy) ** 2
+        j = int(np.argmin(r2))
+        s = self.s[cand[j]] + u[j] * self._seg[cand[j]]
+        cross = d[j, 0] * (py - a[j, 1]) - d[j, 1] * (px - a[j, 0])
+        return s, np.sign(cross) * np.sqrt(r2[j])
 
     def curvature(self, sigma, smooth: float = 10.0) -> np.ndarray:
         """Signed curvature (1/m, left turns positive) at stations, moving-average smoothed
@@ -107,13 +156,91 @@ def project_track(ref: ReferenceLine, x, y, u, sigma_start: float, window: float
     sig = np.empty(len(x))
     lat = np.empty(len(x))
     pred = float(sigma_start)
+    block = None
     for k in range(len(x)):
         if k > 0:
             pred = sig[k - 1] + (u[k] - u[k - 1])
-        s, n = ref.project_window(x[k:k + 1], y[k:k + 1], np.array([pred]), window)
-        sig[k] = pred + _wrapdiff(s[0], pred, ref.length)
-        lat[k] = n[0]
+        if block is None or not block.covers(k, pred):
+            block = _TrackBlock.around(ref, x, y, u, k, pred, window)
+            if block is not None and not block.covers(k, pred):
+                block = None
+        if block is None:
+            # project_window for one point, without its per-call array handling
+            s, n = ref._nearest(x[k], y[k], ref._window_candidates(pred, window))
+        else:
+            s, n = block.nearest(k, pred)
+        sig[k] = pred + _wrapdiff(np.mod(s, ref.length), pred, ref.length)
+        lat[k] = n
     return sig, lat
+
+
+_BLOCK = 32      # samples whose nearest-point arithmetic is evaluated together
+_SLACK = 30.0    # m of drift allowed between the projected and the predicted stations
+
+
+class _TrackBlock:
+    """The nearest-point arithmetic of up to _BLOCK consecutive samples against one shared
+    neighbourhood of segments, evaluated at once.
+
+    Each sample still applies the exact window test to its own prediction, and uses the
+    block only when its whole search neighbourhood (`ReferenceLine._reach`) lies inside the
+    shared one, so it selects the same segments and gets the same bits as a search of the
+    whole lap; otherwise a new block is built around it. Element by element, the arithmetic
+    is the same operations in the same order as `ReferenceLine._nearest`.
+    """
+
+    def __init__(self, ref, x, y, start, stop, center, half, idx, window):
+        self.ref, self.start, self.stop = ref, start, stop
+        self.center, self.half, self.window = center, half, window
+        self.mid, self.seg, self.s = ref._mid[idx], ref._seg[idx], ref.s[idx]
+        self.thr = window + self.seg
+        ax, ay, dx, dy = ref._ax[idx], ref._ay[idx], ref._dx[idx], ref._dy[idx]
+        px, py = x[start:stop, None], y[start:stop, None]
+        self.u = np.clip(((px - ax) * dx + (py - ay) * dy) / (self.seg ** 2), 0.0, 1.0)
+        qx, qy = ax + self.u * dx, ay + self.u * dy
+        self.r2 = (px - qx) ** 2 + (py - qy) ** 2
+        self.px, self.py = x[start:stop], y[start:stop]
+        self.ax, self.ay, self.dx, self.dy = ax, ay, dx, dy
+
+    @classmethod
+    def around(cls, ref, x, y, u, start, pred, window):
+        """A block from `start`, sized from the predicted advance, or None when its
+        neighbourhood would not be finite or would cover half the lap."""
+        stop = min(start + _BLOCK, len(x))
+        du = u[start:stop] - u[start]
+        lo, hi = min(float(du.min()), 0.0), max(float(du.max()), 0.0)
+        reach = ref._reach(abs(pred) + (hi - lo), window)
+        center = pred + 0.5 * (lo + hi)
+        half = 0.5 * (hi - lo) + reach + _SLACK
+        idx = ref._arc(center, half)
+        if idx is None or len(idx) == 0:
+            return None
+        return cls(ref, x, y, start, stop, center, half, idx, window)
+
+    def covers(self, k, pred):
+        """Whether sample k is in the block and its whole search neighbourhood lies inside
+        the shared one (with a rounding margin; False for a NaN prediction)."""
+        if not self.start <= k < self.stop:
+            return False
+        length = self.ref.length
+        off = abs(float(np.mod(pred - self.center + length / 2, length)) - length / 2)
+        tol = 1e-6 * (length + abs(pred) + abs(self.center)) + 1e-6
+        return bool(off + self.ref._reach(pred, self.window) + tol <= self.half)
+
+    def nearest(self, k, pred):
+        """`ReferenceLine._nearest` over the segments within the window of `pred`."""
+        length = self.ref.length
+        ds = np.abs(np.mod(self.mid - pred + length / 2, length) - length / 2)
+        loc = np.flatnonzero(ds <= self.thr)
+        if len(loc) == 0:
+            raise ValueError("Projection window contains no reference segments")
+        row = k - self.start
+        r2 = self.r2[row, loc]
+        i = loc[int(np.argmin(r2))]
+        s = self.s[i] + self.u[row, i] * self.seg[i]
+        px, py = self.px[row], self.py[row]
+        cross = self.dx[i] * (py - self.ay[i]) - self.dy[i] * (px - self.ax[i])
+        return s, np.sign(cross) * np.sqrt(self.r2[row, i])
 
 
 def build_reference(stations, x, y, *, period: float, step: float = 2.5,
