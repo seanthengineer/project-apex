@@ -1,24 +1,41 @@
 """Private FastAPI service behind the Next.js Trackside route handlers."""
 import os
+import re
 from contextlib import asynccontextmanager
 from hmac import compare_digest
 from typing import Annotated
 
 from fastapi import FastAPI, Path, Query, Request
 from fastapi.exceptions import RequestValidationError
-from fastapi.responses import JSONResponse
+from fastapi.responses import JSONResponse, Response
 from starlette.exceptions import HTTPException
 from starlette.middleware.gzip import GZipMiddleware
 
 from . import models as m
 from . import operations
 from .config import Config
-from .jobs import ServiceError
+from .jobs import ANONYMOUS, Holder, ServiceError
 from .service import ROOT, Service
 from .storage import digest
 
 SID = Annotated[str, Path(min_length=1, max_length=120)]
 ID = Annotated[str, Path(min_length=1, max_length=120)]
+VISITOR = re.compile(r"[0-9a-f]{64}")
+GENERATION = re.compile(r"[1-9][0-9]{0,14}")
+
+
+def holder_from(headers, *, admin: bool) -> Holder:
+    """The tab a request speaks for, as the website proxy states it: a digest of its visitor
+    cookie and tab, and the tab's selection generation. Anything malformed is anonymous."""
+    visitor = headers.get("x-trackside-visitor", "")
+    generation = headers.get("x-trackside-generation", "")
+    if not (VISITOR.fullmatch(visitor) and GENERATION.fullmatch(generation)):
+        return Holder(admin=True) if admin else ANONYMOUS
+    return Holder(visitor=visitor, generation=int(generation), admin=admin)
+
+
+def _holder(request) -> Holder:
+    return getattr(request.state, "holder", ANONYMOUS)
 
 
 def wrap(payload, status=200, *, request=None, revision=None):
@@ -31,7 +48,6 @@ def wrap(payload, status=200, *, request=None, revision=None):
     if tag:
         headers["ETag"] = tag
     if tag and request.headers.get("if-none-match") == tag:
-        from fastapi import Response
         return Response(status_code=304, headers=headers)
     if isinstance(payload, m.Job) and payload.retry_after_ms is not None:
         headers["Retry-After"] = str(max(1, (payload.retry_after_ms + 999) // 1000))
@@ -93,16 +109,24 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
             if not config.real_data or not valid:
                 return failure(403, m.ErrorDetail(code="real_data_disabled",
                                                 message="Private Trackside data access is disabled."))
+            path = request.scope["path"].rstrip("/")
+            operator = False
             if config.production:
-                privileged = (request.method == "DELETE"
-                              or request.scope["path"].rstrip("/") == f"{ROOT}/catalog/refresh")
+                privileged = request.method == "DELETE" or path == f"{ROOT}/catalog/refresh"
                 token = request.headers.get("x-trackside-admin", "")
-                if privileged and not compare_digest(token.encode(), admin.encode()):
+                operator = compare_digest(token.encode(), admin.encode())
+                if privileged and not operator:
                     return failure(403, m.ErrorDetail(code="admin_required",
                                                       message="Operator access required."))
-                if request.method == "POST" and not operations.has_space(config.storage):
+                if (request.method == "POST" and path != f"{ROOT}/visitor/release"
+                        and not operations.has_space(config.storage)):
                     return failure(503, m.ErrorDetail(code="storage_full", retryable=True,
                                                       message="Storage temporarily unavailable."))
+            holder = holder_from(request.headers, admin=operator)
+            request.state.holder = holder
+            # Every request registers its tab's selection, so moving to a cached session or
+            # comparison (which submits nothing) still supersedes the tab's older work.
+            svc.jobs.intent(holder)
         return await forward(request)
 
     @app.exception_handler(ServiceError)
@@ -138,8 +162,8 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
     @app.post(f"{ROOT}/sessions/{{sid}}/prepare",
               response_model=m.Envelope[m.SessionDetails] | m.Envelope[m.Job],
               responses={202: {"model": m.Envelope[m.Job]}})
-    def prepare(sid: SID):
-        data = svc.prepare(sid)
+    def prepare(request: Request, sid: SID):
+        data = svc.prepare(sid, holder=_holder(request))
         revision = svc.jobs.revision(data.job_id) if isinstance(data, m.Job) else None
         return wrap(data, 202 if isinstance(data, m.Job) else 200, revision=revision)
 
@@ -150,8 +174,8 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
     @app.post(f"{ROOT}/sessions/{{sid}}/comparison",
               response_model=m.Envelope[m.Comparison] | m.Envelope[m.Job],
               responses={202: {"model": m.Envelope[m.Job]}})
-    def start_comparison(sid: SID, selection: m.Selection):
-        data = svc.request(sid, selection)
+    def start_comparison(request: Request, sid: SID, selection: m.Selection):
+        data = svc.request(sid, selection, holder=_holder(request))
         revision = svc.jobs.revision(data.job_id) if isinstance(data, m.Job) else None
         return wrap(data, 202 if isinstance(data, m.Job) else 200, revision=revision)
 
@@ -170,8 +194,8 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
         return wrap(data, request=request, revision=revision)
 
     @app.get(f"{ROOT}/jobs/{{ident}}", response_model=m.Envelope[m.Job])
-    def job(ident: ID):
-        value = svc.jobs.get(ident)
+    def job(request: Request, ident: ID):
+        value = svc.jobs.get(ident, holder=_holder(request))
         revision = svc.jobs.revision(ident)
         return wrap(value, revision=revision)
 
@@ -180,6 +204,12 @@ def create_app(config: Config | None = None, *, access_key: str | None = None,
         value = svc.jobs.cancel(ident)
         revision = svc.jobs.revision(ident)
         return wrap(value, revision=revision)
+
+    @app.post(f"{ROOT}/visitor/release", status_code=204)
+    def release(request: Request):
+        """Best effort, from a closing tab: its leases up to the stated generation lapse."""
+        svc.jobs.release(_holder(request))
+        return Response(status_code=204, headers={"Cache-Control": "private, no-store"})
 
     return app
 

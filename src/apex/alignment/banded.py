@@ -8,8 +8,10 @@ LDL^T factorisation in O(m).
 
 Scope: open fits without covariance only. Periodic fits (reference building) and fits that
 request the posterior covariance fall back to the dense published routine unchanged.
-Published results are produced by the dense routine; `use_banded()` is opt-in for the M06
-path and its equivalence is tested, not assumed (tests/alignment/test_banded.py).
+Published results are produced by the dense routine. The banded routine is opt-in: through
+`use_banded()` for the M06 scripts, and through `smoothing.banded_open_fits()` (per thread)
+for the Trackside website's spatial stages. Its equivalence is tested, not assumed
+(tests/alignment/test_banded.py).
 """
 
 from __future__ import annotations

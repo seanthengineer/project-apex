@@ -1,6 +1,8 @@
 import { admit, readAccessConfig } from "./access";
+import { newVisitorCookie, readVisitorCookie, validGeneration, validTab, visitorDigest } from "./visitor";
 
-const pathPattern = /^(?:catalog(?:\/refresh)?|sessions\/[^/]+(?:\/(?:prepare|comparison))?|references\/[^/]+|comparisons\/[^/]+\/(?:series|zones\/[1-9][0-9]*)|jobs\/[^/]+)$/;
+const pathPattern = /^(?:catalog(?:\/refresh)?|sessions\/[^/]+(?:\/(?:prepare|comparison))?|references\/[^/]+|comparisons\/[^/]+\/(?:series|zones\/[1-9][0-9]*)|jobs\/[^/]+|visitor\/release)$/;
+const RELEASE = "visitor/release";
 const prefix = "/api/trackside/v1/";
 
 /** The backend's selection limit, enforced on the bytes received. */
@@ -14,9 +16,9 @@ function failure(status: number, code: string, message: string, retryable = fals
 }
 
 function permittedMethod(method: string, path: string) {
-  if (method === "GET") return !path.endsWith("/prepare") && path !== "catalog/refresh";
+  if (method === "GET") return !path.endsWith("/prepare") && path !== "catalog/refresh" && path !== RELEASE;
   if (method === "POST")
-    return path === "catalog/refresh" || /^sessions\/[^/]+\/(?:prepare|comparison)$/.test(path);
+    return path === "catalog/refresh" || path === RELEASE || /^sessions\/[^/]+\/(?:prepare|comparison)$/.test(path);
   return method === "DELETE" && path.startsWith("jobs/");
 }
 
@@ -112,6 +114,22 @@ export async function proxyTrackside(request: Request, route: string[]) {
     body = read.body;
   }
 
+  // The tab this request speaks for (latest-selection-wins). Without the visitor cookie it is
+  // anonymous, and the response carries a new cookie for the requests after it.
+  const cookie = readVisitorCookie(request);
+  let tab = request.headers.get("x-apex-tab");
+  let generation = request.headers.get("x-apex-generation");
+  if (path === RELEASE) {
+    // A closing tab names itself in the body: a page-lifecycle request carries no custom headers.
+    const stated = body ? (JSON.parse(new TextDecoder().decode(body)) as Record<string, unknown>) : {};
+    const number = stated.generation;
+    tab = typeof stated.tab === "string" ? stated.tab : null;
+    generation = Number.isSafeInteger(number) ? String(number) : null;
+    if (!validTab(tab) || !validGeneration(generation)) return invalid();
+    if (!cookie) return new Response(null, { status: 204, headers: { "Cache-Control": "private, no-store" } });
+    body = undefined;
+  }
+
   try {
     const incoming = new URL(request.url);
     const url = new URL(prefix + path + incoming.search, config.backend);
@@ -119,6 +137,10 @@ export async function proxyTrackside(request: Request, route: string[]) {
     for (const name of ["if-none-match", "if-match"]) {
       const value = request.headers.get(name);
       if (value) headers.set(name, value);
+    }
+    if (cookie && validTab(tab) && validGeneration(generation)) {
+      headers.set("X-Trackside-Visitor", visitorDigest(config.key, cookie, tab));
+      headers.set("X-Trackside-Generation", generation);
     }
     if (body) headers.set("Content-Type", "application/json");
     const upstream = await fetch(url, {
@@ -134,7 +156,10 @@ export async function proxyTrackside(request: Request, route: string[]) {
       const value = upstream.headers.get(name);
       if (value) outgoing.set(name, value);
     }
-    return new Response(upstream.body, { status: upstream.status, headers: outgoing });
+    if (!cookie) outgoing.append("Set-Cookie", newVisitorCookie(config.mode === "public" || incoming.protocol === "https:"));
+    // A null-body status (204, 304) must not be given a stream.
+    const empty = upstream.status === 204 || upstream.status === 304;
+    return new Response(empty ? null : upstream.body, { status: upstream.status, headers: outgoing });
   } catch {
     return failure(503, "backend_unavailable", "The Trackside backend is unavailable.", true);
   }

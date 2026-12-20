@@ -4,6 +4,7 @@ import { useEffect, useId, useMemo, useRef, useState, useSyncExternalStore } fro
 import type { ReactNode } from "react";
 
 import { createClient, defaultTransport, httpTransport } from "@/lib/trackside/client";
+import { latestGeneration, releaseTab, watchPageExit } from "@/lib/trackside/intent";
 import {
   createTracksideStore,
   readUrlSelection,
@@ -76,10 +77,14 @@ function useTracksideStore(): TracksideStore {
       window.history.replaceState(window.history.state, "", `${window.location.pathname}?${query}`);
     });
     holder.set(created);
+    const stopWatching = watchPageExit();
     void created.init();
     return () => {
+      stopWatching();
       unsubscribe();
       created.dispose();
+      // Leaving the workstation: the backend may stop what only this tab was waiting for.
+      releaseTab(latestGeneration());
       holder.set(INERT_STORE);
     };
   }, [holder]);

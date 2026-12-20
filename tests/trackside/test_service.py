@@ -299,10 +299,11 @@ def test_a_comparison_stopped_by_the_time_limit_is_served_and_processed_again(se
     assert service.comparison(SID, free()).comparison_id == comp.comparison_id     # served
     submitted = []
     monkeypatch.setattr(service.jobs, "submit",
-                        lambda key, kind, sid, run, revision=None: submitted.append(run) or "job")
+                        lambda key, kind, sid, run, revision=None, holder=None:
+                        submitted.append(run) or "job")
     assert service.request(SID, free()) == "job"                 # not returned as finished
     processed = []
-    monkeypatch.setattr(service, "_prepare", lambda sid, report: prepared)
+    monkeypatch.setattr(service, "_prepare", lambda sid, report, staged=None: prepared)
     monkeypatch.setattr(service, "_process", lambda *args: processed.append(args))
     submitted[0](lambda *a, **k: None)
     assert len(processed) == 1                                   # processed again
@@ -341,7 +342,7 @@ def test_decisions_are_stored_under_the_policy_and_old_records_are_ignored(servi
                                round=3, circuit_label="Syntheticville", availability="ready",
                                modes=[])
     monkeypatch.setattr(service.provider, "load",
-                        lambda sid, report: Loaded(session, summary, "rev-1", {}, None))
+                        lambda sid, report, **_: Loaded(session, summary, "rev-1", {}, None))
     old = m.SessionDetails(
         session=summary.model_copy(update={"availability": "restricted", "modes": []}),
         drivers=[], laps=[], battles=[], provenance=make_prepared(service).provenance)
@@ -413,3 +414,40 @@ def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, 
     first = service.store.fingerprint([source], "basis")
     monkeypatch.setattr(storage, "POLICY", "exploratory-other")
     assert service.store.fingerprint([source], "basis") == first
+
+
+def test_the_spatial_stages_fit_open_tracks_with_the_banded_solver(service, monkeypatch):
+    """Circuit reference, registration and corner measurements run in banded_open_fits();
+    the timing stage does not (it fits nothing), and nothing leaks after the comparison."""
+    from apex.alignment import smoothing
+
+    from types import SimpleNamespace
+
+    prepared = make_prepared(service)
+    seen, timing = {}, {}
+
+    def spy(name, call):
+        def run(*args, **kwargs):
+            seen[name] = smoothing._OPEN_BANDED.get()
+            return call(*args, **kwargs)
+        return run
+
+    def basic(comp, report):
+        frames, reasons = real_basic(comp, report)
+        timing["frames"] = frames
+        return frames, reasons
+    real_basic = prepared.basic
+    # Stand-ins past the timing: only the context each stage runs in is under test here.
+    bundle = SimpleNamespace(reference=reference())
+    monkeypatch.setattr(prepared, "basic", spy("basic", basic))
+    monkeypatch.setattr(prepared, "prepare_spatial",
+                        spy("reference", lambda comp, report: (bundle, {}, [])))
+    monkeypatch.setattr(prepared, "register_pair", spy("registration", lambda *a: SimpleNamespace(
+        frames=timing["frames"], alignment={"A": "research", "B": "research"}, reasons=[])))
+    monkeypatch.setattr(service, "_publish", lambda *a: None)
+    monkeypatch.setattr(service, "_store_observations",
+                        spy("observations", lambda *a: True))
+    process(service, prepared)
+    assert seen == {"basic": False, "reference": True, "registration": True,
+                    "observations": True}
+    assert smoothing._OPEN_BANDED.get() is False

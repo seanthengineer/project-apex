@@ -15,20 +15,16 @@ export default function Home() {
               <span className={styles.rule} aria-hidden="true" />
               <p className={styles.lede}>
                 <span className={styles.ledeLead}>
-                  APEX studies the laps that settle pole position and the
-                  knockout cuts:
+                  APEX is an independent Formula 1 engineering project exploring
+                  driver performance, one corner at a time.
                 </span>{" "}
-                how braking, corner speed, throttle and acceleration differ, and
-                how much of that the public telemetry can actually support.
+                From braking and corner entry to throttle application and
+                acceleration onto the next straight, APEX examines the finer
+                details that separate one driver from another.
               </p>
               <p className={styles.note}>
-                The car is illustrative 2026-regulation artwork, original to
-                APEX. It is not a team car and it is not the car in any study.
-                The Hungaroring outline is drawn from{" "}
-                <a className={styles.noteLink} href="https://www.openstreetmap.org/copyright">
-                  © OpenStreetMap contributors
-                </a>
-                , available under the Open Database Licence.
+                Original APEX concept artwork inspired by the 2026 Formula 1
+                regulations. Illustrative only.
               </p>
             </div>
           </section>

@@ -1,5 +1,8 @@
 """Grand Prix qualifying catalogue and FastF1 input access."""
+import gc
 import logging
+import traceback
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -17,6 +20,7 @@ from apex.corner_analysis.session import session_id
 
 from . import acquire
 from .config import Config
+from .gate import FairGate
 from .jobs import ServiceError, is_control
 from .models import Catalogue, Provenance, Reason, SessionSummary
 from .storage import METHOD, Store, digest, policy_key
@@ -25,6 +29,34 @@ LOG = logging.getLogger(__name__)
 NEEDED = {"_extended_timing_data.ff1pkl", "car_data.ff1pkl"}
 CANONICAL_CACHE_DATE = 11
 RETRY_SECONDS = 900
+
+
+@dataclass(frozen=True)
+class LoadPlan:
+    recovery: bool
+    units: int
+
+
+class _CatalogueChanged(Exception):
+    """A refresh changed this session's catalogue entry while an unlocked archive load ran.
+    Deliberately outside every exception family the load's fallbacks catch."""
+
+
+def _discard(error):
+    """Release what a failed attempt decoded before the next attempt decodes anything: the
+    finished frames of the traceback, and of every exception chained to it (`raise ... from`,
+    or raised while handling another), hold its locals, for example a session that failed a
+    later check. Archive sessions are cyclic, so they also need a collection."""
+    pending, seen = [error], set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        traceback.clear_frames(current.__traceback__)
+        pending += [current.__cause__, current.__context__]
+    gc.collect()
+
 
 @dataclass
 class Loaded:
@@ -41,6 +73,8 @@ class Provider:
         self.config = config
         self.store = store
         self.lock = RLock()
+        # Every archive transfer of every session shares these permits, granted in order.
+        self.gate = FairGate(config.tracinginsights_workers)
         self.registry = load_registry()
         self.source_files: dict[str, tuple[Path, Path]] = {}
         self.summaries = {}
@@ -240,10 +274,12 @@ class Provider:
 
         def revision(name):
             if name == "tracinginsights":
-                from .tracinginsights import indexed_files
+                from .tracinginsights import indexed_files, record_current
 
                 if archive and "files" in archive and not self.store.matches_archive(
                         indexed_files(self.config.tracinginsights_cache, item, archive)):
+                    return None
+                if archive and not record_current(item, archive):
                     return None
                 return None if archive is None else self.store.fingerprint(
                     [REGISTRY, *fia], digest([key, fastf1.__version__, "tracinginsights",
@@ -291,21 +327,66 @@ class Provider:
         root.mkdir(parents=True, exist_ok=True)
         return FileLock(root / "fastf1-writer.lock", timeout=30)
 
-    def load(self, key, report):
+    def plan(self, key) -> "LoadPlan":
+        """The one recovery decision a load uses, and the decoded-session units it needs: two
+        when recovery keeps the cached archive session while it tries online sources (the only
+        decode deliberately kept across another), else one. Computed once, before admission,
+        so a retry time expiring while the load waits cannot change it."""
+        recovery = self.recovery_due(key)
+        keeps = recovery and self.store.read("tracinginsights-index", key) is not None
+        return LoadPlan(recovery=recovery, units=2 if keeps else 1)
+
+    def load(self, key, report, *, plan=None, serial=None, preview=None):
+        """Load `key` from the first source that supplies it (provider order unchanged).
+
+        `preview(loaded)`: an online archive attempt offers a provisional `Loaded` (its
+        session `telemetry_pending`, under a revision of its own) once the metadata is read,
+        and `preview(None)` withdraws it if that attempt does not return the session. Every
+        other source, and a cached archive session, loads exactly as without it.
+
+        `serial()` (the service's global acquisition lock) is held around every FastF1 and
+        OpenF1 attempt, as before. Archive attempts run without it, so archive sessions load
+        concurrently. If a catalogue refresh changes this session's entry while an unlocked
+        archive load runs, or while the load waits for `serial()`, the whole load runs again
+        under `serial()`, which is exactly the serialised behaviour (refresh cannot interleave).
+        A refresh after the load returns and before the session is published could already
+        land between the two before this change (publication was never under the lock)."""
+        plan = plan or self.plan(key)
+        serial = serial or nullcontext
+        try:
+            return self._load_once(key, report, plan, serial, preview)
+        except _CatalogueChanged as error:
+            LOG.info("Catalogue changed during the load; loading %s again", key)
+            _discard(error)                       # the first decode, before the rerun's
+        with serial():
+            return self._load_once(key, report, plan, nullcontext, preview)
+
+    @contextmanager
+    def _serial(self, serial, item):
+        """`serial()`, refusing an `item` a refresh replaced while this load waited for it;
+        the load then reruns entirely under the lock, with the current entry."""
+        with serial():
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:
+                raise _CatalogueChanged(item.session_id)
+            yield
+
+    def _load_once(self, key, report, plan, serial, preview=None):
         item = self.get(key)
         with self.lock:
             source = self.source_files.get(key)
         if source:
             report("loading", "Loading cached session.")
             try:
-                with _FASTF1_LOCK:
-                    loaded = self._load_fastf1(item, source[0], offline=True)
-                    return self._ensure_weather(loaded, source[0], report)
-            except (adapter.SessionUnavailableError, OSError):
+                with self._serial(serial, item):
+                    return self._cached_fastf1(item, source[0], report)
+            except (adapter.SessionUnavailableError, OSError) as error:
                 LOG.warning("Cached session could not be loaded: %s", key, exc_info=True)
+                _discard(error)
 
         from .openf1 import OpenF1
-        retry = self.recovery_due(key)
+        retry = plan.recovery
         alternative = OpenF1(self.store, self.config, self._openf1_revision)
         cached = None
         if self.store.read("tracinginsights-index", key) is not None:
@@ -316,6 +397,7 @@ class Provider:
                 if is_control(error):
                     raise
                 LOG.warning("Cached archive session needs refresh: %s (%s)", key, error)
+                _discard(error)
             else:
                 if not retry:
                     return cached
@@ -326,35 +408,40 @@ class Provider:
             try:
                 reader = OpenF1(self.store, self.config,
                                 lambda sid: self._openf1_revision(sid, attempted=False))
-                return reader.load(item, report, offline=True)
+                with self._serial(serial, item):
+                    return reader.load(item, report, offline=True)
             except ServiceError as error:
                 if is_control(error):
                     raise
                 LOG.warning("Cached historical timing needs refresh: %s", key)
+                _discard(error)
 
         if not self.config.allow_acquisition:
             if self.store.read("alternate-index", key) is not None:
-                return alternative.load(item, report, offline=True)
+                with self._serial(serial, item):
+                    return alternative.load(item, report, offline=True)
             raise ServiceError(503, "missing_offline_session",
                                "This session needs acquisition. The provider is disabled.",
                                retryable=True)
         if self.config.fastf1_online:
             report("acquiring", "Downloading telemetry.")
             try:
-                with _FASTF1_LOCK, self._write_lock():
+                with self._serial(serial, item), _FASTF1_LOCK, self._write_lock():
                     result = self._load_fastf1(item, self.config.acquisition_cache, offline=False)
                 with self.lock:
                     self.failed.pop(key, None)
                 return result
-            except (adapter.SessionUnavailableError, OSError):
+            except (adapter.SessionUnavailableError, OSError) as error:
                 LOG.warning("FastF1 acquisition unavailable: %s", key, exc_info=True)
+                _discard(error)
 
         if cached and (not self.config.tracinginsights or cached.session.manifest["classification"]):
             self._remember(key, "tracinginsights")
             return cached
         if self.config.tracinginsights:
             try:
-                result = self._load_tracinginsights(item, report, offline=False)
+                staged = {"preview": preview} if preview is not None else {}
+                result = self._load_tracinginsights(item, report, offline=False, **staged)
                 with self.lock:
                     self.failed.pop(key, None)
                 return result
@@ -362,6 +449,7 @@ class Provider:
                 if is_control(error):
                     raise
                 LOG.warning("TracingInsights acquisition unavailable: %s (%s)", key, error)
+                _discard(error)
                 if cached and self.fingerprint(key, "tracinginsights") == cached.revision:
                     self._remember(key, "tracinginsights")
                     return cached
@@ -369,7 +457,8 @@ class Provider:
         if item.season >= 2023:
             try:
                 report("acquiring", "Checking historical coverage.")
-                result = alternative.load(item, report, offline=False)
+                with self._serial(serial, item):
+                    result = alternative.load(item, report, offline=False)
                 with self.lock:
                     self.failed.pop(key, None)
                 return result
@@ -378,6 +467,7 @@ class Provider:
                     raise
                 LOG.warning("OpenF1 historical acquisition unavailable: %s (%s)",
                             key, type(exc).__name__)
+                _discard(exc)
 
         with self.lock:
             self.failed[key] = Reason(code="provider_unavailable",
@@ -385,6 +475,13 @@ class Provider:
         raise ServiceError(503, "provider_unavailable",
                            "Historical timing is temporarily unavailable. Check FastF1 access.",
                            retryable=True)
+
+    def _cached_fastf1(self, item, cache, report):
+        """The cached FastF1 attempt in its own frame, so a failure after the session was
+        opened (for example in weather supplementation) leaves nothing bound in `load`."""
+        with _FASTF1_LOCK:
+            loaded = self._load_fastf1(item, cache, offline=True)
+            return self._ensure_weather(loaded, cache, report)
 
     def _load_fastf1(self, item, cache, *, offline):
         session = acquire.open_session(item.season, item.event, cache_dir=cache, offline=offline)
@@ -412,8 +509,9 @@ class Provider:
             self._remember(key, "openf1", attempted=attempted)
         return revision
 
-    def _load_tracinginsights(self, item, report, *, offline):
-        """A descriptive-only session from the TracingInsights archive (merged telemetry)."""
+    def _load_tracinginsights(self, item, report, *, offline, preview=None):
+        """A descriptive-only session from the TracingInsights archive (merged telemetry).
+        `preview` (online only): see `load`."""
         from . import tracinginsights as ti
 
         manifest = self.store.read("tracinginsights-index", item.session_id)
@@ -421,31 +519,62 @@ class Provider:
             raise ti._mismatch()
         trusted = manifest if _current_archive(manifest) else {}
         archive = ti.Archive(self.config.tracinginsights_cache, online=not offline,
-                             trusted_manifest=None if offline else trusted)
-        session = ti.load(item, archive, report, manifest=manifest if offline else None,
-                          workers=self.config.tracinginsights_workers)
-        if not session.manifest["laps"]:
-            raise ServiceError(503, "tracinginsights_session_missing",
-                               "The telemetry archive has no lap telemetry for this session.")
+                             trusted_manifest=None if offline else trusted,
+                             gate=self.gate, report=report)
+        offered = []
+
+        def staged(session):
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:                   # replaced already: this attempt reruns
+                return
+            markers, note, summary = self._archive_identity(item, session)
+            # Its own revision: the final session's needs the record this load writes.
+            revision = digest(["preview", item.session_id, session.manifest])
+            offered.append(True)
+            preview(Loaded(session, summary, revision, markers, note, ti.SOURCE))
+
+        early = staged if preview is not None else None   # only online calls pass one
+        try:
+            session = ti.load(item, archive, report, manifest=manifest if offline else None,
+                              workers=self.config.tracinginsights_workers, preview=early)
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:                   # refreshed or removed during the load
+                del session                       # nothing of this decode rides the error
+                raise _CatalogueChanged(item.session_id)
+            if not session.manifest["laps"]:
+                raise ServiceError(503, "tracinginsights_session_missing",
+                                   "The telemetry archive has no lap telemetry for this session.")
+            markers, note, summary = self._archive_identity(item, session)
+            if not offline:
+                self.store.write("tracinginsights-index", item.session_id, session.manifest)
+            revision = self.fingerprint(item.session_id, "tracinginsights")
+            if revision is None:
+                raise ServiceError(503, "tracinginsights_session_missing",
+                                   "The telemetry archive record was not written.")
+        except BaseException:
+            if offered:
+                preview(None)
+            raise
+        self._remember(item.session_id, "tracinginsights", attempted=not offline)
+        return Loaded(session, summary, revision, markers, note, ti.SOURCE)
+
+    @staticmethod
+    def _archive_identity(item, session):
+        """(markers, marker note, summary) of an archive session, provisional or final."""
         circuit = adapter.circuit_identity(session)
         markers, note = _markers(session, circuit)
         layout = getattr(session._circuit, "layout", None) or (None, None)
         if note is None:
             markers = dict(markers, source="TracingInsights circuit markers (MultiViewer layout "
                                            f"{layout[0] or 'unknown'})")
-        if not offline:
-            self.store.write("tracinginsights-index", item.session_id, session.manifest)
         summary = item.model_copy(update={
             "round": session.round or item.round,
             "circuit_label": str(session.event["Location"]) or item.circuit_label,
             "circuit_id": str(circuit["circuit_key"]) if circuit.get("circuit_key") else None,
             "availability": "ready"})
-        revision = self.fingerprint(item.session_id, "tracinginsights")
-        if revision is None:
-            raise ServiceError(503, "tracinginsights_session_missing",
-                               "The telemetry archive record was not written.")
-        self._remember(item.session_id, "tracinginsights", attempted=not offline)
-        return Loaded(session, summary, revision, markers, note, ti.SOURCE)
+        return markers, note, summary
 
     def _ensure_weather(self, loaded: Loaded, cache: Path, report) -> Loaded:
         session = loaded.session

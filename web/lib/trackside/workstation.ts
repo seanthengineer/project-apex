@@ -3,7 +3,7 @@
 //
 // Nothing here computes a difference between laps. Differences come from the backend only.
 
-import type { Battle, Comparison, Duration, Lap, LapWeather, Role, Series, TimingValue } from "./contract";
+import type { Battle, Comparison, Duration, Lap, LapWeather, Role, Series, SessionDetails, TimingValue } from "./contract";
 import { MINUS, UNAVAILABLE, lapTime } from "./format";
 
 export type SectorResult = "faster" | "slower" | undefined;
@@ -40,7 +40,8 @@ export function battleLabel(b: Battle): string {
  * one short label "Provider classification" is not repeated here: the lap overview carries it.
  */
 export function battleOptionLabel(b: Battle): string {
-  return b.status === "rejected" ? `${battleLabel(b)} · Not identified` : battleLabel(b);
+  if (b.status === "rejected") return `${battleLabel(b)} · Not identified`;
+  return b.status === "limited" ? `${battleLabel(b)} · Partially available` : battleLabel(b);
 }
 
 function capitalise(text: string): string {
@@ -103,7 +104,21 @@ export function lapTags(lap: Lap): string[] {
 }
 
 /** "Lap 14 · 1:26.995 · Soft, 3 laps", then the lap's tags ("Out lap", "Deleted") when it has any. */
+/**
+ * True while the backend is still reading the session's lap telemetry (its details came first).
+ * Only then does an unknown lap mean "not checked yet": a provider that never reads lap
+ * telemetry leaves it unknown for good.
+ */
+export function telemetryPending(details: SessionDetails | null | undefined): boolean {
+  return details?.session.reasons.some((r) => r.code === "telemetry_pending") ?? false;
+}
+
 export function lapOptionLabel(lap: Lap): string {
+  return lapChoiceLabel(lap, false);
+}
+
+/** `lapOptionLabel`, marking unknown laps while the session's telemetry is `checking`. */
+export function lapChoiceLabel(lap: Lap, checking: boolean): string {
   const parts = [`Lap ${lap.lap_number}`, hasTime(lap) ? lapTime(lap.timing.lap.value_ms) : NO_TIME];
   const compound = compoundName(lap.context.tyre_compound);
   const age = lap.context.tyre_life_laps;
@@ -111,7 +126,8 @@ export function lapOptionLabel(lap: Lap): string {
   else if (compound) parts.push(compound);
   else if (age !== null) parts.push(lapsText(age));
   parts.push(...lapTags(lap));
-  if (!lap.selectable) parts.push("Source data unavailable");
+  if (checking && lap.telemetry === "unknown") parts.push("Checking telemetry");
+  else if (!lap.selectable) parts.push("Source data unavailable");
   return parts.join(" · ");
 }
 

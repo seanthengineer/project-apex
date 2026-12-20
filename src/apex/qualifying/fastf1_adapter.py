@@ -10,7 +10,8 @@ feed are paired with the matching race-control messages (UTC). The clock is evid
 
 from __future__ import annotations
 
-from functools import lru_cache
+import threading
+import weakref
 from pathlib import Path
 
 import numpy as np
@@ -35,12 +36,70 @@ def load_session(year: int, event: str | int, session: str = "Q", *,
     return s
 
 
-@lru_cache(maxsize=8)
-def session_clock(session) -> dict:
+class _LifetimeCache:
+    """Memoise `fn(session)` for exactly the session's lifetime, keyed by identity.
+
+    `functools.lru_cache` held strong references to its last eight sessions, so a session the
+    service had evicted stayed in memory. Entries here hold a weak reference instead. Identity
+    keys match the old behaviour (the session classes inherit object's hash and equality) and
+    also admit unhashable sessions. An object that cannot be weakly referenced is computed
+    each time. Errors are not cached.
+
+    A weakref callback can run on any thread at any allocation, including inside this cache's
+    critical section, when garbage collection frees another session. The callback therefore
+    never takes the lock: it only appends to `_dead` (atomic), and the purge runs under the
+    lock on the next call, removing an entry only if it still holds that same reference."""
+
+    def __init__(self, fn):
+        self._fn = fn
+        self._entries: dict[int, tuple[weakref.ref, object]] = {}
+        self._dead: list[tuple[int, weakref.ref]] = []
+        self._lock = threading.Lock()
+        self.__wrapped__ = fn
+        self.__doc__ = fn.__doc__
+
+    def _purge(self):
+        while self._dead:
+            key, ref = self._dead.pop()
+            entry = self._entries.get(key)
+            if entry is not None and entry[0] is ref:
+                del self._entries[key]
+
+    def __call__(self, session):
+        key = id(session)
+        with self._lock:
+            self._purge()
+            entry = self._entries.get(key)
+            if entry is not None and entry[0]() is session:
+                return entry[1]
+        value = self._fn(session)
+        dead = self._dead
+        try:
+            ref = weakref.ref(session, lambda r, key=key: dead.append((key, r)))
+        except TypeError:
+            return value
+        with self._lock:
+            self._purge()
+            entry = self._entries.get(key)
+            if entry is not None and entry[0]() is session:
+                return entry[1]               # a concurrent caller stored it first
+            self._entries[key] = (ref, value)
+        return value
+
+    def cache_clear(self):
+        with self._lock:
+            self._entries.clear()
+            self._dead.clear()
+
+
+def _session_clock(session) -> dict:
     st = session.session_status
     status = pd.DataFrame({"session_time": st["Time"].to_numpy(),
                            "status": st["Status"].astype(str).to_numpy()})
     return estimate_session_clock(status, race_control_frame(session))
+
+
+session_clock = _LifetimeCache(_session_clock)
 
 
 def _utc(session, td) -> pd.Timestamp:

@@ -162,6 +162,29 @@ def test_a_failed_lap_table_is_rebuilt_from_session_laps(monkeypatch):
     assert (row.sector1_ms, row.sector3_ms) == (27_090, 36_120)
 
 
+def test_laps_read_without_the_clock_are_still_audited_against_race_control(monkeypatch):
+    """2026 Austria and Sao Paulo: the direct lap table's UTC bounds were tz-naive, so matching
+    a deletion raised TypeError and every lap fell back to "unverified". Without the clock a
+    deletion can be matched only by its stated time; laps with no deletion are valid, and
+    none is research-eligible (no UTC bounds)."""
+    session = build_session()
+    rows = pd.DataFrame([(ORIGIN + td(1000), "Other", "",
+                          "CAR 1 (DAA) TIME 1:30.000 DELETED - TRACK LIMITS AT TURN 3 LAP 2")],
+                        columns=session.race_control_messages.columns)
+    session.race_control_messages = pd.concat([session.race_control_messages, rows],
+                                              ignore_index=True)
+    monkeypatch.setattr(qualifying, "laps_from_session",
+                        lambda s: (_ for _ in ()).throw(ValueError("clock")))
+    inv = inventory.build(session, SID)
+    assert str(inv.laps.start_utc.dtype) == "datetime64[ns, UTC]"
+    assert inv.audited and "validity_unchecked" not in [n.code for n in inv.notes]
+    (pin,) = inv.deletions.itertuples()
+    assert (pin.match_method, pin.lap_number) == ("stated_time", 2)
+    assert lap(inv, 1, 2).validity == "deleted"
+    clean = lap(inv, 3, 2)
+    assert clean.validity == "valid" and not clean.research_ok
+
+
 def test_the_provider_segment_is_used_when_the_clock_windows_fail(monkeypatch):
     session = build_session()
     original = qualifying.laps_from_session

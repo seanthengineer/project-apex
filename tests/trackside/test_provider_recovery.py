@@ -5,7 +5,8 @@ from urllib.error import HTTPError
 import pytest
 from test_openf1 import historical_data
 from test_service import make_prepared, process, service  # noqa: F401
-from test_tracinginsights import EVENT, YEAR, hosted, loaded, write_archive
+from test_tracinginsights import (EVENT, ROUND_KEYS, SCHEDULE, YEAR, hosted, loaded, serve,
+                                  write_archive, write_round_archive)
 
 from apex.trackside import openf1, spatial, tracinginsights as ti
 from apex.trackside.jobs import ServiceError
@@ -97,3 +98,108 @@ def test_cached_openf1_must_not_permanently_mask_recovered_archive(tmp_path, mon
     sentinel = object()
     monkeypatch.setattr(Provider, "_load_tracinginsights", lambda *args, **kw: sentinel)
     assert provider.load(key, report) is sentinel
+
+
+# ------------------------------------------------------------------ legacy round-route records
+# A record written before the round route: the provider names the event differently, so the
+# classification was unavailable and nothing pins a schedule (design section 4).
+
+def _legacy(tmp_path, monkeypatch, *, schedule_on_disk, retry_at=0.0, **config):
+    provider, item = hosted(tmp_path, **config)
+    root = provider.config.tracinginsights_cache
+    write_round_archive(root)
+    legacy = ti.load(item, ti.Archive(root, online=False), report).manifest
+    assert legacy["classification"] is None and not ROUND_KEYS & set(legacy)
+    if schedule_on_disk:                          # another session of the season fetched it
+        serve(monkeypatch)
+        ti.Archive(root, online=True).schedule(YEAR)
+    key = item.session_id
+    provider.store.write("tracinginsights-index", key, legacy)
+    provider.store.write("session-provider", key, {"provider": "tracinginsights",
+                                                   "retry_at": retry_at})
+    jolpica = gzip.decompress((root / str(YEAR) / "jolpica-qualifying-3.json.gz").read_bytes())
+    calls = []
+    serve(monkeypatch, calls=calls, extra={"jolpi.ca/ergast/f1/2025/3/": jolpica})
+    monkeypatch.setattr(openf1.OpenF1, "load", lambda *a, **kw: pytest.fail("fallback"))
+    return provider, key, legacy, calls
+
+
+@pytest.mark.parametrize("schedule_on_disk", [False, True])
+def test_legacy_round_record_recovers_through_provider_load(tmp_path, monkeypatch,
+                                                            schedule_on_disk):
+    provider, key, legacy, calls = _legacy(tmp_path, monkeypatch,
+                                           schedule_on_disk=schedule_on_disk)
+    before = provider.fingerprint(key)
+    assert before is not None
+    result = provider.load(key, report)
+    manifest = result.session.manifest
+    assert manifest["classification_basis"] == "round" and manifest["classification"]
+    assert list(result.session.results["Position"]) == [1, 2]
+    assert provider.store.read("tracinginsights-index", key) == manifest
+    assert result.revision == provider.fingerprint(key) and result.revision != before
+    assert any("jolpi.ca/ergast/f1/2025.json" in url for url in calls)
+
+
+@pytest.mark.parametrize("schedule_on_disk", [False, True])
+@pytest.mark.parametrize("why", ["acquisition disabled", "recovery deferred"])
+def test_legacy_round_record_is_served_unchanged_when_recovery_cannot_run(
+        tmp_path, monkeypatch, schedule_on_disk, why):
+    disabled = why == "acquisition disabled"
+    provider, key, legacy, calls = _legacy(
+        tmp_path, monkeypatch, schedule_on_disk=schedule_on_disk,
+        retry_at=0.0 if disabled else 1e12, **({"allow_acquisition": False} if disabled else {}))
+    before = provider.fingerprint(key)
+    result = provider.load(key, report)
+    assert result.session.manifest == legacy and result.revision == before
+    assert "classification_unavailable" in {r.code for r in result.session.reasons}
+    assert calls == []
+    assert provider.store.read("tracinginsights-index", key) == legacy
+
+
+def test_a_changed_catalogue_time_withdraws_the_revision_and_reverifies(tmp_path, monkeypatch):
+    """Codex implementation review: the record pins the catalogue qualifying time it was
+    verified against; when the catalogue changes it, the record is not current."""
+    provider, key, legacy, calls = _legacy(tmp_path, monkeypatch, schedule_on_disk=False)
+    first = provider.load(key, report)
+    assert first.session.manifest["catalogue_qualifying_utc"] == "2025-04-05T06:00:00+00:00"
+    assert provider.fingerprint(key) == first.revision
+    moved = provider.summaries[key].model_copy(update={"date": "2025-04-05T06:01:00+00:00"})
+    provider.summaries[key] = moved
+    assert provider.fingerprint(key) is None
+    provider.store.write("session-provider", key, {"provider": "tracinginsights", "retry_at": 0})
+    again = provider.load(key, report)
+    assert again.session.manifest["catalogue_qualifying_utc"] == moved.date
+    assert again.revision == provider.fingerprint(key) is not None
+    assert again.revision != first.revision
+
+
+def test_reverification_after_a_catalogue_change_fetches_the_current_schedule(
+        tmp_path, monkeypatch):
+    """Codex confirmation review: the record pinned a schedule giving qualifying on 4 April;
+    the catalogue then moved the session to 6 April and the season schedule was corrected to
+    match. Re-verification must read the current schedule, not the stale pinned copy (which
+    now fails the weekend check)."""
+    import copy
+    import hashlib
+
+    provider, key, legacy, calls = _legacy(tmp_path, monkeypatch, schedule_on_disk=False)
+    root = provider.config.tracinginsights_cache
+    jolpica = gzip.decompress((root / str(YEAR) / "jolpica-qualifying-3.json.gz").read_bytes())
+    extra = {"jolpi.ca/ergast/f1/2025/3/": jolpica}
+
+    def schedule_on(day):
+        schedule = copy.deepcopy(SCHEDULE)
+        schedule["MRData"]["RaceTable"]["Races"][0]["Qualifying"]["date"] = day
+        return schedule
+
+    serve(monkeypatch, schedule=schedule_on("2025-04-04"), extra=extra)
+    first = provider.load(key, report).session.manifest
+    assert first["classification_basis"] == "round"
+    provider.summaries[key] = provider.summaries[key].model_copy(
+        update={"date": "2025-04-06T06:00:00+00:00"})
+    current = serve(monkeypatch, schedule=schedule_on("2025-04-06"), extra=extra)
+    provider.store.write("session-provider", key, {"provider": "tracinginsights", "retry_at": 0})
+    again = provider.load(key, report).session.manifest
+    assert again["classification_basis"] == "round" and again["classification"]
+    assert again["schedule"] == hashlib.sha256(current).hexdigest() != first["schedule"]
+    assert again["catalogue_qualifying_utc"] == "2025-04-06T06:00:00+00:00"

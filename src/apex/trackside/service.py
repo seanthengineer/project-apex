@@ -1,15 +1,20 @@
 """Cache-first orchestration and progressive publication for Trackside."""
 import logging
+import traceback
 from collections import OrderedDict
+from contextlib import contextmanager
 from threading import RLock
 from urllib.parse import quote, urlencode
 
 from filelock import FileLock
 
+from apex.alignment.smoothing import banded_open_fits
+
 from . import models as m
 from . import series
-from .jobs import Jobs, PartialResult, ServiceError, is_control
-from .provider import Provider
+from .jobs import ANONYMOUS, Jobs, PartialResult, ServiceError, is_control
+from .provider import Provider, _discard
+from .residency import Residency
 from .science import Prepared
 from .storage import Store, comparison_id, policy_key, stable_id
 
@@ -20,6 +25,9 @@ ROOT = "/api/trackside/v1"
 SPATIAL_TIMEOUT = "spatial_timeout"
 SPATIAL_TIMEOUT_MESSAGE = ("The circuit map took longer than the time limit. "
                            "Request the comparison again.")
+# Details served while an archive load still reads the lap telemetry (always the last reason).
+TELEMETRY_PENDING = m.Reason(code="telemetry_pending",
+                             message="Lap telemetry is still being checked.")
 
 
 RETRYABLE = {
@@ -47,8 +55,14 @@ class Service:
         self.jobs = Jobs(config.workers, config.max_pending, config.timeout)
         self.guard = RLock()
         self.sessions = OrderedDict()
+        # Decoded sessions in memory, capped by reserved units (apex.trackside.residency).
+        self.residency = Residency(config.decoded_sessions)
         self.session_locks = {}
         self.partial: dict[str, m.Comparison] = {}
+        # Provisional details of a load still reading lap telemetry, by session; in memory
+        # only and removed when that load ends, whatever its outcome.
+        self.previews: dict[str, m.SessionDetails] = {}
+        self.preview_source: dict[str, tuple] = {}    # sid: (offering job, catalogue entry)
         self.file_lock = FileLock(config.storage / "service.lock", timeout=0)
 
     def start(self):
@@ -63,6 +77,65 @@ class Service:
         with self.guard:
             return self.session_locks.setdefault(sid, RLock())
 
+    @contextmanager
+    def _held(self, sid, report):
+        """The session's lock, waited for cancellably (`report()` between 0.1 s attempts, and
+        once more after acquisition). Reentrant, as before."""
+        lock = self._session_lock(sid)
+        while not lock.acquire(timeout=0.1):
+            report()
+        try:
+            report()
+            yield
+        finally:
+            lock.release()
+
+    # ------------------------------------------------------- decoded-session ownership
+    # A Prepared holds one capacity token from its construction until it is neither resident
+    # in self.sessions nor pinned by a running job. Every way of leaving the cache goes
+    # through _discard_locked; every pin ends in _unpin. Lock order: guard -> residency.
+    def _discard_locked(self, prepared):
+        prepared._resident = False
+        if prepared._pins == 0:
+            prepared._token.release()
+
+    def _unpin(self, prepared):
+        if not hasattr(prepared, "_token"):     # not owned by this service (test doubles)
+            return
+        with self.guard:
+            prepared._pins -= 1
+            if prepared._pins == 0 and not prepared._resident:
+                prepared._token.release()
+
+    def _evict_idle(self, shortfall):
+        """Drop up to `shortfall` resident sessions no job is using, least recently used
+        first; their units become reclaimable. Called by Residency with no lock held."""
+        released = 0
+        with self.guard:
+            for sid, prepared in list(self.sessions.items()):
+                if released >= shortfall:
+                    break
+                if prepared._pins == 0:
+                    del self.sessions[sid]
+                    self._discard_locked(prepared)
+                    released += 1
+        return released
+
+    def _resident(self, sid, revision):
+        """The resident Prepared for `sid` at `revision`, pinned before the guard is released,
+        or None. A stale resident is discarded here and never returned or kept in a frame."""
+        with self.guard:
+            existing = self.sessions.get(sid)
+            if existing is None:
+                return None
+            if existing.revision == revision:
+                self.sessions.move_to_end(sid)
+                existing._pins += 1
+                return existing
+            del self.sessions[sid]
+            self._discard_locked(existing)
+            return None
+
     def refresh(self):
         def run(report):
             with self.jobs.acquisition(report):
@@ -70,58 +143,165 @@ class Service:
             return f"{ROOT}/catalog"
         return self.jobs.submit("catalogue", "catalogue", None, run)
 
+    def _final_details(self, sid):
+        """The stored details of the session's current revision, or None."""
+        if self.provider.weather_supplement_pending(sid):
+            return None
+        revision = self.provider.fingerprint(sid)
+        if revision is None:
+            return None
+        return self.store.read("session-details", policy_key(revision), m.SessionDetails)
+
     def details(self, sid):
-        if not self.provider.weather_supplement_pending(sid):
-            revision = self.provider.fingerprint(sid)
-            if revision is not None:
-                current = self.store.read("session-details", policy_key(revision), m.SessionDetails)
-                if current is not None:
-                    return current
+        current = self._final_details(sid)
+        if current is not None:
+            return current
+        with self.guard:
+            early, source = self.previews.get(sid), self.preview_source.get(sid)
+        if early is not None and self._preview_current(sid, *source):
+            return early
         raise ServiceError(409, "session_pending", "Prepare this session to see its laps.",
                            retryable=True)
 
-    def _prepare(self, sid, report):
-        with self._session_lock(sid):
-            report()
+    def _preview_current(self, sid, owner, entry):
+        """Provisional details stand only while the job that offered them is live and the
+        catalogue entry they were built from is still the session's."""
+        return ((owner is None or self.jobs.live(owner))
+                and self.provider.summaries.get(sid) == entry)
+
+    def _staged(self, sid, report, staged):
+        """The provider's preview callback for one load of `sid`: provisional details from
+        the provisional session, or (None) their withdrawal. `staged(details | None)` tells
+        the job. A session with no selectable lap yet is not previewed."""
+        owner = self.jobs.current()          # the loading job's thread builds the callback
+
+        def offer(loaded):
+            if loaded is None:
+                with self.guard:
+                    withdrawn = self.previews.pop(sid, None) is not None
+                    self.preview_source.pop(sid, None)
+                if withdrawn and staged is not None:
+                    staged(None)
+                return
+            try:
+                # Only the cancellation check: the job's stage stays the load's own.
+                prepared = Prepared(loaded, self.config, lambda *_a, **_k: report(), self.store)
+                details = prepared.details
+            except Exception as error:  # noqa: BLE001 - the load itself decides the outcome
+                if is_control(error):
+                    raise
+                LOG.warning("Provisional details unavailable: %s", sid, exc_info=True)
+                return
+            finally:
+                prepared = loaded = None
+            if not any(lap.selectable for lap in details.laps):
+                return
+            summary = details.session.model_copy(
+                update={"reasons": [*details.session.reasons, TELEMETRY_PENDING]})
+            entry = self.provider.summaries.get(sid)
+            with self.guard:
+                self.previews[sid] = details.model_copy(update={"session": summary})
+                self.preview_source[sid] = (owner, entry)
+            if staged is not None:
+                staged(self.previews[sid])
+        return offer
+
+    @contextmanager
+    def _using(self, sid, report, staged=None):
+        """The prepared session, pinned for exactly the duration of the block."""
+        prepared = self._prepare(sid, report, staged)
+        try:
+            yield prepared
+        finally:
+            self._unpin(prepared)
+
+    def _prepare(self, sid, report, staged=None):
+        """A pinned Prepared for `sid` (the caller owns the pin; jobs use _using, which
+        releases it): the resident one, or a new load. A load first reserves
+        the decoded-session units its plan needs, waiting (cancellably) for capacity; the
+        global acquisition lock is taken inside the provider, around FastF1 and OpenF1 only.
+        An online archive load serves provisional details (`details`) until it ends."""
+        with self._held(sid, report):
             if (not self.provider.weather_supplement_pending(sid)
                     and not self.provider.recovery_due(sid)):
-                revision = self.provider.fingerprint(sid)
-                with self.guard:
-                    existing = self.sessions.get(sid)
-                    if existing is not None and existing.revision == revision:
-                        self.sessions.move_to_end(sid)
-                        return existing
-            with self.jobs.acquisition(report):
-                loaded = self.provider.load(sid, report)
-            prepared = Prepared(loaded, self.config, report, self.store)
-            report()
-            self.store.write("session-details", policy_key(prepared.revision), prepared.details)
-            self.store.write("session-current", policy_key(sid), {
-                "revision": prepared.revision,
-                "summary": prepared.details.session.model_dump(mode="json")})
-            with self.guard:
-                self.sessions[sid] = prepared
-                self.sessions.move_to_end(sid)
-                while len(self.sessions) > self.config.session_limit:
-                    self.sessions.popitem(last=False)
-            return prepared
+                found = self._resident(sid, self.provider.fingerprint(sid))
+                if found is not None:
+                    return found
+            try:
+                return self._load(sid, report, staged)
+            finally:
+                with self.guard:                 # the final details, or none, from here
+                    self.previews.pop(sid, None)
+                    self.preview_source.pop(sid, None)
 
-    def prepare(self, sid):
-        self.provider.get(sid)
-        try:
-            if not self.provider.recovery_due(sid):
-                return self.details(sid)
-        except ServiceError as error:
-            if error.detail.code != "session_pending":
+    def _load(self, sid, report, staged):
+        """`_prepare`'s load, with `sid`'s session lock held."""
+        plan = self.provider.plan(sid)
+        with self.residency.reserve(plan.units, report, self._evict_idle) as reservation:
+            loaded = None
+            try:
+                loaded = self.provider.load(sid, report, plan=plan,
+                                            serial=lambda: self.jobs.acquisition(report),
+                                            preview=self._staged(sid, report, staged))
+                prepared = Prepared(loaded, self.config, report, self.store)
+            except BaseException as error:
+                loaded = None                # this frame is still running: drop it here
+                _discard(error)              # freed before its units are given back
                 raise
+            del loaded
+            prepared._pins = 1
+            prepared._resident = False
+            try:
+                # Until assign() completes the token is still the reservation's, so an
+                # interruption anywhere from here is released by one owner or the other.
+                reservation.assign(prepared)
+                report()
+                self.store.write("session-details", policy_key(prepared.revision),
+                                 prepared.details)
+                self.store.write("session-current", policy_key(sid), {
+                    "revision": prepared.revision,
+                    "summary": prepared.details.session.model_dump(mode="json")})
+                self._insert(sid, prepared)
+            except BaseException as error:
+                with self.guard:             # an interrupted _insert may have cached it
+                    prepared._resident = self.sessions.get(sid) is prepared
+                self._unpin(prepared)
+                del prepared                 # a retained traceback must not keep it
+                traceback.clear_frames(error.__traceback__)
+                raise
+        return prepared
+
+    def _insert(self, sid, prepared):
+        """Make `prepared` the resident session for `sid`; whatever it replaces or pushes out
+        is discarded, and no reference to it outlives this call's frame."""
+        with self.guard:
+            replaced = self.sessions.pop(sid, None)
+            if replaced is not None and replaced is not prepared:
+                self._discard_locked(replaced)
+            self.sessions[sid] = prepared
+            prepared._resident = True
+            while len(self.sessions) > self.config.session_limit:
+                self._discard_locked(self.sessions.popitem(last=False)[1])
+
+    def prepare(self, sid, holder=ANONYMOUS):
+        self.provider.get(sid)
+        if not self.provider.recovery_due(sid):
+            current = self._final_details(sid)   # never provisional details: the load runs
+            if current is not None:
+                return current
+        url = f"{ROOT}/sessions/{quote(sid)}"
 
         def run(report):
-            prepared = self._prepare(sid, report)
-            report("publishing", "Publishing session.",
-                   revision=prepared.revision)
-            return f"{ROOT}/sessions/{quote(sid)}"
+            def staged(details):
+                # Provisional details are readable at the session URL while the load runs.
+                report("acquiring", "Reading lap telemetry.",
+                       result_url=None if details is None else url)
+            with self._using(sid, report, staged) as prepared:
+                report("publishing", "Publishing session.",
+                       revision=prepared.revision)
+            return url
         return self.jobs.submit(f"session:{sid}", "session", sid, run,
-                                revision=self.provider.fingerprint(sid))
+                                revision=self.provider.fingerprint(sid), holder=holder)
 
     @staticmethod
     def _id(sid, revision, selection):
@@ -146,7 +326,7 @@ class Service:
         raise ServiceError(409, "comparison_pending", "Request this comparison to prepare it.",
                            retryable=True)
 
-    def request(self, sid, selection):
+    def request(self, sid, selection, holder=ANONYMOUS):
         self.provider.get(sid)
         try:
             ready = self.comparison(sid, selection)
@@ -163,9 +343,7 @@ class Service:
 
         def run(report):
             # Serialise mutations of the shared cleaned session and reference cache.
-            with self._session_lock(sid):
-                report()
-                prepared = self._prepare(sid, report)
+            with self._held(sid, report), self._using(sid, report) as prepared:
                 comp = prepared.comparison(selection)
                 final = self.store.read("comparison-final", comp.comparison_id, m.Comparison)
                 if (final and not unfinished(final)
@@ -182,8 +360,11 @@ class Service:
                 if any(reason.code == SPATIAL_TIMEOUT for reason in comp.reasons):
                     return PartialResult(url)
             return url
-        return self.jobs.submit(key, "comparison", sid, run,
-                                revision=self.provider.fingerprint(sid))
+        job = self.jobs.submit(key, "comparison", sid, run,
+                               revision=self.provider.fingerprint(sid), holder=holder)
+        # The comparison needs the session: a load in progress stays wanted with it.
+        self.jobs.attach(f"session:{sid}", holder)
+        return job
 
     def _preview(self, comp, report, stage, message, url):
         report()
@@ -288,13 +469,20 @@ class Service:
                        "Some data could not be processed. Request the comparison again.")
             comp.status = "limited"
             with self.guard:
-                self.sessions.pop(comp.session_id, None)
+                if self.sessions.get(comp.session_id) is prepared:
+                    del self.sessions[comp.session_id]
+                    self._discard_locked(prepared)
         self.store.write("comparison-final", comp.comparison_id, comp)
         self.store.write("damaged", comp.comparison_id, False)
 
     def _spatial(self, prepared, comp, frames, report, url):
         """Reference, alignment, distance series and corner measurements, then the final
-        publication report. Each report call may raise the time limit."""
+        publication report. Each report call may raise the time limit. Open track fits use
+        the banded solver (apex.alignment.smoothing): the same system, solved in O(m)."""
+        with banded_open_fits():
+            self._spatial_stages(prepared, comp, frames, report, url)
+
+    def _spatial_stages(self, prepared, comp, frames, report, url):
         self._preview(comp, report, "calibrating", "Building circuit reference.", url)
         bundle = keys = reg = None
         ok, spatial = self._attempt(

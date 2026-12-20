@@ -8,11 +8,32 @@ H linearly interpolates f to the observation locations. The integral is discreti
 as h * sum_j ((f_{j-1} - 2 f_j + f_{j+1}) / h^2)^2, so lam carries units of
 [y^2 / f''^2 / length] and is independent of grid spacing. With w_i = 1 / sigma_i^2
 and the penalty read as a Gaussian prior, inv(A) is the posterior covariance of f.
+
+Within `banded_open_fits()` an open fit without covariance is solved by the banded routine
+(apex.alignment.banded, equivalence tested there): the same system in O(m) instead of
+O(m^3) time and memory. Outside it, which is the default and every published result, the
+dense routine below runs unchanged.
 """
 
 from __future__ import annotations
 
+import contextlib
+import contextvars
+
 import numpy as np
+
+# Per thread (and task): a fit in another thread is never affected.
+_OPEN_BANDED = contextvars.ContextVar("apex_open_fits_banded", default=False)
+
+
+@contextlib.contextmanager
+def banded_open_fits():
+    """Solve open fits without covariance by the banded routine within this block."""
+    token = _OPEN_BANDED.set(True)
+    try:
+        yield
+    finally:
+        _OPEN_BANDED.reset(token)
 
 
 def _interp_weights(x, grid, periodic, period):
@@ -65,6 +86,10 @@ def penalized_fit(
     return_cov: bool = False,
 ) -> tuple[np.ndarray, np.ndarray | None]:
     """Return (f on grid, posterior covariance or None)."""
+    if not periodic and not return_cov and _OPEN_BANDED.get():
+        from apex.alignment.banded import penalized_fit_banded
+
+        return penalized_fit_banded(x, y, w, grid, lam)
     x, y, w, grid = (np.asarray(a, dtype=float) for a in (x, y, w, grid))
     if not (len(x) == len(y) == len(w)):
         raise ValueError("x, y and w must have equal length")
