@@ -58,7 +58,10 @@ import math
 import re
 import uuid
 import zlib
+import threading
+import time
 from concurrent.futures import ThreadPoolExecutor
+from contextlib import contextmanager, nullcontext
 from http.client import HTTPException
 from pathlib import Path
 from types import SimpleNamespace
@@ -68,7 +71,7 @@ from urllib.request import Request, urlopen
 
 import numpy as np
 import pandas as pd
-from filelock import FileLock
+from filelock import FileLock, Timeout
 
 from apex.qualifying.numbers import car_number
 
@@ -129,25 +132,97 @@ def _relative(*parts) -> str:
     return "/".join(out)
 
 
+# The CDN mirrors are asked for gzip transfers (about a third of the bytes on the wire); a live
+# check of 224 archive files on both mirrors found the decoded bytes identical to uncompressed
+# transfers in every case. Jolpica requests are unchanged.
+_COMPRESSED = tuple(mirror.split("{year}")[0] for mirror in MIRRORS)
+
+
 def _get(url, timeout):
-    with urlopen(Request(url, headers={"User-Agent": AGENT}), timeout=timeout) as response:
+    compressed = url.startswith(_COMPRESSED)
+    headers = {"User-Agent": AGENT}
+    if compressed:
+        headers["Accept-Encoding"] = "gzip"
+    with urlopen(Request(url, headers=headers), timeout=timeout) as response:
         body = response.read(LIMIT + 1)
+        encoding = (response.headers.get("Content-Encoding") or "identity").strip().lower()
     if len(body) > LIMIT:
         raise ValueError("TracingInsights response exceeded its size limit.")
-    return body
+    if encoding == "identity":
+        return body
+    if not compressed or encoding != "gzip":
+        raise ValueError("TracingInsights response used an encoding it was not asked for.")
+    return _gunzip(body)
+
+
+def _gunzip(body):
+    """One complete gzip member, decoded to at most LIMIT bytes; anything else is refused."""
+    stream = zlib.decompressobj(16 + zlib.MAX_WBITS)
+    try:
+        decoded = stream.decompress(body, LIMIT + 1)
+    except zlib.error as exc:
+        raise ValueError("TracingInsights response was not valid gzip.") from exc
+    if len(decoded) > LIMIT:
+        raise ValueError("TracingInsights response exceeded its size limit.")
+    if not stream.eof or stream.unused_data or stream.unconsumed_tail:
+        raise ValueError("TracingInsights response was not valid gzip.")
+    return decoded
+
+
+_PATH_LOCKS: dict[str, threading.Lock] = {}
+_PATH_LOCKS_GUARD = threading.Lock()
+
+
+@contextmanager
+def _cooperative(lock, report, budget=None):
+    """Acquire `lock` (a threading lock or a FileLock) in 0.1 s attempts, calling `report()`
+    between them so a cancelled or expired job stops waiting. A FileLock keeps its total
+    `budget` (monotonic seconds) and raises its own Timeout when it runs out, as before."""
+    deadline = None if budget is None else time.monotonic() + budget
+    while True:
+        try:
+            if lock.acquire(timeout=0.1) is False:      # threading locks return False
+                raise Timeout(str(lock))
+            break
+        except Timeout:
+            if deadline is not None and time.monotonic() >= deadline:
+                raise
+            if report is not None:
+                report()
+    try:
+        if report is not None:
+            report()
+        yield
+    finally:
+        lock.release()
+
+
+def _path_lock(path, report=None):
+    key = os.path.normcase(os.path.abspath(path))
+    with _PATH_LOCKS_GUARD:
+        lock = _PATH_LOCKS.setdefault(key, threading.Lock())
+    return _cooperative(lock, report)
 
 
 class Archive:
     """Gzip copies of archive files under `root`, fetched on first use when `online`."""
 
     def __init__(self, root: Path, *, online: bool, timeout: float = 20,
-                 trusted_manifest: dict | None = None):
+                 trusted_manifest: dict | None = None, gate=None, report=None):
         self.root = Path(root)
         self.online = online
         self.timeout = timeout
+        self.gate = gate                 # the provider's FairGate, shared by every session
+        self.report = report             # the job's report(): waits for a permit are cancellable
         # During provider recovery, only indexed bytes are reusable. In particular,
         # valid JSON on disk is not evidence that a changed file came from a mirror.
         self.trusted_manifest = trusted_manifest
+
+    def _fetch(self, url):
+        """One transfer. With a gate, the request and its body read hold one of the
+        process-wide permits; nothing else is acquired while a permit is held."""
+        with self.gate.hold(self.report) if self.gate is not None else nullcontext():
+            return _get(url, self.timeout)
 
     def folder(self, year, event) -> Path:
         return self.root / str(int(year)) / _relative(event) / "Qualifying"
@@ -175,7 +250,7 @@ class Archive:
         unavailable = False
         for url in urls:
             try:
-                body = _get(url, self.timeout)
+                body = self._fetch(url)
                 parsed = json.loads(body)
             except HTTPError as exc:
                 unavailable |= exc.code != 404
@@ -184,7 +259,7 @@ class Archive:
                 unavailable = True
                 continue
             path.parent.mkdir(parents=True, exist_ok=True)
-            partial = path.with_name(f"{path.name}.{os.getpid()}.part")
+            partial = path.with_name(f"{path.name}.{os.getpid()}.{uuid.uuid4().hex}.part")
             try:
                 partial.write_bytes(gzip.compress(body, compresslevel=6))
                 partial.replace(path)
@@ -209,9 +284,13 @@ class Archive:
 
     def classification(self, year, round_number):
         path = self.root / str(int(year)) / f"jolpica-qualifying-{int(round_number)}.json.gz"
-        body, parsed = self._cached(path, [JOLPICA.format(year=int(year), round=int(round_number))],
-                                    "classification_unavailable",
-                                    (self.trusted_manifest or {}).get("classification"))
+        # One writer per path in this process: concurrent loads naming the same round read the
+        # first one's copy instead of fetching (and pinning) a possibly different body.
+        with _path_lock(path, self.report):
+            body, parsed = self._cached(path, [JOLPICA.format(year=int(year),
+                                                              round=int(round_number))],
+                                        "classification_unavailable",
+                                        (self.trusted_manifest or {}).get("classification"))
         return parsed, hashlib.sha256(body).hexdigest()
 
     def schedule_path(self, year, sha) -> Path:
@@ -239,7 +318,7 @@ class Archive:
         if not self.online:
             raise Missing(url)
         try:
-            body = _get(url, self.timeout)
+            body = self._fetch(url)
             parsed = json.loads(body)
         except HTTPError as exc:
             if exc.code == 404:
@@ -828,7 +907,7 @@ def load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> 
     lock_dir = archive.root / "locks"
     lock_dir.mkdir(parents=True, exist_ok=True)
     lock = lock_dir / f"{year}-{hashlib.sha256(event.encode()).hexdigest()[:16]}.lock"
-    with FileLock(lock, timeout=300):
+    with _cooperative(FileLock(lock), report, budget=300):
         report("acquiring", "Reading the telemetry archive.")
         files, shas = {}, {}
         try:

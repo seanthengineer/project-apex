@@ -341,7 +341,7 @@ def test_decisions_are_stored_under_the_policy_and_old_records_are_ignored(servi
                                round=3, circuit_label="Syntheticville", availability="ready",
                                modes=[])
     monkeypatch.setattr(service.provider, "load",
-                        lambda sid, report: Loaded(session, summary, "rev-1", {}, None))
+                        lambda sid, report, **_: Loaded(session, summary, "rev-1", {}, None))
     old = m.SessionDetails(
         session=summary.model_copy(update={"availability": "restricted", "modes": []}),
         drivers=[], laps=[], battles=[], provenance=make_prepared(service).provenance)

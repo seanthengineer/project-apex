@@ -20,6 +20,10 @@ class Config:
     start_year: int = 2018
     last_year: int | None = None
     session_limit: int = 2
+    # Units of decoded-session capacity: every decoded session in memory (loading, resident,
+    # or still used by a job after eviction) holds one; a recovery load holds two. See
+    # apex.trackside.residency.
+    decoded_sessions: int = 4
     # Online FastF1 acquisition. Hosts that cannot reach the F1 archive (or must never wait
     # on an interactive F1 TV sign-in) set TRACKSIDE_FASTF1_ONLINE=0: cached FastF1 sessions
     # are still read offline, and TracingInsights then OpenF1 supply new sessions.
@@ -100,8 +104,11 @@ class Config:
                    fastf1_online=flag("FASTF1_ONLINE", "1"),
                    tracinginsights=flag("TRACINGINSIGHTS", "1"),
                    tracinginsights_workers=bounded("TRACINGINSIGHTS_WORKERS", 6, 8),
+                   decoded_sessions=bounded("DECODED_SESSIONS", 4, 8),
                    tracinginsights_dir=Path(os.environ["TRACKSIDE_TRACINGINSIGHTS_CACHE"])
                    if os.getenv("TRACKSIDE_TRACINGINSIGHTS_CACHE") else None)
+        if config.decoded_sessions < 2:
+            raise ValueError("TRACKSIDE_DECODED_SESSIONS must be between 2 and 8.")
         if production:
             config.validate_paths()
         return config
