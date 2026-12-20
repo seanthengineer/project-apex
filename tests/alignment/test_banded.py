@@ -58,3 +58,83 @@ def test_methods_c_d_e_unchanged_under_banded_and_context_restores():
         t2 = band[k].time_at(np.array([lines.s1, lines.s2]))
         assert np.max(np.abs(t1 - t2)) < 1e-6          # < 1 microsecond
     assert baselines.penalized_fit is penalized_fit and method_e.penalized_fit is penalized_fit
+
+
+# ------------------------------------------- banded open fits within an explicit context
+
+
+def _open_problem(seed=5):
+    rng = np.random.default_rng(seed)
+    grid = np.arange(0.0, 90.0, 0.05)                  # a lap on the Method C time grid
+    x = np.sort(rng.uniform(0, grid[-1], 900))
+    y = np.cumsum(rng.normal(60, 4, 900))
+    w = rng.uniform(0.05, 1.0, 900)
+    return x, y, w, grid
+
+
+def test_open_fits_are_dense_by_default_and_banded_only_in_the_context():
+    x, y, w, grid = _open_problem()
+    from apex.alignment import smoothing
+
+    dense, _ = smoothing.penalized_fit(x, y, w, grid, 1e-3)
+    with smoothing.banded_open_fits():
+        inside, _ = smoothing.penalized_fit(x, y, w, grid, 1e-3)
+    after, _ = smoothing.penalized_fit(x, y, w, grid, 1e-3)
+    np.testing.assert_array_equal(inside, penalized_fit_banded(x, y, w, grid, 1e-3)[0])
+    np.testing.assert_array_equal(after, dense)                 # restored
+    np.testing.assert_allclose(inside, dense, rtol=0, atol=1e-6 * np.abs(dense).max())
+
+
+def test_periodic_and_covariance_fits_stay_dense_in_the_context():
+    from apex.alignment import smoothing
+
+    grid = np.arange(100) * 1.0
+    x = np.linspace(0, 99, 250)
+    y = np.sin(x / 10)
+    w = np.ones_like(x)
+    periodic = smoothing.penalized_fit(x, y, w, grid, 5.0, periodic=True, period=100.0)
+    cov = smoothing.penalized_fit(x, y, w, grid, 5.0, return_cov=True)
+    with smoothing.banded_open_fits():
+        p2 = smoothing.penalized_fit(x, y, w, grid, 5.0, periodic=True, period=100.0)
+        c2 = smoothing.penalized_fit(x, y, w, grid, 5.0, return_cov=True)
+    np.testing.assert_array_equal(p2[0], periodic[0])
+    np.testing.assert_array_equal(c2[0], cov[0])
+    np.testing.assert_array_equal(c2[1], cov[1])
+
+
+def test_the_context_is_per_thread_and_restored_after_an_error():
+    import threading
+
+    from apex.alignment import smoothing
+
+    x, y, w, grid = _open_problem(6)
+    dense, _ = smoothing.penalized_fit(x, y, w, grid, 1e-3)
+    seen = {}
+
+    def other():
+        seen["f"] = smoothing.penalized_fit(x, y, w, grid, 1e-3)[0]
+    with smoothing.banded_open_fits():
+        thread = threading.Thread(target=other)
+        thread.start()
+        thread.join()
+    np.testing.assert_array_equal(seen["f"], dense)             # another thread: dense
+    with pytest.raises(RuntimeError):
+        with smoothing.banded_open_fits():
+            raise RuntimeError("stage failed")
+    np.testing.assert_array_equal(smoothing.penalized_fit(x, y, w, grid, 1e-3)[0], dense)
+
+
+def test_method_c_in_the_context_matches_the_dense_method():
+    from apex.alignment import smoothing
+
+    ref, kappa = figure_eight_circuit()
+    raw, truth = simulate_lap(ref, kappa, SimOptions(), seed=7)
+    lines = LineStations(truth.s1, truth.s2, truth.length)
+    cfg = MethodEConfig(compute_cov=False)
+    dense = baselines.method_c(raw, ref, lines, cfg)
+    with smoothing.banded_open_fits():
+        band = baselines.method_c(raw, ref, lines, cfg)
+    with use_banded():
+        opted = baselines.method_c(raw, ref, lines, cfg)
+    np.testing.assert_array_equal(band.sigma, opted.sigma)      # the same solver as M06
+    np.testing.assert_allclose(band.sigma, dense.sigma, rtol=0, atol=1e-6)

@@ -414,3 +414,40 @@ def test_registration_intermediates_and_fingerprints_ignore_the_policy(service, 
     first = service.store.fingerprint([source], "basis")
     monkeypatch.setattr(storage, "POLICY", "exploratory-other")
     assert service.store.fingerprint([source], "basis") == first
+
+
+def test_the_spatial_stages_fit_open_tracks_with_the_banded_solver(service, monkeypatch):
+    """Circuit reference, registration and corner measurements run in banded_open_fits();
+    the timing stage does not (it fits nothing), and nothing leaks after the comparison."""
+    from apex.alignment import smoothing
+
+    from types import SimpleNamespace
+
+    prepared = make_prepared(service)
+    seen, timing = {}, {}
+
+    def spy(name, call):
+        def run(*args, **kwargs):
+            seen[name] = smoothing._OPEN_BANDED.get()
+            return call(*args, **kwargs)
+        return run
+
+    def basic(comp, report):
+        frames, reasons = real_basic(comp, report)
+        timing["frames"] = frames
+        return frames, reasons
+    real_basic = prepared.basic
+    # Stand-ins past the timing: only the context each stage runs in is under test here.
+    bundle = SimpleNamespace(reference=reference())
+    monkeypatch.setattr(prepared, "basic", spy("basic", basic))
+    monkeypatch.setattr(prepared, "prepare_spatial",
+                        spy("reference", lambda comp, report: (bundle, {}, [])))
+    monkeypatch.setattr(prepared, "register_pair", spy("registration", lambda *a: SimpleNamespace(
+        frames=timing["frames"], alignment={"A": "research", "B": "research"}, reasons=[])))
+    monkeypatch.setattr(service, "_publish", lambda *a: None)
+    monkeypatch.setattr(service, "_store_observations",
+                        spy("observations", lambda *a: True))
+    process(service, prepared)
+    assert seen == {"basic": False, "reference": True, "registration": True,
+                    "observations": True}
+    assert smoothing._OPEN_BANDED.get() is False

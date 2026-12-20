@@ -8,6 +8,8 @@ from urllib.parse import quote, urlencode
 
 from filelock import FileLock
 
+from apex.alignment.smoothing import banded_open_fits
+
 from . import models as m
 from . import series
 from .jobs import ANONYMOUS, Jobs, PartialResult, ServiceError, is_control
@@ -462,7 +464,12 @@ class Service:
 
     def _spatial(self, prepared, comp, frames, report, url):
         """Reference, alignment, distance series and corner measurements, then the final
-        publication report. Each report call may raise the time limit."""
+        publication report. Each report call may raise the time limit. Open track fits use
+        the banded solver (apex.alignment.smoothing): the same system, solved in O(m)."""
+        with banded_open_fits():
+            self._spatial_stages(prepared, comp, frames, report, url)
+
+    def _spatial_stages(self, prepared, comp, frames, report, url):
         self._preview(comp, report, "calibrating", "Building circuit reference.", url)
         bundle = keys = reg = None
         ok, spatial = self._attempt(
