@@ -514,7 +514,10 @@ def test_polling_a_comparison_keeps_the_session_load_it_waits_for(clock, pool):
     started = Event()
     load = jobs_.submit("session:A", "session", "A", spinning(started), holder=tab(1))
     assert started.wait(2)
-    comparison = jobs_.submit("cmp:A", "comparison", "A", spinning(), holder=tab(1, OTHER))
+    running = Event()
+    comparison = jobs_.submit("cmp:A", "comparison", "A", spinning(running),
+                              holder=tab(1, OTHER))
+    assert running.wait(2)                        # a worker has it, so it reads running
     jobs_.attach("session:A", tab(1, OTHER))
     jobs_.release(tab(1))                         # the original viewer closes its tab
     for _ in range(5):
