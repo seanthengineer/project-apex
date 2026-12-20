@@ -145,14 +145,24 @@ def _get(url, timeout):
         headers["Accept-Encoding"] = "gzip"
     with urlopen(Request(url, headers=headers), timeout=timeout) as response:
         body = response.read(LIMIT + 1)
-        encoding = (response.headers.get("Content-Encoding") or "identity").strip().lower()
+        encodings = _encodings(response.headers)
     if len(body) > LIMIT:
         raise ValueError("TracingInsights response exceeded its size limit.")
-    if encoding == "identity":
+    if not encodings:
         return body
-    if not compressed or encoding != "gzip":
+    if not compressed or encodings != ["gzip"]:
         raise ValueError("TracingInsights response used an encoding it was not asked for.")
     return _gunzip(body)
+
+
+def _encodings(headers):
+    """Every coding named by every Content-Encoding header, in order, without `identity`."""
+    if hasattr(headers, "get_all"):
+        values = headers.get_all("Content-Encoding") or []
+    else:
+        values = [headers.get("Content-Encoding")] if headers.get("Content-Encoding") else []
+    codings = [c.strip().lower() for value in values for c in str(value).split(",")]
+    return [c for c in codings if c and c != "identity"]
 
 
 def _gunzip(body):
@@ -169,8 +179,19 @@ def _gunzip(body):
     return decoded
 
 
-_PATH_LOCKS: dict[str, threading.Lock] = {}
+_PATH_LOCKS: dict[str, list] = {}       # key -> [lock, users]; removed when unused
 _PATH_LOCKS_GUARD = threading.Lock()
+
+# A classification this process fetched from Jolpica in the last few minutes is evidence of
+# what Jolpica serves, exactly as a fetch would be: concurrent loads naming one round (even
+# when, as during provider recovery, disk copies are otherwise distrusted) reuse it rather than
+# replacing the file another load is still using. Older fetches are not reused.
+CLASSIFICATION_REUSE_SECONDS = 300.0
+_FETCHED: dict[str, tuple[str, float]] = {}   # key -> (sha256, monotonic time of the fetch)
+
+
+def _lock_key(path):
+    return os.path.normcase(os.path.abspath(path))
 
 
 @contextmanager
@@ -197,11 +218,38 @@ def _cooperative(lock, report, budget=None):
         lock.release()
 
 
+@contextmanager
 def _path_lock(path, report=None):
-    key = os.path.normcase(os.path.abspath(path))
+    key = _lock_key(path)
     with _PATH_LOCKS_GUARD:
-        lock = _PATH_LOCKS.setdefault(key, threading.Lock())
-    return _cooperative(lock, report)
+        entry = _PATH_LOCKS.setdefault(key, [threading.Lock(), 0])
+        entry[1] += 1
+    try:
+        with _cooperative(entry[0], report):
+            yield
+    finally:
+        with _PATH_LOCKS_GUARD:
+            entry[1] -= 1
+            if entry[1] == 0 and _PATH_LOCKS.get(key) is entry:
+                del _PATH_LOCKS[key]
+
+
+def _remember_fetch(path, body):
+    now = time.monotonic()
+    with _PATH_LOCKS_GUARD:
+        for key, (_, at) in list(_FETCHED.items()):
+            if now - at >= CLASSIFICATION_REUSE_SECONDS:
+                del _FETCHED[key]
+        _FETCHED[_lock_key(path)] = (hashlib.sha256(body).hexdigest(), now)
+
+
+def _recent_fetch(path):
+    """The sha256 this process fetched for `path` within the reuse window, or None."""
+    with _PATH_LOCKS_GUARD:
+        found = _FETCHED.get(_lock_key(path))
+    if found and time.monotonic() - found[1] < CLASSIFICATION_REUSE_SECONDS:
+        return found[0]
+    return None
 
 
 class Archive:
@@ -233,7 +281,7 @@ class Archive:
             raise _invalid("The telemetry archive named an unsafe path.")
         return path
 
-    def _cached(self, path: Path, urls, error_code, expected=None):
+    def _cached(self, path: Path, urls, error_code, expected=None, remember=False):
         """(body bytes, parsed JSON). A cached copy that is empty or does not decode to JSON is
         damaged: it is fetched again online and Missing offline."""
         path = self._inside(path)
@@ -263,6 +311,8 @@ class Archive:
             try:
                 partial.write_bytes(gzip.compress(body, compresslevel=6))
                 partial.replace(path)
+                if remember:
+                    _remember_fetch(path, body)
             finally:
                 partial.unlink(missing_ok=True)
             return body, parsed
@@ -287,10 +337,12 @@ class Archive:
         # One writer per path in this process: concurrent loads naming the same round read the
         # first one's copy instead of fetching (and pinning) a possibly different body.
         with _path_lock(path, self.report):
+            expected = (self.trusted_manifest or {}).get("classification")
+            if not expected and self.trusted_manifest is not None:
+                expected = _recent_fetch(path)
             body, parsed = self._cached(path, [JOLPICA.format(year=int(year),
                                                               round=int(round_number))],
-                                        "classification_unavailable",
-                                        (self.trusted_manifest or {}).get("classification"))
+                                        "classification_unavailable", expected, remember=True)
         return parsed, hashlib.sha256(body).hexdigest()
 
     def schedule_path(self, year, sha) -> Path:

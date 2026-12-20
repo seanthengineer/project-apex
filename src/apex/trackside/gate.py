@@ -58,6 +58,8 @@ class FairGate:
             while not ticket.granted and not ticket.event.wait(0.1):
                 if report is not None:
                     report()
+            if report is not None:
+                report()                      # cancelled as the permit arrived: never start
         except BaseException:
             with self._mutex:
                 if ticket.granted:

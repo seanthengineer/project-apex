@@ -96,3 +96,30 @@ def test_unrequested_encodings_are_refused(serve, encoding):
     serve(BODY, encoding)
     with pytest.raises(ValueError):
         ti._get(MIRROR_URL, 20)
+
+
+class Repeated(Response):
+    """HTTP-style headers, where a field may appear more than once."""
+
+    def __init__(self, body, *encodings):
+        super().__init__(body)
+        import email.message
+        self.headers = email.message.Message()
+        for encoding in encodings:
+            self.headers["Content-Encoding"] = encoding        # appends, never replaces
+
+
+@pytest.mark.parametrize("url, body, encodings", [
+    (MIRROR_URL, gzip.compress(BODY), ("gzip", "br")),
+    (MIRROR_URL, gzip.compress(BODY), ("gzip", "gzip")),
+    (JOLPICA_URL, BODY, ("identity", "gzip")),
+])
+def test_every_encoding_header_is_checked(monkeypatch, url, body, encodings):
+    monkeypatch.setattr(ti, "urlopen", lambda request, timeout: Repeated(body, *encodings))
+    with pytest.raises(ValueError):
+        ti._get(url, 20)
+
+
+def test_repeated_identity_headers_are_harmless(monkeypatch):
+    monkeypatch.setattr(ti, "urlopen", lambda request, timeout: Repeated(BODY, "identity", "identity"))
+    assert ti._get(MIRROR_URL, 20) == BODY

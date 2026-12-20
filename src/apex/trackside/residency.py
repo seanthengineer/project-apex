@@ -5,10 +5,18 @@ still pinned by a running job after eviction) holds one unit. A load reserves al
 may need (two when recovery keeps a cached copy while trying online) in one atomic step before
 it decodes anything, and never asks for more while holding some, so there is no hold-and-wait.
 
-A released unit is *reclaimable*, not free: the session it covered may be cyclic and still
-awaiting collection. A waiter that needs capacity runs `gc.collect()` (outside every lock)
-before turning reclaimable units into free ones, so capacity is never granted while released
-memory may still be live, and paths with spare capacity never pay for a collection.
+A released unit is not free until the memory it covered is gone:
+
+- a unit *bound* to its decoded session (`Token.bind`, done for every `Prepared`) becomes free
+  only when it has been released AND the session has died. A finalizer reports the death
+  through a lock-free queue (it may run inside any allocation, even one made under the
+  mutex), and the mutex holder drains it;
+- an unbound unit (the surplus of a recovery reservation) is *reclaimable*: it becomes free
+  after a collection that started after its release.
+
+A waiter that needs capacity runs `gc.collect()` (outside every lock) when anything released
+may still be awaiting collection, so capacity is never granted while released memory may be
+live, and paths with spare capacity never pay for a collection.
 
 Grants are first come, first served: a waiting reservation of two is not overtaken by later
 reservations of one. Lock order: callers may hold `Service.guard` when releasing a token
@@ -18,17 +26,32 @@ from __future__ import annotations
 
 import gc
 import threading
+import time
+import weakref
 from collections import deque
+
+# While only bound units await their sessions' deaths, a short head waiter collects again at
+# most this often (a session's last reference may be a frame that is just ending).
+RECOLLECT_SECONDS = 0.5
 
 
 class Token:
     """One unit of decoded-session capacity, released exactly once."""
 
-    __slots__ = ("_owner", "_released")
+    __slots__ = ("_owner", "_released", "_bound", "_dead", "__weakref__")
 
     def __init__(self, owner: "Residency"):
         self._owner = owner
         self._released = False
+        self._bound = False
+        self._dead = False
+
+    def bind(self, session):
+        """Free this unit only once `session` has died (and the unit was released)."""
+        dead = self._owner._dead
+        finalizer = weakref.finalize(session, dead.append, self)   # never locks
+        finalizer.atexit = False
+        self._bound = True
 
     def release(self):
         self._owner._release(self)
@@ -47,6 +70,19 @@ class Reservation:
 
     def transfer(self) -> Token:
         return self._tokens.pop()
+
+    def assign(self, prepared):
+        """Give one token to `prepared`, bound to its decoded session. The token stays in
+        this reservation (released on exit) until `prepared` owns it, so no interruption
+        between the two can lose it; a token both own is released once (idempotent)."""
+        token = self._tokens[-1]
+        session = getattr(prepared, "session", prepared)
+        try:
+            token.bind(session)
+        except TypeError:                      # not weak-referenceable: bind the owner
+            token.bind(prepared)
+        prepared._token = token
+        self._tokens.pop()
 
     def close(self):
         while self._tokens:
@@ -73,7 +109,10 @@ class Residency:
             raise ValueError("Decoded-session capacity must be at least two units.")
         self.units = units
         self._free = units
-        self._reclaimable = 0
+        self._reclaimable = 0                # released, unbound: free after a collection
+        self._pending = 0                    # released, bound, session not yet seen dead
+        self._dead: deque[Token] = deque()   # appended by finalizers without the mutex
+        self._releases = 0
         self._queue: deque[_Waiter] = deque()
         self._mutex = threading.Lock()
         self._changed = threading.Condition(self._mutex)
@@ -81,15 +120,32 @@ class Residency:
 
     # ------------------------------------------------------------------ accounting
     def held(self) -> int:
+        """Units whose tokens have not been released."""
         with self._mutex:
-            return self.units - self._free - self._reclaimable
+            self._drain_locked()
+            return self.units - self._free - self._reclaimable - self._pending
+
+    def _drain_locked(self):
+        while self._dead:
+            token = self._dead.popleft()
+            token._dead = True
+            if token._released:
+                self._pending -= 1
+                self._free += 1
 
     def _release(self, token: Token):
         with self._mutex:
+            self._drain_locked()
             if token._released:
                 return
             token._released = True
-            self._reclaimable += 1
+            self._releases += 1
+            if not token._bound:
+                self._reclaimable += 1
+            elif token._dead:
+                self._free += 1
+            else:
+                self._pending += 1
             self._changed.notify_all()
 
     def _try_grant_locked(self, waiter) -> bool:
@@ -113,23 +169,31 @@ class Residency:
             self._queue.append(waiter)
         try:
             evicted = False
+            seen, last = -1, float("-inf")   # releases covered by our last collection
             while True:
                 with self._mutex:
+                    self._drain_locked()
                     if self._try_grant_locked(waiter):
                         return Reservation(Token(self) for _ in range(k))
                     head = self._queue[0] is waiter
-                    shortfall = k - self._free - self._reclaimable
+                    shortfall = k - self._free - self._reclaimable - self._pending
                 if head and shortfall > 0 and evict is not None and not evicted:
                     evicted = True
                     evict(shortfall)
                 with self._mutex:
-                    reclaimable = self._reclaimable
-                if head and reclaimable:
+                    self._drain_locked()
+                    covered = self._reclaimable      # released before the collection starts
+                    releases = self._releases
+                    awaiting = covered or self._pending
+                fresh = releases != seen or time.monotonic() - last >= RECOLLECT_SECONDS
+                if head and awaiting and self._free < k and fresh:
+                    seen, last = releases, time.monotonic()
                     gc.collect()             # released sessions may be cyclic garbage
                     self.collections += 1
                     with self._mutex:
-                        self._free += self._reclaimable
-                        self._reclaimable = 0
+                        self._reclaimable -= covered
+                        self._free += covered
+                        self._drain_locked()
                     continue
                 with self._mutex:
                     self._changed.wait(0.1)

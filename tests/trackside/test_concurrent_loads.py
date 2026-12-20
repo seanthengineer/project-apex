@@ -280,6 +280,34 @@ def test_a_failed_decode_releases_its_units_and_is_collected(svc):
     assert service.residency.held() == 2
 
 
+def test_a_failed_load_is_freed_before_its_units_are_released(svc, monkeypatch):
+    """The failing frames ride the propagating exception; its units must not be handed to the
+    next load while they still hold the decode."""
+    service = svc(units=2)
+    state = {}
+
+    def fail(sid, report, serial):
+        decoded = FakeSession(sid)
+        state["ref"] = weakref.ref(decoded)
+        raise ServiceError(503, "tracinginsights_invalid", "bad")
+
+    real = service.residency._release
+
+    def release(token):
+        state.setdefault("alive_at_release", state["ref"]() is not None)
+        real(token)
+
+    service.provider.hooks["F"] = fail
+    monkeypatch.setattr(service.residency, "_release", release)
+    gc.disable()
+    try:
+        with pytest.raises(ServiceError):
+            service._prepare("F", quiet)
+    finally:
+        gc.enable()
+    assert state["alive_at_release"] is False
+
+
 def test_a_failed_store_write_after_decoding_releases_the_units(svc, monkeypatch):
     service = svc(units=2)
 
@@ -635,6 +663,194 @@ def test_a_refresh_during_an_archive_load_reruns_it_under_the_global_lock(tmp_pa
     result = provider.load(key, quiet, serial=probe)
     assert calls == [False, True]                      # reran, serialised
     assert result.summary.circuit_label == "Suzuka"    # the archive's own label, as before
+
+
+def test_a_refresh_during_an_archive_load_frees_the_first_decode_before_the_rerun(
+        tmp_path, monkeypatch):
+    provider, item = hosted(tmp_path)
+    key = item.session_id
+    root = provider.config.tracinginsights_cache
+    write_archive(root)
+    provider.store.write("tracinginsights-index", key, loaded(root).manifest)
+    real, first, alive = ti.load, {}, []
+
+    def archive(*args, **kwargs):
+        if first:
+            alive.append(first["ref"]() is not None)
+        session = real(*args, **kwargs)
+        if not first:
+            first["ref"] = weakref.ref(session)
+            provider.summaries[key] = provider.summaries[key].model_copy(
+                update={"circuit_label": "Suzuka (refreshed)"})
+        return session
+
+    monkeypatch.setattr(ti, "load", archive)
+    gc.disable()                                   # only the provider may collect
+    try:
+        provider.load(key, quiet, serial=SerialProbe())
+    finally:
+        gc.enable()
+    assert alive == [False]
+
+
+def test_a_chained_failure_is_freed_before_the_next_attempt(tmp_path, monkeypatch):
+    provider, item = hosted(tmp_path)
+    key = item.session_id
+    root = provider.config.tracinginsights_cache
+    write_archive(root)
+    provider.store.write("tracinginsights-index", key, loaded(root).manifest)
+    provider.source_files[key] = (tmp_path, tmp_path)
+    first = {}
+
+    def decode():
+        decoded = FakeSession(key)                 # held only by this inner frame
+        first["ref"] = weakref.ref(decoded)
+        raise ValueError("a later check failed")
+
+    def fastf1(item, cache, report):
+        try:
+            decode()
+        except ValueError as error:
+            raise OSError("FastF1 session unavailable") from error
+
+    real = ti.load
+
+    def archive(*args, **kwargs):
+        first["alive_at_next_attempt"] = first["ref"]() is not None
+        return real(*args, **kwargs)
+
+    monkeypatch.setattr(provider, "_cached_fastf1", fastf1)
+    monkeypatch.setattr(ti, "load", archive)
+    gc.disable()
+    try:
+        provider.load(key, quiet)
+    finally:
+        gc.enable()
+    assert first["alive_at_next_attempt"] is False
+
+
+def test_an_attempt_never_uses_an_entry_refreshed_while_it_waited_for_the_lock(
+        tmp_path, monkeypatch):
+    from apex.trackside import openf1
+
+    provider, item = hosted(tmp_path)
+    key = item.session_id
+    refreshed = item.model_copy(update={"circuit_label": "Corrected location"})
+    seen = []
+
+    class RefreshWhileWaiting(SerialProbe):
+        @contextmanager
+        def __call__(self):
+            if not self.entries:                   # a refresh ran while this job waited
+                provider.summaries[key] = refreshed
+            with super().__call__():
+                yield
+
+    def alternative(self, item, report, *, offline):
+        seen.append(item)
+        raise ServiceError(503, "openf1_unavailable", "down")
+
+    monkeypatch.setattr(openf1.OpenF1, "load", alternative)
+    monkeypatch.setattr(provider, "_load_tracinginsights",
+                        lambda *a, **k: (_ for _ in ()).throw(ServiceError(503, "x", "x")))
+    with pytest.raises(ServiceError):
+        provider.load(key, quiet, serial=RefreshWhileWaiting())
+    assert seen and all(s == refreshed for s in seen)
+
+
+def test_a_unit_stays_taken_while_anything_still_holds_its_session(svc):
+    service = svc(units=2)
+    service._unpin(service._prepare("A", quiet))
+    held_elsewhere = service.sessions["A"].session
+    service._unpin(service._prepare("B", quiet))
+    deadline = time.monotonic() + 0.4
+
+    def until_deadline():
+        if time.monotonic() > deadline:
+            raise Cancelled()
+
+    with pytest.raises(Cancelled):                 # A evicted and released, but still alive
+        with service.residency.reserve(2, until_deadline, service._evict_idle):
+            pass
+    assert service.sessions == {}
+    del held_elsewhere
+    with service.residency.reserve(2, quiet, service._evict_idle):
+        pass
+
+
+def test_an_interruption_right_after_decoding_never_leaks_a_unit(svc, monkeypatch):
+    service = svc(units=2)
+
+    class Interrupted(FakePrepared):
+        def __setattr__(self, name, value):
+            if name == "_resident":
+                raise MemoryError("interrupted")
+            super().__setattr__(name, value)
+
+    monkeypatch.setattr(service_module, "Prepared", Interrupted)
+    try:
+        service._prepare("A", quiet)
+    except MemoryError:
+        pass
+    monkeypatch.setattr(service_module, "Prepared", FakePrepared)
+    deadline = time.monotonic() + 2
+
+    def until_deadline():
+        if time.monotonic() > deadline:
+            raise Cancelled()
+
+    with service.residency.reserve(2, until_deadline, service._evict_idle):
+        pass                                       # both units came back
+
+
+def test_provider_style_archives_share_one_classification_fetch(tmp_path, monkeypatch):
+    bodies = iter([b'{"first": 1}', b'{"second": 2}'])
+    calls, first_in, go = [], threading.Event(), threading.Event()
+
+    def fetch(url, timeout):
+        calls.append(url)
+        first_in.set()
+        go.wait(5)
+        return next(bodies)
+
+    monkeypatch.setattr(ti, "_get", fetch)
+    results = []
+
+    def lookup():
+        archive = ti.Archive(tmp_path, online=True, trusted_manifest={})   # as the provider
+        results.append(archive.classification(YEAR, 3))
+
+    threads = [threading.Thread(target=lookup) for _ in range(2)]
+    threads[0].start()
+    assert first_in.wait(5)
+    threads[1].start()
+    time.sleep(0.2)
+    go.set()
+    for t in threads:
+        t.join(5)
+    assert len(calls) == 1 and results[0] == results[1]
+
+
+def test_a_later_recovery_still_fetches_the_classification_again(tmp_path, monkeypatch):
+    bodies = iter([b'{"first": 1}', b'{"second": 2}'])
+    monkeypatch.setattr(ti, "_get", lambda url, timeout: next(bodies))
+    monkeypatch.setattr(ti, "CLASSIFICATION_REUSE_SECONDS", 0.0)
+    first = ti.Archive(tmp_path, online=True, trusted_manifest={}).classification(YEAR, 3)
+    second = ti.Archive(tmp_path, online=True, trusted_manifest={}).classification(YEAR, 3)
+    assert first[0] == {"first": 1} and second[0] == {"second": 2}
+
+
+def test_failed_classification_lookups_leave_no_locks_behind(tmp_path, monkeypatch):
+    def missing(url, timeout):
+        raise ti.HTTPError(url, 404, "Not Found", None, None)
+
+    monkeypatch.setattr(ti, "_get", missing)
+    before = len(ti._PATH_LOCKS)
+    archive = ti.Archive(tmp_path, online=True)
+    for round_number in range(1000, 1200):
+        with pytest.raises(ti.Missing):
+            archive.classification(YEAR, round_number)
+    assert len(ti._PATH_LOCKS) == before
 
 
 def test_decoded_sessions_are_configurable_within_bounds(monkeypatch):

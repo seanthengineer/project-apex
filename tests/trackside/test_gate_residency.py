@@ -153,8 +153,12 @@ def test_granted_but_unclaimed_cancellation_passes_the_permit_on():
     a.join(5)
     assert seen == {"granted": True}                      # reached: granted, then cancelled
     assert gate._free == 1                                # the permit was passed back
-    with gate.hold(report=refuse):
-        pass
+    with gate.hold():                                     # and is usable at once
+        assert gate._free == 0 and gate.waiting() == 0
+    with pytest.raises(Cancelled):                        # a cancelled job never starts one
+        with gate.hold(report=refuse):
+            pass
+    assert gate._free == 1
 
 
 # ------------------------------------------------------------------------- residency
@@ -290,3 +294,128 @@ def test_cancelled_reservation_is_withdrawn_and_successor_granted():
     held.close()
     assert got.wait(5)
     a.join(5), b.join(5)
+
+
+# ----------------------------------------------------- implementation review (Codex) fixes
+def test_a_unit_released_during_a_collection_waits_for_the_next_one(monkeypatch):
+    """A release that lands after the waiter's collection finished (but before it takes the
+    mutex) covers memory that collection never saw; it must not be granted on that one."""
+    from apex.trackside import residency as module
+
+    res = Residency(2)
+    r = res.reserve(2)
+    first, second = r.transfer(), r.transfer()
+    first.release()
+    late = {"garbage": _Cyclic()}
+    ref = weakref.ref(late["garbage"])
+    real = gc.collect
+    calls = []
+
+    def collect():
+        calls.append(1)
+        real()
+        if len(calls) == 1:                                # released just after collecting
+            late.clear()
+            second.release()
+
+    monkeypatch.setattr(module.gc, "collect", collect)
+    gc.disable()
+    try:
+        with res.reserve(2):
+            assert ref() is None                           # granted only after a later pass
+        assert len(calls) >= 2
+    finally:
+        gc.enable()
+
+
+def test_a_bound_unit_is_free_only_once_its_session_has_died():
+    res = Residency(2)
+    r = res.reserve(2)
+    token = r.transfer()
+    session = _Cyclic()
+    token.bind(session)
+    token.release()                                        # disowned, but still referenced
+    r.close()
+    deadline = time.monotonic() + 0.4
+
+    def until_deadline():
+        if time.monotonic() > deadline:
+            raise Cancelled
+
+    with pytest.raises(Cancelled):
+        res.reserve(2, report=until_deadline)
+    ref = weakref.ref(session)
+    del session                                            # cyclic: needs a collection
+    assert ref() is not None
+    with res.reserve(2):
+        assert ref() is None
+    assert res.held() == 0
+
+
+def test_a_session_dying_before_its_release_frees_the_unit_on_release():
+    res = Residency(2)
+    r = res.reserve(1)
+    token = r.transfer()
+    session = _Cyclic()
+    token.bind(session)
+    del session
+    gc.collect()                                           # died while still owned
+    assert res.held() == 1
+    token.release()
+    with res.reserve(2):
+        pass
+
+
+def test_the_death_callback_never_takes_the_residency_lock():
+    """The finalizer may run inside any allocation, including one made while the mutex is
+    held; it must only queue, never lock (the 2a clock-cache deadlock class)."""
+    res = Residency(2)
+    r = res.reserve(1)
+    token = r.transfer()
+    session = _Cyclic()
+    token.bind(session)
+    token.release()
+    del session
+    done = threading.Event()
+
+    def collect_under_the_mutex():
+        with res._mutex:
+            gc.collect()                                   # runs the finalizer right here
+        done.set()
+
+    t = threading.Thread(target=collect_under_the_mutex, daemon=True)
+    t.start()
+    assert done.wait(5), "the death callback blocked on the residency mutex"
+    with res.reserve(2):
+        pass
+
+
+def test_a_waiter_cancelled_as_its_permit_arrives_never_transfers():
+    gate = FairGate(1)
+    cancel = threading.Event()
+    holding, leave = threading.Event(), threading.Event()
+    outcome = []
+
+    def holder():
+        with gate.hold():
+            holding.set()
+            leave.wait(5)
+
+    def waiter():
+        try:
+            with gate.hold(lambda: cancel.is_set() and refuse()):
+                outcome.append("transferred")
+        except Cancelled:
+            outcome.append("cancelled")
+
+    h = threading.Thread(target=holder)
+    h.start()
+    assert holding.wait(5)
+    w = threading.Thread(target=waiter)
+    w.start()
+    assert eventually(lambda: gate.waiting() == 1)
+    cancel.set()
+    leave.set()                                            # grant arrives with cancel set
+    h.join(5)
+    w.join(5)
+    assert outcome == ["cancelled"] and gate._free == 1

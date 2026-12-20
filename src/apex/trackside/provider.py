@@ -2,7 +2,7 @@
 import gc
 import logging
 import traceback
-from contextlib import nullcontext
+from contextlib import contextmanager, nullcontext
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
@@ -44,9 +44,17 @@ class _CatalogueChanged(Exception):
 
 def _discard(error):
     """Release what a failed attempt decoded before the next attempt decodes anything: the
-    traceback's finished frames hold its locals (for example a session that failed a later
-    check), and archive sessions are cyclic, so they also need a collection."""
-    traceback.clear_frames(error.__traceback__)
+    finished frames of the traceback, and of every exception chained to it (`raise ... from`,
+    or raised while handling another), hold its locals, for example a session that failed a
+    later check. Archive sessions are cyclic, so they also need a collection."""
+    pending, seen = [error], set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        traceback.clear_frames(current.__traceback__)
+        pending += [current.__cause__, current.__context__]
     gc.collect()
 
 
@@ -334,16 +342,30 @@ class Provider:
         `serial()` (the service's global acquisition lock) is held around every FastF1 and
         OpenF1 attempt, as before. Archive attempts run without it, so archive sessions load
         concurrently. If a catalogue refresh changes this session's entry while an unlocked
-        archive load runs, the whole load runs again under `serial()`, which is exactly the
-        serialised behaviour (refresh cannot interleave)."""
+        archive load runs, or while the load waits for `serial()`, the whole load runs again
+        under `serial()`, which is exactly the serialised behaviour (refresh cannot interleave).
+        A refresh after the load returns and before the session is published could already
+        land between the two before this change (publication was never under the lock)."""
         plan = plan or self.plan(key)
         serial = serial or nullcontext
         try:
             return self._load_once(key, report, plan, serial)
-        except _CatalogueChanged:
-            LOG.info("Catalogue changed during an archive load; loading %s again", key)
-            with serial():
-                return self._load_once(key, report, plan, nullcontext)
+        except _CatalogueChanged as error:
+            LOG.info("Catalogue changed during the load; loading %s again", key)
+            _discard(error)                       # the first decode, before the rerun's
+        with serial():
+            return self._load_once(key, report, plan, nullcontext)
+
+    @contextmanager
+    def _serial(self, serial, item):
+        """`serial()`, refusing an `item` a refresh replaced while this load waited for it;
+        the load then reruns entirely under the lock, with the current entry."""
+        with serial():
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:
+                raise _CatalogueChanged(item.session_id)
+            yield
 
     def _load_once(self, key, report, plan, serial):
         item = self.get(key)
@@ -352,7 +374,7 @@ class Provider:
         if source:
             report("loading", "Loading cached session.")
             try:
-                with serial():
+                with self._serial(serial, item):
                     return self._cached_fastf1(item, source[0], report)
             except (adapter.SessionUnavailableError, OSError) as error:
                 LOG.warning("Cached session could not be loaded: %s", key, exc_info=True)
@@ -381,7 +403,7 @@ class Provider:
             try:
                 reader = OpenF1(self.store, self.config,
                                 lambda sid: self._openf1_revision(sid, attempted=False))
-                with serial():
+                with self._serial(serial, item):
                     return reader.load(item, report, offline=True)
             except ServiceError as error:
                 if is_control(error):
@@ -391,7 +413,7 @@ class Provider:
 
         if not self.config.allow_acquisition:
             if self.store.read("alternate-index", key) is not None:
-                with serial():
+                with self._serial(serial, item):
                     return alternative.load(item, report, offline=True)
             raise ServiceError(503, "missing_offline_session",
                                "This session needs acquisition. The provider is disabled.",
@@ -399,7 +421,7 @@ class Provider:
         if self.config.fastf1_online:
             report("acquiring", "Downloading telemetry.")
             try:
-                with serial(), _FASTF1_LOCK, self._write_lock():
+                with self._serial(serial, item), _FASTF1_LOCK, self._write_lock():
                     result = self._load_fastf1(item, self.config.acquisition_cache, offline=False)
                 with self.lock:
                     self.failed.pop(key, None)
@@ -429,7 +451,7 @@ class Provider:
         if item.season >= 2023:
             try:
                 report("acquiring", "Checking historical coverage.")
-                with serial():
+                with self._serial(serial, item):
                     result = alternative.load(item, report, offline=False)
                 with self.lock:
                     self.failed.pop(key, None)
@@ -497,6 +519,7 @@ class Provider:
         with self.lock:
             current = self.summaries.get(item.session_id)
         if current != item:                       # refreshed or removed during the load
+            del session                           # nothing of this decode rides the error
             raise _CatalogueChanged(item.session_id)
         if not session.manifest["laps"]:
             raise ServiceError(503, "tracinginsights_session_missing",

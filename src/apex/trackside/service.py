@@ -10,7 +10,7 @@ from filelock import FileLock
 from . import models as m
 from . import series
 from .jobs import Jobs, PartialResult, ServiceError, is_control
-from .provider import Provider
+from .provider import Provider, _discard
 from .residency import Residency
 from .science import Prepared
 from .storage import Store, comparison_id, policy_key, stable_id
@@ -165,33 +165,43 @@ class Service:
                     return found
             plan = self.provider.plan(sid)
             with self.residency.reserve(plan.units, report, self._evict_idle) as reservation:
-                loaded = self.provider.load(sid, report, plan=plan,
-                                            serial=lambda: self.jobs.acquisition(report))
-                prepared = Prepared(loaded, self.config, report, self.store)
+                try:
+                    loaded = self.provider.load(sid, report, plan=plan,
+                                                serial=lambda: self.jobs.acquisition(report))
+                    prepared = Prepared(loaded, self.config, report, self.store)
+                except BaseException as error:
+                    _discard(error)              # freed before its units are given back
+                    raise
                 del loaded
-                prepared._token = reservation.transfer()
                 prepared._pins = 1
                 prepared._resident = False
-            try:
-                report()
-                self.store.write("session-details", policy_key(prepared.revision),
-                                 prepared.details)
-                self.store.write("session-current", policy_key(sid), {
-                    "revision": prepared.revision,
-                    "summary": prepared.details.session.model_dump(mode="json")})
-                with self.guard:
-                    replaced = self.sessions.pop(sid, None)
-                    if replaced is not None and replaced is not prepared:
-                        self._discard_locked(replaced)
-                    self.sessions[sid] = prepared
-                    prepared._resident = True
-                    while len(self.sessions) > self.config.session_limit:
-                        _, victim = self.sessions.popitem(last=False)
-                        self._discard_locked(victim)
-            except BaseException:
-                self._unpin(prepared)
-                raise
+                try:
+                    # Until assign() completes the token is still the reservation's, so an
+                    # interruption anywhere from here is released by one owner or the other.
+                    reservation.assign(prepared)
+                    report()
+                    self.store.write("session-details", policy_key(prepared.revision),
+                                     prepared.details)
+                    self.store.write("session-current", policy_key(sid), {
+                        "revision": prepared.revision,
+                        "summary": prepared.details.session.model_dump(mode="json")})
+                    self._insert(sid, prepared)
+                except BaseException:
+                    self._unpin(prepared)
+                    raise
             return prepared
+
+    def _insert(self, sid, prepared):
+        """Make `prepared` the resident session for `sid`; whatever it replaces or pushes out
+        is discarded, and no reference to it outlives this call's frame."""
+        with self.guard:
+            replaced = self.sessions.pop(sid, None)
+            if replaced is not None and replaced is not prepared:
+                self._discard_locked(replaced)
+            self.sessions[sid] = prepared
+            prepared._resident = True
+            while len(self.sessions) > self.config.session_limit:
+                self._discard_locked(self.sessions.popitem(last=False)[1])
 
     def prepare(self, sid):
         self.provider.get(sid)
