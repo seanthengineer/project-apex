@@ -1,5 +1,6 @@
 """Bounded local jobs with cooperative cancellation and stage progress."""
 import logging
+import traceback
 from concurrent.futures import ThreadPoolExecutor
 from contextlib import contextmanager
 from dataclasses import dataclass
@@ -10,6 +11,20 @@ from uuid import uuid4
 from .models import ErrorDetail, Job
 
 LOG = logging.getLogger(__name__)
+
+
+def _forget_frames(error):
+    """Clear the locals of the finished frames of `error` and every exception chained to it.
+    The traceback keeps its files and lines for logging, but a handler that keeps the record
+    no longer keeps what the job was using (a decoded session holds reserved capacity)."""
+    pending, seen = [error], set()
+    while pending:
+        current = pending.pop()
+        if current is None or id(current) in seen:
+            continue
+        seen.add(id(current))
+        traceback.clear_frames(current.__traceback__)
+        pending += [current.__cause__, current.__context__]
 ACTIVE = {"queued", "running", "cancelling"}
 
 
@@ -204,11 +219,14 @@ class Jobs:
             report()
             result_url = run(report)
             partial = isinstance(result_url, PartialResult)
-        except Cancelled:
+        except Cancelled as error:
+            _forget_frames(error)
             update = _CANCELLED
         except ServiceError as error:
+            _forget_frames(error)
             update = _failure(error)
-        except Exception:
+        except Exception as error:
+            _forget_frames(error)
             LOG.exception("Trackside job %s failed", entry.view.job_id)
             update = _failure(ServiceError(500, "processing_failed",
                                            "Trackside processing failed.", retryable=True))

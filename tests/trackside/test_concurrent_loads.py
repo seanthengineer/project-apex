@@ -2,6 +2,7 @@
 waits, and the global lock kept for FastF1 and OpenF1. All inputs synthetic."""
 # ruff: noqa: E402
 import gc
+import gzip
 import threading
 import time
 import weakref
@@ -306,6 +307,121 @@ def test_a_failed_load_is_freed_before_its_units_are_released(svc, monkeypatch):
     finally:
         gc.enable()
     assert state["alive_at_release"] is False
+
+
+def test_a_failure_constructing_the_session_is_freed_before_its_units_are_released(
+        svc, monkeypatch):
+    service = svc(units=2)
+    state = {}
+
+    class Failing(FakePrepared):
+        def __init__(self, loaded, *args):
+            state["ref"] = weakref.ref(loaded.session)
+            raise Cancelled()
+
+    real = service.residency._release
+
+    def release(token):
+        state.setdefault("alive_at_release", state["ref"]() is not None)
+        real(token)
+
+    monkeypatch.setattr(service_module, "Prepared", Failing)
+    monkeypatch.setattr(service.residency, "_release", release)
+    gc.disable()
+    try:
+        with pytest.raises(Cancelled):
+            service._prepare("A", quiet)
+    finally:
+        gc.enable()
+    assert state["alive_at_release"] is False
+
+
+def test_a_retained_publication_failure_never_stalls_admission(svc, monkeypatch):
+    """A log handler that buffers records keeps their tracebacks; nothing in them may keep the
+    released session alive."""
+    service = svc(units=2)
+
+    def full(*args, **kwargs):
+        raise OSError("disk full")
+
+    monkeypatch.setattr(service.store, "write", full)
+    retained = []
+    try:
+        service._prepare("A", quiet)
+    except OSError as error:
+        retained.append(error)                     # as a buffering handler would
+    monkeypatch.undo()
+    deadline = time.monotonic() + 2
+
+    def until_deadline():
+        if time.monotonic() > deadline:
+            raise Cancelled()
+
+    with service.residency.reserve(2, until_deadline, service._evict_idle):
+        pass
+    assert retained
+
+
+def test_a_job_failing_while_it_uses_a_session_never_stalls_admission(svc):
+    """A job that pins a session and then fails logs its traceback; a handler that buffers the
+    record must not keep the session (and so its unit) alive."""
+    import logging
+    import logging.handlers
+
+    from apex.trackside import jobs as jobs_module
+
+    service = svc(units=2)
+    buffered = logging.handlers.MemoryHandler(capacity=10_000, flushLevel=logging.CRITICAL + 1)
+    jobs_module.LOG.addHandler(buffered)
+    try:
+        def run(report):
+            with service._using("A", report) as prepared:    # as request.run does
+                raise RuntimeError(f"comparison of {prepared.sid} failed")
+
+        job = service.jobs.submit("compare:A", "comparison", "A", run)
+        assert eventually(lambda: service.jobs.get(job.job_id).state == "failed")
+        assert any(r.exc_info for r in buffered.buffer)       # the traceback is retained
+        service._evict_idle(len(service.sessions))
+        deadline = time.monotonic() + 2
+
+        def until_deadline():
+            if time.monotonic() > deadline:
+                raise Cancelled()
+
+        with service.residency.reserve(2, until_deadline, service._evict_idle):
+            pass
+    finally:
+        jobs_module.LOG.removeHandler(buffered)
+        buffered.buffer.clear()
+
+
+def test_an_interrupted_insertion_leaves_the_cache_consistent(svc, monkeypatch):
+    service = svc(units=2)
+
+    interrupted = []
+
+    class Interrupted(FakePrepared):
+        def __setattr__(self, name, value):
+            if name == "_resident" and value is True and not interrupted:
+                interrupted.append(name)                # one interruption, as in life
+                raise MemoryError("interrupted")
+            super().__setattr__(name, value)
+
+    monkeypatch.setattr(service_module, "Prepared", Interrupted)
+    try:
+        service._prepare("A", quiet)
+    except MemoryError:
+        pass
+    monkeypatch.setattr(service_module, "Prepared", FakePrepared)
+    deadline = time.monotonic() + 2
+
+    def until_deadline():
+        if time.monotonic() > deadline:
+            raise Cancelled()
+
+    with service.residency.reserve(2, until_deadline, service._evict_idle):
+        pass                                       # A was idle and evictable, or released
+    assert "A" not in service.sessions
 
 
 def test_a_failed_store_write_after_decoding_releases_the_units(svc, monkeypatch):
@@ -803,9 +919,11 @@ def test_an_interruption_right_after_decoding_never_leaks_a_unit(svc, monkeypatc
         pass                                       # both units came back
 
 
-def test_provider_style_archives_share_one_classification_fetch(tmp_path, monkeypatch):
-    bodies = iter([b'{"first": 1}', b'{"second": 2}'])
+def _scoped_lookups(tmp_path, monkeypatch, manifests):
+    """Run one in-flight archive load per manifest, all overlapping; return (fetches, results)."""
+    bodies = iter([b'{"first": 1}', b'{"second": 2}', b'{"third": 3}'])
     calls, first_in, go = [], threading.Event(), threading.Event()
+    overlap = threading.Barrier(len(manifests))
 
     def fetch(url, timeout):
         calls.append(url)
@@ -814,30 +932,81 @@ def test_provider_style_archives_share_one_classification_fetch(tmp_path, monkey
         return next(bodies)
 
     monkeypatch.setattr(ti, "_get", fetch)
-    results = []
+    results = [None] * len(manifests)
 
-    def lookup():
-        archive = ti.Archive(tmp_path, online=True, trusted_manifest={})   # as the provider
-        results.append(archive.classification(YEAR, 3))
+    def lookup(i):
+        archive = ti.Archive(tmp_path, online=True, trusted_manifest=manifests[i])
+        with archive.scope():                      # one archive load in flight
+            results[i] = archive.classification(YEAR, 3)
+            overlap.wait(5)                        # every load still running here
 
-    threads = [threading.Thread(target=lookup) for _ in range(2)]
+    threads = [threading.Thread(target=lookup, args=(i,)) for i in range(len(manifests))]
     threads[0].start()
     assert first_in.wait(5)
-    threads[1].start()
+    for t in threads[1:]:
+        t.start()
     time.sleep(0.2)
     go.set()
     for t in threads:
         t.join(5)
+    return calls, results
+
+
+def test_provider_style_archives_share_one_classification_fetch(tmp_path, monkeypatch):
+    calls, results = _scoped_lookups(tmp_path, monkeypatch, [{}, {}])   # as the provider
     assert len(calls) == 1 and results[0] == results[1]
 
 
-def test_a_later_recovery_still_fetches_the_classification_again(tmp_path, monkeypatch):
+def test_a_concurrent_load_with_an_older_pin_reuses_the_in_flight_copy(tmp_path, monkeypatch):
+    calls, results = _scoped_lookups(tmp_path, monkeypatch,
+                                     [{}, {"classification": "0" * 64}])
+    assert len(calls) == 1 and results[0] == results[1]
+
+
+def test_a_later_load_fetches_the_classification_again(tmp_path, monkeypatch):
+    """Once no load that used a copy is running, the next one fetches, exactly as before
+    concurrency (so an early, empty classification is never reused by a later recovery)."""
     bodies = iter([b'{"first": 1}', b'{"second": 2}'])
     monkeypatch.setattr(ti, "_get", lambda url, timeout: next(bodies))
-    monkeypatch.setattr(ti, "CLASSIFICATION_REUSE_SECONDS", 0.0)
-    first = ti.Archive(tmp_path, online=True, trusted_manifest={}).classification(YEAR, 3)
-    second = ti.Archive(tmp_path, online=True, trusted_manifest={}).classification(YEAR, 3)
-    assert first[0] == {"first": 1} and second[0] == {"second": 2}
+    found = []
+    for _ in range(2):
+        archive = ti.Archive(tmp_path, online=True, trusted_manifest={})
+        with archive.scope():
+            found.append(archive.classification(YEAR, 3)[0])
+    assert found == [{"first": 1}, {"second": 2}]
+    assert ti._IN_FLIGHT == {}
+
+
+def test_a_copy_this_process_did_not_fetch_is_never_shared(tmp_path, monkeypatch):
+    """A scoped load that read a disk copy of unknown origin does not offer it to a concurrent
+    recovery load; that load fetches."""
+    bodies = iter([b'{"fetched": 1}'])
+    monkeypatch.setattr(ti, "_get", lambda url, timeout: next(bodies))
+    path = tmp_path / str(YEAR) / "jolpica-qualifying-3.json.gz"
+    path.parent.mkdir(parents=True)
+    path.write_bytes(gzip.compress(b'{"on disk": 1}'))
+    reader = ti.Archive(tmp_path, online=True)              # trusts any valid disk copy
+    with reader.scope():
+        assert reader.classification(YEAR, 3)[0] == {"on disk": 1}
+        recovering = ti.Archive(tmp_path, online=True, trusted_manifest={})
+        with recovering.scope():
+            assert recovering.classification(YEAR, 3)[0] == {"fetched": 1}
+
+
+def test_every_archive_load_shares_classifications_only_while_it_runs(tmp_path, monkeypatch):
+    root = tmp_path / "archive"
+    write_archive(root)
+    seen = {}
+    real = ti._load
+
+    def inner(item, archive, report, **kwargs):
+        seen["scoped"] = archive._in_flight is not None
+        return real(item, archive, report, **kwargs)
+
+    monkeypatch.setattr(ti, "_load", inner)
+    archive = ti.Archive(root, online=False)
+    ti.load(SimpleNamespace(season=YEAR, event=EVENT, round=3), archive, quiet)
+    assert seen == {"scoped": True} and archive._in_flight is None
 
 
 def test_failed_classification_lookups_leave_no_locks_behind(tmp_path, monkeypatch):

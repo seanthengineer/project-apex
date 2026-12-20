@@ -182,12 +182,12 @@ def _gunzip(body):
 _PATH_LOCKS: dict[str, list] = {}       # key -> [lock, users]; removed when unused
 _PATH_LOCKS_GUARD = threading.Lock()
 
-# A classification this process fetched from Jolpica in the last few minutes is evidence of
-# what Jolpica serves, exactly as a fetch would be: concurrent loads naming one round (even
-# when, as during provider recovery, disk copies are otherwise distrusted) reuse it rather than
-# replacing the file another load is still using. Older fetches are not reused.
-CLASSIFICATION_REUSE_SECONDS = 300.0
-_FETCHED: dict[str, tuple[str, float]] = {}   # key -> (sha256, monotonic time of the fetch)
+# Classifications in use by archive loads still in flight: key -> [sha256, users]. A load
+# naming the same round while one is running reuses those bytes, which this process fetched
+# from Jolpica during that load, rather than replacing the file the running load depends on
+# (in the serial design the two loads could not overlap). Once every load that used a copy has
+# finished, the next load fetches again, exactly as before.
+_IN_FLIGHT: dict[str, list] = {}
 
 
 def _lock_key(path):
@@ -234,24 +234,6 @@ def _path_lock(path, report=None):
                 del _PATH_LOCKS[key]
 
 
-def _remember_fetch(path, body):
-    now = time.monotonic()
-    with _PATH_LOCKS_GUARD:
-        for key, (_, at) in list(_FETCHED.items()):
-            if now - at >= CLASSIFICATION_REUSE_SECONDS:
-                del _FETCHED[key]
-        _FETCHED[_lock_key(path)] = (hashlib.sha256(body).hexdigest(), now)
-
-
-def _recent_fetch(path):
-    """The sha256 this process fetched for `path` within the reuse window, or None."""
-    with _PATH_LOCKS_GUARD:
-        found = _FETCHED.get(_lock_key(path))
-    if found and time.monotonic() - found[1] < CLASSIFICATION_REUSE_SECONDS:
-        return found[0]
-    return None
-
-
 class Archive:
     """Gzip copies of archive files under `root`, fetched on first use when `online`."""
 
@@ -265,6 +247,22 @@ class Archive:
         # During provider recovery, only indexed bytes are reusable. In particular,
         # valid JSON on disk is not evidence that a changed file came from a mirror.
         self.trusted_manifest = trusted_manifest
+        self._in_flight: list | None = None      # [(key, entry)] while a load is running
+
+    @contextmanager
+    def scope(self):
+        """One archive load: classifications it fetches are shared with loads that overlap it,
+        and stop being shared when it ends."""
+        self._in_flight = []
+        try:
+            yield self
+        finally:
+            with _PATH_LOCKS_GUARD:
+                for key, entry in self._in_flight:
+                    entry[1] -= 1
+                    if entry[1] <= 0 and _IN_FLIGHT.get(key) is entry:
+                        del _IN_FLIGHT[key]
+            self._in_flight = None
 
     def _fetch(self, url):
         """One transfer. With a gate, the request and its body read hold one of the
@@ -281,7 +279,7 @@ class Archive:
             raise _invalid("The telemetry archive named an unsafe path.")
         return path
 
-    def _cached(self, path: Path, urls, error_code, expected=None, remember=False):
+    def _cached(self, path: Path, urls, error_code, expected=None, fetched=None):
         """(body bytes, parsed JSON). A cached copy that is empty or does not decode to JSON is
         damaged: it is fetched again online and Missing offline."""
         path = self._inside(path)
@@ -311,8 +309,8 @@ class Archive:
             try:
                 partial.write_bytes(gzip.compress(body, compresslevel=6))
                 partial.replace(path)
-                if remember:
-                    _remember_fetch(path, body)
+                if fetched is not None:
+                    fetched.append(path)
             finally:
                 partial.unlink(missing_ok=True)
             return body, parsed
@@ -337,13 +335,27 @@ class Archive:
         # One writer per path in this process: concurrent loads naming the same round read the
         # first one's copy instead of fetching (and pinning) a possibly different body.
         with _path_lock(path, self.report):
+            key = _lock_key(path)
             expected = (self.trusted_manifest or {}).get("classification")
-            if not expected and self.trusted_manifest is not None:
-                expected = _recent_fetch(path)
+            with _PATH_LOCKS_GUARD:
+                shared = _IN_FLIGHT.get(key) if self._in_flight is not None else None
+            if shared is not None and self.trusted_manifest is not None:
+                # What Jolpica served during an overlapping load: a fetch now would replace
+                # the file that load uses, and its result is no fresher evidence than this.
+                expected = shared[0]
+            fetched = []
             body, parsed = self._cached(path, [JOLPICA.format(year=int(year),
                                                               round=int(round_number))],
-                                        "classification_unavailable", expected, remember=True)
-        return parsed, hashlib.sha256(body).hexdigest()
+                                        "classification_unavailable", expected, fetched)
+            sha = hashlib.sha256(body).hexdigest()
+            if self._in_flight is not None and (fetched or (shared and shared[0] == sha)):
+                with _PATH_LOCKS_GUARD:
+                    entry = _IN_FLIGHT.get(key)
+                    if entry is None or entry[0] != sha:
+                        entry = _IN_FLIGHT[key] = [sha, 0]
+                    entry[1] += 1
+                    self._in_flight.append((key, entry))
+        return parsed, sha
 
     def schedule_path(self, year, sha) -> Path:
         if not (isinstance(sha, str) and SHA256.fullmatch(sha)):
@@ -945,6 +957,13 @@ def _driver_frames(frames, numbers):
 
 
 def load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> Session:
+    """Open one qualifying session (see `_load`), as one archive load: classifications it
+    fetches are shared with overlapping loads only while it runs."""
+    with archive.scope():
+        return _load(item, archive, report, manifest=manifest, workers=workers)
+
+
+def _load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> Session:
     """Open one qualifying session. `manifest` (a previous load's record) lists the lap files
     to read offline, and the reload must reproduce it exactly; online, every lap file is
     fetched once and cached.

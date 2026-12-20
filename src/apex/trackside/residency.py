@@ -30,28 +30,38 @@ import time
 import weakref
 from collections import deque
 
-# While only bound units await their sessions' deaths, a short head waiter collects again at
-# most this often (a session's last reference may be a frame that is just ending).
+# While only bound units await their sessions' deaths, a short head waiter collects again no
+# sooner than this after its previous collection ended, nor sooner than twice that collection's
+# duration (a session's last reference may be a frame that is just ending).
 RECOLLECT_SECONDS = 0.5
 
 
 class Token:
-    """One unit of decoded-session capacity, released exactly once."""
+    """One unit of decoded-session capacity, released exactly once.
 
-    __slots__ = ("_owner", "_released", "_bound", "_dead", "__weakref__")
+    State, changed only under the residency mutex: "owned" -> "reclaimable" (released,
+    unbound), or "owned" -> "pending" (released, bound, session alive) -> "freed", or
+    "owned" -> "freed" (released after its session died). A token counts as bound only once
+    its finalizer is recorded, so an interrupted bind leaves it unbound, never half bound; a
+    death notice for a token that is not pending changes nothing."""
+
+    __slots__ = ("_owner", "_state", "_finalizer", "_dead", "__weakref__")
 
     def __init__(self, owner: "Residency"):
         self._owner = owner
-        self._released = False
-        self._bound = False
+        self._state = "owned"
+        self._finalizer = None
         self._dead = False
 
     def bind(self, session):
         """Free this unit only once `session` has died (and the unit was released)."""
-        dead = self._owner._dead
-        finalizer = weakref.finalize(session, dead.append, self)   # never locks
+        finalizer = weakref.finalize(session, self._owner._dead.append, self)   # never locks
         finalizer.atexit = False
-        self._bound = True
+        self._finalizer = finalizer
+
+    @property
+    def _released(self) -> bool:
+        return self._state != "owned"
 
     def release(self):
         self._owner._release(self)
@@ -129,22 +139,25 @@ class Residency:
         while self._dead:
             token = self._dead.popleft()
             token._dead = True
-            if token._released:
+            if token._state == "pending":
+                token._state = "freed"
                 self._pending -= 1
                 self._free += 1
 
     def _release(self, token: Token):
         with self._mutex:
             self._drain_locked()
-            if token._released:
+            if token._state != "owned":
                 return
-            token._released = True
             self._releases += 1
-            if not token._bound:
+            if token._finalizer is None:
+                token._state = "reclaimable"
                 self._reclaimable += 1
             elif token._dead:
+                token._state = "freed"
                 self._free += 1
             else:
+                token._state = "pending"
                 self._pending += 1
             self._changed.notify_all()
 
@@ -169,7 +182,7 @@ class Residency:
             self._queue.append(waiter)
         try:
             evicted = False
-            seen, last = -1, float("-inf")   # releases covered by our last collection
+            seen, ready = -1, float("-inf")  # releases covered; earliest time to recollect
             while True:
                 with self._mutex:
                     self._drain_locked()
@@ -185,15 +198,19 @@ class Residency:
                     covered = self._reclaimable      # released before the collection starts
                     releases = self._releases
                     awaiting = covered or self._pending
-                fresh = releases != seen or time.monotonic() - last >= RECOLLECT_SECONDS
+                fresh = releases != seen or time.monotonic() >= ready
                 if head and awaiting and self._free < k and fresh:
-                    seen, last = releases, time.monotonic()
+                    seen, started = releases, time.monotonic()
                     gc.collect()             # released sessions may be cyclic garbage
                     self.collections += 1
+                    ended = time.monotonic()
+                    ready = ended + max(RECOLLECT_SECONDS, 2 * (ended - started))
                     with self._mutex:
                         self._reclaimable -= covered
                         self._free += covered
                         self._drain_locked()
+                    if report is not None:
+                        report()             # a collection is never a reason not to stop
                     continue
                 with self._mutex:
                     self._changed.wait(0.1)

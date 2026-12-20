@@ -419,3 +419,85 @@ def test_a_waiter_cancelled_as_its_permit_arrives_never_transfers():
     h.join(5)
     w.join(5)
     assert outcome == ["cancelled"] and gate._free == 1
+
+
+# ----------------------------------------------------- implementation review cycle 2 fixes
+def test_a_slow_collection_never_suppresses_cancellation(monkeypatch):
+    from apex.trackside import residency as module
+
+    res = Residency(2)
+    r = res.reserve(2)
+    token = r.transfer()
+    session = _Cyclic()
+    token.bind(session)
+    token.release()                                        # pending while `session` lives
+    r.close()
+    cancel = threading.Event()
+
+    def slow_collect():
+        if res.collections >= 3:
+            raise RuntimeError("cancellation was never checked")
+        time.sleep(0.6)                                    # longer than the recollect pause
+        cancel.set()
+
+    monkeypatch.setattr(module.gc, "collect", slow_collect)
+    with pytest.raises(Cancelled):
+        res.reserve(2, report=lambda: cancel.is_set() and refuse())
+    assert res.collections == 1
+    del session
+
+
+def test_an_interrupted_bind_never_credits_a_unit_twice(monkeypatch):
+    from apex.trackside import residency as module
+
+    real = module.weakref.finalize
+
+    def interrupted(*args):
+        real(*args)                                        # registered, then interrupted
+        raise KeyboardInterrupt
+
+    res = Residency(2)
+    r = res.reserve(2)
+    token = r.transfer()
+    session = _Cyclic()
+    monkeypatch.setattr(module.weakref, "finalize", interrupted)
+    with pytest.raises(KeyboardInterrupt):
+        token.bind(session)
+    monkeypatch.setattr(module.weakref, "finalize", real)
+    token.release()
+    r.close()
+    del session
+    gc.collect()
+    with res.reserve(2):
+        assert res.held() == 2
+        assert (res._free, res._reclaimable, res._pending) == (0, 0, 0)   # nothing over-credited
+    assert res._pending == 0 and res._free + res._reclaimable == res.units == 2
+
+
+def test_releases_during_every_collection_never_suppress_cancellation(monkeypatch):
+    """Each collection sees a fresh release, so another is due at once; cancellation is still
+    checked after every collection."""
+    from apex.trackside import residency as module
+
+    res = Residency(3)
+    r = res.reserve(3)
+    sessions = [_Cyclic() for _ in range(3)]
+    tokens = [r.transfer() for _ in range(3)]
+    for token, session in zip(tokens, sessions):
+        token.bind(session)                                # all stay alive: never freed
+    tokens[0].release()
+    later = iter(tokens[1:])
+    cancel = threading.Event()
+
+    def collect():
+        token = next(later, None)
+        if token is None:
+            raise RuntimeError("cancellation was never checked")
+        token.release()                                    # a fresh release each time
+        cancel.set()
+
+    monkeypatch.setattr(module.gc, "collect", collect)
+    with pytest.raises(Cancelled):
+        res.reserve(3, report=lambda: cancel.is_set() and refuse())
+    assert res.collections == 1
+    del sessions

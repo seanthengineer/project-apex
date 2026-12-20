@@ -1,5 +1,6 @@
 """Cache-first orchestration and progressive publication for Trackside."""
 import logging
+import traceback
 from collections import OrderedDict
 from contextlib import contextmanager
 from threading import RLock
@@ -165,11 +166,13 @@ class Service:
                     return found
             plan = self.provider.plan(sid)
             with self.residency.reserve(plan.units, report, self._evict_idle) as reservation:
+                loaded = None
                 try:
                     loaded = self.provider.load(sid, report, plan=plan,
                                                 serial=lambda: self.jobs.acquisition(report))
                     prepared = Prepared(loaded, self.config, report, self.store)
                 except BaseException as error:
+                    loaded = None                # this frame is still running: drop it here
                     _discard(error)              # freed before its units are given back
                     raise
                 del loaded
@@ -186,8 +189,12 @@ class Service:
                         "revision": prepared.revision,
                         "summary": prepared.details.session.model_dump(mode="json")})
                     self._insert(sid, prepared)
-                except BaseException:
+                except BaseException as error:
+                    with self.guard:             # an interrupted _insert may have cached it
+                        prepared._resident = self.sessions.get(sid) is prepared
                     self._unpin(prepared)
+                    del prepared                 # a retained traceback must not keep it
+                    traceback.clear_frames(error.__traceback__)
                     raise
             return prepared
 
