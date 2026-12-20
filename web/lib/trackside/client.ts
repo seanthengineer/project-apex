@@ -14,6 +14,7 @@ import type {
   SessionDetails,
   ZoneObservations,
 } from "./contract";
+import { intentHeaders } from "./intent";
 
 
 export type { Envelope, Role, Selection } from "./contract";
@@ -287,9 +288,10 @@ export async function pollJob(
 export const httpTransport: Transport = async ({ method, path, body, signal }) => {
   const res = await fetch(API_ROOT + path, {
     method,
-    headers: body === undefined ? { Accept: "application/json" } : {
+    headers: {
       Accept: "application/json",
-      "Content-Type": "application/json",
+      ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      ...intentHeaders(signal),
     },
     body: body === undefined ? undefined : JSON.stringify(body),
     cache: "no-store",

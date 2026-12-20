@@ -12,7 +12,9 @@ import {
   durationLabel,
   groupLapsBySegment,
   highestSampledSpeed,
+  lapChoiceLabel,
   lapOptionLabel,
+  telemetryPending,
   lapTags,
   quickestSelectable,
   roleDuration,
@@ -87,6 +89,32 @@ describe("battleLabel", () => {
     // the one short label lives in the lap overview, not in the selector
     expect(battleOptionLabel(fallback)).toBe(battleLabel(fallback));
     expect(battleOptionLabel(session.battles[0])).toBe(battleLabel(session.battles[0]));
+  });
+});
+
+describe("laps while their telemetry is checked", () => {
+  it("marks a lap whose telemetry is still being checked", () => {
+    expect(lapChoiceLabel(lap({ n: 7, telemetry: "unknown" }), true)).toBe("Lap 7 · 1:26.995 · Checking telemetry");
+  });
+  it("never calls an unchecked lap's source data unavailable", () => {
+    const untimed = lap({ n: 6, ms: null, kind: "no_time", telemetry: "unknown", selectable: false });
+    expect(lapChoiceLabel(untimed, true)).toBe("Lap 6 · No time · Checking telemetry");
+  });
+  it("leaves laps whose telemetry is known, and every lap once checking ends, as before", () => {
+    expect(lapChoiceLabel(lap({ n: 8, telemetry: "available" }), true)).toBe("Lap 8 · 1:26.995");
+    // A provider that never reads lap telemetry (unknown for good) is not being checked.
+    expect(lapOptionLabel(lap({ n: 7, telemetry: "unknown" }))).toBe("Lap 7 · 1:26.995");
+    const untimed = lap({ n: 6, ms: null, kind: "no_time", telemetry: "unknown", selectable: false });
+    expect(lapOptionLabel(untimed)).toBe("Lap 6 · No time · Source data unavailable");
+  });
+  it("knows a session whose lap telemetry is still being checked by its reason", () => {
+    expect(telemetryPending(session)).toBe(false);
+    const pending = {
+      ...session,
+      session: { ...session.session, reasons: [{ code: "telemetry_pending", message: "Lap telemetry is still being checked." }] },
+    };
+    expect(telemetryPending(pending)).toBe(true);
+    expect(telemetryPending(null)).toBe(false);
   });
 });
 

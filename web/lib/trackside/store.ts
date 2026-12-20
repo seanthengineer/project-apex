@@ -26,7 +26,9 @@ import type {
   SessionSummary,
   ZoneObservations,
 } from "./contract";
+import { bindGeneration, nextGeneration } from "./intent";
 import { jobLabel } from "./status";
+import { telemetryPending } from "./workstation";
 
 export type PaneStatus =
   | "idle"
@@ -440,6 +442,10 @@ export function createTracksideStore(
   let active: Run | null = null;
   let initial: Partial<UrlSelection> | null = o.initial?.session ? o.initial : null;
   let initPromise: Promise<void> | null = null;
+  // The open session's load, followed after its details arrived early (lap telemetry still
+  // being read). Bound to the newest generation, so the load stays wanted while the visitor
+  // stays on the session; aborted when another session opens.
+  let watch: AbortController | null = null;
 
   // ----- state plumbing
 
@@ -467,9 +473,12 @@ export function createTracksideStore(
   }
 
   function begin(): Token {
-    generation += 1;
+    // Page-wide, so the backend can tell this tab's newest selection from the ones it left.
+    generation = nextGeneration();
     controller.abort();
     controller = new AbortController();
+    bindGeneration(controller.signal, generation);
+    if (watch) bindGeneration(watch.signal, generation);
     active = null;
     return { gen: generation, signal: controller.signal };
   }
@@ -494,8 +503,14 @@ export function createTracksideStore(
 
   // ----- catalogue and session
 
+  function stopWatch() {
+    watch?.abort();
+    watch = null;
+  }
+
   async function loadCatalogue(): Promise<void> {
     const token = begin();
+    stopWatch();
     revs.catalogue = null;
     revs.session = null;
     set({
@@ -534,12 +549,17 @@ export function createTracksideStore(
     await openSession(token, target, fromUrl ? wanted : null);
   }
 
-  async function fetchSession(
-    token: Token,
-    sessionId: string,
-  ): Promise<Envelope<SessionDetails>> {
+  type Fetched = {
+    env: Envelope<SessionDetails>;
+    /** Set when the details came before the lap telemetry: the load, still running. */
+    rest: Promise<Job> | null;
+    /** The controller `rest` is polled under. */
+    ctl: AbortController | null;
+  };
+
+  async function fetchSession(token: Token, sessionId: string): Promise<Fetched> {
     try {
-      return await client.session(sessionId, token.signal);
+      return { env: await client.session(sessionId, token.signal), rest: null, ctl: null };
     } catch (error) {
       if (!(error instanceof TracksideError && error.status === 409 && error.code === "session_pending")) {
         throw error;
@@ -549,22 +569,107 @@ export function createTracksideStore(
       const outcome = await client.prepareSession(sessionId, token.signal);
       // A client that ignores abort may resolve after the selection changed.
       if (!live(token)) throw abortError(token.signal);
-      if (outcome.kind === "ready") return outcome.envelope;
+      if (outcome.kind === "ready") return { env: outcome.envelope, rest: null, ctl: null };
       set({ job: outcome.job, session: loading(jobLabel(outcome.job)) });
-      let final: Job;
+
+      // Polled under its own signal: the selection's until early details arrive, the
+      // session's after (see `watch`).
+      const own = new AbortController();
+      bindGeneration(own.signal, token.gen);
+      let early = false;
+      const follow = () => {
+        if (!early) own.abort();
+      };
+      token.signal.addEventListener("abort", follow, { once: true });
+      let asking = false;
+      let offer: (value: Envelope<SessionDetails>) => void = () => {};
+      const offered = new Promise<Envelope<SessionDetails>>((resolve) => {
+        offer = resolve;
+      });
+      const polled = pollResilient(client, outcome.job, own.signal, (j) => {
+        if (early || !live(token) || j.job_id !== outcome.job.job_id) return;
+        set({ job: j, session: loading(jobLabel(j)) });
+        // The load's details are readable before its lap telemetry: show them now.
+        if (j.state === "running" && j.result_url && !asking) {
+          asking = true;
+          client.session(sessionId, own.signal).then(
+            (env) => {
+              if (telemetryPending(env.data)) offer(env);
+              else asking = false;
+            },
+            () => {
+              asking = false; // withdrawn, or not there yet: the load decides
+            },
+          );
+        }
+      });
+      let won: { env: Envelope<SessionDetails> } | { final: Job };
       try {
-        final = await pollResilient(client, outcome.job, token.signal, (j) => {
-          if (!live(token) || j.job_id !== outcome.job.job_id) return;
-          set({ job: j, session: loading(jobLabel(j)) });
-        });
+        won = await Promise.race([
+          offered.then((env) => ({ env })),
+          polled.then((final) => ({ final })),
+        ]);
       } catch (error) {
+        token.signal.removeEventListener("abort", follow);
         // A backend restart forgets pending jobs: prepare once more, then let the visitor retry.
         if (!lostJob(error) || !live(token)) throw error;
         if (attempt === 0) continue;
         throw lostJobError(error as TracksideError);
       }
-      if (final.state !== "succeeded") throw jobError(final);
-      return client.session(sessionId, token.signal);
+      if ("env" in won) {
+        if (!live(token)) {
+          own.abort();
+          throw abortError(token.signal);
+        }
+        early = true;
+        token.signal.removeEventListener("abort", follow);
+        return { env: won.env, rest: polled, ctl: own };
+      }
+      token.signal.removeEventListener("abort", follow);
+      own.abort(); // nothing left to follow
+      if (won.final.state !== "succeeded") throw jobError(won.final);
+      return { env: await client.session(sessionId, token.signal), rest: null, ctl: null };
+    }
+  }
+
+  function showSession(env: Envelope<SessionDetails>) {
+    revs.session = env.revision;
+    const data = env.data;
+    set({
+      session: ready(
+        data,
+        data.session.availability === "limited" ? "limited" : "ready",
+        data.session.availability === "limited" ? (data.session.reasons[0]?.message ?? null) : null,
+      ),
+    });
+  }
+
+  /** The rest of a load whose details came early: its final details, or its failure. */
+  async function followSession(sessionId: string, fetched: Fetched, ctl: AbortController) {
+    const early = fetched.env.revision;
+    const current = () => !disposed && watch === ctl && !ctl.signal.aborted && state.sessionId === sessionId;
+    let failure: TracksideError | null = null;
+    try {
+      const final = await fetched.rest!;
+      if (!current()) return;
+      if (final.state === "succeeded") {
+        const env = await client.session(sessionId, ctl.signal);
+        if (!current()) return;
+        showSession(env);
+        commit({ ...state });
+        return;
+      }
+      failure = jobError(final);
+    } catch (error) {
+      if (!current() || isAbortError(error)) return;
+      failure = lostJob(error) ? lostJobError(error as TracksideError) : asTracksideError(error);
+    } finally {
+      if (watch === ctl) watch = null;
+    }
+    // Only details that are still the early ones are replaced by the failure.
+    if (failure && revs.session === early) {
+      noteDisabled(failure);
+      set({ session: failed(failure, failure.status === 403 || failure.status === 404 ? "unavailable" : "error") });
     }
   }
 
@@ -574,6 +679,7 @@ export function createTracksideStore(
     wanted: Partial<UrlSelection> | { selection: Selection; zone: number | null } | null,
   ): Promise<void> {
     revs.session = null;
+    stopWatch();
     set({ sessionId: summary.session_id, session: loading() });
     resetComparison();
     if (blocked(summary)) {
@@ -583,9 +689,9 @@ export function createTracksideStore(
       return;
     }
 
-    let env: Envelope<SessionDetails>;
+    let fetched: Fetched;
     try {
-      env = await fetchSession(token, summary.session_id);
+      fetched = await fetchSession(token, summary.session_id);
     } catch (error) {
       if (!live(token) || isAbortError(error)) return;
       const err = asTracksideError(error);
@@ -597,17 +703,15 @@ export function createTracksideStore(
       return;
     }
     if (!live(token)) return;
-    revs.session = env.revision;
-    set({
-      job: null,
-      session: ready(
-        env.data,
-        env.data.session.availability === "limited" ? "limited" : "ready",
-        env.data.session.availability === "limited"
-          ? (env.data.session.reasons[0]?.message ?? null)
-          : null,
-      ),
-    });
+    const env = fetched.env;
+    set({ job: null });
+    showSession(env);
+    if (fetched.rest && fetched.ctl) {
+      // The load's own controller is now the session's: re-bound to each newer selection.
+      watch = fetched.ctl;
+      bindGeneration(watch.signal, generation);
+      void followSession(summary.session_id, fetched, fetched.ctl);
+    }
 
     // Preferred selection: an explicit one (retry), else a valid URL one, else Official Battle A.
     let selection: Selection = { mode: "official", battle: "A" };
@@ -1165,6 +1269,7 @@ export function createTracksideStore(
       const summary = state.catalogue.data.sessions.find((s) => s.session_id === sessionId);
       const token = begin();
       if (!summary) {
+        stopWatch();
         set({ sessionId, session: unavailable("This session is not in the catalogue.") });
         resetComparison();
         return;
@@ -1272,6 +1377,7 @@ export function createTracksideStore(
       disposed = true;
       generation += 1;
       controller.abort();
+      stopWatch();
       active = null;
       listeners.clear();
     },

@@ -234,6 +234,17 @@ def _path_lock(path, report=None):
                 del _PATH_LOCKS[key]
 
 
+def _plain(resolved: Path) -> Path:
+    """`resolved` without a Windows extended-length prefix. Windows resolves a file that is
+    being written at that moment to its extended-length form, the same location, which would
+    otherwise never compare as inside the archive root."""
+    text = str(resolved)
+    if os.name == "nt" and text.startswith("\\\\?\\"):
+        rest = text[4:]
+        return Path("\\\\" + rest[4:] if rest[:4].upper() == "UNC\\" else rest)
+    return resolved
+
+
 class Archive:
     """Gzip copies of archive files under `root`, fetched on first use when `online`."""
 
@@ -274,8 +285,8 @@ class Archive:
         return self.root / str(int(year)) / _relative(event) / "Qualifying"
 
     def _inside(self, path: Path) -> Path:
-        root = self.root.resolve()
-        if not path.resolve().is_relative_to(root):
+        root = _plain(self.root.resolve())
+        if not _plain(path.resolve()).is_relative_to(root):
             raise _invalid("The telemetry archive named an unsafe path.")
         return path
 
@@ -956,17 +967,25 @@ def _driver_frames(frames, numbers):
     return car
 
 
-def load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> Session:
+def load(item, archive: Archive, report, *, manifest=None, workers: int = 6,
+         preview=None) -> Session:
     """Open one qualifying session (see `_load`), as one archive load: classifications it
     fetches are shared with overlapping loads only while it runs."""
     with archive.scope():
-        return _load(item, archive, report, manifest=manifest, workers=workers)
+        return _load(item, archive, report, manifest=manifest, workers=workers, preview=preview)
 
 
-def _load(item, archive: Archive, report, *, manifest=None, workers: int = 6) -> Session:
+def _load(item, archive: Archive, report, *, manifest=None, workers: int = 6,
+          preview=None) -> Session:
     """Open one qualifying session. `manifest` (a previous load's record) lists the lap files
     to read offline, and the reload must reproduce it exactly; online, every lap file is
     fetched once and cached.
+
+    `preview(session)`, for an online load: called once, before the lap telemetry, with a
+    provisional session (`telemetry_pending`: no car data, every lap's samples unknown) built
+    from the metadata, once the fastest timed lap of each driver has been read and at least
+    one exists. Those reads are kept for the full load, so no file is fetched twice and the
+    returned session is exactly the one a load without a preview builds.
 
     Raises ServiceError: absent everywhere -> tracinginsights_session_missing; no response ->
     tracinginsights_unavailable; another session -> tracinginsights_identity_unverified;
@@ -996,7 +1015,8 @@ def _load(item, archive: Archive, report, *, manifest=None, workers: int = 6) ->
             raise ServiceError(503, "tracinginsights_session_missing",
                                "The telemetry archive has no copy of this session.") from exc
         try:
-            session, record = _decode(item, archive, report, files, shas, manifest, workers)
+            session, record = _decode(item, archive, report, files, shas, manifest, workers,
+                                      None if manifest is not None else preview)
         except MALFORMED as exc:
             LOG.warning("Malformed archive record: %s %s", year, event, exc_info=True)
             raise _invalid("The telemetry archive returned a malformed record.") from exc
@@ -1005,7 +1025,32 @@ def _load(item, archive: Archive, report, *, manifest=None, workers: int = 6) ->
     return session
 
 
-def _decode(item, archive, report, files, shas, manifest, workers):
+def _fastest(wanted, laps):
+    """The fastest timed lap of each driver among `wanted`, in first-listed driver order."""
+    times = {(d, int(n)): t for d, n, t in zip(laps["Driver"], laps["LapNumber"], laps["LapTime"])
+             if d is not None and pd.notna(n) and pd.notna(t)}
+    best = {}
+    for entry in wanted:
+        time = times.get((entry[0], entry[1]))
+        if time is not None and (entry[0] not in best or time < best[entry[0]][0]):
+            best[entry[0]] = (time, entry)
+    return [entry for _, entry in best.values()]
+
+
+def _tables(files, laps, race, frames, read):
+    results = results_table(files["drivers.json"]["drivers"], race)
+    number_of = dict(zip(laps["Driver"], laps["DriverNumber"]))
+    return results, number_of, {
+        "laps": laps, "results": results,
+        "car": _driver_frames(frames, number_of),
+        "rcm": race_control(files["rcm.json"]) if files["rcm.json"] else _empty_rcm(),
+        "weather": weather(files["weather.json"]) if files["weather.json"] else None,
+        "circuit": circuit_info(files["corners.json"]) if files["corners.json"] else None,
+        "telemetry_laps": {(str(number_of[d]), int(n)) for d, n in read},
+    }
+
+
+def _decode(item, archive, report, files, shas, manifest, workers, preview=None):
     year, event = int(item.season), item.event
     info = files["session_info.json"]
     _identity(info, year, event)
@@ -1029,6 +1074,13 @@ def _decode(item, archive, report, files, shas, manifest, workers):
                 lap_evidence(year, event, round_number, info, laps, files))
 
     race, class_sha, by_round = _classification(archive, item, round_number, pinned, facts)
+    # What the metadata decides, for the preview and the session alike.
+    classified = race is not None and bool(
+        results_table(files["drivers.json"]["drivers"], race)["Position"].notna().any())
+    basis = None if not classified else "round" if by_round else "name"
+    reasons = ([INTERPOLATED] + ([] if classified else [NO_CLASSIFICATION])
+               + ([MATCHED_BY_ROUND] if basis == "round" else []))
+    source_ref = MIRRORS[0].format(year=year) + quote(f"{_relative(event)}/Qualifying/")
     t0 = pd.Timestamp(info["t0_date"])
     wanted = [(str(d), int(n), s) for d, n, s in
               zip(laps["Driver"], laps["LapNumber"], laps["LapStartTime"])
@@ -1038,22 +1090,47 @@ def _decode(item, archive, report, files, shas, manifest, workers):
                                            *manifest.get("incomplete", [])]}
         wanted = [w for w in wanted if (w[0], w[1]) in listed]
     report("acquiring", f"Reading telemetry for {len(wanted)} laps.")
+    probed = {}
+
+    def fetch(entry):
+        report()
+        driver, number, _ = entry
+        if entry in probed:
+            return probed[entry]
+        try:
+            return archive.read(year, event, f"{driver}/{number}_tel.json")
+        except Missing:
+            return None
 
     def one(entry):
-        report()
-        driver, number, start = entry
-        try:
-            tel, sha = archive.read(year, event, f"{driver}/{number}_tel.json")
-        except Missing:
+        found = fetch(entry)
+        if found is None:
             return entry, None, None, None
+        tel, sha = found
         samples = tel.get("tel") if isinstance(tel, dict) else None
         if not complete(samples):
             return entry, None, sha, "incomplete"
-        return entry, lap_samples(samples, start, t0), sha, None
+        return entry, lap_samples(samples, entry[2], t0), sha, None
 
     frames, read, incomplete = {}, [], []
     pool = ThreadPoolExecutor(max_workers=max(1, workers))
     try:
+        if preview is not None:
+            # Presence probe: one lap per driver. With none in the archive the session has no
+            # lap telemetry and is refused after the load, exactly as before (no preview).
+            probes = _fastest(wanted, laps)
+            probed.update(zip(probes, pool.map(fetch, probes)))
+            if any(found is not None for found in probed.values()):
+                _, _, early = _tables(files, laps, race, {}, [])
+                record = {"year": year, "event": event, "files": dict(shas),
+                          "classification": class_sha if classified else None,
+                          "version": VERSION, "provisional": True}
+                session = Session(year, event, round_number, info, early, source_ref, record,
+                                  reasons, classified)
+                session.classification_basis = basis
+                session.telemetry_pending = True
+                preview(session)
+                del session
         for (driver, number, _), frame, sha, why in pool.map(one, wanted):
             report()                       # cancellation and the job time limit, per lap
             if sha is not None:
@@ -1066,28 +1143,14 @@ def _decode(item, archive, report, files, shas, manifest, workers):
             read.append([driver, number])
     finally:  # Drain in-flight reads before releasing the archive and acquisition locks.
         pool.shutdown(wait=True, cancel_futures=True)
-    results = results_table(files["drivers.json"]["drivers"], race)
-    classified = race is not None and bool(results["Position"].notna().any())
-    number_of = dict(zip(laps["Driver"], laps["DriverNumber"]))
-    tables = {
-        "laps": laps, "results": results,
-        "car": _driver_frames(frames, number_of),
-        "rcm": race_control(files["rcm.json"]) if files["rcm.json"] else _empty_rcm(),
-        "weather": weather(files["weather.json"]) if files["weather.json"] else None,
-        "circuit": circuit_info(files["corners.json"]) if files["corners.json"] else None,
-        "telemetry_laps": {(str(number_of[d]), int(n)) for d, n in read},
-    }
+    _, _, tables = _tables(files, laps, race, frames, read)
     record = {"year": year, "event": event, "laps": sorted(read), "incomplete": sorted(incomplete),
               "files": shas, "classification": class_sha if classified else None,
               "version": VERSION}
     if not item.round:
         record["round"] = round_number
-    basis = None if not classified else "round" if by_round else "name"
     if basis == "round":                 # name-route records keep exactly their old fields
         record.update(by_round)
-    reasons = ([INTERPOLATED] + ([] if classified else [NO_CLASSIFICATION])
-               + ([MATCHED_BY_ROUND] if basis == "round" else []))
-    source_ref = MIRRORS[0].format(year=year) + quote(f"{_relative(event)}/Qualifying/")
     session = Session(year, event, round_number, info, tables, source_ref, record, reasons,
                       classified)
     session.classification_basis = basis

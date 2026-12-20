@@ -83,6 +83,9 @@ class Inventory:
     raw_rows: dict = field(default_factory=dict)     # (car, lap number) -> provider lap row
     segments_from: str = "clock"                     # clock | provider | none
     audited: bool = True
+    # Built before the lap telemetry was read (an archive preview): every lap's samples are
+    # unknown, which is all that distinguishes it from the final inventory.
+    provisional: bool = False
 
 
 def _ms(value):
@@ -278,6 +281,8 @@ def _samples(session, sid, table):
     samples = np.full(len(table), -1, dtype=int)
     cover = [None] * len(table)
     raw_rows: dict = {}
+    if getattr(session, "telemetry_pending", False):
+        return samples, cover, raw_rows, series.LapClock(session)
     try:
         clock = series.LapClock(session)
         rows = list(session.laps.iterrows())
@@ -301,10 +306,17 @@ def _samples(session, sid, table):
 def _finish(session, sid, drivers, table, windows, deletions, notes, source, audited) -> Inventory:
     samples, cover, raw_rows, clock = _samples(session, sid, table)
     lap_weather = weather.for_laps(session, sid, len(table), clock)
+    pending = bool(getattr(session, "telemetry_pending", False))
+    if pending:
+        # A lap whose window may end at its last car sample could match other weather once
+        # the feed is read: unknown until then, never a value the final might change.
+        for position, (_, lap) in enumerate(list(session.laps.iterrows())[:len(table)]):
+            if clock.needs_samples(lap):
+                lap_weather[position] = None
     table = table.assign(samples=samples, coverage_ms=cover, weather=lap_weather)
     return Inventory(drivers=drivers, laps=_classify(_unique(table), windows, deletions, audited),
                      windows=windows, deletions=deletions, notes=notes, raw_rows=raw_rows,
-                     segments_from=source, audited=audited)
+                     segments_from=source, audited=audited, provisional=pending)
 
 
 def _unique(table) -> pd.DataFrame:
@@ -371,8 +383,9 @@ def _classify(table, windows, deletions, audited, *, trust_valid=False) -> pd.Da
     return table.assign(kind=kinds, validity=validity, unresolved=unresolved,
                         selectable=selectable, research_ok=research, telemetry=telemetry)
 
-def notes_for(row) -> list:
-    """The short user-facing notes for one inventory lap, in reading order."""
+def notes_for(row, *, provisional=False) -> list:
+    """The short user-facing notes for one inventory lap, in reading order. A provisional
+    inventory never says a lap has no car samples: they are unknown until it is read."""
     keys = []
     if row.kind in ("out_lap", "in_lap", "no_time"):
         keys.append(row.kind)
@@ -386,7 +399,7 @@ def notes_for(row) -> list:
         keys.append("segment")
     if row.duplicate:
         keys.append("duplicate")
-    if not row.selectable:
+    if not row.selectable and not (provisional and row.telemetry == "unknown"):
         keys.append("no_data")
     return [note(key) for key in keys]
 
@@ -411,7 +424,8 @@ def lap_models(inv: Inventory, *, sid, source_ref, research_available, notes=Non
                 validity=row.validity, selectable=bool(row.selectable), telemetry=row.telemetry,
                 analysis_eligibility="candidate" if research_available and row.research_ok
                 else "restricted",
-                reasons=notes_for(row),
+                reasons=notes_for(row, provisional=True) if inv.provisional
+                else notes_for(row),
                 timing=m.Timing(lap=timing_value(lap_ms, source_ref),
                                 sectors=tuple(timing_value(s, source_ref) for s in sectors)),
                 context=m.LapContext(track_status=present(row.track_status),

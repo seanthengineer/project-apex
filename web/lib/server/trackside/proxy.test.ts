@@ -1,3 +1,5 @@
+import { createHmac } from "node:crypto";
+
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { MAX_BODY_BYTES, proxyTrackside } from "./proxy";
@@ -259,5 +261,116 @@ describe("local integration", () => {
     expect((await proxyTrackside(localRequest("POST"), ["catalog", "refresh"])).status).toBe(200);
     expect(String(upstream.mock.calls[0]![0])).toBe("http://127.0.0.1:8765/api/trackside/v1/jobs/abc");
     expect(new Headers(upstream.mock.calls[0]![1]!.headers).get("x-trackside-key")).toBe("local-secret");
+  });
+});
+
+describe("tab identity for latest-selection-wins", () => {
+  beforeEach(usePublic);
+
+  const COOKIE = "c".repeat(43);
+  const TAB = "0b7c3a52-8a1e-4d3f-9a55-2f0c1d9e6b21";
+  const digest = (cookie: string, tab: string) =>
+    createHmac("sha256", KEY).update(`apex-trackside-visitor\0${cookie}\0${tab}`).digest("hex");
+  const sentHeaders = (call = 0) => new Headers(upstream.mock.calls[call]![1]!.headers);
+  const named = (extra: Record<string, string> = {}) => ({
+    cookie: `other=1; apex_tsv=${COOKIE}`, "x-apex-tab": TAB, "x-apex-generation": "7", ...extra,
+  });
+
+  it("issues an anonymous visitor cookie on the first response, and sends no identity", async () => {
+    const response = await proxyTrackside(viaProxy({ headers: { "x-apex-tab": TAB, "x-apex-generation": "7" } }), ["catalog"]);
+    expect(response.status).toBe(200);
+    const cookie = response.headers.get("set-cookie") ?? "";
+    expect(cookie).toMatch(/^apex_tsv=[A-Za-z0-9_-]{43}; Path=\/api\/trackside; HttpOnly; SameSite=Lax; Secure$/);
+    expect(sentHeaders().has("x-trackside-visitor")).toBe(false);
+    expect(sentHeaders().has("x-trackside-generation")).toBe(false);
+  });
+
+  it("forwards a keyed digest of the cookie and tab, never the cookie itself", async () => {
+    const response = await proxyTrackside(viaProxy({ headers: named() }), ["jobs", "abc"]);
+    expect(response.headers.get("set-cookie")).toBeNull();
+    const sent = sentHeaders();
+    expect(sent.get("x-trackside-visitor")).toBe(digest(COOKIE, TAB));
+    expect(sent.get("x-trackside-generation")).toBe("7");
+    expect(sent.has("cookie")).toBe(false);
+    expect(sent.has("x-apex-tab")).toBe(false);
+    expect(sent.has("x-apex-generation")).toBe(false);
+  });
+
+  it("gives each tab of one browser its own identity", async () => {
+    await proxyTrackside(viaProxy({ headers: named() }), ["catalog"]);
+    await proxyTrackside(viaProxy({ headers: named({ "x-apex-tab": "1".repeat(36) }) }), ["catalog"]);
+    expect(sentHeaders(0).get("x-trackside-visitor")).not.toBe(sentHeaders(1).get("x-trackside-visitor"));
+  });
+
+  it("discards a browser-supplied visitor and anything malformed", async () => {
+    const cases: Record<string, string>[] = [
+      named({ "x-trackside-visitor": "f".repeat(64), "x-apex-tab": "short" }),
+      named({ "x-apex-generation": "0" }),
+      named({ "x-apex-generation": "1e3" }),
+      named({ "x-apex-generation": "9".repeat(16) }),
+      named({ "x-apex-tab": "a b".repeat(8) }),
+      named({ cookie: "apex_tsv=tooshort" }),
+    ];
+    for (const headers of cases) {
+      upstream.mockClear();
+      const response = await proxyTrackside(viaProxy({ headers }), ["catalog"]);
+      expect(response.status).toBe(200);
+      expect(sentHeaders().has("x-trackside-generation")).toBe(false);
+      expect(sentHeaders().get("x-trackside-visitor")).toBeNull();
+    }
+  });
+
+  it("never passes on a browser-supplied backend header", async () => {
+    await proxyTrackside(viaProxy({ headers: named({ "x-trackside-visitor": "f".repeat(64), "x-trackside-generation": "99" }) }), ["catalog"]);
+    expect(sentHeaders().get("x-trackside-visitor")).toBe(digest(COOKIE, TAB));
+    expect(sentHeaders().get("x-trackside-generation")).toBe("7");
+  });
+
+  it("replaces a malformed cookie", async () => {
+    const response = await proxyTrackside(viaProxy({ headers: named({ cookie: "apex_tsv=bad" }) }), ["catalog"]);
+    expect(response.headers.get("set-cookie")).toMatch(/^apex_tsv=[A-Za-z0-9_-]{43};/);
+  });
+
+  const release = (body: unknown, headers: Record<string, string> = named()) => viaProxy({
+    method: "POST", headers: { "content-type": "application/json", ...headers }, body: JSON.stringify(body),
+  });
+
+  it("forwards a release for the cookie's tab, without a body", async () => {
+    upstream.mockResolvedValue(new Response(null, { status: 204 }));
+    const response = await proxyTrackside(release({ tab: TAB, generation: 12 }, { cookie: named().cookie! }),
+      ["visitor", "release"]);
+    expect(response.status).toBe(204);
+    const [url, init] = upstream.mock.calls[0]!;
+    expect(String(url)).toBe("http://127.0.0.1:8000/api/trackside/v1/visitor/release");
+    expect(init!.method).toBe("POST");
+    expect(init!.body).toBeUndefined();
+    expect(sentHeaders().get("x-trackside-visitor")).toBe(digest(COOKIE, TAB));
+    expect(sentHeaders().get("x-trackside-generation")).toBe("12");
+  });
+
+  it("answers a release without a cookie itself, and refuses a malformed one", async () => {
+    const anonymous = await proxyTrackside(release({ tab: TAB, generation: 3 }, {}), ["visitor", "release"]);
+    expect(anonymous.status).toBe(204);
+    expect(upstream).not.toHaveBeenCalled();
+    for (const body of [{ tab: "x", generation: 3 }, { tab: TAB, generation: 0 }, { tab: TAB, generation: 2.5 },
+      { tab: TAB, generation: "3" }, { tab: TAB }, { tab: TAB, generation: 2 ** 60 }]) {
+      const response = await proxyTrackside(release(body), ["visitor", "release"]);
+      expect(response.status).toBe(400);
+    }
+    expect(upstream).not.toHaveBeenCalled();
+    expect((await proxyTrackside(viaProxy(), ["visitor", "release"])).status).toBe(404);
+  });
+
+  it("keeps the origin rule for releases", async () => {
+    const response = await proxyTrackside(release({ tab: TAB, generation: 3 }, named({ origin: "https://evil.example.com" })),
+      ["visitor", "release"]);
+    expect(response.status).toBe(403);
+    expect(upstream).not.toHaveBeenCalled();
+  });
+
+  it("omits Secure only for the local http integration", async () => {
+    useLocal();
+    const response = await proxyTrackside(localRequest(), ["catalog"]);
+    expect(response.headers.get("set-cookie")).toMatch(/^apex_tsv=[A-Za-z0-9_-]{43}; Path=\/api\/trackside; HttpOnly; SameSite=Lax$/);
   });
 });

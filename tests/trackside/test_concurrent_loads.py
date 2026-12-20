@@ -108,7 +108,7 @@ class StubProvider:
     def plan(self, sid):
         return LoadPlan(recovery=sid in self.recovery, units=self.units.get(sid, 1))
 
-    def load(self, sid, report, *, plan=None, serial=None):
+    def load(self, sid, report, *, plan=None, serial=None, preview=None):
         self.loads.append(sid)
         hook = self.hooks.get(sid)
         if hook is not None:

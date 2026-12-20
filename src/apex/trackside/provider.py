@@ -336,8 +336,13 @@ class Provider:
         keeps = recovery and self.store.read("tracinginsights-index", key) is not None
         return LoadPlan(recovery=recovery, units=2 if keeps else 1)
 
-    def load(self, key, report, *, plan=None, serial=None):
+    def load(self, key, report, *, plan=None, serial=None, preview=None):
         """Load `key` from the first source that supplies it (provider order unchanged).
+
+        `preview(loaded)`: an online archive attempt offers a provisional `Loaded` (its
+        session `telemetry_pending`, under a revision of its own) once the metadata is read,
+        and `preview(None)` withdraws it if that attempt does not return the session. Every
+        other source, and a cached archive session, loads exactly as without it.
 
         `serial()` (the service's global acquisition lock) is held around every FastF1 and
         OpenF1 attempt, as before. Archive attempts run without it, so archive sessions load
@@ -349,12 +354,12 @@ class Provider:
         plan = plan or self.plan(key)
         serial = serial or nullcontext
         try:
-            return self._load_once(key, report, plan, serial)
+            return self._load_once(key, report, plan, serial, preview)
         except _CatalogueChanged as error:
             LOG.info("Catalogue changed during the load; loading %s again", key)
             _discard(error)                       # the first decode, before the rerun's
         with serial():
-            return self._load_once(key, report, plan, nullcontext)
+            return self._load_once(key, report, plan, nullcontext, preview)
 
     @contextmanager
     def _serial(self, serial, item):
@@ -367,7 +372,7 @@ class Provider:
                 raise _CatalogueChanged(item.session_id)
             yield
 
-    def _load_once(self, key, report, plan, serial):
+    def _load_once(self, key, report, plan, serial, preview=None):
         item = self.get(key)
         with self.lock:
             source = self.source_files.get(key)
@@ -435,7 +440,8 @@ class Provider:
             return cached
         if self.config.tracinginsights:
             try:
-                result = self._load_tracinginsights(item, report, offline=False)
+                staged = {"preview": preview} if preview is not None else {}
+                result = self._load_tracinginsights(item, report, offline=False, **staged)
                 with self.lock:
                     self.failed.pop(key, None)
                 return result
@@ -503,8 +509,9 @@ class Provider:
             self._remember(key, "openf1", attempted=attempted)
         return revision
 
-    def _load_tracinginsights(self, item, report, *, offline):
-        """A descriptive-only session from the TracingInsights archive (merged telemetry)."""
+    def _load_tracinginsights(self, item, report, *, offline, preview=None):
+        """A descriptive-only session from the TracingInsights archive (merged telemetry).
+        `preview` (online only): see `load`."""
         from . import tracinginsights as ti
 
         manifest = self.store.read("tracinginsights-index", item.session_id)
@@ -514,35 +521,60 @@ class Provider:
         archive = ti.Archive(self.config.tracinginsights_cache, online=not offline,
                              trusted_manifest=None if offline else trusted,
                              gate=self.gate, report=report)
-        session = ti.load(item, archive, report, manifest=manifest if offline else None,
-                          workers=self.config.tracinginsights_workers)
-        with self.lock:
-            current = self.summaries.get(item.session_id)
-        if current != item:                       # refreshed or removed during the load
-            del session                           # nothing of this decode rides the error
-            raise _CatalogueChanged(item.session_id)
-        if not session.manifest["laps"]:
-            raise ServiceError(503, "tracinginsights_session_missing",
-                               "The telemetry archive has no lap telemetry for this session.")
+        offered = []
+
+        def staged(session):
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:                   # replaced already: this attempt reruns
+                return
+            markers, note, summary = self._archive_identity(item, session)
+            # Its own revision: the final session's needs the record this load writes.
+            revision = digest(["preview", item.session_id, session.manifest])
+            offered.append(True)
+            preview(Loaded(session, summary, revision, markers, note, ti.SOURCE))
+
+        early = staged if preview is not None else None   # only online calls pass one
+        try:
+            session = ti.load(item, archive, report, manifest=manifest if offline else None,
+                              workers=self.config.tracinginsights_workers, preview=early)
+            with self.lock:
+                current = self.summaries.get(item.session_id)
+            if current != item:                   # refreshed or removed during the load
+                del session                       # nothing of this decode rides the error
+                raise _CatalogueChanged(item.session_id)
+            if not session.manifest["laps"]:
+                raise ServiceError(503, "tracinginsights_session_missing",
+                                   "The telemetry archive has no lap telemetry for this session.")
+            markers, note, summary = self._archive_identity(item, session)
+            if not offline:
+                self.store.write("tracinginsights-index", item.session_id, session.manifest)
+            revision = self.fingerprint(item.session_id, "tracinginsights")
+            if revision is None:
+                raise ServiceError(503, "tracinginsights_session_missing",
+                                   "The telemetry archive record was not written.")
+        except BaseException:
+            if offered:
+                preview(None)
+            raise
+        self._remember(item.session_id, "tracinginsights", attempted=not offline)
+        return Loaded(session, summary, revision, markers, note, ti.SOURCE)
+
+    @staticmethod
+    def _archive_identity(item, session):
+        """(markers, marker note, summary) of an archive session, provisional or final."""
         circuit = adapter.circuit_identity(session)
         markers, note = _markers(session, circuit)
         layout = getattr(session._circuit, "layout", None) or (None, None)
         if note is None:
             markers = dict(markers, source="TracingInsights circuit markers (MultiViewer layout "
                                            f"{layout[0] or 'unknown'})")
-        if not offline:
-            self.store.write("tracinginsights-index", item.session_id, session.manifest)
         summary = item.model_copy(update={
             "round": session.round or item.round,
             "circuit_label": str(session.event["Location"]) or item.circuit_label,
             "circuit_id": str(circuit["circuit_key"]) if circuit.get("circuit_key") else None,
             "availability": "ready"})
-        revision = self.fingerprint(item.session_id, "tracinginsights")
-        if revision is None:
-            raise ServiceError(503, "tracinginsights_session_missing",
-                               "The telemetry archive record was not written.")
-        self._remember(item.session_id, "tracinginsights", attempted=not offline)
-        return Loaded(session, summary, revision, markers, note, ti.SOURCE)
+        return markers, note, summary
 
     def _ensure_weather(self, loaded: Loaded, cache: Path, report) -> Loaded:
         session = loaded.session

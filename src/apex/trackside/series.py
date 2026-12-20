@@ -94,6 +94,15 @@ class LapClock:
         except (KeyError, TypeError, ValueError, AttributeError):
             LOG.warning("Lap start clock unavailable", exc_info=True)
 
+    def needs_samples(self, lap) -> bool:
+        """True when this lap's window may end at the last car sample (no recorded end and no
+        later lap start): it cannot be known before the driver's feed is read."""
+        start = lap["LapStartTime"]
+        if pd.isna(start) or pd.notna(lap["Time"]):
+            return False
+        stops = self.starts.get(car_number(lap["DriverNumber"]), np.empty(0))
+        return not len(stops[np.searchsorted(stops, start.total_seconds(), side="right"):])
+
     def window(self, lap) -> Window | None:
         start = lap["LapStartTime"]
         if pd.isna(start):

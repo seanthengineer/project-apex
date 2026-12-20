@@ -3,6 +3,7 @@ import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { bindGeneration } from "./intent";
 import {
   createClient,
   defaultTransport,
@@ -473,6 +474,20 @@ describe("httpTransport", () => {
     expect(init.body).toBe(JSON.stringify({ mode: "official", battle: "A" }));
     expect(init.signal).toBe(controller.signal);
     expect(new Headers(init.headers).get("content-type")).toBe("application/json");
+  });
+
+  it("states the tab and generation of the selection whose signal the request carries", async () => {
+    const fetchMock = vi.fn(async () => Response.json({ ok: true }));
+    vi.stubGlobal("fetch", fetchMock);
+    const controller = new AbortController();
+    bindGeneration(controller.signal, 41);
+    await httpTransport({ method: "GET", path: "catalog", signal: controller.signal });
+    await httpTransport({ method: "GET", path: "catalog" });
+    const bound = new Headers((fetchMock.mock.calls[0] as unknown as [string, RequestInit])[1].headers);
+    expect(bound.get("x-apex-generation")).toBe("41");
+    expect(bound.get("x-apex-tab")).toMatch(/^[A-Za-z0-9-]{16,64}$/);
+    const unbound = new Headers((fetchMock.mock.calls[1] as unknown as [string, RequestInit])[1].headers);
+    expect(unbound.has("x-apex-generation")).toBe(false);
   });
 
   it("sends no body for GET and returns a null body for unreadable responses", async () => {

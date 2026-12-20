@@ -6,7 +6,7 @@ import type { KeyboardEvent, ReactNode } from "react";
 import type { SessionDetails } from "@/lib/trackside/contract";
 import { useTrackside } from "@/lib/trackside/store";
 import type { TracksideStore } from "@/lib/trackside/store";
-import { battleOptionLabel, groupLapsBySegment, lapOptionLabel, quickestSelectable } from "@/lib/trackside/workstation";
+import { battleOptionLabel, groupLapsBySegment, lapChoiceLabel, quickestSelectable, telemetryPending } from "@/lib/trackside/workstation";
 
 import styles from "./Selectors.module.css";
 
@@ -262,6 +262,7 @@ function FreePair({
 }) {
   const drivers = details?.drivers ?? [];
   const lapsOf = (driverId: string) => details?.laps.filter((l) => l.driver_id === driverId) ?? [];
+  const checking = telemetryPending(details);
 
   const onDriver = (role: "A" | "B", driverId: string) => {
     const lap = quickestSelectable(lapsOf(driverId))?.lap_id ?? "";
@@ -316,7 +317,7 @@ function FreePair({
               <optgroup key={g.segment} label={g.segment === "Other" ? "Segment not recorded" : g.segment}>
                 {g.laps.map((lap) => (
                   <option key={lap.lap_id} value={lap.lap_id} disabled={!lap.selectable}>
-                    {lapOptionLabel(lap)}
+                    {lapChoiceLabel(lap, checking)}
                   </option>
                 ))}
               </optgroup>

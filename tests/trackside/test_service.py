@@ -299,10 +299,11 @@ def test_a_comparison_stopped_by_the_time_limit_is_served_and_processed_again(se
     assert service.comparison(SID, free()).comparison_id == comp.comparison_id     # served
     submitted = []
     monkeypatch.setattr(service.jobs, "submit",
-                        lambda key, kind, sid, run, revision=None: submitted.append(run) or "job")
+                        lambda key, kind, sid, run, revision=None, holder=None:
+                        submitted.append(run) or "job")
     assert service.request(SID, free()) == "job"                 # not returned as finished
     processed = []
-    monkeypatch.setattr(service, "_prepare", lambda sid, report: prepared)
+    monkeypatch.setattr(service, "_prepare", lambda sid, report, staged=None: prepared)
     monkeypatch.setattr(service, "_process", lambda *args: processed.append(args))
     submitted[0](lambda *a, **k: None)
     assert len(processed) == 1                                   # processed again

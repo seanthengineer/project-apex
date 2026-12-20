@@ -6,8 +6,9 @@ import { renderToString } from "react-dom/server";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { createClient, TracksideError } from "./client";
+import { generationOf } from "./intent";
 import type { Transport, TransportRequest } from "./client";
-import type { Catalogue, FixtureFile, Job, SessionSummary } from "./contract";
+import type { Catalogue, FixtureFile, Job, SessionDetails, SessionSummary } from "./contract";
 import { fixtureTransport } from "./fixtureTransport";
 import type { FixtureOptions } from "./fixtureTransport";
 import {
@@ -160,6 +161,23 @@ describe("store: initial load", () => {
     const calls = listener.mock.calls.length;
     await store.selectOfficial("B");
     expect(listener.mock.calls.length).toBe(calls);
+  });
+
+  it("sends every selection's requests under a newer generation, also from a later store", async () => {
+    const { store, calls } = fixtureStore();
+    await store.init();
+    await store.selectOfficial("B");
+    const generations = () => calls.map((c) => generationOf(c.signal));
+    const seen = generations();
+    expect(seen.every((g) => typeof g === "number")).toBe(true);
+    const battleB = calls.findIndex((c) => c.method === "POST" && JSON.stringify(c.body).includes('"B"'));
+    expect(battleB).toBeGreaterThan(0);
+    expect(seen[battleB]!).toBeGreaterThan(seen[0]!);
+    store.dispose();
+    const later = fixtureStore();
+    await later.store.init();
+    expect(generationOf(later.calls[0]!.signal)!).toBeGreaterThan(Math.max(...(seen as number[])));
+    later.store.dispose();
   });
 
   it("prefers the newest season's first ready session over a restricted-marked one", async () => {
@@ -1509,5 +1527,131 @@ describe("store: review fixes", () => {
     store.setInspection(null);
     store.setInspection(null);
     expect(listener).toHaveBeenCalledTimes(3);
+  });
+});
+
+describe("store: details before lap telemetry", () => {
+  const sessionPath = `sessions/${SESSION}`;
+  const final = fixture.responses[`/${sessionPath}`] as { revision: string; data: SessionDetails };
+  const preview = {
+    schema_version: 1,
+    revision: "preview-v1",
+    data: {
+      ...final.data,
+      session: {
+        ...final.data.session,
+        availability: "limited",
+        reasons: [{ code: "telemetry_pending", message: "Lap telemetry is still being checked." }],
+      },
+      laps: final.data.laps.map((l) => ({ ...l, telemetry: "unknown" })),
+    },
+  };
+  const job = (state: Job["state"], extra: Partial<Job> = {}): Job => ({
+    job_id: "session-job",
+    kind: "session",
+    session_id: SESSION,
+    comparison_id: null,
+    state,
+    stage: state === "succeeded" ? "complete" : "acquiring",
+    message: "m",
+    result_url: null,
+    availability: {},
+    error: null,
+    retry_after_ms: 500,
+    ...extra,
+  });
+  const url = `/api/trackside/v1/${sessionPath}`;
+
+  /** A cold session: its job previews on the second poll and ends as `end` on poll `last`. */
+  function cold(end: Job, last = 6) {
+    let polls = 0;
+    let finished = false;
+    const s = spy(fixtureTransport(fixture), (req) => {
+      if (req.method === "GET" && req.path === sessionPath) {
+        if (finished && end.state === "succeeded") return undefined;
+        if (polls >= 2 && !finished) return Promise.resolve({ status: 200, body: preview });
+        return Promise.resolve(failure(409, "session_pending", "Prepare this session to see its laps.", true));
+      }
+      if (req.method === "POST" && req.path === `${sessionPath}/prepare`) {
+        return Promise.resolve({ status: 202, body: { schema_version: 1, revision: "r", data: job("queued") } });
+      }
+      if (req.method === "GET" && req.path === "jobs/session-job") {
+        polls += 1;
+        if (polls >= last) finished = true;
+        const data = finished ? end : job("running", polls >= 2 ? { result_url: url } : {});
+        return Promise.resolve({ status: 200, body: { schema_version: 1, revision: "r", data } });
+      }
+      return undefined;
+    });
+    return { ...s, polls: () => polls };
+  }
+
+  it("shows the details while lap telemetry is read, then the final details", async () => {
+    const { transport, paths } = cold(job("succeeded", { result_url: url, retry_after_ms: null }));
+    const store = storeFor(transport);
+    const done = store.init();
+    await vi.advanceTimersByTimeAsync(1200);
+    let s = store.getState();
+    expect(s.session.status).toBe("limited");
+    expect(s.session.data?.session.reasons.map((r) => r.code)).toEqual(["telemetry_pending"]);
+    expect(s.session.data?.laps.every((l) => l.telemetry === "unknown")).toBe(true);
+    // The comparison is already requested: it waits for the same load on the backend.
+    expect(paths("POST").some((p) => p.includes("/comparison"))).toBe(true);
+    await vi.advanceTimersByTimeAsync(10_000);
+    await done;
+    s = store.getState();
+    expect(s.session.status).toBe("ready");
+    expect(s.session.data?.session.reasons).toEqual([]);
+    expect(s.session.data?.laps.some((l) => l.telemetry === "available")).toBe(true);
+    expect(s.revision).not.toBe("preview-v1");
+    expect(paths("POST").filter((p) => p === `POST ${sessionPath}/prepare`)).toHaveLength(1);
+  });
+
+  it("says the session failed when its load fails after the details were shown", async () => {
+    const error = { code: "provider_unavailable", message: "Historical timing is temporarily unavailable.", retryable: true, details: null };
+    const { transport } = cold(job("failed", { error, retry_after_ms: null }));
+    const store = storeFor(transport);
+    void store.init();
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(store.getState().session.status).toBe("limited");
+    await vi.advanceTimersByTimeAsync(10_000);
+    const s = store.getState();
+    expect(s.session.status).toBe("error");
+    expect(s.session.error?.code).toBe("provider_unavailable");
+  });
+
+  it("stops following a session's load once another session is chosen", async () => {
+    const other = "2026_Other_Grand_Prix";
+    const base = cold(job("succeeded", { result_url: url, retry_after_ms: null }), 1000);
+    const transport: Transport = async (req) => {
+      if (req.path === "catalog") {
+        return { status: 200, body: catalogueWith([{ session_id: SESSION }, { session_id: other, availability: "unavailable" }]) };
+      }
+      return base.transport(req);
+    };
+    const store = storeFor(transport);
+    void store.init();
+    await vi.advanceTimersByTimeAsync(1200);
+    expect(store.getState().session.status).toBe("limited");
+    void store.selectSession(other);
+    await flush();
+    const polled = base.polls();
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(base.polls()).toBe(polled);
+    expect(store.getState().sessionId).toBe(other);
+  });
+
+  it("keeps the load wanted, under the newest selection, while the battle changes", async () => {
+    const { transport, calls } = cold(job("succeeded", { result_url: url, retry_after_ms: null }), 12);
+    const store = storeFor(transport);
+    void store.init();
+    await vi.advanceTimersByTimeAsync(1200);
+    void store.selectOfficial("B");
+    await vi.advanceTimersByTimeAsync(1500);
+    const latest = calls.filter((c) => c.path === "jobs/session-job").at(-1)!;
+    const generations = calls.map((c) => generationOf(c.signal)).filter((g) => g !== undefined) as number[];
+    expect(generationOf(latest.signal)).toBe(Math.max(...generations));
+    await vi.advanceTimersByTimeAsync(10_000);
+    expect(store.getState().session.data?.session.reasons).toEqual([]);
   });
 });
