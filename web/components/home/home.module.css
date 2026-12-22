@@ -28,7 +28,7 @@
   z-index: 0;
   isolation: isolate;
   height: 100svh;
-  min-height: 34rem;
+  min-height: min(34rem, 100svh);
   overflow: hidden;
 }
 
@@ -569,6 +569,12 @@
   outline-offset: 2px;
 }
 
+@media (pointer: coarse) {
+  .controls button {
+    min-height: 2.75rem;
+  }
+}
+
 @media (max-width: 52rem) {
   /* Phones: the one control sits centred at the foot, the prompt rides above it. */
   .controls {
@@ -617,5 +623,26 @@
 
   .draft [data-d="balloon"] {
     display: none;
+  }
+}
+
+/* Short landscape viewports (phones in landscape): keep prompt and controls inside 100svh. */
+@media (max-height: 520px) {
+  .prompt {
+    bottom: 0.75rem;
+    gap: var(--sp-2);
+  }
+
+  .promptLine {
+    height: 1.25rem;
+  }
+
+  .controls {
+    bottom: 0.75rem;
+  }
+
+  .sheet {
+    top: calc(var(--hdr-pad) + var(--hdr-logo-h) + 0.5rem);
+    bottom: 2.5rem;
   }
 }

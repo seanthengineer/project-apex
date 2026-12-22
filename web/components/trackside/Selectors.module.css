@@ -246,6 +246,29 @@
   }
 }
 
+@media (min-width: 48rem) and (max-width: 79.99rem) {
+  .controls {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--sp-3);
+  }
+
+  .mode {
+    justify-self: start;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+    gap: var(--sp-3);
+  }
+
+  .field,
+  .field[data-wide="true"] {
+    max-width: none;
+  }
+}
+
 @media (min-width: 80rem) {
   .controls { display: contents; }
 

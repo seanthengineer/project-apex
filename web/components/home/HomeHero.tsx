@@ -31,6 +31,7 @@ import {
   CAR_ASSETS,
   carStageForProgress,
   MOBILE_MEDIA_QUERY,
+  resolveRenderBudget,
   useAssetVariant,
   type AssetVariant,
 } from "./assetManifest";
@@ -148,7 +149,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
     const rect = wrap.getBoundingClientRect();
     if (rect.width <= 0 || rect.height <= 0) return false;
     const srcMax = CAR_ASSETS.intro[s.current.variant];
-    const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+    const budget = resolveRenderBudget();
+    const dpr = Math.min(window.devicePixelRatio || 1, budget.sceneDprCap);
     const w = Math.min(srcMax.width, Math.round(rect.width * dpr));
     const h = Math.min(srcMax.height, Math.round(rect.height * dpr));
     if (canvas.width !== w || canvas.height !== h) {
@@ -418,16 +420,18 @@ export function HomeHero({ children }: { children: ReactNode }) {
       if (st.handoffImg) {
         st.handoffImg.src = CAR_ASSETS.intro[variant].handoffPoster;
       }
+      syncCanvasSize();
       if (!st.reduced && st.phase === "settled") {
         st.loader?.setTarget(st.frameIndex);
         drawFrameIndex(st.frameIndex, true);
       }
     }
-  }, [variant, drawFrameIndex]);
+  }, [variant, drawFrameIndex, syncCanvasSize]);
 
   // Initialize progressive FrameSequenceLoader & handoff poster
   useEffect(() => {
     const st = s.current;
+    const budget = resolveRenderBudget();
     const activeVariant = st.variant;
 
     const handoffImg = new Image();
@@ -438,10 +442,10 @@ export function HomeHero({ children }: { children: ReactNode }) {
     const loader = new FrameSequenceLoader({
       frameCount: CAR_ASSETS.scrollFrameCount,
       urlForIndex: (idx) => CAR_ASSETS.scrollFrameUrl(st.variant, idx),
-      maxCached: activeVariant === "mobile" ? 22 : 32,
-      concurrency: 3,
+      maxCached: budget.carMaxCached,
+      concurrency: budget.concurrency,
       anchorCount: activeVariant === "mobile" ? 8 : 10,
-      prefetchBlobs: !st.reduced,
+      prefetchBlobs: !st.reduced && budget.prefetchBlobs,
       onFrameReady: (readyIdx) => {
         if (st.phase === "settled" || st.phase === "build") {
           const curDist = st.lastDrawnIndex < 0 ? Infinity : Math.abs(st.lastDrawnIndex - st.frameIndex);
@@ -458,8 +462,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
       const idx = Math.min(153, Math.max(0, Math.round(p * 153)));
       loader.setTarget(idx);
       if (st.mode === "settled") {
-        loader.preloadRange(0, 12);
-        loader.preloadRange(0, CAR_ASSETS.scrollFrameCount - 1, 17);
+        loader.preloadRange(0, Math.min(12, Math.max(4, budget.carMaxCached - 10)));
+        loader.preloadAnchors();
         drawFrameIndex(idx, true);
       }
     }
@@ -626,6 +630,13 @@ export function HomeHero({ children }: { children: ReactNode }) {
       });
     }
     window.addEventListener("resize", onResize, { passive: true });
+    window.addEventListener("orientationchange", onResize, { passive: true });
+    const onVisibility = () => {
+      if (document.hidden && introVideo.current && !introVideo.current.paused) {
+        introVideo.current.pause();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
 
     const panels = root.querySelectorAll<HTMLElement>("[data-panel]");
     const io = new IntersectionObserver(
@@ -647,6 +658,8 @@ export function HomeHero({ children }: { children: ReactNode }) {
       io.disconnect();
       window.removeEventListener("scroll", onScroll);
       window.removeEventListener("resize", onResize);
+      window.removeEventListener("orientationchange", onResize);
+      document.removeEventListener("visibilitychange", onVisibility);
       wheel.current?.destroy();
       wheel.current = null;
       if (raf) cancelAnimationFrame(raf);

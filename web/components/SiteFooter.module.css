@@ -43,13 +43,26 @@
  * (landing.module.css, --foot: 7.5rem), so the scene never unpins under it.
  */
 :global(html[data-home-page]) .footer {
+  --home-foot: 7.5rem;
   position: relative;
   z-index: 2;
   display: flex;
   align-items: flex-end;
-  min-height: 7.5rem;
-  margin-top: -7.5rem;
+  min-height: var(--home-foot);
+  margin-top: calc(var(--home-foot) * -1);
   border-top: 0;
+}
+
+@media (max-width: 52rem) {
+  :global(html[data-home-page]) .footer {
+    --home-foot: 8.75rem;
+  }
+}
+
+@media (max-height: 520px) {
+  :global(html[data-home-page]) .footer {
+    --home-foot: 6.5rem;
+  }
 }
 
 :global(html[data-home-page]) .inner {
@@ -58,7 +71,7 @@
   align-items: center;
   justify-content: center;
   width: 100%;
-  padding-block: var(--sp-2);
+  padding-block: var(--sp-1) var(--sp-2);
   row-gap: var(--sp-1);
   text-align: center;
 }

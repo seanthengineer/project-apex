@@ -10,8 +10,9 @@
   --trackside-sector-faster: #82e4a2;
   --trackside-sector-slower: #f2d46d;
   width: 100%;
+  max-width: 135rem;
   margin-inline: auto;
-  padding: clamp(0.6rem, 1vw, 1rem) var(--frame) var(--sp-7);
+  padding: clamp(0.6rem, 1vw, 1rem) max(var(--frame), env(safe-area-inset-right)) var(--sp-7) max(var(--frame), env(safe-area-inset-left));
 }
 
 @font-face {

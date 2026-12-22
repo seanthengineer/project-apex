@@ -81,8 +81,9 @@
 }
 
 .stage {
-  /* The plates' centre line, measured from the window top. */
+  /* The plates' centre line, measured from the window top, and shared plate width. */
   --cy: calc(45svh + var(--header-h) / 2);
+  --card-w: min(62vw, calc(0.74 * 52svh), clamp(400px, 22vw, 560px));
   position: sticky;
   top: 0;
   height: 100svh;
@@ -200,7 +201,6 @@
 /* ---------------------------------------------------------------- plates */
 
 .plate {
-  --card-w: min(62vw, calc(0.74 * 52svh), 400px);
   --step: 0.3;
   position: absolute;
   left: calc(var(--card-w) / -2);
@@ -566,7 +566,7 @@
 .captions {
   position: absolute;
   left: 50%;
-  top: calc(var(--cy) + min(62vw, calc(0.74 * 52svh), 400px) * 0.74);
+  top: calc(var(--cy) + var(--card-w) * 0.74);
   width: min(88vw, 31rem);
   transform: translateX(-50%);
   display: grid;
@@ -842,15 +842,15 @@
 @media (max-width: 640px) {
   .stage {
     --cy: calc(43svh + var(--header-h) / 2);
+    --card-w: min(64vw, calc(0.74 * 46svh), 340px);
   }
 
   .plate {
-    --card-w: min(64vw, calc(0.74 * 48svh), 340px);
     --step: 0.235;
   }
 
   .captions {
-    top: calc(var(--cy) + min(64vw, calc(0.74 * 48svh), 340px) * 0.74);
+    top: calc(var(--cy) + var(--card-w) * 0.72);
   }
 
   .lede,
@@ -885,36 +885,78 @@
   }
 }
 
-/* Phone landscape and other short windows: smaller plates, caption beside. */
+/* Short narrow portrait phones (e.g. 320x568): keep caption clear of bottom counter & ticks. */
+@media (max-width: 640px) and (max-height: 640px) {
+  .stage {
+    --cy: calc(38svh + var(--header-h) / 2);
+    --card-w: min(52vw, calc(0.74 * 40svh), 260px);
+  }
+
+  .captions {
+    top: calc(var(--cy) + var(--card-w) * 0.71);
+    width: min(92vw, 24rem);
+  }
+
+  .caption {
+    gap: 0.25rem;
+  }
+
+  .captionTitle {
+    font-size: 0.75rem;
+  }
+
+  .captionText {
+    font-size: 0.8125rem;
+    line-height: 1.38;
+  }
+
+  .counterNow {
+    font-size: 1.625rem;
+  }
+}
+
+/* Phone landscape and other short windows: smaller plates, caption beside, heading & bottom clear. */
 @media (max-height: 520px) and (min-width: 560px) {
   .stage {
-    --cy: calc(50svh + var(--header-h) / 2);
+    --cy: calc(44svh + var(--header-h) / 2);
+    --card-w: min(26vw, calc(0.68 * 50svh), 210px);
   }
 
   .space {
-    left: 36%;
+    left: 43%;
   }
 
-  /* The plates fade out before the caption column. */
+  /* The plates fade out before the caption column and heading column. */
   .field {
-    mask-image: linear-gradient(to right, #000 0, #000 56%, transparent 68%);
+    mask-image: linear-gradient(to right, transparent 0, transparent 22%, #000 30%, #000 58%, transparent 68%);
   }
 
-  .plate {
-    --card-w: min(34vw, calc(0.74 * 60svh), 340px);
+  .heading {
+    max-width: min(10.5rem, 22vw);
+  }
+
+  .heading h1 {
+    font-size: 0.75rem;
+    line-height: 1.25;
   }
 
   .captions {
     left: auto;
     right: clamp(1rem, 0.4rem + 2.4vw, 2.5rem);
-    top: 50%;
-    width: min(29vw, 18rem);
+    top: calc(50% + var(--header-h) * 0.2);
+    width: min(30vw, 18rem);
     transform: translateY(-50%);
     text-align: left;
   }
 
   .caption {
     justify-items: start;
+    gap: 0.3rem;
+  }
+
+  .captionText {
+    font-size: 0.8125rem;
+    line-height: 1.4;
   }
 
   .lede,
@@ -923,8 +965,12 @@
     display: none;
   }
 
+  .bottom {
+    padding-bottom: 0.5rem;
+  }
+
   .counterNow {
-    font-size: 1.75rem;
+    font-size: 1.625rem;
   }
 }
 

@@ -171,6 +171,16 @@ export class FrameSequenceLoader {
     this.pumpQueue();
   }
 
+  /** Preload the evenly spaced anchor keyframes that are exempt from sliding eviction. */
+  preloadAnchors(): void {
+    for (const idx of this.anchors) {
+      if (!this.cache.has(idx) && !this.inFlight.has(idx) && !this.failed.has(idx)) {
+        this.preloadPending.add(idx);
+      }
+    }
+    this.pumpQueue();
+  }
+
   /** Warm compressed blobs in background batches without allocating GPU ImageBitmaps. */
   startBackgroundBlobPrefetch(delayMs = 180): void {
     if (this.disposed || typeof createImageBitmap !== "function") return;
@@ -323,13 +333,19 @@ export class FrameSequenceLoader {
       }
       // Drain explicit preload requests (anchors & full-sequence transitions) when idle/settling
       for (const idx of this.preloadPending) {
-        if (this.cache.has(idx)) {
+        if (this.cache.has(idx) || this.failed.has(idx)) {
           this.preloadPending.delete(idx);
           continue;
         }
-        // Only decode preloads that won't immediately thrash the bounded cache
-        if (this.maxCached >= this.frameCount || this.anchors.has(idx) || this.cache.size < this.maxCached) {
+        // Only decode preloads that will survive the abort radius and bounded cache;
+        // out-of-window non-anchor preloads would otherwise be aborted and re-queued.
+        const withinRadius = Math.abs(idx - this.targetIndex) <= abortRadius;
+        if (this.maxCached >= this.frameCount || this.anchors.has(idx)) {
           pushCandidate(idx);
+        } else if (withinRadius && this.cache.size < this.maxCached) {
+          pushCandidate(idx);
+        } else if (!withinRadius) {
+          this.preloadPending.delete(idx);
         }
       }
     }
@@ -370,7 +386,8 @@ export class FrameSequenceLoader {
       this.activeDecodes.delete(index0);
       this.inFlight.delete(index0);
       if (err instanceof DOMException && err.name === "AbortError") {
-        this.pumpQueue();
+        // Stale fetches are aborted by pumpQueue() immediately before refilling the queue;
+        // do not re-enter pumpQueue() here.
         return;
       }
       this.preloadPending.delete(index0);
@@ -400,6 +417,7 @@ export class FrameSequenceLoader {
           // Re-check relevance before spending ~30ms decoding into an ImageBitmap
           if (ctrl.signal.aborted || !this.isStillRelevantForDecode(index0)) {
             this.inFlight.delete(index0);
+            this.preloadPending.delete(index0);
             this.pumpQueue();
             return;
           }
@@ -504,5 +522,35 @@ export function drawCoverFrame(
   if (clearFirst) {
     ctx.clearRect(0, 0, canvasWidth, canvasHeight);
   }
+  ctx.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
+  ctx.drawImage(frame, dx, dy, dw, dh);
+}
+
+/**
+ * Draws a decoded frame onto a 2D canvas using CSS `object-fit: contain` geometry.
+ */
+export function drawContainFrame(
+  ctx: CanvasRenderingContext2D,
+  canvasWidth: number,
+  canvasHeight: number,
+  frame: DecodedFrame,
+  clearFirst = true,
+): void {
+  const fw = frame instanceof HTMLImageElement ? frame.naturalWidth : frame.width;
+  const fh = frame instanceof HTMLImageElement ? frame.naturalHeight : frame.height;
+  if (!fw || !fh || !canvasWidth || !canvasHeight) return;
+
+  const scale = Math.min(canvasWidth / fw, canvasHeight / fh);
+  const dw = fw * scale;
+  const dh = fh * scale;
+  const dx = (canvasWidth - dw) * 0.5;
+  const dy = (canvasHeight - dh) * 0.5;
+
+  if (clearFirst) {
+    ctx.clearRect(0, 0, canvasWidth, canvasHeight);
+  }
+  ctx.imageSmoothingEnabled = true;
+  if ("imageSmoothingQuality" in ctx) ctx.imageSmoothingQuality = "high";
   ctx.drawImage(frame, dx, dy, dw, dh);
 }

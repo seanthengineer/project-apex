@@ -36,6 +36,13 @@
   cursor: pointer;
 }
 
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .pause {
+    min-height: 2.75rem;
+    padding: 0.45rem 0.85rem;
+  }
+}
+
 .pause[aria-pressed="true"] {
   background: var(--surface);
 }

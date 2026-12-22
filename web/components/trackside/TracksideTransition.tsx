@@ -3,7 +3,12 @@
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import { ApexMarkStatic } from "@/lab/mark/ApexMarkStatic";
-import { FLAGS_ASSETS, getAssetVariant, type AssetVariant } from "@/components/home/assetManifest";
+import {
+  FLAGS_ASSETS,
+  getAssetVariant,
+  resolveRenderBudget,
+  type AssetVariant,
+} from "@/components/home/assetManifest";
 import { drawCoverFrame, FrameSequenceLoader } from "@/components/home/frameSequence";
 import styles from "./tracksideTransition.module.css";
 
@@ -34,6 +39,7 @@ function getSharedLoader(variant: AssetVariant): FrameSequenceLoader {
 
 export function prefetchTracksideTransitionBlobs(variant?: AssetVariant): void {
   if (typeof window === "undefined") return;
+  if (!resolveRenderBudget().prefetchBlobs) return;
   const v = variant ?? getAssetVariant();
   const loader = getSharedLoader(v);
   loader.startBackgroundBlobPrefetch(450);
@@ -135,7 +141,7 @@ export function TracksideTransition() {
       let cw = 0;
       let ch = 0;
       const syncViewport = () => {
-        const dpr = Math.min(window.devicePixelRatio || 1, 1.25);
+        const dpr = Math.min(window.devicePixelRatio || 1, resolveRenderBudget().sceneDprCap);
         cw = Math.min(srcSpec.width, Math.round(window.innerWidth * dpr));
         ch = Math.min(srcSpec.height, Math.round(window.innerHeight * dpr));
         cachedLogoRect = null;
@@ -151,6 +157,7 @@ export function TracksideTransition() {
         window.removeEventListener("popstate", cleanup);
         window.removeEventListener("keydown", onKey);
         window.removeEventListener("resize", syncViewport);
+        window.removeEventListener("orientationchange", syncViewport);
       };
 
       const onKey = (e: KeyboardEvent) => {
@@ -159,6 +166,7 @@ export function TracksideTransition() {
       window.addEventListener("popstate", cleanup);
       window.addEventListener("keydown", onKey);
       window.addEventListener("resize", syncViewport, { passive: true });
+      window.addEventListener("orientationchange", syncViewport, { passive: true });
       cancelRef.current = cleanup;
 
       const srcRect = req.sourceRect;
@@ -260,9 +268,9 @@ export function TracksideTransition() {
             logoEl.style.opacity = "1";
           }
           if (onTrackside && !cachedLogoRect) {
-            const realTracksideLogo = document.querySelector<HTMLElement>(
-              'header[data-trackside] a[aria-label="APEX home"]',
-            );
+            const realTracksideLogo =
+              document.querySelector<HTMLElement>('header[data-trackside] a[aria-label="APEX home"] svg') ??
+              document.querySelector<HTMLElement>('header[data-trackside] a[aria-label="APEX home"]');
             if (realTracksideLogo) {
               const r = realTracksideLogo.getBoundingClientRect();
               if (r.width > 0) {

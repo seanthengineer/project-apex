@@ -10,12 +10,12 @@
 
 .destinations {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 26rem));
+  grid-template-columns: repeat(2, minmax(0, clamp(22rem, 24vw, 32rem)));
   justify-content: center;
   align-content: end;
   gap: clamp(2rem, 10vw, 12rem);
   min-height: 100svh;
-  padding: 20svh var(--gutter) clamp(3rem, 10svh, 6rem);
+  padding: clamp(5rem, 18svh, 12rem) var(--gutter) clamp(2.5rem, 9svh, 6rem);
 }
 
 .dest {
@@ -41,7 +41,7 @@
   position: relative;
   display: block;
   width: 100%;
-  height: clamp(15rem, 40svh, 25rem);
+  height: clamp(13rem, 38svh, 28rem);
 }
 
 .label {
@@ -108,22 +108,28 @@
 }
 
 .flagsPoster,
-.flagsVideo {
+.flagsVideo,
+.flagsCanvas {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: contain;
   pointer-events: none;
+  mix-blend-mode: normal;
   transition: opacity 220ms var(--ease-out);
 }
 
-.flagsAlpha {
-  mix-blend-mode: normal;
+.flagsCanvas {
+  opacity: 0;
 }
 
-.flagsLighten {
-  mix-blend-mode: lighten;
+.flagsCanvas[data-ready="true"] {
+  opacity: 1;
+}
+
+.flagsPoster[data-ready="true"] {
+  opacity: 0;
 }
 
 .flagsVideo[data-role="hover"] {
@@ -164,7 +170,7 @@
   left: 50%;
   top: 50%;
   /* The sheet is its own size container, so its padding and gap cannot use cqi (they would resolve against the viewport). */
-  --w: clamp(9.5rem, 6.5rem + 8vw, 15rem);
+  --w: clamp(8.5rem, 6.5rem + 8vw, 17.5rem);
   display: flex;
   flex-direction: column;
   gap: calc(var(--w) * 0.028);
@@ -388,15 +394,64 @@
 
 /* ----------------------------------------------------------- responsive --- */
 
-@media (max-width: 52rem) {
+@media (max-width: 52rem) and (orientation: portrait) {
   .destinations {
     grid-template-columns: minmax(0, 1fr);
     gap: clamp(2.5rem, 8svh, 4.5rem);
     min-height: 0;
-    padding: 26svh var(--gutter) var(--sp-8);
+    padding: clamp(5rem, 22svh, 12rem) var(--gutter) var(--sp-8);
   }
 
   .object {
-    height: clamp(13rem, 34svh, 19rem);
+    height: clamp(12.5rem, 32svh, 19rem);
+  }
+}
+
+@media (max-width: 40rem) {
+  .destinations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: clamp(2.25rem, 7svh, 4rem);
+    min-height: 0;
+    padding: clamp(4.5rem, 20svh, 10rem) var(--gutter) var(--sp-8);
+  }
+
+  .object {
+    height: clamp(12rem, 32svh, 18rem);
+  }
+}
+
+/* Short landscape viewports (phones in landscape): keep both objects and labels inside 100svh. */
+@media (max-height: 520px) and (min-width: 40.01rem) {
+  .destinations {
+    grid-template-columns: repeat(2, minmax(0, 22rem));
+    align-content: center;
+    gap: clamp(1.5rem, 6vw, 5rem);
+    min-height: 100svh;
+    padding: calc(var(--header-h) + 0.5rem) var(--gutter) 1rem;
+    scroll-margin-top: calc(-1 * var(--header-h));
+  }
+
+  .dest {
+    gap: 0.4rem;
+  }
+
+  .object {
+    height: clamp(8.5rem, 42svh, 12.5rem);
+  }
+
+  .sheet {
+    --w: clamp(5.75rem, 22svh, 8.25rem);
+  }
+
+  .label {
+    font-size: clamp(0.95rem, 0.8rem + 0.6vw, 1.2rem);
+  }
+}
+
+/* Very tall / ultrawide screens: centre the destinations comfortably instead of anchoring to the bottom rim. */
+@media (min-height: 1300px) and (min-width: 120rem) {
+  .destinations {
+    align-content: center;
+    padding-block: calc(var(--header-h) + 4rem) 6rem;
   }
 }

@@ -104,6 +104,7 @@
     var(--paper);
   /* The grid's measure is read from here (cqw on .main). */
   container-type: inline-size;
+  overflow-x: clip;
   color: var(--type);
   /* Academic reading text: Times New Roman. Display type (--font-din) and
      the instrument, charts and chrome keep their own faces. */
@@ -118,6 +119,12 @@
 .entrance,
 .root button {
   font-family: var(--font-text);
+}
+
+@media (max-width: 26rem) {
+  .root {
+    --pad: clamp(0.75rem, 0.25rem + 2.5vw, 1.15rem);
+  }
 }
 
 @media (min-width: 1100px) {
@@ -199,6 +206,12 @@
   z-index: 3;
 }
 
+@media (max-width: 26rem) {
+  .root {
+    --pad: clamp(0.75rem, 0.25rem + 2.5vw, 1.15rem);
+  }
+}
+
 @media (min-width: 1100px) {
   .top {
     padding-right: calc(var(--pad) + 4.5rem);
@@ -249,6 +262,12 @@
   transform: translateY(-50%);
   z-index: 20;
   display: none;
+}
+
+@media (max-width: 26rem) {
+  .root {
+    --pad: clamp(0.75rem, 0.25rem + 2.5vw, 1.15rem);
+  }
 }
 
 @media (min-width: 1100px) {
@@ -1211,7 +1230,9 @@
 
 .plot {
   display: block;
+  width: 100%;
   max-width: 100%;
+  height: auto;
   touch-action: pan-y;
   cursor: crosshair;
   user-select: none;
@@ -1293,10 +1314,12 @@
 .readout {
   display: grid;
   gap: 0.9rem;
+  min-width: 0;
 }
 
 .readTable {
   width: 100%;
+  max-width: 100%;
   border-collapse: collapse;
   font-variant-numeric: tabular-nums;
 }
@@ -1340,6 +1363,13 @@
   color: var(--type);
   padding-left: 0.75rem;
   white-space: nowrap;
+}
+
+@media (max-width: 48rem) {
+  .readTable td {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
 }
 
 .readDriver {

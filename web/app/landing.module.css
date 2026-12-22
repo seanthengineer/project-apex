@@ -26,7 +26,7 @@
   display: grid;
   align-content: center;
   min-height: 100svh;
-  padding: 16svh max(calc(var(--gutter) + 3.5rem), (100% - 78rem) / 2) var(--foot);
+  padding: max(calc(var(--header-h) + 2rem), 14svh) max(calc(var(--gutter) + 3.5rem), (100% - 78rem) / 2) var(--foot);
   /* Without JavaScript there is no veil: the section carries its own. */
   background: rgb(0 0 0 / 0.78);
 }
@@ -54,7 +54,7 @@
   margin: 0;
   max-width: 28ch;
   font-family: var(--font-text);
-  font-size: clamp(1.625rem, 1rem + 2vw, 2.875rem);
+  font-size: clamp(1.1875rem, min(1rem + 2vw, 0.7rem + 3.1svh), 2.875rem);
   font-weight: 400;
   line-height: 1.2;
   letter-spacing: -0.015em;
@@ -106,17 +106,67 @@
   }
 }
 
-/* Portrait screens: the words start high, above the lowered car. */
+/* Portrait screens: the words start cleanly below the header, above the lowered car. */
 @media (orientation: portrait) {
   .statement {
     align-content: start;
-    padding-top: 18svh;
+    padding-top: max(calc(var(--header-h) + 2rem), 15svh);
   }
 }
 
 @media (max-width: 52rem) {
   .statement {
-    padding: 18svh var(--gutter) var(--foot);
-    padding-inline: calc(var(--gutter) + 1.75rem);
+    --foot: 8.75rem;
+    padding: max(calc(var(--header-h) + 2rem), 14svh) calc(var(--gutter) + 1.25rem) var(--foot);
+  }
+
+  .statementBody {
+    gap: clamp(var(--sp-3), 2.5svh, var(--sp-6));
+  }
+}
+
+@media (max-width: 26rem) {
+  .statement {
+    --foot: 8.75rem;
+    padding: max(calc(var(--header-h) + 0.75rem), 12svh) calc(var(--gutter) + 0.5rem) var(--foot);
+  }
+
+  .statementBody {
+    gap: var(--sp-2);
+  }
+
+  .lede {
+    font-size: clamp(0.95rem, 0.8rem + 1.6vw, 1.2rem);
+    line-height: 1.25;
+  }
+
+  .note {
+    font-size: 0.78rem;
+    line-height: 1.4;
+  }
+}
+
+/* Short landscape viewports (phones in landscape): prevent statement from scrolling under fixed header. */
+@media (max-height: 520px) {
+  .statement {
+    --foot: 6.5rem;
+    align-content: center;
+    padding: calc(var(--header-h) + 0.6rem) calc(var(--gutter) + 1.5rem) var(--foot);
+  }
+
+  .statementBody {
+    gap: var(--sp-2);
+    max-width: min(56rem, 100%);
+  }
+
+  .lede {
+    max-width: 50ch;
+    font-size: clamp(0.9rem, 0.6rem + 1.9svh, 1.18rem);
+    line-height: 1.22;
+  }
+
+  .note {
+    font-size: 0.75rem;
+    line-height: 1.35;
   }
 }

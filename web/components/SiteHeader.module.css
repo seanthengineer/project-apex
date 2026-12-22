@@ -88,6 +88,13 @@
   line-height: 0;
 }
 
+@media (pointer: coarse) {
+  .logo {
+    padding-block: 0.7rem;
+    margin-top: -0.7rem;
+  }
+}
+
 .mark {
   display: block;
   width: 100%;
@@ -131,6 +138,15 @@
   text-decoration: none;
   color: var(--text-2);
   padding-block: 0.55rem;
+}
+
+@media (pointer: coarse) {
+  .tracksideNav a {
+    display: inline-flex;
+    align-items: center;
+    min-height: 2.75rem;
+    padding-block: 0;
+  }
 }
 
 .tracksideNav a[aria-current="page"] {

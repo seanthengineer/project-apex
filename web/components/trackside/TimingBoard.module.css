@@ -218,3 +218,23 @@
   .table .sectorRow .rowHead { grid-column: 1 / -1; text-align: center; }
   .sectorRow .timeSmall, .sectorRow .deltaSmall { font-size: clamp(0.6rem, 2.9vw, 0.72rem); }
 }
+
+/* Very narrow phones (<= 360px): stack the three sector rows full-width to avoid cramming. */
+@media (max-width: 22.5rem) {
+  .table .sectorRow {
+    grid-column: 1 / -1;
+    grid-template-columns: 2.1rem repeat(3, minmax(0, 1fr));
+    column-gap: 0.25rem;
+    padding: 0.2rem 0.45rem;
+  }
+
+  .table .sectorRow .rowHead {
+    grid-column: auto;
+    text-align: left;
+  }
+
+  .sectorRow .timeSmall,
+  .sectorRow .deltaSmall {
+    font-size: 0.75rem;
+  }
+}

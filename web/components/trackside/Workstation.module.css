@@ -103,6 +103,12 @@
   outline-offset: 2px;
 }
 
+@media (pointer: coarse), (max-width: 47.99rem) {
+  .retry {
+    min-height: 2.75rem;
+  }
+}
+
 /* Upper band: identity A, official timing, identity B (mirrored) */
 .band {
   display: grid;
@@ -281,7 +287,7 @@
     grid-template-columns: minmax(0, 22fr) minmax(0, 53fr) minmax(0, 25fr);
     grid-template-rows: minmax(0, 1fr);
     grid-template-areas: "overview circuit inspector";
-    height: clamp(23rem, 45.2vh, 29rem);
+    height: clamp(23rem, 45.2vh, 36rem);
     gap: inherit;
   }
 

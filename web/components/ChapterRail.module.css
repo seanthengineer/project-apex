@@ -34,6 +34,13 @@
   color: var(--text);
 }
 
+@media (pointer: coarse) {
+  .link {
+    min-height: 2.75rem;
+    align-items: center;
+  }
+}
+
 .link[aria-current="page"] {
   color: var(--text);
   border-left-color: var(--amber);

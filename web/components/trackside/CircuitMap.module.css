@@ -382,6 +382,10 @@
 .advantage { pointer-events: none; }
 .advantage path { fill: none; stroke-width: 3; vector-effect: non-scaling-stroke; }
 @media (pointer: coarse) {
-  .layers button { min-height: 2rem; }
-  .mapNotes { bottom: 2.65rem; }
+  .layers button {
+    min-height: 2.75rem;
+    padding: 0 0.65rem;
+    font-size: 0.75rem;
+  }
+  .mapNotes { bottom: 3.4rem; }
 }

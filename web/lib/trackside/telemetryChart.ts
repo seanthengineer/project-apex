@@ -63,7 +63,7 @@ export type PlotDensity = "standard" | "compact" | "desktop";
 
 const DENSITIES = {
   standard: { top: LAYOUT.top, gap: LAYOUT.gap, unit: LAYOUT.unit, tail: LAYOUT.axis + LAYOUT.slider + LAYOUT.bottom },
-  compact: { top: LAYOUT.top, gap: 11, unit: 29, tail: 39 },
+  compact: { top: 22, gap: 22, unit: 29, tail: 39 },
   desktop: { top: 13, gap: 5, unit: 22, tail: 29 },
 };
 
@@ -188,7 +188,7 @@ export function buildOption(input: PlotInput): EChartsCoreOption {
     max: c.scale.max,
     name: desktop ? "" : c.title,
     nameLocation: "end" as const,
-    nameGap: compact ? 3 : 7,
+    nameGap: compact ? 5 : 7,
     nameTextStyle: { color: TEXT_STRONG, fontSize: compact ? 10 : 11, align: "left" as const, padding: [0, 0, 0, -(LAYOUT.left - 8)] },
     axisLine: { show: false },
     axisTick: { show: false, customValues: c.scale.ticks },
